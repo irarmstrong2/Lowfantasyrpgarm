@@ -152,8 +152,9 @@ func _buys() -> Control:
 		style.border_width_left = 3
 		style.set_content_margin_all(12)
 		fence.add_theme_stylebox_override("panel", style)
-		var hold: int = Campaign.hold.get(&"saltmarket", 3)
-		fence.add_child(UiTheme.text("Saltmarket's fence would pay the full %d.  Varn hold %d: %s." % [Items.valuables_worth(true), hold, "one more raid" if hold == 1 else "%d more raids" % hold], 18, UiTheme.PARCHMENT))
+		var fence_from := DistrictData.with_service(&"fence")
+		var hold: int = Campaign.hold.get(fence_from, 3)
+		fence.add_child(UiTheme.text("%s's fence would pay the full %d.  Varn hold %d: %s." % [DistrictData.get_district(fence_from).name, Items.valuables_worth(true), hold, "one more raid" if hold == 1 else "%d more raids" % hold], 18, UiTheme.PARCHMENT))
 		column.add_child(fence)
 	else:
 		column.add_child(UiTheme.text("Full worth, no haggling.", 20, UiTheme.PARCHMENT, "body", false))

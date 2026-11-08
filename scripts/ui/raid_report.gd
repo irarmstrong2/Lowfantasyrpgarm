@@ -81,9 +81,9 @@ func _raid_page(column: VBoxContainer) -> void:
 		hold.add_child(UiTheme.pips(report.hold_after, 3, report.hold_after == 0))
 	var hold_note := ""
 	if report.hold_after == 0 and report.won:
-		hold_note = "%s is free. The %s comes to the Old Baths." % [data.name, data.service]
+		hold_note = "%s is free. %s" % [data.name, DistrictData.service_comes(data.service)]
 	elif report.won:
-		hold_note = "%s to free %s and bring the %s." % ["One more raid" if report.hold_after == 1 else "%d more raids" % report.hold_after, data.name, data.service]
+		hold_note = "%s to free %s and bring the %s." % ["One more raid" if report.hold_after == 1 else "%d more raids" % report.hold_after, DistrictData.in_text(data.name), DistrictData.service_name(data.service)]
 	else:
 		hold_note = "The Varn hold is unchanged."
 	hold.add_child(UiTheme.text(hold_note, 20, UiTheme.DIM, "italic", false))
@@ -126,7 +126,10 @@ func _raid_page(column: VBoxContainer) -> void:
 	notice.add_child(UiTheme.text(str(report.notice_before), 22, UiTheme.PARCHMENT, "body", false))
 	notice.add_child(UiTheme.text("→", 22, UiTheme.DIM, "body", false))
 	notice.add_child(UiTheme.text(str(report.notice_after), 22, Color(0.82, 0.26, 0.18), "body", false))
-	notice.add_child(UiTheme.text(_notice_note(report.notice_after), 20, UiTheme.DIM, "italic", false))
+	var note := _notice_note(report.notice_after, DistrictData.area_of(report.district))
+	if report.get("printer", false):
+		note += "  The printer took one off."
+	notice.add_child(UiTheme.text(note, 20, UiTheme.DIM, "italic", false))
 	_row(grid, "Varn notice", notice)
 
 
@@ -193,13 +196,14 @@ func _row(grid: GridContainer, label: String, value: Control) -> void:
 	grid.add_child(value)
 
 
-func _notice_note(notice: int) -> String:
+## `area` is where the raid was, for the middle of a sentence: "the Waterside", "Low Town".
+func _notice_note(notice: int, area := "the Waterside") -> String:
 	if notice >= 8:
 		return "The Commission has your name on every wall."
 	if notice >= 5:
-		return "Patrols are doubled in the Waterside."
+		return "Patrols are doubled in %s." % area
 	if notice >= 3:
-		return "The Commission is asking questions about the Waterside."
+		return "The Commission is asking questions about %s." % area
 	return "The Varn are looking elsewhere."
 
 

@@ -162,12 +162,13 @@ const TIPS := {
 }
 
 ## Lines for the weekly Gazette: proclamations by Varn Notice, and rumours on the bread line.
+## {place} is the last raided district, {area} the part of the city it's in (gazette.gd).
 const PROCLAMATIONS := [
 	"The Commission thanks the people of Corvasse for their continued patience.",
-	"Following disturbances in %s, the curfew in the Waterside now begins at the seventh bell. Persons abroad after it will be questioned.",
-	"Householders in %s are reminded that sheltering fugitives is a hanging matter.",
+	"Following disturbances in {place}, the curfew in {area} now begins at the seventh bell. Persons abroad after it will be questioned.",
+	"Householders in {place} are reminded that sheltering fugitives is a hanging matter.",
 	"A reward of forty silver is offered for information on the escaped prisoner Brenner.",
-	"Patrols in the Waterside are doubled until further notice. Doors will be opened on request, or otherwise.",
+	"Patrols in {area} are doubled until further notice. Doors will be opened on request, or otherwise.",
 ]
 const RUMOURS := {
 	&"bread_and_stores": "The quartermaster at the Quays sleeps in the warehouse now, with his accounts.",

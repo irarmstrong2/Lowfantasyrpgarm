@@ -636,13 +636,14 @@ func _build_city() -> void:
 	# A quest's job can bring the uprising back to a free district (the pens in Saltmarket).
 	var job := Story.job_in(chosen)
 	var lines := ""
+	var does: String = DistrictData.SERVICES.get(data.get("service", &""), {}).get("does", "")
 	match state:
 		"free":
-			lines = "Free of the Varn. The %s works in the Old Baths." % data.service
+			lines = "Free of the Varn. %s\n%s" % [DistrictData.service_works(data.service), does]
 			if not job.is_empty():
 				lines += "\n%s leads back here." % StoryData.QUESTS[job.quest].title
 		"held":
-			lines = "Garrison under %s.\nFreeing it brings the %s to the Old Baths." % [data.officer, data.service]
+			lines = "Garrison under %s.\nFreeing it brings the %s to the Old Baths. %s" % [data.officer, DistrictData.service_name(data.service), does]
 		_:
 			if Campaign.tier_open(data.tier):
 				lines = "Not yet scouted. The uprising hasn't reached this far."

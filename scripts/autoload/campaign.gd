@@ -13,6 +13,8 @@ const GAZETTE := "res://scripts/ui/gazette.gd"
 const START_HOLD := 3
 const WOUND_RAIDS := 2
 const SMITH_COSTS := [40, 90, 160]
+## The recruiter's drill (Candle Lane): raids give this much more experience.
+const RECRUITER_XP := 1.2
 const WEAPON_TIERS := ["Rusted", "Issue", "Forged", "Masterwork"]
 ## The week's hanging, read in order: the Gazette's front page.
 const HANGINGS := [
@@ -174,6 +176,8 @@ func finish_raid(won: bool, coins: int, elites: int, go_to_hub := true) -> Dicti
 		"hold_before": hold[district], "notice_before": notice, "member": member.name, "wounded": 0}
 
 	var xp := (100 if won else 40) + 10 * elites
+	if has_service(&"recruiter"):
+		xp = roundi(xp * RECRUITER_XP)
 	var levelled := _add_xp(member, xp)
 	report.merge({"xp": xp, "level": member.level, "xp_now": member.xp,
 		"xp_need": xp_needed(member.level), "levelled": levelled})
@@ -281,15 +285,34 @@ func smith_upgrade(crew_id: String, slot := "weapon") -> bool:
 func _end_week(report: Dictionary) -> Dictionary:
 	for id: String in crew:
 		crew[id].wounded = maxi(crew[id].wounded - 1, 0)
+	# The printer's broadsheets (Weavers' Steps): the Commission chases its own tail a little every week.
+	if has_service(&"printer") and notice > 0:
+		notice -= 1
+		report.printer = true
+		if report.has("notice_after"):
+			report.notice_after = notice
+		if report.has("lines"):
+			report.lines.append("The printer's broadsheets keep the Commission busy chasing its own tail.")
 	var hanging := (week - 1) % HANGINGS.size()
 	week += 1
 	var district_name: String = DistrictData.get_district(report.district).name if report.has("district") else ""
 	report.gazette = load(GAZETTE).compose(week, hanging, HANGINGS[hanging], notice, district_name,
-		Story.active_quests(), Story.met.has(&"pell"))
+		Story.active_quests(), Story.met.has(&"pell"), _gazette_area(report))
 	last_report = report
 	save_game()
 	changed.emit()
 	return report
+
+
+## The part of the city the Gazette's curfews and patrols fall on: where the raid was, or on a
+## quiet week the highest part of the city the uprising has reached.
+func _gazette_area(report: Dictionary) -> String:
+	if report.has("district"):
+		return DistrictData.area_of(report.district)
+	var tier := 1
+	while tier < DistrictData.TIER_NAMES.size() and tier_open(tier + 1):
+		tier += 1
+	return DistrictData.in_text(DistrictData.TIER_NAMES[tier])
 
 
 # --- Saving ---------------------------------------------------------------------

@@ -7,7 +7,8 @@ extends RefCounted
 ##    raid_options (all optional; Campaign.raid_options() gives the difficulty's): extra_per_ambush,
 ##    more enemies from the district's pool in every fight. The map itself stays the same.
 ##    objective: the objective section's template, "depot" (fire the stores) unless a quest's
-##    job says otherwise ("pens": break three locks, then hold against the cell's "wave").
+##    job says otherwise ("pens": break three locks, then hold against the cell's "wave";
+##    "cold_cellar" the same with one lock).
 ## 2. build(layout, raid): geometry, colliders, gates and markers under the raid node.
 ##    Pass other templates to build a hand-made layout (the prologue does).
 
@@ -45,6 +46,21 @@ const PROPS := {
 	"m": ["town/stall-red", Vector3(2.6, 2.0, 2.6), false],
 	"w": ["town/cart", Vector3(2.7, 1.6, 4.0), false],
 	"r": ["dungeon/rubble_half", Vector3.ZERO, true],
+	# Low Town: workshops, slaughter-yards, the Steps and the chapels.
+	"T": ["dungeon/table_medium", Vector3(1.5, 0.8, 1.5), false],
+	"B": ["dungeon/barrier", Vector3(3.0, 0.9, 0.4), false],
+	"S": ["dungeon/wall_shelves", Vector3(3.0, 3.0, 1.2), false],
+	"g": ["town/stall-green", Vector3(2.6, 2.0, 2.6), false],
+	"u": ["dungeon/trunk_large_A", Vector3(1.1, 0.8, 1.0), true],
+	"X": ["dungeon/box_stacked", Vector3(2.4, 2.4, 2.4), true],
+	"n": ["dungeon/barrel_small_stack", Vector3(1.4, 1.3, 0.8), true],
+	"j": ["dungeon/table_long_broken", Vector3(1.6, 0.9, 3.0), false],
+	"q": ["dungeon/keg_decorated", Vector3(2.6, 1.6, 1.5), false],
+	"a": ["dungeon/pillar_decorated", Vector3(1.2, 3.0, 1.2), false],
+	"e": ["town/stall-bench", Vector3(0.8, 0.7, 2.8), false],
+	"H": ["town/wall-wood-block", Vector3(3, 3, 3), false],
+	"W": ["town/cart-high", Vector3(2.7, 2.6, 4.2), false],
+	"Z": ["town/stairs-stone", Vector3(3.0, 3.0, 1.5), false],
 }
 
 
@@ -118,7 +134,7 @@ static func generate(seed: int, district: StringName, raid_options := {}) -> Dic
 			for cell: Dictionary in cells:
 				if not cell.enemies.is_empty():
 					cell.enemies.append(_weighted(data.pool, rng))
-		if objective == &"pens":
+		if frees_prisoners(objective):
 			var wave: Array[StringName] = []
 			for i in PENS_WAVE + int(raid_options.get("extra_per_ambush", 0)):
 				wave.append(_weighted(data.pool, rng))
@@ -126,6 +142,13 @@ static func generate(seed: int, district: StringName, raid_options := {}) -> Dic
 		return {"seed": seed, "district": district, "cells": cells}
 	push_error("Could not lay out a raid for seed %d" % seed)
 	return {}
+
+
+## True when the objective's template has cages ('P'): a job that frees prisoners and holds off
+## a wave while they go (the pens, the cold cellar).
+static func frees_prisoners(objective: StringName) -> bool:
+	var rows: Array = SectionTemplates.TEMPLATES.get(objective, {}).get("rows", [])
+	return rows.any(func(row: String) -> bool: return "P" in row)
 
 
 static func _encounter(kind: String, data: Dictionary, rng: RandomNumberGenerator) -> Array[StringName]:
