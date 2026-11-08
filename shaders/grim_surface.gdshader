@@ -20,6 +20,16 @@ uniform float soot_height = 1.1;                           // how far it reaches
 uniform float damp : hint_range(0.0, 1.0) = 0.6;           // floors: darker, glossier patches
 uniform float damp_cover : hint_range(0.0, 1.0) = 0.56;    // higher means drier floors
 
+// The town kit paints everything from one flat palette; these turn its colours toward old stone.
+uniform float desaturate : hint_range(0.0, 1.0) = 0.0;     // pull the colour toward grey
+uniform vec3 recolour : source_color = vec3(1.0);          // then tint it
+// Streets: setts drawn on up-facing ground, each stone its own shade, wet dark joints between.
+uniform float cobbles : hint_range(0.0, 1.0) = 0.0;
+uniform float cobble_size = 0.42;                          // metres across a stone
+// Wet weather (scripts/fx/weather.gd through grim_surfaces.gd): floors wet all over with puddles
+// in the low places, walls darkened and glossy in streaks.
+uniform float rain : hint_range(0.0, 1.0) = 0.0;
+
 varying vec3 world_position;
 varying vec3 world_normal;
 
@@ -27,6 +37,37 @@ float hash(vec3 p) {
 	p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
 	p *= 17.0;
 	return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+vec2 hash2(vec2 p) {
+	vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.xx + p3.yz) * p3.zy);
+}
+
+// Stones as cells around jittered points: x is how far into its stone a point is from the joint,
+// y is that stone's own random shade.
+vec2 setts(vec2 x) {
+	vec2 n = floor(x);
+	vec2 f = fract(x);
+	float d1 = 8.0;
+	float d2 = 8.0;
+	vec2 nearest = vec2(0.0);
+	for (int j = -1; j <= 1; j++) {
+		for (int i = -1; i <= 1; i++) {
+			vec2 g = vec2(float(i), float(j));
+			vec2 r = g + 0.15 + 0.7 * hash2(n + g) - f;
+			float d = dot(r, r);
+			if (d < d1) {
+				d2 = d1;
+				d1 = d;
+				nearest = n + g;
+			} else if (d < d2) {
+				d2 = d;
+			}
+		}
+	}
+	return vec2(sqrt(d2) - sqrt(d1), hash2(nearest + 7.31).x);
 }
 
 float value_noise(vec3 x) {
@@ -60,10 +101,23 @@ void vertex() {
 void fragment() {
 	vec2 uv = UV * uv_scale.xy + uv_offset.xy;
 	vec3 colour = texture(albedo_texture, uv).rgb * albedo_color.rgb;
+	colour = mix(colour, vec3(dot(colour, vec3(0.299, 0.587, 0.114))), desaturate) * recolour;
 	float big = fbm(world_position * mottle_scale);
 	float fine = fbm(world_position * 3.1);
 	colour *= 1.0 + (big - 0.47) * 2.0 * mottle;
 	colour *= 1.0 - grit * 0.5 + fine * grit;
+
+	// Setts on the street: only on the ground itself, not the tops of walls or carts.
+	float floor_up = smoothstep(0.75, 0.95, world_normal.y);
+	float street = cobbles * floor_up * (1.0 - smoothstep(0.15, 0.6, world_position.y));
+	float joint = 0.0;
+	if (street > 0.0) {
+		vec2 stone = setts(world_position.xz / cobble_size);
+		joint = (1.0 - smoothstep(0.03, 0.11, stone.x)) * street;
+		float crown = smoothstep(0.05, 0.45, stone.x);
+		vec3 sett = colour * (0.78 + 0.34 * stone.y) * (0.88 + 0.16 * crown);
+		colour = mix(colour, mix(sett, colour * 0.32, joint), street);
+	}
 
 	// Soot and grime creeping up the walls from the floor line, ragged along the top.
 	float wall = 1.0 - smoothstep(0.35, 0.8, abs(world_normal.y));
@@ -71,9 +125,16 @@ void fragment() {
 	float creep = 1.0 - smoothstep(0.0, reach, world_position.y);
 	colour = mix(colour, colour * vec3(0.42, 0.38, 0.35), creep * wall * soot);
 
-	// Damp on the floors: darker patches with a wet sheen that catches the fires.
-	float floor_up = smoothstep(0.75, 0.95, world_normal.y);
+	// Damp on the floors: darker patches with a wet sheen that catches the fires. Water stands in
+	// the joints between setts.
 	float wet = smoothstep(damp_cover, damp_cover + 0.08, big * 0.8 + fine * 0.35) * floor_up * damp;
+	wet = max(wet, joint * 0.35);
+	if (rain > 0.0) {
+		float puddle = smoothstep(0.5, 0.58, 1.0 - big) * floor_up;
+		float streaks = fbm(world_position * vec3(3.0, 0.22, 3.0));
+		float running = wall * smoothstep(0.38, 0.62, streaks) * 0.85;
+		wet = max(wet, rain * max(floor_up * 0.55, max(puddle * 0.85, running)));
+	}
 	colour *= 1.0 - wet * 0.2;
 
 	ALBEDO = colour;

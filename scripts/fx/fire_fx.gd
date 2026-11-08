@@ -27,8 +27,11 @@ var _systems: Array[GPUParticles3D] = []
 func _ready() -> void:
 	_draw_textures()
 	var width := area.x + area.z
-	_add(_glow(), int(3 + 4 * width))
-	_add(_flames(), int(10 * size + 32 * width))
+	# A wide fire stacks many flames on each other; each burns fainter, so the stack stays orange
+	# instead of blooming white. A brazier (width 0.32) is unchanged.
+	var heat := clampf(1.0 - (width - 0.32) * 0.35, 0.45, 1.0)
+	_add(_glow(heat), int(3 + 4 * width))
+	_add(_flames(heat), int(10 * size + 32 * width * (0.5 + 0.5 * heat)))
 	_add(_embers(), int(6 * size + 16 * width))
 	if smoke:
 		_add(_smoke(), int(4 * size + 8 * width))
@@ -47,17 +50,17 @@ func _add(system: GPUParticles3D, amount: int) -> void:
 # --- The four layers ---------------------------------------------------------------------
 
 ## A few big, slow, soft blobs at the base: the bed of the fire glowing through the flames.
-func _glow() -> GPUParticles3D:
+func _glow(heat: float) -> GPUParticles3D:
 	var process := _rising(Vector3(area.x, 0.02, area.z), 0.05, 0.15, 0.2, 20.0)
 	process.scale_min = 0.8
 	process.scale_max = 1.1
 	process.color_ramp = _ramp([
 		[0.0, Color(1.0, 0.45, 0.12, 0.0)], [0.3, Color(1.0, 0.42, 0.1, 0.55)], [1.0, Color(0.9, 0.25, 0.05, 0.0)]])
-	return _system(0.6, process, _quad(Vector2(1.0, 0.75) * size + Vector2(area.x, area.z) * 1.6, _additive(_glow_texture, 0.55)))
+	return _system(0.6, process, _quad(Vector2(1.0, 0.75) * size + Vector2(area.x, area.z) * 1.6, _additive(_glow_texture, 0.55 * heat)))
 
 
 ## The flames: teardrop tongues that rise, sway on turbulence, cool from white-gold to red, and shrink.
-func _flames() -> GPUParticles3D:
+func _flames(heat: float) -> GPUParticles3D:
 	var process := _rising(area, 0.5, 1.0, 1.5, 10.0)
 	process.scale_min = 0.6
 	process.scale_max = 1.3
@@ -70,10 +73,11 @@ func _flames() -> GPUParticles3D:
 	process.turbulence_noise_speed_random = 0.5
 	process.turbulence_influence_min = 0.04
 	process.turbulence_influence_max = 0.14
+	var warm := 0.55 + 0.45 * heat  # a wide fire burns deeper orange, with less white-gold
 	process.color_ramp = _ramp([
-		[0.0, Color(1.0, 0.78, 0.4, 0.0)], [0.1, Color(1.0, 0.7, 0.3, 0.85)], [0.4, Color(0.95, 0.4, 0.09, 0.7)],
-		[0.75, Color(0.6, 0.14, 0.03, 0.35)], [1.0, Color(0.25, 0.05, 0.02, 0.0)]])
-	var system := _system(0.72, process, _quad(Vector2(0.42, 0.62) * size, _additive(_flame_texture, 0.9)))
+		[0.0, Color(1.0, 0.78 * warm, 0.4 * warm, 0.0)], [0.1, Color(1.0, 0.7 * warm, 0.3 * warm, 0.85)],
+		[0.4, Color(0.95, 0.4 * warm, 0.09, 0.7)], [0.75, Color(0.6, 0.14, 0.03, 0.35)], [1.0, Color(0.25, 0.05, 0.02, 0.0)]])
+	var system := _system(0.72, process, _quad(Vector2(0.42, 0.62) * size, _additive(_flame_texture, 0.9 * sqrt(heat))))
 	system.randomness = 0.25
 	return system
 

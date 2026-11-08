@@ -12,6 +12,7 @@ const TOWN_SCALE := 3.0
 
 var _pieces := {}  # name -> Array of [Mesh, Transform3D]
 var _batches := {}  # Mesh -> Array[Transform3D]
+var _piece_of := {}  # Mesh -> the piece it came from, which picks its grim style
 
 
 ## Places a kit piece. `name` is "dungeon/<file>" or "town/<file>" without extension.
@@ -37,7 +38,7 @@ func finish(parent: Node3D) -> void:
 			multimesh.set_instance_transform(i, transforms[i])
 		var instance := MultiMeshInstance3D.new()
 		instance.multimesh = multimesh
-		GRIM.dress(instance)
+		GRIM.dress(instance, _piece_of.get(mesh, ""))
 		parent.add_child(instance)
 	_batches.clear()
 
@@ -57,6 +58,7 @@ func _parts(piece: String) -> Array:
 			local = (node as Node3D).transform * local
 			node = node.get_parent()
 		parts.append([mesh_instance.mesh, local])
+		_piece_of[mesh_instance.mesh] = piece
 	root.free()
 	_pieces[piece] = parts
 	return parts

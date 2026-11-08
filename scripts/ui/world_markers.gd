@@ -5,6 +5,8 @@ extends CanvasLayer
 const PEOPLE := {&"pell": "pell", &"smith": "smith", &"nell": "nell"}
 const LABELS := {&"map": "City map", &"crew": "Crew board", &"stores": "The stores", &"sell": "Pell's man", &"remember": "Sit and remember"}
 const NAMES := {&"pell": "Pell", &"smith": "The smith", &"nell": "Nell"}
+## How close to the screen's edge a marker may sit.
+const EDGE := 12.0
 
 var stations := {}
 
@@ -97,12 +99,20 @@ func _process(_delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return
+	var screen := get_viewport().get_visible_rect().size
 	for id: StringName in _markers:
 		var marker: Marker = _markers[id]
 		var station: Node3D = stations[id]
 		var lift := 2.1 if PEOPLE.has(id) else 1.5
 		var anchor := station.global_position + Vector3.UP * lift
-		marker.visible = station.visible and not camera.is_position_behind(anchor)
+		var behind := camera.is_position_behind(anchor)
 		var at := camera.unproject_position(anchor)
-		marker.position = at - Vector2(marker.size.x * 0.5, marker.size.y)
-		marker.position.y = maxf(marker.position.y, -30.0 if marker.kind != "plain" else 0.0)
+		if behind:
+			at = screen - at  # a point behind the camera projects mirrored
+		var plain := marker.kind == "plain"
+		# Station names only matter while the station is in view; someone with work for you stays
+		# on screen, held at the nearest edge, so the work can always be found.
+		marker.visible = station.visible and (not plain or (not behind and Rect2(Vector2.ZERO, screen).has_point(at)))
+		var top := 0.0 if plain else -30.0
+		marker.position = (at - Vector2(marker.size.x * 0.5, marker.size.y)).clamp(
+				Vector2(EDGE, top), screen - marker.size - Vector2(EDGE, EDGE))

@@ -29,6 +29,8 @@ const BRAZIER_SCENE := "res://scenes/brazier.tscn"
 const QUIET_SCENE := "res://scenes/raid/quiet_corner.tscn"
 const CACHE_SCENE := "res://scenes/raid/cache_chest.tscn"
 const PEN_SCRIPT := "res://scripts/raid/pen.gd"
+## Torches, street lamps and floor clutter; its own random numbers, no colliders.
+const DECOR_SCRIPT := "res://scripts/raid/raid_decor.gd"
 ## The pens' wave: how many come in from the yard side while the prisoners run.
 const PENS_WAVE := 4
 
@@ -286,6 +288,7 @@ static func _build_cell(cell: Dictionary, template: Dictionary, section: Node3D,
 								result.caches.append(spot)
 						_:
 							section.special_spot = center + local
+	load(DECOR_SCRIPT).cell(cell, template, section, kit, seed)
 
 
 ## A cage's fixed walls: the back (just inside the tile's north side) and the sides, shared with
@@ -318,6 +321,7 @@ static func _build_edge(pos: Vector2i, dir: Vector2i, linked: bool, tall: bool, 
 			continue
 		var offset := along * (-CELL * 0.5 + TILE * (i + 0.5))
 		kit.add(piece, Transform3D(Basis(Vector3.UP, yaw), edge_center + offset))
+	load(DECOR_SCRIPT).edge(pos, dir, tall, kit, raid)
 	# Collision: full-height walls either side of the opening (or the whole edge).
 	var thickness := Vector3(0.6, 3.0, 0.6)
 	if linked:

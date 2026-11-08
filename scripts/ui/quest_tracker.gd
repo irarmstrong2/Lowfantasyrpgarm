@@ -5,16 +5,25 @@ extends CanvasLayer
 const WIDTH := 460.0
 
 var _column: VBoxContainer
+## A soft dark shade behind the lines, darkest in the corner, so they read over firelight.
+var _backing: TextureRect
 
 
 func _ready() -> void:
 	layer = 5
+	_backing = TextureRect.new()
+	_backing.texture = _soft_shade()
+	_backing.stretch_mode = TextureRect.STRETCH_SCALE
+	_backing.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_backing)
 	_column = VBoxContainer.new()
 	_column.add_theme_constant_override("separation", 14)
 	_column.position = Vector2(1600 - 40 - WIDTH, 32)
 	_column.custom_minimum_size.x = WIDTH
 	_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_column)
+	_column.minimum_size_changed.connect(_fit_backing)
 	Story.changed.connect(_refresh)
 	_refresh()
 
@@ -43,3 +52,25 @@ func _shadowed(label: Label) -> Label:
 	label.add_theme_constant_override("outline_size", 6)
 	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	return label
+
+
+## Sizes the shade to the lines, reaching well past them to the left and a little below.
+func _fit_backing() -> void:
+	var lines := _column.get_combined_minimum_size()
+	_backing.visible = lines.y > 1.0
+	_backing.position = Vector2(_column.position.x - 150.0, 0.0)
+	_backing.size = Vector2(1600.0 - _backing.position.x, _column.position.y + lines.y + 46.0)
+
+
+## Dark in the top-right corner, fading to nothing toward the bottom left.
+static func _soft_shade() -> GradientTexture2D:
+	var shade := GradientTexture2D.new()
+	shade.width = 128
+	shade.height = 64
+	shade.fill = GradientTexture2D.FILL_RADIAL
+	shade.fill_from = Vector2(1.0, 0.0)
+	shade.fill_to = Vector2(0.0, 1.05)
+	shade.gradient = Gradient.new()
+	shade.gradient.set_color(0, Color(0.02, 0.016, 0.02, 0.66))
+	shade.gradient.set_color(1, Color(0.02, 0.016, 0.02, 0.0))
+	return shade

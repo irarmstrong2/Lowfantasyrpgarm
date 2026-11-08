@@ -4,7 +4,7 @@ shader_type canvas_item;
 
 uniform sampler2D screen_texture : hint_screen_texture, filter_linear_mipmap;
 uniform float warmth : hint_range(0.0, 1.0) = 0.72;
-uniform float lift : hint_range(0.0, 1.0) = 0.45;
+uniform float lift : hint_range(0.0, 1.0) = 0.3;
 uniform float edge_blur : hint_range(0.0, 6.0) = 2.6;
 uniform float vignette : hint_range(0.0, 1.0) = 0.55;
 uniform float grain : hint_range(0.0, 0.2) = 0.045;
@@ -14,7 +14,11 @@ void fragment() {
 	float r = length(from_centre);
 	float edge = smoothstep(0.32, 0.8, r);
 	vec3 colour = textureLod(screen_texture, SCREEN_UV, edge * edge_blur).rgb;
-	colour = colour * (1.0 + lift) + lift * 0.06;
+	// Lift the night out of the shadows without washing out what the light already reaches: the
+	// darks come up, and the brights roll off before they turn white.
+	colour += lift * 0.1 * (1.0 - smoothstep(vec3(0.0), vec3(0.5), colour));
+	colour *= 1.0 + lift * 0.3;
+	colour /= 1.0 + max(colour - 0.72, vec3(0.0)) * 0.9;
 	float grey = dot(colour, vec3(0.299, 0.587, 0.114));
 	vec3 sepia = vec3(grey * 1.12, grey * 0.92, grey * 0.66) + vec3(0.035, 0.022, 0.0);
 	colour = mix(colour, sepia, warmth);

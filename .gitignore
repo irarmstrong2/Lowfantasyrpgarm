@@ -9,3 +9,6 @@ addons/limboai/bin/*ios*
 addons/limboai/bin/*web*
 addons/limboai/bin/*macos*
 addons/limboai/bin/*linux*
+
+# Agent worktrees and local Claude settings
+.claude/

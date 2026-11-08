@@ -20,7 +20,8 @@ extends SceneTree
 ## --difficulty=sergeant (or several: recruit,sergeant,veteran), --scale=X (damage taken, on top
 ## of the difficulty's; 0 plays invulnerable only), --objective=pens (the pens job instead of the
 ## stores: break the three locks, then hold the sheds until the prisoners are through)
-## Traces: BOT_DEBUG=1 (every 2 s), BOT_GUARD=1 (each shield press, roll and hit, with what the bot
+## Traces: BOT_DEBUG=1 (every 2 s), BOT_PATH=T (the path and what the player touches, each second
+## from game time T), BOT_GUARD=1 (each shield press, roll and hit, with what the bot
 ## made of the attacks around it), BOT_FRAMES=T (every frame a seen blow is near, for 40 s from
 ## game time T).
 
@@ -574,7 +575,7 @@ func _walk_to(goal: Vector3) -> void:
 	var dir := target - player.global_position
 	dir.y = 0.0
 	_move(dir.normalized() if dir.length() > 0.15 else Vector3.ZERO)
-	if OS.get_environment("BOT_PATH") != "" and time > 90.0 and int(time * 60) % 60 == 0:
+	if OS.get_environment("BOT_PATH") != "" and time > float(OS.get_environment("BOT_PATH")) and int(time * 60) % 60 == 0:
 		print("  path from %s: %s  target %s  closest-on-mesh %s" % [_v(player.global_position), Array(path).map(_v), _v(target), _v(NavigationServer3D.map_get_closest_point(map, player.global_position))])
 		for i in player.get_slide_collision_count():
 			var c := player.get_slide_collision(i)

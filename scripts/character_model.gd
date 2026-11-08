@@ -59,6 +59,10 @@ func _ready() -> void:
 				var copy: BaseMaterial3D = source.duplicate()
 				copy.albedo_color = copy.albedo_color * tint
 				copy.roughness = maxf(copy.roughness, 0.85)
+				# A rim of light round the edges, so figures read against the night.
+				copy.rim_enabled = true
+				copy.rim = 0.5
+				copy.rim_tint = 0.35
 				materials[source] = copy
 			mesh.set_surface_override_material(i, materials[source])
 	_player = instance.find_child("AnimationPlayer", true, false)
