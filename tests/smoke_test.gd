@@ -7,11 +7,11 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var main: Node = load("res://scenes/main.tscn").instantiate()
+	var main: Node = load("res://scenes/sandbox.tscn").instantiate()
 	root.add_child(main)
 	await _frames(30)
 
-	var player: CharacterBody3D = main.get_node("Player")
+	var player: CharacterBody3D = main.get_node("PlayerRig/Player")
 	var dummy: CharacterBody3D = main.get_node("Dummies/Dummy1")
 	var failures: Array[String] = []
 
@@ -62,7 +62,7 @@ func _run() -> void:
 	if player.health >= player.max_health:
 		failures.append("enemy never hit the player (enemy at %s)" % enemy.global_position)
 	await _frames(2)
-	var vignette: ShaderMaterial = main.get_node("HUD/Vignette").material
+	var vignette: ShaderMaterial = main.get_node("PlayerRig/HUD/Vignette").material
 	if vignette.get_shader_parameter("intensity") <= 0.1:
 		failures.append("hurt vignette did not show")
 
@@ -81,7 +81,7 @@ func _run() -> void:
 	# Lock-on: with the first enemy dead, the second is the only candidate. Its AI is paused
 	# so it can't stun the player mid-check.
 	var enemy2: CharacterBody3D = main.get_node("Enemies/Footman2")
-	var lock_cam: Node3D = main.get_node("LockCam")
+	var lock_cam: Node3D = main.get_node("PlayerRig/LockCam")
 	var bars: Control = enemy2.get_node("Overhead/Bars")
 	enemy2.bt_player.active = false
 	enemy2.global_position = player.global_position + Vector3(0, 0, -6)
@@ -92,7 +92,7 @@ func _run() -> void:
 	await _frames(30)
 	if player.lock_target != enemy2:
 		failures.append("lock-on did not pick the nearby enemy")
-	if lock_cam.priority <= main.get_node("PlayerCam").priority or not lock_cam.is_active():
+	if lock_cam.priority <= main.get_node("PlayerRig/PlayerCam").priority or not lock_cam.is_active():
 		failures.append("lock-on camera did not take over")
 	if not player.lock_marker.visible:
 		failures.append("lock marker not shown")

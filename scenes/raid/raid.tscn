@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/raid/raid.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/night_environment.tscn" id="2_env"]
+[ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="3_rig"]
+
+[sub_resource type="NavigationMesh" id="NavMesh"]
+geometry_parsed_geometry_type = 1
+geometry_source_geometry_mode = 1
+geometry_source_group_name = &"nav_source"
+cell_size = 0.25
+cell_height = 0.25
+agent_height = 2.0
+agent_radius = 0.5
+
+[node name="Raid" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="NightEnvironment" parent="." instance=ExtResource("2_env")]
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavMesh")
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="PlayerRig" parent="." instance=ExtResource("3_rig")]

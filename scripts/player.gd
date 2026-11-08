@@ -1,12 +1,14 @@
 extends CharacterBody3D
 ## Player controller for an isometric action RPG: WASD moves (camera-relative),
 ## left click attacks toward the cursor (3-hit combo), Space dodges with i-frames,
-## Q / middle mouse locks on to the enemy nearest the cursor.
+## Q / middle mouse locks on to the enemy nearest the cursor, E uses the nearest interactable
+## (any node in the "interactable" group with can_interact(), interact(player) and `prompt`).
 
 signal health_changed(current: float, maximum: float)
 signal stamina_changed(current: float, maximum: float)
 signal died
 signal lock_target_changed(target: Node3D)
+signal interact_target_changed(target: Node3D)
 
 enum State { FREE, ATTACK, DODGE, HURT, DEAD }
 
@@ -35,11 +37,13 @@ const COMBO := [
 ## Enemies within this distance can be locked on to; the lock breaks beyond lock_break_range.
 @export var lock_range := 15.0
 @export var lock_break_range := 20.0
+@export var interact_range := 2.4
 
 var health := 0.0
 var stamina := 0.0
 var state := State.FREE
 var lock_target: Node3D
+var interact_target: Node3D
 
 var _state_time := 0.0
 var _combo_step := 0
@@ -69,6 +73,7 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * delta
 
 	_update_lock_on()
+	_update_interact()
 	match state:
 		State.FREE:
 			_process_free(delta)
@@ -238,6 +243,22 @@ func _update_lock_on() -> void:
 		_set_lock_target(_find_lock_candidate(global_position))
 	elif global_position.distance_to(lock_target.global_position) > lock_break_range:
 		_set_lock_target(null)
+
+
+func _update_interact() -> void:
+	var best: Node3D = null
+	var best_distance := interact_range
+	if state != State.DEAD:
+		for node: Node3D in get_tree().get_nodes_in_group("interactable"):
+			var distance := global_position.distance_to(node.global_position)
+			if distance < best_distance and node.can_interact():
+				best = node
+				best_distance = distance
+	if best != interact_target:
+		interact_target = best
+		interact_target_changed.emit(best)
+	if best and state == State.FREE and Input.is_action_just_pressed("interact"):
+		best.interact(self)
 
 
 func _find_lock_candidate(near_point: Vector3) -> Node3D:

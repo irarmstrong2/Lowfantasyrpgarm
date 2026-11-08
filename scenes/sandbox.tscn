@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/training_dummy.tscn" id="2_dummy"]
+[ext_resource type="PackedScene" path="res://scenes/pillar.tscn" id="3_pillar"]
+[ext_resource type="PackedScene" path="res://scenes/brazier.tscn" id="4_brazier"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/footman.tscn" id="8_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/crossbowman.tscn" id="13_crossbow"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/shock_trooper.tscn" id="14_trooper"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/gang_tough.tscn" id="15_tough"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/officer.tscn" id="16_officer"]
+[ext_resource type="Script" path="res://scripts/nav_region.gd" id="9_nav"]
+[ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="20_rig"]
+[ext_resource type="PackedScene" path="res://scenes/night_environment.tscn" id="21_env"]
+
+[sub_resource type="NavigationMesh" id="NavMesh"]
+geometry_parsed_geometry_type = 1
+geometry_source_geometry_mode = 1
+geometry_source_group_name = &"nav_source"
+cell_size = 0.25
+cell_height = 0.25
+agent_height = 2.0
+agent_radius = 0.5
+
+[sub_resource type="StandardMaterial3D" id="FloorMat"]
+albedo_color = Color(0.13, 0.125, 0.12, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+material = SubResource("FloorMat")
+size = Vector3(48, 1, 48)
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(48, 1, 48)
+
+[node name="Sandbox" type="Node3D"]
+
+[node name="NightEnvironment" parent="." instance=ExtResource("21_env")]
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavMesh")
+script = ExtResource("9_nav")
+
+[node name="Floor" type="StaticBody3D" parent="." groups=["nav_source"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("FloorMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("FloorShape")
+
+[node name="Pillars" type="Node3D" parent="." groups=["nav_source"]]
+
+[node name="Pillar1" parent="Pillars" instance=ExtResource("3_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -7)
+
+[node name="Pillar2" parent="Pillars" instance=ExtResource("3_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -7)
+
+[node name="Pillar3" parent="Pillars" instance=ExtResource("3_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 7)
+
+[node name="Pillar4" parent="Pillars" instance=ExtResource("3_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -1)
+
+[node name="Pillar5" parent="Pillars" instance=ExtResource("3_pillar")]
+transform = Transform3D(0.94, 0, 0.342, 0, 0.6, 0, -0.342, 0, 0.94, -12, 0, -1)
+
+[node name="Brazier1" parent="." groups=["nav_source"] instance=ExtResource("4_brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -3.5)
+
+[node name="Brazier2" parent="." groups=["nav_source"] instance=ExtResource("4_brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 3)
+
+[node name="Dummies" type="Node3D" parent="."]
+
+[node name="Dummy1" parent="Dummies" instance=ExtResource("2_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
+
+[node name="Dummy2" parent="Dummies" instance=ExtResource("2_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -6)
+
+[node name="Dummy3" parent="Dummies" instance=ExtResource("2_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -6)
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="Footman1" parent="Enemies" instance=ExtResource("8_enemy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -15)
+
+[node name="Footman2" parent="Enemies" instance=ExtResource("8_enemy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -12)
+
+[node name="Crossbowman" parent="Enemies" instance=ExtResource("13_crossbow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 18)
+
+[node name="ShockTrooper" parent="Enemies" instance=ExtResource("14_trooper")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 14)
+
+[node name="GangTough" parent="Enemies" instance=ExtResource("15_tough")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, -6)
+
+[node name="Officer" parent="Enemies" instance=ExtResource("16_officer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -21)
+
+
+[node name="PlayerRig" parent="." instance=ExtResource("20_rig")]

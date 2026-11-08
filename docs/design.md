@@ -78,7 +78,7 @@ One raid takes 15 to 25 minutes. A full campaign is roughly 40 to 60 raids, plus
 - Housekeeping and these docs.
 - The CC0 asset pipeline and animation.
 - Hit feedback.
-- Tier 1 enemies: spearman, crossbowman, shock trooper, gang tough and officer.
+- Tier 1 enemies: footman, crossbowman, shock trooper, gang tough and officer.
 - Procedural raids for the Waterside, with the Quays and Saltmarket styles.
 - The hub city map with Hold and flipping, the smith unlocked by the first flip, and wounds, experience, Coin and saving.
 

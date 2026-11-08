@@ -1,0 +1,171 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="5_host"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_3d.gd" id="6_pcam"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="7_hud"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="10_tween"]
+[ext_resource type="Script" path="res://scripts/camera_rig.gd" id="11_rig"]
+[ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="12_vignette"]
+[ext_resource type="FontFile" path="res://assets/fonts/IMFellEnglishSC-Regular.ttf" id="13_font"]
+
+[sub_resource type="ShaderMaterial" id="VignetteMat"]
+shader = ExtResource("12_vignette")
+
+[sub_resource type="Resource" id="CamTween"]
+script = ExtResource("10_tween")
+duration = 0.4
+transition = 1
+ease = 1
+
+[sub_resource type="StyleBoxFlat" id="BarBack"]
+bg_color = Color(0.05, 0.04, 0.04, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.25, 0.22, 0.2, 1)
+
+[sub_resource type="StyleBoxFlat" id="HealthFill"]
+bg_color = Color(0.55, 0.06, 0.05, 1)
+
+[sub_resource type="StyleBoxFlat" id="StaminaFill"]
+bg_color = Color(0.55, 0.52, 0.38, 1)
+
+[node name="PlayerRig" type="Node3D"]
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(0.70711, -0.40824, 0.57735, 0, 0.8165, 0.57734, -0.70711, -0.40824, 0.57735, 12, 12, 12)
+fov = 32.0
+
+[node name="PhantomCameraHost" type="Node" parent="Camera3D"]
+script = ExtResource("5_host")
+
+[node name="PlayerCam" type="Node3D" parent="." node_paths=PackedStringArray("follow_target")]
+transform = Transform3D(0.70711, -0.40824, 0.57735, 0, 0.8165, 0.57734, -0.70711, -0.40824, 0.57735, 12, 12, 12)
+script = ExtResource("6_pcam")
+priority = 10
+follow_mode = 2
+follow_target = NodePath("../Player")
+tween_resource = SubResource("CamTween")
+follow_offset = Vector3(12, 12, 12)
+follow_damping = true
+noise_emitter_layer = 1
+
+[node name="LockCam" type="Node3D" parent="."]
+transform = Transform3D(0.70711, -0.40824, 0.57735, 0, 0.8165, 0.57734, -0.70711, -0.40824, 0.57735, 12, 12, 12)
+script = ExtResource("6_pcam")
+follow_mode = 3
+tween_resource = SubResource("CamTween")
+follow_damping = true
+noise_emitter_layer = 1
+auto_follow_distance = true
+auto_follow_distance_min = 20.0
+auto_follow_distance_max = 30.0
+auto_follow_distance_divisor = 14.0
+
+[node name="CameraRig" type="Node" parent="." node_paths=PackedStringArray("player", "lock_cam")]
+script = ExtResource("11_rig")
+player = NodePath("../Player")
+lock_cam = NodePath("../LockCam")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("7_hud")
+player_path = NodePath("../Player")
+
+[node name="Vignette" type="ColorRect" parent="HUD"]
+material = SubResource("VignetteMat")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Bars" type="VBoxContainer" parent="HUD"]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 344.0
+offset_bottom = 70.0
+theme_override_constants/separation = 6
+
+[node name="Health" type="ProgressBar" parent="HUD/Bars"]
+custom_minimum_size = Vector2(320, 16)
+theme_override_styles/background = SubResource("BarBack")
+theme_override_styles/fill = SubResource("HealthFill")
+value = 100.0
+show_percentage = false
+
+[node name="Stamina" type="ProgressBar" parent="HUD/Bars"]
+custom_minimum_size = Vector2(240, 10)
+size_flags_horizontal = 0
+theme_override_styles/background = SubResource("BarBack")
+theme_override_styles/fill = SubResource("StaminaFill")
+value = 100.0
+show_percentage = false
+
+[node name="Controls" type="Label" parent="HUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -48.0
+offset_right = 900.0
+offset_bottom = -20.0
+theme_override_colors/font_color = Color(0.55, 0.52, 0.48, 1)
+text = "WASD move   ·   Left click attack (click again to combo)   ·   Space dodge   ·   Q / middle mouse lock on   ·   E interact"
+
+[node name="DeathText" type="Label" parent="HUD"]
+visible = false
+theme_override_fonts/font = ExtResource("13_font")
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -40.0
+offset_right = 400.0
+offset_bottom = 40.0
+theme_override_colors/font_color = Color(0.6, 0.08, 0.05, 1)
+theme_override_font_sizes/font_size = 56
+text = "You have fallen"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Prompt" type="Label" parent="HUD"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -150.0
+offset_right = 300.0
+offset_bottom = -110.0
+theme_override_colors/font_color = Color(0.9, 0.85, 0.72, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_fonts/font = ExtResource("13_font")
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="HUD"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -500.0
+offset_top = 90.0
+offset_right = 500.0
+offset_bottom = 140.0
+theme_override_colors/font_color = Color(0.92, 0.86, 0.72, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_fonts/font = ExtResource("13_font")
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+autowrap_mode = 2

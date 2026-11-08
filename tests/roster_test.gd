@@ -12,10 +12,10 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	main = load("res://scenes/main.tscn").instantiate()
+	main = load("res://scenes/sandbox.tscn").instantiate()
 	root.add_child(main)
 	await _frames(30)
-	player = main.get_node("Player")
+	player = main.get_node("PlayerRig/Player")
 	for enemy in main.get_node("Enemies").get_children():
 		enemy.bt_player.active = false
 
