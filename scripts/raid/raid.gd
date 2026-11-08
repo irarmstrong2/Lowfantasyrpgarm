@@ -107,14 +107,14 @@ func _ready() -> void:
 
 
 ## The navmesh is baked, but the navigation map takes it on a later sync (built on a worker
-## thread): until then every path comes back empty and anyone pathing walks straight into the
-## nearest wall. Ready once the map has this raid's floor under the start (five seconds at most).
+## thread): until then every path comes back empty, or runs over the last raid's floor, and
+## anyone pathing walks straight into the nearest wall. Ready once the floor under the start
+## is this raid's own (five seconds at most).
 func _on_nav_baked() -> void:
 	var map := region.get_navigation_map()
 	var start := player.global_position
 	for i in 300:
-		var floor := NavigationServer3D.map_get_closest_point(map, start)
-		if Vector2(floor.x - start.x, floor.z - start.z).length() < 2.0:
+		if NavigationServer3D.map_get_closest_point_owner(map, start) == region.get_rid():
 			break
 		await get_tree().physics_frame
 	nav_ready = true

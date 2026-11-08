@@ -189,8 +189,9 @@ func _play(district: StringName, seed: int, damage_scale: float, difficulty: Str
 	if OS.get_environment("BOT_STUCK") != "":
 		var far: Node3D = raid.sections[-1]
 		var check := NavigationServer3D.map_get_path(map, player.global_position, far.global_position, true)
-		print("  nav: %d polygons, %d regions on the map, path to the yard %d points" % [raid.region.navigation_mesh.get_polygon_count(),
-			NavigationServer3D.map_get_regions(map).size(), check.size()])
+		print("  nav: %d polygons, %d regions on the map, floor at the start is this raid's: %s, path to the last section %d points" % [
+			raid.region.navigation_mesh.get_polygon_count(), NavigationServer3D.map_get_regions(map).size(),
+			NavigationServer3D.map_get_closest_point_owner(map, player.global_position) == raid.region.get_rid(), check.size()])
 
 	var note := ""
 	while outcome == "":
