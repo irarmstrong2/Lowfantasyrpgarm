@@ -78,7 +78,7 @@ func _ready() -> void:
 	player.global_position = built.start
 	player.reset_physics_interpolation()
 	$PlayerRig/PlayerCam.teleport_position.call_deferred()
-	region.bake_finished.connect(func() -> void: nav_ready = true)
+	region.bake_finished.connect(_on_nav_baked)
 	region.bake_navigation_mesh(true)
 
 	hud.reload_on_death = false
@@ -104,6 +104,19 @@ func _ready() -> void:
 	hud.show_message.call_deferred("%s.  %s, then find %s." % [data.name, job, data.officer], 5.0)
 	_add_screens()
 	_start_sound()
+
+
+## The navmesh is baked, but the navigation map takes it on a later sync (built on a worker
+## thread): until then every path comes back empty and anyone pathing walks straight into the
+## nearest wall. Ready once the map has moved on (a couple of seconds at most).
+func _on_nav_baked() -> void:
+	var map := region.get_navigation_map()
+	var before := NavigationServer3D.map_get_iteration_id(map)
+	for i in 120:
+		if NavigationServer3D.map_get_iteration_id(map) != before:
+			break
+		await get_tree().physics_frame
+	nav_ready = true
 
 
 ## The raid's music and weather: wind always, the harbour on the Quays, rain on some seeds.

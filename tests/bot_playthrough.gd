@@ -186,6 +186,11 @@ func _play(district: StringName, seed: int, damage_scale: float, difficulty: Str
 	await physics_frame
 	_last_progress_pos = player.global_position
 	_last_progress_time = 0.0
+	if OS.get_environment("BOT_STUCK") != "":
+		var far: Node3D = raid.sections[-1]
+		var check := NavigationServer3D.map_get_path(map, player.global_position, far.global_position, true)
+		print("  nav: %d polygons, %d regions on the map, path to the yard %d points" % [raid.region.navigation_mesh.get_polygon_count(),
+			NavigationServer3D.map_get_regions(map).size(), check.size()])
 
 	var note := ""
 	while outcome == "":
