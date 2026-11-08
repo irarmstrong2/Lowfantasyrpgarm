@@ -39,6 +39,9 @@ func take_damage(amount: float, from_position: Vector3) -> void:
 	var away := global_position - from_position
 	away.y = 0.0
 	_knockback = away.normalized() * 6.0
+	Sfx.play("hit", global_position)
+	Fx.hit(global_position + Vector3.UP * 1.1, from_position, amount >= 20.0)
+	Fx.damage_number(global_position + Vector3.UP * 1.7, amount, "heavy" if amount >= 20.0 else "normal")
 
 	_material.emission_energy_multiplier = 4.0
 	create_tween().tween_property(_material, "emission_energy_multiplier", 0.0, 0.25)

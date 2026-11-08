@@ -30,6 +30,8 @@ func _run() -> void:
 		failures.append("attack did not damage the dummy (health %s)" % dummy.health)
 	if player.stamina >= player.max_stamina:
 		failures.append("attack did not spend stamina")
+	if root.find_children("*", "Label3D", true, false).is_empty():
+		failures.append("no damage number appeared")
 
 	Input.action_press("dodge")
 	await _frames(1)
@@ -59,6 +61,10 @@ func _run() -> void:
 		failures.append("enemy never telegraphed an attack")
 	if player.health >= player.max_health:
 		failures.append("enemy never hit the player (enemy at %s)" % enemy.global_position)
+	await _frames(2)
+	var vignette: ShaderMaterial = main.get_node("HUD/Vignette").material
+	if vignette.get_shader_parameter("intensity") <= 0.1:
+		failures.append("hurt vignette did not show")
 
 	# Poise break: one big hit staggers and pauses the behavior tree, then it recovers.
 	enemy.take_damage(35.0, player.global_position)

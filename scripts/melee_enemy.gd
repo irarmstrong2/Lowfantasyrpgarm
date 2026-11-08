@@ -133,6 +133,9 @@ func take_damage(amount: float, from_position: Vector3) -> void:
 	poise -= amount
 	_poise_wait = poise_regen_delay
 	model.flash()
+	Sfx.play("hit", global_position)
+	Fx.hit(global_position + Vector3.UP * 1.1, from_position, amount >= 20.0)
+	Fx.damage_number(global_position + Vector3.UP * 1.7, amount, "heavy" if amount >= 20.0 else "normal")
 
 	var away := global_position - from_position
 	away.y = 0.0
@@ -156,6 +159,8 @@ func _process_attack(delta: float) -> Vector3:
 		return Vector3.ZERO
 
 	if _state_time < strike_end:
+		if telegraph.visible:
+			Sfx.play("swing", global_position)
 		telegraph.visible = false
 		_set_tell(0.0)
 		if not _hit_landed:
@@ -183,6 +188,8 @@ func _stagger(away: Vector3) -> void:
 	poise = max_poise
 	_knockback = away * 5.0
 	model.play_action("Hit_B", stagger_time)
+	Sfx.play("stagger", global_position)
+	Fx.shake(0.5)
 	bt_player.active = false
 
 
@@ -198,6 +205,7 @@ func _die() -> void:
 	bt_player.active = false
 	collision_layer = 0
 	model.die()
+	Sfx.play("death", global_position)
 	if respawn_time <= 0.0:
 		return
 	await get_tree().create_timer(respawn_time).timeout

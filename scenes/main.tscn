@@ -11,6 +11,10 @@
 [ext_resource type="Script" path="res://scripts/nav_region.gd" id="9_nav"]
 [ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="10_tween"]
 [ext_resource type="Script" path="res://scripts/camera_rig.gd" id="11_rig"]
+[ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="12_vignette"]
+
+[sub_resource type="ShaderMaterial" id="VignetteMat"]
+shader = ExtResource("12_vignette")
 
 [sub_resource type="Resource" id="CamTween"]
 script = ExtResource("10_tween")
@@ -150,6 +154,7 @@ follow_target = NodePath("../Player")
 tween_resource = SubResource("CamTween")
 follow_offset = Vector3(12, 12, 12)
 follow_damping = true
+noise_emitter_layer = 1
 
 [node name="LockCam" type="Node3D" parent="."]
 transform = Transform3D(0.70711, -0.40824, 0.57735, 0, 0.8165, 0.57734, -0.70711, -0.40824, 0.57735, 12, 12, 12)
@@ -157,6 +162,7 @@ script = ExtResource("6_pcam")
 follow_mode = 3
 tween_resource = SubResource("CamTween")
 follow_damping = true
+noise_emitter_layer = 1
 auto_follow_distance = true
 auto_follow_distance_min = 20.0
 auto_follow_distance_max = 30.0
@@ -170,6 +176,15 @@ lock_cam = NodePath("../LockCam")
 [node name="HUD" type="CanvasLayer" parent="."]
 script = ExtResource("7_hud")
 player_path = NodePath("../Player")
+
+[node name="Vignette" type="ColorRect" parent="HUD"]
+material = SubResource("VignetteMat")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="Bars" type="VBoxContainer" parent="HUD"]
 offset_left = 24.0

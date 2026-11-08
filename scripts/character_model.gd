@@ -87,7 +87,7 @@ func revive() -> void:
 func flash() -> void:
 	if _overlay_tween:
 		_overlay_tween.kill()
-	_overlay.albedo_color = Color(1, 0.12, 0.05, 0.55)
+	_overlay.albedo_color = Color(1, 0.12, 0.05, 0.3)
 	_overlay_tween = create_tween()
 	_overlay_tween.tween_property(_overlay, "albedo_color:a", 0.0, 0.2)
 

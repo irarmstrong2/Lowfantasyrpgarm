@@ -49,6 +49,8 @@ var _regen_wait := 0.0
 var _dodge_dir := Vector3.ZERO
 var _invulnerable := false
 var _hurt_push := Vector3.ZERO
+var _swing_sounded := false
+var _step_timer := 0.0
 
 @onready var body: Node3D = $Body
 @onready var model: Node3D = $Body/Model
@@ -94,9 +96,14 @@ func take_damage(amount: float, from_position: Vector3) -> void:
 	health = maxf(health - amount, 0.0)
 	health_changed.emit(health, max_health)
 	model.flash()
+	Fx.shake(0.7)
+	Fx.hit(global_position + Vector3.UP * 1.1, from_position)
+	Fx.damage_number(global_position + Vector3.UP * 1.7, amount, "player")
+	Sfx.play("hurt", global_position)
 	if health <= 0.0:
 		state = State.DEAD
 		model.die()
+		Sfx.play("death", global_position)
 		died.emit()
 		return
 	var away := global_position - from_position
@@ -114,6 +121,10 @@ func _process_free(delta: float) -> void:
 		_turn_toward(_flat_direction_to(lock_target), delta)
 	elif dir != Vector3.ZERO:
 		_turn_toward(dir, delta)
+	_step_timer -= delta
+	if dir != Vector3.ZERO and _step_timer <= 0.0:
+		_step_timer = 0.33
+		Sfx.play("step", global_position, -12.0)
 
 	if Input.is_action_just_pressed("dodge") and stamina >= dodge_cost:
 		_start_dodge(dir)
@@ -127,6 +138,7 @@ func _start_attack(step: int) -> void:
 	_combo_step = step
 	_attack_queued = false
 	_hit_this_swing.clear()
+	_swing_sounded = false
 	_spend_stamina(attack_cost)
 	var aim := _flat_direction_to(lock_target) if lock_target else _mouse_aim_direction()
 	if aim != Vector3.ZERO:
@@ -145,6 +157,9 @@ func _process_attack(delta: float) -> void:
 	if _state_time < active_start:
 		_set_planar_velocity(Vector3.ZERO)
 	elif _state_time < active_end:
+		if not _swing_sounded:
+			_swing_sounded = true
+			Sfx.play("swing", global_position)
 		_set_planar_velocity(forward * swing.lunge)
 		_apply_hits(swing.damage)
 	else:
@@ -171,7 +186,9 @@ func _apply_hits(damage: float) -> void:
 			continue
 		_hit_this_swing.append(target)
 		target.take_damage(damage, global_position)
-		_hitstop(0.09 if _combo_step == COMBO.size() - 1 else 0.05)
+		var heavy := _combo_step == COMBO.size() - 1
+		Fx.shake(0.45 if heavy else 0.2)
+		_hitstop(0.09 if heavy else 0.05)
 
 
 func _start_dodge(dir: Vector3) -> void:
@@ -184,6 +201,7 @@ func _start_dodge(dir: Vector3) -> void:
 	_spend_stamina(dodge_cost)
 	body.rotation.y = _yaw_for(_dodge_dir)
 	model.play_action("Dodge_Forward", dodge_time)
+	Sfx.play("dodge", global_position)
 
 
 func _process_dodge() -> void:
