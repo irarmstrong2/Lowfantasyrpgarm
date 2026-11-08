@@ -117,18 +117,22 @@ static func xp_needed(level: int) -> int:
 ## difficulty's damage taken. Skill keys (block_cost, parry_window, ...) pass through as they
 ## are for player.apply_loadout(); see scripts/story/skill_data.gd.
 func crew_bonus(crew_id: String) -> Dictionary:
-	var member: Dictionary = crew[crew_id]
+	var member: Dictionary = crew.get(crew_id, {"level": 1, "skills": []})
+	var base := CrewData.get_crew(crew_id)
 	var level: int = member.level
 	var gear := Items.bonus(crew_id)
 	var skills := SkillData.effects(crew_id, member.get("skills", []))
 	var bonus := skills.duplicate()
 	bonus.merge({
-		"max_health": 100.0 + 4.0 * (level - 1) + gear.get("health", 0.0),
-		"damage_mult": (1.0 + 0.02 * (level - 1)) * (1.0 + gear.get("damage", 0.0)),
+		"max_health": base.get("max_health", 100.0) + 4.0 * (level - 1) + gear.get("health", 0.0),
+		"damage_mult": (1.0 + 0.02 * (level - 1)) * (1.0 + gear.get("damage", 0.0)) * (1.0 + skills.get("damage", 0.0)),
 		"damage_taken_mult": DIFFICULTIES[difficulty].damage_taken,
-		"max_stamina": 100.0 + gear.get("stamina", 0.0) + skills.get("max_stamina", 0.0),
+		"max_stamina": base.get("max_stamina", 100.0) + gear.get("stamina", 0.0) + skills.get("max_stamina", 0.0),
 		"strongbox_coin": gear.get("strongbox_coin", 0.0) + skills.get("strongbox_coin", 0.0),
 		"free_bolt_blocks": gear.get("free_bolt_blocks", false),
+		# Skills that add to the crew member's own numbers (Third roll, Quick catch).
+		"dodge_charges": int(base.get("dodge_charges", 1)) + int(skills.get("dodge_charges", 0)),
+		"catch_window": base.get("catch_window", 0.0) + skills.get("catch_window", 0.0),
 	}, true)
 	return bonus
 
@@ -142,6 +146,28 @@ func raid_options() -> Dictionary:
 func dressings_for_raid(crew_id := "brenner") -> int:
 	var base := 3 if has_service(&"apothecary") else 2
 	return base + int(Items.bonus(crew_id).get("dressings", 0))
+
+
+## The weapon line a dropped or offered weapon comes from: the sword, or once Nell is in the crew
+## the sword or her knives, an even chance each. `rng` is optional (the fence's weekly roll).
+func weapon_drop(rng: RandomNumberGenerator = null) -> StringName:
+	var lines: Array[StringName] = []
+	for id: String in crew:
+		var line := CrewData.weapon_line(id)
+		if line != &"" and line not in lines:
+			lines.append(line)
+	if lines.size() <= 1:
+		return lines[0] if lines.size() == 1 else &"sword"
+	return lines[rng.randi() % lines.size()] if rng else lines.pick_random()
+
+
+## What the crew's haggling adds to a valuable's price (Fair price, Fence's friend): each crew
+## member's skills count.
+func valuable_price_bonus() -> float:
+	var total := 0.0
+	for id: String in crew:
+		total += SkillData.effects(id, crew[id].get("skills", [])).get("valuable_price", 0.0)
+	return total
 
 
 ## Accepts a String too, for dialogue conditions.
@@ -162,6 +188,17 @@ func smith_cost(crew_id: String, slot := "weapon") -> int:
 func start_raid(district: StringName, crew_id: String, raid_seed := 0) -> void:
 	Raid.begin(district, crew_id, raid_seed if raid_seed != 0 else randi_range(1, 2_000_000_000))
 	get_tree().change_scene_to_file(RAID_SCENE)
+
+
+## Someone joins the crew (Nell, once the pens are done): level 1, unhurt, no skills yet, in
+## their own starting gear. Nothing happens for someone already in it, or not in CrewData.
+func add_crew(crew_id: String) -> void:
+	if crew.has(crew_id) or CrewData.get_crew(crew_id).is_empty():
+		return
+	crew[crew_id] = {"name": CrewData.display_name(crew_id), "level": 1, "xp": 0, "wounded": 0, "skills": [], "flashbacks": 0}
+	if not Items.worn.has(crew_id):
+		Items.outfit(crew_id)
+	changed.emit()
 
 
 ## Applies a raid's result, advances the week, saves, and returns to the hub. Returns the
@@ -361,6 +398,9 @@ func load_game() -> bool:
 		Items.from_weapon_tier(int(data.crew.get("brenner", {}).get("weapon_tier", 0)))
 		if Story.has_evidence(&"case_file"):
 			Items.keepsakes.append_array([&"case_file", &"signet_ring"] as Array[StringName])
+	# Saves from before Nell could join: the pens done means she's in the crew.
+	if Story.is_done(&"pens"):
+		add_crew("nell")
 	changed.emit()
 	return true
 

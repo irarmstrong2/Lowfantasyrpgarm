@@ -80,7 +80,7 @@ func _left() -> Control:
 	_stat(stats, "Health", str(roundi(bonus.get("max_health", 100.0))))
 	_stat(stats, "Damage", "+%d%%" % roundi((bonus.get("damage_mult", 1.0) - 1.0) * 100.0))
 	_stat(stats, "Stamina", str(roundi(bonus.get("max_stamina", 100.0))))
-	_stat(stats, "Dressings", str(Campaign.dressings_for_raid()))
+	_stat(stats, "Dressings", str(Campaign.dressings_for_raid(member_id)))
 	left.add_child(UiTheme.text("Gear", 17, UiTheme.DIM, "sc", false))
 	var gear := Items.wearing(member_id)
 	for slot: String in ItemData.SLOTS:

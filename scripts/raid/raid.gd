@@ -66,8 +66,9 @@ func _ready() -> void:
 		pens_job.setup(self, pens_section, built.pens)
 		pens_job.done.connect(_on_pens_freed)
 	if Raid.active:
+		player.set_crew(Raid.crew_id)
 		player.apply_loadout(Campaign.crew_bonus(Raid.crew_id))
-		player.set_dressings(Campaign.dressings_for_raid())
+		player.set_dressings(Campaign.dressings_for_raid(Raid.crew_id))
 		Story.begin_raid_tracking(district)
 
 	player.global_position = built.start
@@ -182,7 +183,8 @@ func _on_cache_opened(cache: Node3D) -> void:
 	Sfx.play("coins", cache.global_position)
 	if Raid.active:
 		toasts.show_coin(found, "from the strongbox")
-		if randf() < BOX_VALUABLE_CHANCE:
+		# Master key (Nell): never an empty box.
+		if bonus.get("master_key", false) or randf() < BOX_VALUABLE_CHANCE:
 			Items.pick_up(BOX_VALUABLES.pick_random())
 	else:
 		hud.show_message("%d coin in the strongbox." % found, 2.5)
@@ -211,15 +213,20 @@ func _officer_drops() -> void:
 		Items.pick_up(piece)
 	else:
 		var tier := clampi(randi_range(0, 1) + int(_crew_bonus().get("officer_tier", 0)), 0, 3)
-		var piece := ItemData.gear([&"sword", &"jack", &"charm"].pick_random(), tier)
+		var line: StringName = [&"sword", &"jack", &"charm"].pick_random()
+		var piece := ItemData.gear(Campaign.weapon_drop() if line == &"sword" else line, tier)
 		piece.from = from
 		Items.pick_up(piece)
 	Items.pick_up([&"commission_seal", &"paymasters_purse"].pick_random())
+	# Fingersmith (Nell): one more valuable than he meant to carry.
+	for i in int(_crew_bonus().get("officer_valuables", 0)):
+		Items.pick_up([&"commission_seal", &"paymasters_purse"].pick_random())
 
 
 func _trooper_drops() -> void:
 	if randf() < TROOPER_DROP * _crew_bonus().get("trooper_drops", 1.0):
-		var piece := ItemData.gear([&"sword", &"jack"].pick_random(), randi_range(0, 1))
+		var line: StringName = [&"sword", &"jack"].pick_random()
+		var piece := ItemData.gear(Campaign.weapon_drop() if line == &"sword" else line, randi_range(0, 1))
 		piece.from = "Off a shock trooper, week %d" % Campaign.week
 		Items.pick_up(piece)
 	# The Smith's Price: the first trooper down gives up his Varn steel.

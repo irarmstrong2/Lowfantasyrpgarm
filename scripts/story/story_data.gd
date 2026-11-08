@@ -63,7 +63,7 @@ const QUESTS := {
 				"job": {"district": "saltmarket", "objective": "pens"}},
 			{"text": "Talk to the prisoner who asked after Tam", "when": {"talked": "nell"}},
 		],
-		"reward": {"morale": 1},
+		"reward": {"morale": 1, "crew": "nell"},
 		"reward_text": "Nell Quarry stays at the Old Baths · the Waterside's goodwill",
 	},
 	&"pells_flour": {

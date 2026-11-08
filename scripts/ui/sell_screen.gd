@@ -185,8 +185,8 @@ func _sell_button(id: StringName, pays: int, count: int) -> Button:
 
 
 func _bonus() -> float:
-	var skills: Array = Campaign.crew.get(crew_id, {}).get("skills", [])
-	return SkillData.effects(crew_id, skills).get("valuable_price", 0.0)
+	# The whole crew haggles: Brenner's Fair price and Nell's Fence's friend both count.
+	return Campaign.valuable_price_bonus()
 
 
 func _sell(id: StringName) -> void:

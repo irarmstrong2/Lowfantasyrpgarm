@@ -1,6 +1,7 @@
 class_name SkillData
 extends RefCounted
-## Brenner's skill tree (frame 8): three branches of five, each node needing the one before.
+## The crew's skill trees, Brenner's (frame 8) and Nell's: three branches of five, each node
+## needing the one before. CrewData names which tree is whose.
 ## Points: one per level gained and one per flashback. Learned node ids live in the crew
 ## entry; Campaign.crew_bonus() folds their effects in.
 ## Effect keys: "+key" adds to whatever is there, a plain key sets the value.
@@ -44,11 +45,51 @@ const TREES := {
 				"text": "The piece an officer drops comes one tier better."},
 		]},
 	],
+	# Nell's tree. Ids carry "nell_" so none is shared with Brenner's.
+	"nell": [
+		{"id": "knives", "name": "Knives", "line": "close and quick", "nodes": [
+			{"id": &"nell_keen_edge", "name": "Keen edge", "effect": {"+damage": 0.1},
+				"text": "Your cuts do a tenth more damage."},
+			{"id": &"nell_quick_hands", "name": "Quick hands", "effect": {"+swing_discount": 3.0},
+				"text": "Every cut costs 3 less stamina."},
+			{"id": &"nell_opening", "name": "Opening", "effect": {"behind_mult": 1.75},
+				"text": "A blow from behind does 75% more damage instead of 50%."},
+			{"id": &"nell_red_ribbon", "name": "Red ribbon", "effect": {"bleed": 2.0},
+				"text": "Your cuts bleed: 2 damage a second for three seconds."},
+			{"id": &"nell_flurry", "name": "Flurry", "effect": {"flurry": true},
+				"text": "The fourth cut of the chain lands twice."},
+		]},
+		{"id": "light_feet", "name": "Light feet", "line": "never where they swing", "nodes": [
+			# Light step sets Nell's roll from 18 to 14; keep it 4 under CrewData's dodge_cost.
+			{"id": &"nell_light_step", "name": "Light step", "effect": {"dodge_cost": 14.0},
+				"text": "A roll costs 14 stamina instead of 18."},
+			{"id": &"nell_long_roll", "name": "Long roll", "effect": {"dodge_reach": 1.2},
+				"text": "Your rolls carry you a fifth further."},
+			{"id": &"nell_third_roll", "name": "Third roll", "effect": {"+dodge_charges": 1},
+				"text": "Three rolls in a row before you need a breather, not two."},
+			{"id": &"nell_quick_catch", "name": "Quick catch", "effect": {"+catch_window": 0.05},
+				"text": "A little longer to catch a blow: 0.23 seconds instead of 0.18."},
+			{"id": &"nell_ghost", "name": "Ghost", "effect": {"ghost": true},
+				"text": "Roll through a blow and your next cut lands as if from behind."},
+		]},
+		{"id": "thief", "name": "Thief", "line": "other people's things", "nodes": [
+			{"id": &"nell_light_purse", "name": "Light purse", "effect": {"+strongbox_coin": 0.2},
+				"text": "Strongboxes give a fifth more coin."},
+			{"id": &"nell_fingersmith", "name": "Fingersmith", "effect": {"+officer_valuables": 1},
+				"text": "Officers turn out to be carrying one more valuable than they thought."},
+			{"id": &"nell_fences_friend", "name": "Fence's friend", "effect": {"+valuable_price": 0.15},
+				"text": "Valuables sell for 15% more. The fence remembers a friendly face."},
+			{"id": &"nell_deep_pockets", "name": "Deep pockets", "effect": {"+belt_slots": 1},
+				"text": "One more slot on the belt for a fire pot or a flask."},
+			{"id": &"nell_master_key", "name": "Master key", "effect": {"master_key": true},
+				"text": "Every strongbox you open holds a valuable."},
+		]},
+	],
 }
 
 
 static func branches(crew_id: String) -> Array:
-	return TREES.get(crew_id, [])
+	return TREES.get(CrewData.tree_of(crew_id), [])
 
 
 static func find(crew_id: String, id) -> Dictionary:

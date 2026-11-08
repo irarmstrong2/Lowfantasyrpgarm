@@ -3,7 +3,7 @@ extends UiScreen
 ## the bread line, which quests the raid moves on, and who goes.
 
 const ENEMY_NAMES := {&"footman": "Footmen", &"crossbowman": "Crossbowmen", &"gang_tough": "Gang toughs", &"shock_trooper": "Shock troopers"}
-const CREW_PORTRAITS := {"brenner": "brenner"}
+const CREW_PORTRAITS := {"brenner": "brenner", "nell": "nell"}
 
 var district: StringName
 var _crew_id := ""
@@ -164,7 +164,7 @@ func open(id: StringName) -> void:
 	buttons.add_child(UiTheme.key_button("Esc", "Not yet", close))
 	if _crew_id == "":
 		buttons.add_child(UiTheme.key_button("", "Lie low for a week", _lie_low))
-	var who: String = Campaign.crew[_crew_id].name.get_slice(" ", 1) if _crew_id != "" else "nobody"
+	var who: String = CrewData.short_name(_crew_id) if _crew_id != "" else "nobody"
 	_send = UiTheme.key_button("Enter", "Send %s" % who, _go, true)
 	_send.disabled = _crew_id == ""
 	buttons.add_child(_send)
@@ -245,8 +245,13 @@ func _go() -> void:
 # --- The belt ---------------------------------------------------------------------------
 
 func _belt_slots() -> int:
-	var skills: Array = Campaign.crew.get(_crew_id if _crew_id != "" else "brenner", {}).get("skills", [])
-	return ItemData.BELT_SLOTS + int(SkillData.effects("brenner", skills).get("belt_slots", 0))
+	var skills: Array = Campaign.crew.get(_who(), {}).get("skills", [])
+	return ItemData.BELT_SLOTS + int(SkillData.effects(_who(), skills).get("belt_slots", 0))
+
+
+## Who the belt and the dressings are for: the crew member going, or Brenner when nobody can.
+func _who() -> String:
+	return _crew_id if _crew_id != "" else "brenner"
 
 
 ## The belt starts full from the stores: two fire pots and a flask, then whatever is left.
@@ -285,7 +290,7 @@ func _cycle(slot: int) -> void:
 func _fill_kit() -> void:
 	for child in _kit_row.get_children():
 		child.queue_free()
-	_kit_row.add_child(_kit_tile(&"dressing", "always", Campaign.dressings_for_raid(), null))
+	_kit_row.add_child(_kit_tile(&"dressing", "always", Campaign.dressings_for_raid(_who()), null))
 	for i in _belt.size():
 		var id := _belt[i]
 		_kit_row.add_child(_kit_tile(id, ItemData.get_item(id).get("name", "Empty").trim_suffix("s") if id != &"" else "Empty", 0, _cycle.bind(i)))

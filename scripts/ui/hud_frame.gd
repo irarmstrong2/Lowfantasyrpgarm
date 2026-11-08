@@ -1,5 +1,5 @@
 extends Control
-## The in-play HUD frame (frame 3): Brenner's medallion with health, stamina and dressings in
+## The in-play HUD frame (frame 3): the crew member's medallion with health, stamina and dressings in
 ## the bottom left, the district and its Hold in the top left during raids, and a few
 ## context keys in the bottom right instead of a line of every control. In the Old Baths
 ## the vitals give way to the week, coin and Varn Notice.
@@ -23,6 +23,9 @@ var _numbers: Label
 var _dressings: HBoxContainer
 var _dressing_count := 0
 var _status: Label
+## The crew member's medallion and name (CrewData), swapped if the player becomes someone else.
+var _medal: Control
+var _name: Label
 
 
 class Dressing extends Control:
@@ -45,15 +48,18 @@ func bind(player: Node) -> void:
 	vitals.position = Vector2(36, 900 - 34 - 104)
 	vitals.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(vitals)
-	var medal := UiTheme.portrait("brenner", 96, true)
+	var crew := CrewData.get_crew(str(player.get("crew_id")) if player.get("crew_id") else "brenner")
+	var medal := UiTheme.portrait(crew.get("portrait", "brenner"), 96, true)
 	vitals.add_child(medal)
+	_medal = medal
 	var bars := VBoxContainer.new()
 	bars.add_theme_constant_override("separation", 7)
 	bars.size_flags_vertical = Control.SIZE_SHRINK_END
 	vitals.add_child(bars)
 	var name_row := HBoxContainer.new()
 	name_row.custom_minimum_size.x = 380
-	name_row.add_child(_outlined(UiTheme.text("Hask Brenner", 20, UiTheme.PARCHMENT, "sc", false)))
+	_name = _outlined(UiTheme.text(crew.get("name", "Hask Brenner"), 20, UiTheme.PARCHMENT, "sc", false))
+	name_row.add_child(_name)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_row.add_child(spacer)
@@ -81,6 +87,8 @@ func bind(player: Node) -> void:
 		add_child(banner)
 
 	player.health_changed.connect(_on_health)
+	if player.has_signal("crew_changed"):
+		player.crew_changed.connect(_on_crew_changed)
 	player.stamina_changed.connect(func(current: float, maximum: float) -> void: UiTheme.set_bar(_stamina_bar, current / maximum))
 	player.dressings_changed.connect(_on_dressings)
 	Items.changed.connect(_refresh_belt)
@@ -128,6 +136,15 @@ func _refresh_status() -> void:
 func _on_health(current: float, maximum: float) -> void:
 	UiTheme.set_bar(_health_bar, current / maximum)
 	_numbers.text = "%d / %d" % [ceili(current), roundi(maximum)]
+
+
+func _on_crew_changed(id: String) -> void:
+	var crew := CrewData.get_crew(id)
+	var medal := UiTheme.portrait(crew.get("portrait", ""), 96, true)
+	_medal.replace_by(medal)
+	_medal.queue_free()
+	_medal = medal
+	_name.text = crew.get("name", id)
 
 
 func _on_dressings(count: int) -> void:

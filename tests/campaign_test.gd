@@ -1,7 +1,8 @@
 extends SceneTree
 ## Headless checks for the campaign layer: Hold and flips, services, experience, wounds,
 ## the smith, reports and the Gazette, saving (and old saves), the hub's map, briefing and
-## smith, Pell's dialogue, the district card, raid loadout/Advantages, and difficulty.
+## smith, Pell's dialogue, the district card, raid loadout/Advantages, difficulty, and Nell joining
+## the crew (her loadout, a raid sending her, the smith's reforge, drops and saves).
 ## Run: godot --headless --path . -s res://tests/campaign_test.gd
 
 var failures: Array[String] = []
@@ -18,6 +19,7 @@ func _run() -> void:
 	raid_state = root.get_node("Raid")
 	campaign.save_path = "user://test_save.json"
 	campaign.new_campaign()
+	_expect(campaign.crew.keys() == ["brenner"], "a new campaign starts with Brenner alone (%s)" % [campaign.crew.keys()])
 	_expect(campaign.tier_open(1) and not campaign.tier_open(2), "only the Waterside starts open")
 	_expect(campaign.district_state(&"quays") == "held", "the Quays start held")
 	_expect(campaign.district_state(&"shambles") == "locked", "Low Town starts locked")
@@ -59,12 +61,12 @@ func _run() -> void:
 	raid_state.begin(&"saltmarket", "brenner", 200)
 	report = campaign.finish_raid(false, 50, 0, false)
 	_expect(campaign.hold[&"saltmarket"] == 3 and campaign.coin == 50, "a failed raid changes no Hold and loses its loot")
-	_expect(brenner.wounded == 2 and campaign.available_crew().is_empty(), "failure leaves Brenner out for two raids")
+	_expect(brenner.wounded == 2 and not campaign.available_crew().has("brenner"), "failure leaves Brenner out for two raids")
 	_expect(not report.won and report.wounded == 2 and report.coin == 0, "the report shows the wound and the lost loot")
 	report = campaign.lie_low()
 	_expect(report.title == "A quiet week" and report.has("gazette"), "a quiet week has its news and a Gazette")
 	campaign.lie_low()
-	_expect(campaign.available_crew() == ["brenner"], "two quiet weeks heal him")
+	_expect(campaign.available_crew().has("brenner"), "two quiet weeks heal him")
 
 	campaign.services.append(&"apothecary")
 	_expect(campaign.dressings_for_raid() == 3, "the apothecary adds a third dressing")
@@ -100,6 +102,7 @@ func _run() -> void:
 	_expect(campaign.week == 3 and campaign.hold[&"quays"] == 2, "the old save's campaign comes through")
 	_expect(story.is_done(&"thursday") and story.is_done(&"roof") and story.is_step(&"bread_and_stores", 1), "an old save picks up the story at Bread and Stores (%s)" % [story.quests])
 	_expect(campaign.flags.has("prologue_done"), "an old save counts the prologue as played")
+	_expect(campaign.crew.keys() == ["brenner"] and campaign.crew.brenner.xp == 40, "an old save with Brenner alone keeps him alone (%s)" % [campaign.crew.keys()])
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
 	campaign.save_path = save_path
 	_expect(campaign.load_game(), "back to the round-tripped save")
@@ -110,6 +113,8 @@ func _run() -> void:
 	# A script error would cut the checks short without failing one, so they report reaching the end.
 	var finished = await _difficulty()
 	_expect(finished == true, "the difficulty checks ran to the end")
+	finished = await _nell()
+	_expect(finished == true, "Nell's checks ran to the end")
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
 	if failures.is_empty():
@@ -295,6 +300,93 @@ func _difficulty() -> bool:
 	file.close()
 	_expect(campaign.load_game() and campaign.difficulty == &"sergeant" and is_equal_approx(_windup_mult(), 1.0),
 		"a save from before difficulties plays on Sergeant (%s)" % campaign.difficulty)
+	return true
+
+
+## Nell: she joins the crew when the pens are done, at level 1 in her own Rusted gear; her
+## dressings, raid stats and skills are her own; a raid can send her end to end; the smith's free
+## reforge goes to whoever brought the steel; weapon drops may be knives; saves keep her, and an
+## old save with the pens done brings her in.
+func _nell() -> bool:
+	var story: Node = root.get_node("Story")
+	var items: Node = root.get_node("Items")
+	campaign.new_campaign()
+	story.start_quest(&"pens")
+	story.set_flag("pens_freed")
+	_expect(not campaign.crew.has("nell"), "Nell isn't in the crew before you've talked to her")
+	story.talked_to("nell")
+	var nell: Dictionary = campaign.crew.get("nell", {})
+	_expect(story.is_done(&"pens") and nell == {"name": "Nell Quarry", "level": 1, "xp": 0, "wounded": 0, "skills": [], "flashbacks": 0},
+		"finishing the pens brings Nell into the crew at level 1 (%s)" % [nell])
+	_expect(campaign.available_crew() == ["brenner", "nell"], "Brenner is still first to go (%s)" % [campaign.available_crew()])
+	var worn: Dictionary = items.wearing("nell")
+	_expect(worn.weapon == {"id": &"knives", "tier": 0} and worn.armour == {"id": &"jack", "tier": 0} and worn.trinket == {"id": &"charm", "tier": 0},
+		"Nell arrives in Rusted knives, a Rusted jack and a charm (%s)" % [worn])
+
+	# Her own numbers, dressings and skills.
+	var bonus: Dictionary = campaign.crew_bonus("nell")
+	_expect(is_equal_approx(bonus.max_health, 80.0) and is_equal_approx(bonus.max_stamina, 100.0) and is_equal_approx(bonus.damage_mult, 1.0)
+		and bonus.dodge_charges == 2 and is_equal_approx(bonus.catch_window, 0.18), "Nell's crew bonus starts from her own numbers (%s)" % [bonus])
+	_expect(is_equal_approx(campaign.crew_bonus("brenner").max_health, 100.0) and campaign.crew_bonus("brenner").dodge_charges == 1, "Brenner's stay his")
+	items.wearing("brenner").trinket = ItemData.gear(&"vargas_penny")
+	_expect(campaign.dressings_for_raid("brenner") == 3 and campaign.dressings_for_raid("nell") == 2, "Varga's penny gives its dressing only to whoever wears it")
+	nell.skills = [&"nell_keen_edge", &"nell_light_step", &"nell_long_roll", &"nell_third_roll", &"nell_quick_catch", &"nell_light_purse"]
+	bonus = campaign.crew_bonus("nell")
+	_expect(is_equal_approx(bonus.damage_mult, 1.1) and is_equal_approx(bonus.dodge_cost, 14.0) and is_equal_approx(bonus.dodge_reach, 1.2)
+		and bonus.dodge_charges == 3 and is_equal_approx(bonus.catch_window, 0.23) and is_equal_approx(bonus.strongbox_coin, 0.2),
+		"Nell's skills fold into her crew bonus (%s)" % [bonus])
+
+	# Sent on a raid: the raid puts her on the player, with her loadout and dressings.
+	story.start_quest(&"smiths_price")
+	raid_state.begin(&"tanners_row", "nell", 779)
+	var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
+	raid.show_card = false
+	raid.finished.connect(func(_won: bool) -> void: pass)
+	root.add_child(raid)
+	await _frames(4)
+	var player: CharacterBody3D = raid.player
+	_expect(player.crew_id == "nell" and not player.has_shield and player.model.model.resource_path == "res://assets/characters/Rogue.glb",
+		"a raid sending Nell puts her on the player (%s)" % player.crew_id)
+	_expect(is_equal_approx(player.max_health, 80.0) and player.dodge_charges == 3 and is_equal_approx(player.dodge_cost, 14.0)
+		and is_equal_approx(player.damage_mult, 1.1) and player.dressings == 2, "her loadout carries into the raid (health %.0f, rolls %d, dressings %d)" % [player.max_health, player.dodge_charges, player.dressings])
+	var named: Array = raid.hud.frame.find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return l.text == "Nell Quarry") if raid.hud.frame else []
+	_expect(not named.is_empty(), "the raid's HUD names Nell")
+	story.enemy_killed("shock_trooper")
+	var brenner_xp: int = campaign.crew.brenner.xp
+	var report: Dictionary = campaign.finish_raid(true, 20, 1, false)
+	_expect(nell.xp == 110 and campaign.crew.brenner.xp == brenner_xp and report.member == "Nell Quarry", "the raid's experience is Nell's (%d)" % nell.xp)
+	raid.queue_free()
+	await _frames(2)
+	story.talked_to("smith")
+	_expect(story.is_done(&"smiths_price") and items.wearing("nell").weapon.tier == 1 and items.wearing("brenner").weapon.tier == 0,
+		"the smith reforges the knives of the one who brought his steel (knives %d, sword %d)" % [items.wearing("nell").weapon.tier, items.wearing("brenner").weapon.tier])
+
+	# Weapon drops: the sword alone with Brenner alone, sometimes knives once Nell is here.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var lines := {}
+	for i in 40:
+		lines[campaign.weapon_drop(rng)] = true
+	_expect(lines.has(&"sword") and lines.has(&"knives"), "with Nell in the crew, weapons drop as swords or knives (%s)" % [lines.keys()])
+
+	# Saved and loaded, she's still here; a save with the pens done but no Nell brings her in.
+	campaign.save_game()
+	var before := var_to_str([campaign.crew, items.to_dict()])
+	campaign.new_campaign()
+	_expect(campaign.load_game() and var_to_str([campaign.crew, items.to_dict()]) == before, "Nell and her gear survive a save")
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(campaign.save_path))
+	data.crew.erase("nell")
+	data.items.worn.erase("nell")
+	var file := FileAccess.open(campaign.save_path, FileAccess.WRITE)
+	file.store_string(JSON.stringify(data))
+	file.close()
+	_expect(campaign.load_game() and campaign.crew.has("nell") and items.wearing("nell").weapon.get("id", &"") == &"knives",
+		"a save from before Nell could join brings her in once the pens are done")
+	campaign.new_campaign()
+	var swords := true
+	for i in 20:
+		swords = swords and campaign.weapon_drop(rng) == &"sword"
+	_expect(swords, "with Brenner alone, every weapon that drops is a sword")
 	return true
 
 

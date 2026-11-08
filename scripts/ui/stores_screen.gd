@@ -268,7 +268,7 @@ func _wear() -> void:
 
 func _kit_and_valuables(column: VBoxContainer) -> void:
 	column.add_child(UiTheme.text("Kit", 19, UiTheme.DIM, "sc", false))
-	var dressings := Campaign.dressings_for_raid()
+	var dressings := Campaign.dressings_for_raid(crew_id)
 	_row(column, &"dressing", ItemData.ITEMS.dressing.name, "%s  ·  given every raid" % Settings.key_text("bind"), str(dressings))
 	for id: StringName in ItemData.KIT:
 		var count: int = Items.belt_count(id) if in_raid else Items.kit.get(id, 0)

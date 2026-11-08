@@ -86,6 +86,13 @@ const ITEMS := {
 	&"varn_steel": {"kind": "keepsake", "name": "Varn steel", "model": "res://assets/weapons/axe_1handed.gltf",
 		"source": "A shock trooper's axe",
 		"text": "Good steel on a bad man. The smith wants it."},
+
+	# --- Gear: Nell's weapon line ------------------------------------------------------
+	&"knives": {"kind": "gear", "slot": "weapon",
+		"names": ["Rusted knives", "Issue knives", "Forged knives", "Masterwork knives"],
+		"model": "res://assets/weapons/dagger.gltf",
+		"text": "A pair of short knives for close work. Every tier, a little less likely to snap off in somebody.",
+		"damage_per_tier": 0.09, "worth": [10, 30, 60, 120]},
 }
 
 
