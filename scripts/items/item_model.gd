@@ -2,7 +2,7 @@ class_name ItemModel
 extends RefCounted
 ## Builds a 3D model of an item, centred on the origin and about one unit across: a KayKit
 ## glTF, a Quaternius FBX, or a simple shape built here for things no pack has (a bandage
-## roll, a tally-stick, a wax seal). Gear is tinted by tier; the flat bright colours of the
+## roll, a tally-stick, a wax seal, an apron, a thimble). Gear is tinted by tier; the flat bright colours of the
 ## Quaternius models get the same grim pass as the kit textures (darker, less saturated).
 
 const TIER_TINTS := [Color(0.62, 0.47, 0.36), Color(0.86, 0.84, 0.79), Color(0.82, 0.95, 0.94), Color(1.08, 0.96, 0.74), Color(1, 1, 1)]
@@ -106,6 +106,19 @@ static func _shape(kind: String) -> Node3D:
 			_add(root, _cylinder(0.32, 0.08), Color(0.48, 0.07, 0.05), Vector3.ZERO, Vector3.ZERO)
 			_add(root, _cylinder(0.2, 0.1), Color(0.36, 0.05, 0.04), Vector3(0, 0.02, 0), Vector3.ZERO)
 			_add(root, _box(Vector3(0.12, 0.02, 0.9)), Color(0.62, 0.55, 0.36), Vector3(0, -0.05, 0.25), Vector3(0, 0.3, 0))
+		"apron":
+			# A slaughterman's leather apron: the bib, the skirt, a neck strap, waist ties, and the stain.
+			_add(root, _box(Vector3(0.42, 0.36, 0.05)), Color(0.36, 0.24, 0.17), Vector3(0, 0.3, 0), Vector3.ZERO)
+			_add(root, _box(Vector3(0.62, 0.62, 0.05)), Color(0.33, 0.22, 0.16), Vector3(0, -0.18, 0), Vector3.ZERO)
+			_add(root, _box(Vector3(0.36, 0.04, 0.04)), Color(0.2, 0.14, 0.1), Vector3(0, 0.52, 0), Vector3.ZERO)
+			_add(root, _box(Vector3(0.9, 0.04, 0.04)), Color(0.2, 0.14, 0.1), Vector3(0, 0.1, 0.01), Vector3.ZERO)
+			_add(root, _box(Vector3(0.3, 0.26, 0.02)), Color(0.3, 0.07, 0.05), Vector3(0.08, -0.22, 0.03), Vector3(0, 0, 0.3))
+		"thimble":
+			# A silver thimble on its chain.
+			_add(root, _cylinder(0.24, 0.5), Color(0.72, 0.72, 0.7), Vector3.ZERO, Vector3.ZERO)
+			_add(root, _cylinder(0.26, 0.08), Color(0.55, 0.55, 0.53), Vector3(0, -0.22, 0), Vector3.ZERO)
+			_add(root, _cylinder(0.2, 0.04), Color(0.48, 0.48, 0.46), Vector3(0, 0.26, 0), Vector3.ZERO)
+			_add(root, _box(Vector3(0.03, 0.03, 0.6)), Color(0.5, 0.5, 0.48), Vector3(0, 0.3, 0.3), Vector3(0.6, 0, 0))
 		_:
 			_add(root, _box(Vector3(0.6, 0.6, 0.6)), Color(0.3, 0.28, 0.26), Vector3.ZERO, Vector3.ZERO)
 	return root

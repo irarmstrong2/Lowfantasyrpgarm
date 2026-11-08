@@ -250,7 +250,9 @@ func _go() -> void:
 
 func _belt_slots() -> int:
 	var skills: Array = Campaign.crew.get(_crew_id if _crew_id != "" else "brenner", {}).get("skills", [])
-	return ItemData.BELT_SLOTS + int(SkillData.effects("brenner", skills).get("belt_slots", 0))
+	# Gear can add a slot too (Vane's thimble).
+	var gear := int(Items.bonus(_crew_id if _crew_id != "" else "brenner").get("belt_slots", 0))
+	return ItemData.BELT_SLOTS + int(SkillData.effects("brenner", skills).get("belt_slots", 0)) + gear
 
 
 ## The belt starts full from the stores: two fire pots and a flask, then whatever is left.

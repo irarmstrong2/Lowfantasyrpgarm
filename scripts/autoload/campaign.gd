@@ -131,6 +131,10 @@ func crew_bonus(crew_id: String) -> Dictionary:
 		"max_stamina": 100.0 + gear.get("stamina", 0.0) + skills.get("max_stamina", 0.0),
 		"strongbox_coin": gear.get("strongbox_coin", 0.0) + skills.get("strongbox_coin", 0.0),
 		"free_bolt_blocks": gear.get("free_bolt_blocks", false),
+		# Low Town's Named pieces: Sorn's apron, Vane's thimble, Dask's tallow stub.
+		"burn_taken_mult": 1.0 - gear.get("burn_resist", 0.0),
+		"belt_slots": int(gear.get("belt_slots", 0.0) + skills.get("belt_slots", 0.0)),
+		"dressing_heal": gear.get("dressing_heal", 0.0),
 	}, true)
 	return bonus
 
