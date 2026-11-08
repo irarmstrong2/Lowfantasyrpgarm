@@ -1,0 +1,11 @@
+.godot/
+*.import.tmp
+export/
+
+# LimboAI ships binaries for every platform (~80 MB). Only the Windows ones are committed;
+# re-download limboai+v1.8.1.gdextension-4.6.zip from its GitHub release to build elsewhere.
+addons/limboai/bin/*android*
+addons/limboai/bin/*ios*
+addons/limboai/bin/*web*
+addons/limboai/bin/*macos*
+addons/limboai/bin/*linux*

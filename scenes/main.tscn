@@ -1,0 +1,222 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/training_dummy.tscn" id="2_dummy"]
+[ext_resource type="PackedScene" path="res://scenes/pillar.tscn" id="3_pillar"]
+[ext_resource type="PackedScene" path="res://scenes/brazier.tscn" id="4_brazier"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="5_host"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_3d.gd" id="6_pcam"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="7_hud"]
+[ext_resource type="PackedScene" path="res://scenes/melee_enemy.tscn" id="8_enemy"]
+[ext_resource type="Script" path="res://scripts/nav_region.gd" id="9_nav"]
+[ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="10_tween"]
+[ext_resource type="Script" path="res://scripts/camera_rig.gd" id="11_rig"]
+
+[sub_resource type="Resource" id="CamTween"]
+script = ExtResource("10_tween")
+duration = 0.4
+transition = 1
+ease = 1
+
+[sub_resource type="NavigationMesh" id="NavMesh"]
+geometry_parsed_geometry_type = 1
+geometry_source_geometry_mode = 1
+geometry_source_group_name = &"nav_source"
+cell_size = 0.25
+cell_height = 0.25
+agent_height = 2.0
+agent_radius = 0.5
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.015, 0.015, 0.022, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.3, 0.32, 0.4, 1)
+ambient_light_energy = 0.3
+tonemap_mode = 3
+ssao_enabled = true
+glow_enabled = true
+glow_bloom = 0.05
+fog_enabled = true
+fog_light_color = Color(0.07, 0.075, 0.1, 1)
+fog_density = 0.025
+
+[sub_resource type="StandardMaterial3D" id="FloorMat"]
+albedo_color = Color(0.13, 0.125, 0.12, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+material = SubResource("FloorMat")
+size = Vector3(48, 1, 48)
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(48, 1, 48)
+
+[sub_resource type="StyleBoxFlat" id="BarBack"]
+bg_color = Color(0.05, 0.04, 0.04, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.25, 0.22, 0.2, 1)
+
+[sub_resource type="StyleBoxFlat" id="HealthFill"]
+bg_color = Color(0.55, 0.06, 0.05, 1)
+
+[sub_resource type="StyleBoxFlat" id="StaminaFill"]
+bg_color = Color(0.55, 0.52, 0.38, 1)
+
+[node name="Main" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.81915, 0.46985, -0.32899, 0, 0.57358, 0.81915, 0.57358, -0.67101, 0.46985, 0, 12, 0)
+light_color = Color(0.5, 0.56, 0.78, 1)
+light_energy = 0.3
+shadow_enabled = true
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavMesh")
+script = ExtResource("9_nav")
+
+[node name="Floor" type="StaticBody3D" parent="." groups=["nav_source"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("FloorMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("FloorShape")
+
+[node name="Pillars" type="Node3D" parent="." groups=["nav_source"]]
+
+[node name="Pillar1" parent="Pillars" instance=ExtResource("3_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -7)
+
+[node name="Pillar2" parent="Pillars" instance=ExtResource("3_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -7)
+
+[node name="Pillar3" parent="Pillars" instance=ExtResource("3_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 7)
+
+[node name="Pillar4" parent="Pillars" instance=ExtResource("3_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -1)
+
+[node name="Pillar5" parent="Pillars" instance=ExtResource("3_pillar")]
+transform = Transform3D(0.94, 0, 0.342, 0, 0.6, 0, -0.342, 0, 0.94, -12, 0, -1)
+
+[node name="Brazier1" parent="." groups=["nav_source"] instance=ExtResource("4_brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -3.5)
+
+[node name="Brazier2" parent="." groups=["nav_source"] instance=ExtResource("4_brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 3)
+
+[node name="Dummies" type="Node3D" parent="."]
+
+[node name="Dummy1" parent="Dummies" instance=ExtResource("2_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
+
+[node name="Dummy2" parent="Dummies" instance=ExtResource("2_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -6)
+
+[node name="Dummy3" parent="Dummies" instance=ExtResource("2_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -6)
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="MeleeEnemy1" parent="Enemies" instance=ExtResource("8_enemy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -15)
+
+[node name="MeleeEnemy2" parent="Enemies" instance=ExtResource("8_enemy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -12)
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(0.70711, -0.40824, 0.57735, 0, 0.8165, 0.57734, -0.70711, -0.40824, 0.57735, 12, 12, 12)
+fov = 32.0
+
+[node name="PhantomCameraHost" type="Node" parent="Camera3D"]
+script = ExtResource("5_host")
+
+[node name="PlayerCam" type="Node3D" parent="." node_paths=PackedStringArray("follow_target")]
+transform = Transform3D(0.70711, -0.40824, 0.57735, 0, 0.8165, 0.57734, -0.70711, -0.40824, 0.57735, 12, 12, 12)
+script = ExtResource("6_pcam")
+priority = 10
+follow_mode = 2
+follow_target = NodePath("../Player")
+tween_resource = SubResource("CamTween")
+follow_offset = Vector3(12, 12, 12)
+follow_damping = true
+
+[node name="LockCam" type="Node3D" parent="."]
+transform = Transform3D(0.70711, -0.40824, 0.57735, 0, 0.8165, 0.57734, -0.70711, -0.40824, 0.57735, 12, 12, 12)
+script = ExtResource("6_pcam")
+follow_mode = 3
+tween_resource = SubResource("CamTween")
+follow_damping = true
+auto_follow_distance = true
+auto_follow_distance_min = 20.0
+auto_follow_distance_max = 30.0
+auto_follow_distance_divisor = 14.0
+
+[node name="CameraRig" type="Node" parent="." node_paths=PackedStringArray("player", "lock_cam")]
+script = ExtResource("11_rig")
+player = NodePath("../Player")
+lock_cam = NodePath("../LockCam")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("7_hud")
+player_path = NodePath("../Player")
+
+[node name="Bars" type="VBoxContainer" parent="HUD"]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 344.0
+offset_bottom = 70.0
+theme_override_constants/separation = 6
+
+[node name="Health" type="ProgressBar" parent="HUD/Bars"]
+custom_minimum_size = Vector2(320, 16)
+theme_override_styles/background = SubResource("BarBack")
+theme_override_styles/fill = SubResource("HealthFill")
+value = 100.0
+show_percentage = false
+
+[node name="Stamina" type="ProgressBar" parent="HUD/Bars"]
+custom_minimum_size = Vector2(240, 10)
+size_flags_horizontal = 0
+theme_override_styles/background = SubResource("BarBack")
+theme_override_styles/fill = SubResource("StaminaFill")
+value = 100.0
+show_percentage = false
+
+[node name="Controls" type="Label" parent="HUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -48.0
+offset_right = 900.0
+offset_bottom = -20.0
+theme_override_colors/font_color = Color(0.55, 0.52, 0.48, 1)
+text = "WASD move   ·   Left click attack (click again to combo)   ·   Space dodge   ·   Q / middle mouse lock on"
+
+[node name="DeathText" type="Label" parent="HUD"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -40.0
+offset_right = 400.0
+offset_bottom = 40.0
+theme_override_colors/font_color = Color(0.6, 0.08, 0.05, 1)
+theme_override_font_sizes/font_size = 56
+text = "You have fallen"
+horizontal_alignment = 1
+vertical_alignment = 1

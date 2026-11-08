@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/brazier.gd" id="1_script"]
+
+[sub_resource type="StandardMaterial3D" id="IronMat"]
+albedo_color = Color(0.1, 0.09, 0.09, 1)
+metallic = 0.7
+roughness = 0.6
+
+[sub_resource type="CylinderMesh" id="BowlMesh"]
+material = SubResource("IronMat")
+top_radius = 0.45
+bottom_radius = 0.15
+height = 1.0
+
+[sub_resource type="StandardMaterial3D" id="EmberMat"]
+albedo_color = Color(1, 0.35, 0.08, 1)
+emission_enabled = true
+emission = Color(1, 0.35, 0.08, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="SphereMesh" id="EmberMesh"]
+material = SubResource("EmberMat")
+radius = 0.3
+height = 0.3
+
+[sub_resource type="CylinderShape3D" id="Shape"]
+height = 1.0
+radius = 0.4
+
+[node name="Brazier" type="StaticBody3D"]
+
+[node name="Bowl" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("BowlMesh")
+
+[node name="Embers" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+mesh = SubResource("EmberMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("Shape")
+
+[node name="Fire" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+light_color = Color(1, 0.5, 0.2, 1)
+light_energy = 2.2
+shadow_enabled = true
+omni_range = 9.0
+script = ExtResource("1_script")

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/training_dummy.gd" id="1_script"]
+
+[sub_resource type="CapsuleShape3D" id="Shape"]
+radius = 0.45
+height = 1.9
+
+[sub_resource type="StandardMaterial3D" id="StrawMat"]
+albedo_color = Color(0.36, 0.3, 0.2, 1)
+roughness = 1.0
+
+[sub_resource type="CapsuleMesh" id="Mesh"]
+material = SubResource("StrawMat")
+radius = 0.45
+height = 1.9
+
+[node name="TrainingDummy" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_script")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("Shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+mesh = SubResource("Mesh")
