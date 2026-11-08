@@ -4,9 +4,6 @@ extends CharacterBody3D
 
 enum State { ACTIVE, ATTACK, STAGGER, DEAD }
 
-const RAISED := 1.92  # blade overhead, ~110 degrees
-const FOLLOW_THROUGH := -0.35  # past horizontal, ~-20 degrees
-
 @export var move_speed := 3.6
 @export var turn_speed := 8.0
 @export var max_health := 70.0
@@ -16,7 +13,7 @@ const FOLLOW_THROUGH := -0.35  # past horizontal, ~-20 degrees
 @export var poise_regen_delay := 2.5
 @export var stagger_time := 1.1
 @export var attack_damage := 20.0
-## The tell: the blade rises, eyes flare, and a marker grows on the ground.
+## The tell: the attack animation winds up, the body glows, and a marker grows on the ground.
 @export var windup_time := 0.7
 @export var strike_time := 0.15
 ## Punish window after the swing.
@@ -39,12 +36,10 @@ var _poise_wait := 0.0
 var _attack_target: Node3D
 var _hit_landed := false
 var _home := Vector3.ZERO
-var _flesh_material: StandardMaterial3D
-var _eyes_material: StandardMaterial3D
 var _telegraph_material: StandardMaterial3D
 
 @onready var body: Node3D = $Body
-@onready var weapon_pivot: Node3D = $Body/WeaponPivot
+@onready var model: Node3D = $Body/Model
 @onready var hitbox: Area3D = $Body/Hitbox
 @onready var telegraph: MeshInstance3D = $Body/Telegraph
 @onready var nav_agent: NavigationAgent3D = $NavigationAgent3D
@@ -55,12 +50,8 @@ func _ready() -> void:
 	health = max_health
 	poise = max_poise
 	_home = global_position
-	_flesh_material = _own_material($Body/Mesh)
-	_flesh_material.emission_enabled = true
-	_flesh_material.emission = Color(0.9, 0.12, 0.05)
-	_flesh_material.emission_energy_multiplier = 0.0
-	_eyes_material = _own_material($Body/Eyes)
-	_telegraph_material = _own_material(telegraph)
+	_telegraph_material = telegraph.get_active_material(0).duplicate()
+	telegraph.material_override = _telegraph_material
 	_set_tell(0.0)
 
 
@@ -88,6 +79,7 @@ func _physics_process(delta: float) -> void:
 	velocity.x = planar.x
 	velocity.z = planar.z
 	move_and_slide()
+	model.set_move_speed(Vector2(velocity.x, velocity.z).length() if state == State.ACTIVE else 0.0)
 
 	# Behavior tree tasks set these every tick they want movement.
 	_move_dir = Vector3.ZERO
@@ -129,6 +121,7 @@ func start_attack(target: Node3D) -> void:
 	_attack_target = target
 	_hit_landed = false
 	telegraph.visible = true
+	model.play_action("1H_Melee_Attack_Stab", windup_time + strike_time + recovery_time * 0.5)
 
 
 # --- Combat --------------------------------------------------------------------
@@ -139,8 +132,7 @@ func take_damage(amount: float, from_position: Vector3) -> void:
 	health -= amount
 	poise -= amount
 	_poise_wait = poise_regen_delay
-	_flesh_material.emission_energy_multiplier = 4.0
-	create_tween().tween_property(_flesh_material, "emission_energy_multiplier", 0.0, 0.25)
+	model.flash()
 
 	var away := global_position - from_position
 	away.y = 0.0
@@ -160,14 +152,12 @@ func _process_attack(delta: float) -> Vector3:
 		# Tracks the target early in the windup, then commits so it can be dodged.
 		if p < 0.7 and is_instance_valid(_attack_target):
 			_turn_toward(_attack_target.global_position - global_position, delta * 2.0)
-		weapon_pivot.rotation.x = lerpf(0.0, RAISED, ease(p, 0.4))
 		_set_tell(p)
 		return Vector3.ZERO
 
 	if _state_time < strike_end:
 		telegraph.visible = false
 		_set_tell(0.0)
-		weapon_pivot.rotation.x = lerpf(RAISED, FOLLOW_THROUGH, (_state_time - windup_time) / strike_time)
 		if not _hit_landed:
 			for target in hitbox.get_overlapping_bodies():
 				if target.is_in_group("player"):
@@ -182,7 +172,6 @@ func _process_attack(delta: float) -> Vector3:
 
 func _end_attack() -> void:
 	state = State.ACTIVE
-	weapon_pivot.rotation.x = 0.0
 	telegraph.visible = false
 	_set_tell(0.0)
 
@@ -193,13 +182,12 @@ func _stagger(away: Vector3) -> void:
 	_state_time = 0.0
 	poise = max_poise
 	_knockback = away * 5.0
-	body.rotation.x = deg_to_rad(18.0)
+	model.play_action("Hit_B", stagger_time)
 	bt_player.active = false
 
 
 func _recover() -> void:
 	state = State.ACTIVE
-	body.rotation.x = 0.0
 	bt_player.active = true
 	bt_player.restart()
 
@@ -209,14 +197,13 @@ func _die() -> void:
 	state = State.DEAD
 	bt_player.active = false
 	collision_layer = 0
-	_eyes_material.emission_energy_multiplier = 0.0
-	create_tween().tween_property(body, "rotation:x", -PI / 2.0, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	model.die()
 	if respawn_time <= 0.0:
 		return
 	await get_tree().create_timer(respawn_time).timeout
 	global_position = _home
 	reset_physics_interpolation()
-	body.rotation = Vector3.ZERO
+	model.revive()
 	health = max_health
 	poise = max_poise
 	collision_layer = 4
@@ -231,7 +218,7 @@ func _process_poise(delta: float) -> void:
 
 
 func _set_tell(amount: float) -> void:
-	_eyes_material.emission_energy_multiplier = 1.0 + amount * 7.0
+	model.set_glow(amount)
 	_telegraph_material.albedo_color.a = amount * 0.55
 	telegraph.scale = Vector3.ONE * lerpf(0.4, 1.0, amount)
 
@@ -241,8 +228,3 @@ func _turn_toward(dir: Vector3, delta: float) -> void:
 		return
 	body.rotation.y = lerp_angle(body.rotation.y, atan2(-dir.x, -dir.z), 1.0 - exp(-turn_speed * delta))
 
-
-func _own_material(mesh: MeshInstance3D) -> StandardMaterial3D:
-	var material: StandardMaterial3D = mesh.get_active_material(0).duplicate()
-	mesh.material_override = material
-	return material

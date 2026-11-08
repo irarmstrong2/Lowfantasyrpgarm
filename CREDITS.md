@@ -15,4 +15,11 @@ All third-party content used in this project, with its license and source.
 ## Art, audio and fonts
 | Name | License | Source |
 |---|---|---|
-| *(added as assets are imported)* | | |
+| KayKit Character Pack: Adventurers 1.0 (Kay Lousberg) | CC0 | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 |
+| KayKit Dungeon Remastered 1.0 (Kay Lousberg) | CC0 | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 |
+| Fantasy Town Kit 2.0 (Kenney) | CC0 | https://kenney.nl/assets/fantasy-town-kit |
+| Impact Sounds (Kenney) | CC0 | https://kenney.nl/assets/impact-sounds |
+| RPG Audio (Kenney) | CC0 | https://kenney.nl/assets/rpg-audio |
+| IM FELL English SC (Igino Marini) | SIL OFL 1.1 (`assets/fonts/OFL.txt`) | https://github.com/google/fonts/tree/main/ofl/imfellenglishsc |
+
+Textures in `assets/characters`, `assets/weapons`, `assets/dungeon` and `assets/town` were darkened and desaturated by `tools/grim_textures.py`.

@@ -13,11 +13,11 @@ enum State { FREE, ATTACK, DODGE, HURT, DEAD }
 ## The isometric camera looks down a 45-degree diagonal, so input is rotated to match.
 const ISO_YAW := PI / 4.0
 
-## One entry per combo step. Times are in seconds; arc is the blade sweep in degrees.
+## One entry per combo step. Times are in seconds; the animation is stretched to fit the swing.
 const COMBO := [
-	{"windup": 0.10, "active": 0.10, "recovery": 0.28, "damage": 12.0, "lunge": 3.0, "arc": 110.0},
-	{"windup": 0.08, "active": 0.10, "recovery": 0.30, "damage": 14.0, "lunge": 3.5, "arc": -110.0},
-	{"windup": 0.22, "active": 0.14, "recovery": 0.55, "damage": 26.0, "lunge": 6.0, "arc": 180.0},
+	{"windup": 0.10, "active": 0.10, "recovery": 0.28, "damage": 12.0, "lunge": 3.0, "animation": "1H_Melee_Attack_Slice_Diagonal"},
+	{"windup": 0.08, "active": 0.10, "recovery": 0.30, "damage": 14.0, "lunge": 3.5, "animation": "1H_Melee_Attack_Slice_Horizontal"},
+	{"windup": 0.22, "active": 0.14, "recovery": 0.55, "damage": 26.0, "lunge": 6.0, "animation": "1H_Melee_Attack_Chop"},
 ]
 
 @export var move_speed := 5.5
@@ -51,7 +51,7 @@ var _invulnerable := false
 var _hurt_push := Vector3.ZERO
 
 @onready var body: Node3D = $Body
-@onready var weapon_pivot: Node3D = $Body/WeaponPivot
+@onready var model: Node3D = $Body/Model
 @onready var hitbox: Area3D = $Body/Hitbox
 @onready var lock_marker: Node3D = $LockMarker
 
@@ -80,6 +80,7 @@ func _physics_process(delta: float) -> void:
 			_set_planar_velocity(Vector3.ZERO)
 
 	move_and_slide()
+	model.set_move_speed(Vector2(velocity.x, velocity.z).length() if state == State.FREE else 0.0)
 	_process_stamina(delta)
 
 
@@ -92,11 +93,10 @@ func take_damage(amount: float, from_position: Vector3) -> void:
 		return
 	health = maxf(health - amount, 0.0)
 	health_changed.emit(health, max_health)
-	weapon_pivot.rotation.y = 0.0
-	body.scale = Vector3.ONE
+	model.flash()
 	if health <= 0.0:
 		state = State.DEAD
-		create_tween().tween_property(body, "rotation:x", -PI / 2.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		model.die()
 		died.emit()
 		return
 	var away := global_position - from_position
@@ -104,6 +104,7 @@ func take_damage(amount: float, from_position: Vector3) -> void:
 	_hurt_push = away.normalized() * 5.0
 	state = State.HURT
 	_state_time = 0.0
+	model.play_action("Hit_A", hurt_time + 0.2)
 
 
 func _process_free(delta: float) -> void:
@@ -130,7 +131,8 @@ func _start_attack(step: int) -> void:
 	var aim := _flat_direction_to(lock_target) if lock_target else _mouse_aim_direction()
 	if aim != Vector3.ZERO:
 		body.rotation.y = _yaw_for(aim)
-	weapon_pivot.rotation.y = deg_to_rad(COMBO[step].arc * 0.5)
+	var swing: Dictionary = COMBO[step]
+	model.play_action(swing.animation, swing.windup + swing.active + swing.recovery)
 
 
 func _process_attack(delta: float) -> void:
@@ -143,8 +145,6 @@ func _process_attack(delta: float) -> void:
 	if _state_time < active_start:
 		_set_planar_velocity(Vector3.ZERO)
 	elif _state_time < active_end:
-		var t: float = (_state_time - active_start) / swing.active
-		weapon_pivot.rotation.y = deg_to_rad(lerpf(swing.arc * 0.5, -swing.arc * 0.5, t))
 		_set_planar_velocity(forward * swing.lunge)
 		_apply_hits(swing.damage)
 	else:
@@ -155,7 +155,6 @@ func _process_attack(delta: float) -> void:
 
 	if _state_time >= active_end:
 		if Input.is_action_just_pressed("dodge") and stamina >= dodge_cost:
-			weapon_pivot.rotation.y = 0.0
 			_start_dodge(_input_direction())
 			return
 		if _attack_queued and _combo_step < COMBO.size() - 1 and stamina > 0.0:
@@ -163,7 +162,6 @@ func _process_attack(delta: float) -> void:
 			return
 
 	if _state_time >= total:
-		weapon_pivot.rotation.y = 0.0
 		state = State.FREE
 
 
@@ -185,7 +183,7 @@ func _start_dodge(dir: Vector3) -> void:
 	_invulnerable = true
 	_spend_stamina(dodge_cost)
 	body.rotation.y = _yaw_for(_dodge_dir)
-	body.scale = Vector3(1.0, 0.6, 1.0)
+	model.play_action("Dodge_Forward", dodge_time)
 
 
 func _process_dodge() -> void:
@@ -194,7 +192,6 @@ func _process_dodge() -> void:
 	# Invulnerable for the first 75% of the roll; the tail end is punishable.
 	_invulnerable = t < 0.75
 	if t >= 1.0:
-		body.scale = Vector3.ONE
 		_invulnerable = false
 		state = State.FREE
 
