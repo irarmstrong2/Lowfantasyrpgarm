@@ -334,8 +334,9 @@ func _build_board() -> void:
 	var board := Board.new()
 	board.size = BODY_SIZE
 	_body.add_child(board)
-	var centre_pin := Vector2(700, 201)
-	_card(board, StoryData.BOARD_CENTRE.title, "", StoryData.BOARD_CENTRE.text, Vector2(540, 210), -1.5, 320, true)
+	var centre_at: Vector2 = StoryData.BOARD_CENTRE.get("at", Vector2(540, 210))
+	var centre_pin := centre_at + Vector2(160, -9)
+	_card(board, StoryData.BOARD_CENTRE.title, "", StoryData.BOARD_CENTRE.text, centre_at, -1.5, 320, true)
 	for id: StringName in StoryData.EVIDENCE:
 		var item: Dictionary = StoryData.EVIDENCE[id]
 		var at: Vector2 = item.at
@@ -372,7 +373,9 @@ func _build_board() -> void:
 		if Story.has_evidence(pair[0]) and Story.has_evidence(pair[1]):
 			var a: Vector2 = StoryData.EVIDENCE[pair[0]].at
 			var b: Vector2 = StoryData.EVIDENCE[pair[1]].at
-			var at := (a + b) * 0.5 + Vector2(-20, 150)
+			# Below the middle of the two cards, unless the pair says where (its fifth entry).
+			var offset: Vector2 = pair[4] if pair.size() > 4 else Vector2(-20, 150)
+			var at := (a + b) * 0.5 + offset
 			_stamp(board, pair[2], at)
 			if pair.size() > 3 and Story.flashback_ready(pair[3]):
 				_remember_button(board, pair[3], at + Vector2(-10, 62))
@@ -419,12 +422,13 @@ func _card(board: Control, title: String, source: String, body: String, at: Vect
 
 
 ## Under a contradiction's stamp, once the evidence for its memory is in: "Remember the keep
-## stair" (frame 2). Memories are played from the Old Baths, so elsewhere it says so.
+## stair" (frame 2), or "Remember it as it was" under the second. Memories are played from the
+## Old Baths, so elsewhere it says so.
 func _remember_button(board: Control, id: StringName, at: Vector2) -> void:
 	var data: Dictionary = StoryData.FLASHBACKS[id]
 	var scene := get_tree().current_scene
 	if scene == null or not scene.has_method("remember"):
-		var note := UiTheme.text("%s at the Old Baths." % data.button, 18, UiTheme.OCHRE, "italic", false)
+		var note := UiTheme.text("%s, at the Old Baths." % data.button, 18, UiTheme.OCHRE, "italic", false)
 		note.position = at + Vector2(0, 8)
 		board.add_child(note)
 		return

@@ -150,13 +150,17 @@ func set_live_step(id: StringName, text: String, progress := "") -> void:
 
 # --- Flashbacks -----------------------------------------------------------------
 
-## True once every piece of evidence the memory needs is pinned to the case board.
+## True once every piece of evidence the memory needs is pinned to the case board, and every
+## memory it follows ("needs_told": the honest keep stair after Brenner's own telling) is told.
 func flashback_ready(id: StringName) -> bool:
 	var data: Dictionary = StoryData.FLASHBACKS.get(id, {})
 	if data.is_empty():
 		return false
 	for need: StringName in data.needs:
 		if not has_evidence(need):
+			return false
+	for told: StringName in data.get("needs_told", []):
+		if not flashback_done(told):
 			return false
 	return true
 

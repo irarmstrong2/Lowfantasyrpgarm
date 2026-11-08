@@ -209,6 +209,12 @@ func _officer_drops() -> void:
 		var view: UiScreen = load("res://scripts/ui/inspect_view.gd").new()
 		add_child(view)
 		view.open(&"duty_roster", Campaign.week)
+	# Lieutenant Varga carries a Commission file: the treasury clerk's statement.
+	if district == &"tanners_row" and &"treasury_statement" not in Items.keepsakes:
+		Items.take_keepsake(&"treasury_statement")
+		var statement: UiScreen = load("res://scripts/ui/inspect_view.gd").new()
+		add_child(statement)
+		statement.open(&"treasury_statement", Campaign.week)
 	var named := ItemData.named_for(district)
 	if named != &"" and district not in Items.named_dropped:
 		var piece := ItemData.gear(named)

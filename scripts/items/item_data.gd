@@ -86,6 +86,10 @@ const ITEMS := {
 	&"varn_steel": {"kind": "keepsake", "name": "Varn steel", "model": "res://assets/weapons/axe_1handed.gltf",
 		"source": "A shock trooper's axe",
 		"text": "Good steel on a bad man. The smith wants it."},
+	&"treasury_statement": {"kind": "keepsake", "name": "The treasury clerk's statement", "model": "res://assets/items/scroll.fbx",
+		"evidence": &"treasury_statement", "source": "From Lieutenant Joss Varga's satchel, Tanners' Row",
+		"text": "A Commission file: the treasury's night clerk, questioned a week after the city fell. He spent the Night of the Gate under a counting table, and kept his eyes open.",
+		"quote": "At the second bell a sergeant of the palace guard came in alone and filled his coat with coin. The doors stood open. Nobody stopped him, least of all me."},
 }
 
 

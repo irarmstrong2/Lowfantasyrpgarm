@@ -1,9 +1,15 @@
 extends UiScreen
 ## The closing card of a memory (frame 10b): the last of the scene, warm and dark behind the
 ## teller's closing words, then the verdict ("That's how he tells it.") and what it earned.
+## A memory with the cold look (the honest telling) gets a cold, grey-blue dark instead.
 ## Space (or Esc) goes back to the Old Baths.
 
 const HUB := "res://scenes/old_baths.tscn"
+## Per look: the dark behind the card and the tint over the scene's last frame.
+const LOOKS := {
+	"warm": {"dark": Color(0.03, 0.022, 0.015), "shade": Color(0.03, 0.024, 0.016), "still": Color(0.8, 0.66, 0.5)},
+	"cold": {"dark": Color(0.012, 0.017, 0.024), "shade": Color(0.012, 0.018, 0.026), "still": Color(0.6, 0.67, 0.76)},
+}
 
 var _done := false
 
@@ -13,9 +19,10 @@ var _done := false
 func open(id: StringName, result: Dictionary, still: Texture2D = null) -> void:
 	closes_on_cancel = false
 	var data: Dictionary = StoryData.FLASHBACKS[id]
+	var look: Dictionary = LOOKS.get(data.get("look", "warm"), LOOKS.warm)
 	var root := make_root()
 	var back := ColorRect.new()
-	back.color = Color(0.03, 0.022, 0.015)
+	back.color = look.dark
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(back)
 	if still:
@@ -24,7 +31,7 @@ func open(id: StringName, result: Dictionary, still: Texture2D = null) -> void:
 		picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		picture.modulate = Color(0.8, 0.66, 0.5)
+		picture.modulate = look.still
 		var blur := ShaderMaterial.new()
 		blur.shader = UiTheme.BLUR
 		picture.material = blur
@@ -34,7 +41,8 @@ func open(id: StringName, result: Dictionary, still: Texture2D = null) -> void:
 	var fade := GradientTexture2D.new()
 	fade.gradient = Gradient.new()
 	fade.gradient.offsets = PackedFloat32Array([0.0, 0.48, 0.85])
-	fade.gradient.colors = PackedColorArray([Color(0.03, 0.024, 0.016, 0.96), Color(0.03, 0.024, 0.016, 0.86), Color(0.03, 0.024, 0.016, 0.35)])
+	var dark: Color = look.shade
+	fade.gradient.colors = PackedColorArray([Color(dark, 0.96), Color(dark, 0.86), Color(dark, 0.35)])
 	fade.fill_from = Vector2(0, 0)
 	fade.fill_to = Vector2(1, 0)
 	shade.texture = fade

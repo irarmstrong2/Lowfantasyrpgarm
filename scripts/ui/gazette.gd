@@ -32,9 +32,11 @@ static func compose(week: int, hanging: int, hanging_line: String, notice: int, 
 	for id in quests:
 		if StoryData.RUMOURS.has(id) and rumours.size() < 2:
 			rumours.append(StoryData.RUMOURS[id])
-	for id in [&"_any", &"_any2", &"_any3"]:
+	# The bread line's other talk (the "_any" rumours), a different few each week.
+	var talk: Array = StoryData.RUMOURS.keys().filter(func(id: StringName) -> bool: return String(id).begins_with("_any"))
+	for i in talk.size():
 		if rumours.size() < 3:
-			rumours.append(StoryData.RUMOURS[id])
+			rumours.append(StoryData.RUMOURS[talk[(week + i) % talk.size()]])
 	return {
 		"week": week, "headline": HEADLINES[hanging % HEADLINES.size()], "story": hanging_line,
 		"wanted": notice >= 3, "proclamation": proclamation,
