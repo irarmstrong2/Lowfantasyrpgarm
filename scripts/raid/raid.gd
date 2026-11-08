@@ -73,11 +73,9 @@ func _ready() -> void:
 	player.global_position = built.start
 	player.reset_physics_interpolation()
 	$PlayerRig/PlayerCam.teleport_position.call_deferred()
-	# Godot 4.7 drops a navmesh pushed to a region while the region's async build is still
-	# running: the threaded bake can land just after the region's first (empty) build starts, and
-	# the map keeps that empty build for good, leaving nothing to walk on. Built in step, the
-	# baked mesh always reaches the map.
-	NavigationServer3D.region_set_use_async_iterations(region.get_rid(), false)
+	# Regions build in step (project setting navigation/world/region_use_async_iterations=false):
+	# Godot 4.7 can drop a bake that lands during a region's first threaded build, leaving the
+	# raid with no navmesh at all.
 	region.bake_finished.connect(func() -> void: nav_ready = true)
 	region.bake_navigation_mesh(true)
 

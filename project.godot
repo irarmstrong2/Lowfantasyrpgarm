@@ -129,7 +129,7 @@ stores={
 
 [internationalization]
 
-locale/translations_pot_files=PackedStringArray("res://dialogue/pell.dialogue", "res://dialogue/prologue.dialogue", "res://dialogue/smith.dialogue", "res://dialogue/nell.dialogue", "res://dialogue/remember.dialogue")
+locale/translations_pot_files=PackedStringArray("res://dialogue/pell.dialogue", "res://dialogue/prologue.dialogue", "res://dialogue/smith.dialogue", "res://dialogue/nell.dialogue", "res://dialogue/remember.dialogue", "res://.claude/worktrees/agent-a0e5a03a651c472da/dialogue/arlan.dialogue", "res://.claude/worktrees/agent-a0e5a03a651c472da/dialogue/nell.dialogue", "res://.claude/worktrees/agent-a0e5a03a651c472da/dialogue/pell.dialogue", "res://.claude/worktrees/agent-a0e5a03a651c472da/dialogue/prologue.dialogue", "res://.claude/worktrees/agent-a0e5a03a651c472da/dialogue/remember.dialogue", "res://.claude/worktrees/agent-a0e5a03a651c472da/dialogue/smith.dialogue", "res://.claude/worktrees/agent-a6c7b63bb6338658a/dialogue/nell.dialogue", "res://.claude/worktrees/agent-a6c7b63bb6338658a/dialogue/pell.dialogue", "res://.claude/worktrees/agent-a6c7b63bb6338658a/dialogue/prologue.dialogue", "res://.claude/worktrees/agent-a6c7b63bb6338658a/dialogue/remember.dialogue", "res://.claude/worktrees/agent-a6c7b63bb6338658a/dialogue/smith.dialogue", "res://.claude/worktrees/agent-aec5484b9f5112a5e/dialogue/nell.dialogue", "res://.claude/worktrees/agent-aec5484b9f5112a5e/dialogue/pell.dialogue", "res://.claude/worktrees/agent-aec5484b9f5112a5e/dialogue/prologue.dialogue", "res://.claude/worktrees/agent-aec5484b9f5112a5e/dialogue/remember.dialogue", "res://.claude/worktrees/agent-aec5484b9f5112a5e/dialogue/smith.dialogue")
 
 [layer_names]
 
@@ -144,3 +144,7 @@ common/physics_interpolation=true
 [rendering]
 
 anti_aliasing/quality/msaa_3d=2
+
+[navigation]
+
+world/region_use_async_iterations=false

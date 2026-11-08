@@ -191,7 +191,7 @@ func _check_pens_raid() -> void:
 		var near := NavigationServer3D.map_get_closest_point(map, lock)
 		var path := NavigationServer3D.map_get_path(map, start, near, true)
 		if near.distance_to(Vector3(lock.x, near.y, lock.z)) > 1.6 or path.is_empty() or path[-1].distance_to(near) > 0.5:
-			failures.append("cage %d's lock can't be reached on foot" % pen.index)
+			failures.append("cage %d's lock can't be reached on foot (lock %s, nearest walkable %s, path %d points ending %s, map iteration %d)" % [pen.index, lock, near, path.size(), path[-1] if not path.is_empty() else Vector3.ZERO, NavigationServer3D.map_get_iteration_id(map)])
 	var yard = raid.sections.filter(func(s: Node3D) -> bool: return s.kind == "officer")[0]
 	_expect_closed(yard, true, "the yard is barred before the prisoners are out")
 

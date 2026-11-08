@@ -90,6 +90,7 @@ func _ready() -> void:
 	gate(Room.TREASURY, Room.PASSAGE).hold("later")
 	room(Room.TREASURY).entered.connect(_on_treasury_entered.unbind(1))
 
+	# Regions build in step: see raid.gd.
 	region.bake_finished.connect(func() -> void: nav_ready = true)
 	region.bake_navigation_mesh(true)
 	hud.reload_on_death = false
