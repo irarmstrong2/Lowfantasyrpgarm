@@ -14,6 +14,7 @@ const ENEMIES := {
 	&"shock_trooper": preload("res://scenes/enemies/shock_trooper.tscn"),
 	&"gang_tough": preload("res://scenes/enemies/gang_tough.tscn"),
 	&"officer": preload("res://scenes/enemies/officer.tscn"),
+	&"grenadier": preload("res://scenes/enemies/grenadier.tscn"),
 }
 
 var kind := "combat"

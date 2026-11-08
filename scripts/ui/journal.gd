@@ -9,7 +9,7 @@ const PANEL_AT := Vector2(100, 64)
 const PANEL_SIZE := Vector2(1400, 772)
 const BODY_SIZE := Vector2(1400, 701)
 const LINE_NAMES := {"main": "The uprising", "side": "Errands"}
-const ENEMY_NAMES := {&"footman": "Footmen", &"crossbowman": "Crossbowmen", &"gang_tough": "Gang toughs", &"shock_trooper": "Shock troopers"}
+const ENEMY_NAMES := {&"footman": "Footmen", &"crossbowman": "Crossbowmen", &"gang_tough": "Gang toughs", &"shock_trooper": "Shock troopers", &"grenadier": "Grenadiers"}
 
 var tab := "Quests"
 var picking := false

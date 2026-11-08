@@ -1,0 +1,87 @@
+[gd_resource type="BehaviorTree" format=3]
+
+[ext_resource type="Script" path="res://ai/tasks/get_player.gd" id="get"]
+[ext_resource type="Script" path="res://ai/tasks/in_range.gd" id="range"]
+[ext_resource type="Script" path="res://ai/tasks/pursue.gd" id="pursue"]
+[ext_resource type="Script" path="res://ai/tasks/perform_action.gd" id="do"]
+[ext_resource type="Script" path="res://ai/tasks/keep_distance.gd" id="keep"]
+
+[sub_resource type="BTAction" id="get_1"]
+script = ExtResource("get")
+
+[sub_resource type="BTCondition" id="range_2"]
+script = ExtResource("range")
+distance_min = 0
+distance_max = 1.6
+
+[sub_resource type="BTAction" id="do_3"]
+script = ExtResource("do")
+action = &"shove"
+
+[sub_resource type="BTCooldown" id="BTCooldown_4"]
+children = [SubResource("do_3")]
+duration = 1.5
+
+[sub_resource type="BTSequence" id="BTSequence_5"]
+children = [SubResource("get_1"), SubResource("range_2"), SubResource("BTCooldown_4")]
+custom_name = "Shove when crowded"
+
+[sub_resource type="BTAction" id="get_6"]
+script = ExtResource("get")
+
+[sub_resource type="BTCondition" id="range_7"]
+script = ExtResource("range")
+distance_min = 0
+distance_max = 13
+
+[sub_resource type="BTAction" id="keep_8"]
+script = ExtResource("keep")
+distance_min = 6.0
+distance_max = 9.0
+
+[sub_resource type="BTTimeLimit" id="BTTimeLimit_9"]
+children = [SubResource("keep_8")]
+time_limit = 1.5
+
+[sub_resource type="BTAlwaysSucceed" id="BTAlwaysSucceed_10"]
+children = [SubResource("BTTimeLimit_9")]
+
+[sub_resource type="BTAction" id="do_11"]
+script = ExtResource("do")
+action = &"throw"
+
+[sub_resource type="BTCooldown" id="BTCooldown_12"]
+children = [SubResource("do_11")]
+duration = 1.8
+
+[sub_resource type="BTSequence" id="BTSequence_13"]
+children = [SubResource("get_6"), SubResource("range_7"), SubResource("BTAlwaysSucceed_10"), SubResource("BTCooldown_12")]
+custom_name = "Keep distance and throw"
+
+[sub_resource type="BTAction" id="get_14"]
+script = ExtResource("get")
+
+[sub_resource type="BTCondition" id="range_15"]
+script = ExtResource("range")
+distance_min = 0
+distance_max = 20
+
+[sub_resource type="BTAction" id="pursue_16"]
+script = ExtResource("pursue")
+approach_distance = 8.0
+
+[sub_resource type="BTSequence" id="BTSequence_17"]
+children = [SubResource("get_14"), SubResource("range_15"), SubResource("pursue_16")]
+custom_name = "Close in"
+
+[sub_resource type="BTRandomWait" id="BTRandomWait_18"]
+custom_name = "Idle"
+min_duration = 0.4
+max_duration = 1.0
+
+[sub_resource type="BTSelector" id="BTSelector_19"]
+children = [SubResource("BTSequence_5"), SubResource("BTSequence_13"), SubResource("BTSequence_17"), SubResource("BTRandomWait_18")]
+
+[resource]
+description = "Grenadier: shove anyone point-blank; otherwise back off to 6-9 m (giving up after 1.5 s if cornered) and lob a fire pot, about one every 3 s; close in if too far."
+root_task = SubResource("BTSelector_19")

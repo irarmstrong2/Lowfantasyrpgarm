@@ -19,7 +19,9 @@ extends SceneTree
 ## Options: --seeds=N (per district), --first=S (first seed), --districts=quays,saltmarket,
 ## --difficulty=sergeant (or several: recruit,sergeant,veteran), --scale=X (damage taken, on top
 ## of the difficulty's; 0 plays invulnerable only), --objective=pens (the pens job instead of the
-## stores: break the three locks, then hold the sheds until the prisoners are through)
+## stores: break the three locks, then hold the sheds until the prisoners are through; or
+## cold_cellar, the Shambles' one lock)
+## A grenadier's pot is read like a blow: the bot steps out of its ring, or rolls out as it lands.
 ## Traces: BOT_DEBUG=1 (every 2 s), BOT_GUARD=1 (each shield press, roll and hit, with what the bot
 ## made of the attacks around it), BOT_FRAMES=T (every frame a seen blow is near, for 40 s from
 ## game time T).
@@ -275,6 +277,10 @@ func _tick(delta: float) -> String:
 		return ""
 	if player.state == player.State.BIND:
 		return ""
+	if _dodge_fire():
+		_last_progress_time = time  # getting out of a fire isn't being stuck
+		_last_progress_pos = player.global_position
+		return ""
 
 	_blow = _next_blow()
 	# BOT_FRAMES=T traces each frame a seen blow is near, for 40 s from game time T.
@@ -478,6 +484,39 @@ func _defend() -> bool:
 	return false
 
 
+## A grenadier's pot coming down on the bot (its ring on the ground), or burning ground under it:
+## it steps out of the ring, or rolls out when the pot is about to land. Like blows, each pot is
+## judged once as it appears, and MISS_CHANCE of them go unseen. True while it's moving clear.
+func _dodge_fire() -> bool:
+	var holder: Node = raid.get_node_or_null("Enemies")
+	if holder == null:
+		return false
+	var reach: float = load("res://scripts/items/fire_pot.gd").RADIUS + 0.6
+	for pot: Node in holder.get_children():
+		if not pot.has_method("burning") or pot.cancelled or (pot.landed and not pot.burning()):
+			continue
+		var id := pot.get_instance_id()
+		if not _judged.has(id):
+			_judged[id] = {"miss": _rng.randf() < MISS_CHANCE, "t": 0.0}
+		if _judged[id].miss:
+			continue
+		var away: Vector3 = player.global_position - pot.global_position
+		away.y = 0.0
+		if away.length() > reach:
+			continue
+		if away.length() < 0.1:
+			away = Vector3.RIGHT
+		if not pot.landed and pot.lands_in - pot.shown <= ROLL_LEAD + 0.05 and _can_roll():
+			_move(away.normalized())
+			_tap("dodge")
+			_dodge_cooldown = 0.5
+			return true
+		if player.state == player.State.FREE:
+			_move(away.normalized())
+			return true
+	return false
+
+
 ## Whether a dodge press now would roll: when free, or once a swing's hit is done (a roll cuts
 ## its recovery short).
 func _can_roll() -> bool:
@@ -630,8 +669,17 @@ func _answer_choice_screen() -> void:
 				return
 
 
-## Which enemy most likely dealt the damage just taken (the nearest one mid-attack, else the nearest).
+## Which enemy most likely dealt the damage just taken (the nearest one mid-attack, else the
+## nearest); a grenadier's pot landing or burning under the bot is "fire".
 func _blame() -> String:
+	var holder: Node = raid.get_node_or_null("Enemies")
+	if holder:
+		for pot: Node in holder.get_children():
+			if pot.has_method("burning") and pot.burning():
+				var flat: Vector3 = player.global_position - pot.global_position
+				flat.y = 0.0
+				if flat.length() <= load("res://scripts/items/fire_pot.gd").RADIUS + 0.1:
+					return "fire"
 	var best := ""
 	var best_d := INF
 	for section in raid.sections:

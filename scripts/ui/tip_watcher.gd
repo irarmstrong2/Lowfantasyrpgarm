@@ -1,6 +1,7 @@
 extends Node
 ## Watches play for the first moment each tip matters: a red telegraph near you, a crossbow's
-## aim line, a charge lane, low health with dressings left, something to use.
+## aim line, a charge lane, a grenadier winding up a throw, low health with dressings left,
+## something to use.
 
 var player: Node3D
 
@@ -24,6 +25,8 @@ func _process(delta: float) -> void:
 		var lane = enemy.get("lane")
 		if lane and lane.visible and distance < 14.0:
 			Story.show_tip(&"charge")
+		if enemy.has_method("winding_up") and enemy.winding_up() and distance < 14.0:
+			Story.show_tip(&"grenadier")
 	if player.health < player.max_health * 0.55 and player.dressings > 0:
 		Story.show_tip(&"bind")
 	if player.interact_target != null:

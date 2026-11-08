@@ -2,7 +2,7 @@ extends UiScreen
 ## Raid briefing (frame 9): the district, its officer, what to expect, the job, a rumour from
 ## the bread line, which quests the raid moves on, and who goes.
 
-const ENEMY_NAMES := {&"footman": "Footmen", &"crossbowman": "Crossbowmen", &"gang_tough": "Gang toughs", &"shock_trooper": "Shock troopers"}
+const ENEMY_NAMES := {&"footman": "Footmen", &"crossbowman": "Crossbowmen", &"gang_tough": "Gang toughs", &"shock_trooper": "Shock troopers", &"grenadier": "Grenadiers"}
 const CREW_PORTRAITS := {"brenner": "brenner"}
 
 var district: StringName

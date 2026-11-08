@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/enemies/grenadier.gd" id="2_script"]
+[ext_resource type="BehaviorTree" path="res://ai/trees/grenadier.tres" id="3_tree"]
+[ext_resource type="PackedScene" path="res://assets/characters/Rogue.glb" id="4_model"]
+
+[node name="Grenadier" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+max_health = 50.0
+max_poise = 12.0
+move_speed = 3.3
+
+[node name="Model" parent="Body"]
+transform = Transform3D(-0.74, 0, 0, 0, 0.74, 0, 0, 0, -0.74, 0, 0, 0)
+model = ExtResource("4_model")
+gear = PackedStringArray("Throwable")
+hidden_parts = PackedStringArray()
+tint = Color(1.05, 0.68, 0.45, 1)
+run_speed = 3.3
+
+[node name="BTPlayer" parent="."]
+behavior_tree = ExtResource("3_tree")
