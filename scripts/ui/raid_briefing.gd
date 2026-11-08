@@ -84,7 +84,8 @@ func open(id: StringName) -> void:
 	for enemy: StringName in pool:
 		var label: String = ENEMY_NAMES[enemy]
 		if pool[enemy] <= 1:
-			label = "A " + label.trim_suffix("s").to_lower()
+			# "Crossbowmen" becomes "A crossbowman".
+			label = "A " + (label.trim_suffix("men") + "man" if label.ends_with("men") else label.trim_suffix("s")).to_lower()
 		var chip := PanelContainer.new()
 		chip.add_theme_stylebox_override("panel", UiTheme._box(Color(0.09, 0.075, 0.06), UiTheme.IRON, 1, 6))
 		chip.add_child(UiTheme.text(label, 18, UiTheme.PARCHMENT, "sc", false))

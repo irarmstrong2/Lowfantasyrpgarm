@@ -43,12 +43,12 @@ const DISTRICTS := {
 		"name": "The Shambles", "tier": 2, "service": &"informants",
 		"officer": "Captain Aurek Sorn",
 		"officer_line": "A butcher's son who learned the trade twice.",
-		"flavor": "Where the butchers hang the meat, and the Varn hang the butchers.",
-		"tip": "A grenadier's ring is where his pot will land, and how wide it burns. Get out of it first, then get to him: he's no use up close.",
+		"flavor": "Where the butchers hang their meat, and the Varn hang the rest.",
+		"tip": "A grenadier's ring is where his pot will land. Be somewhere else.",
 		"rumour": "Every side of beef that goes up to the garrison crosses Sorn's scales first. He weighs it, and the men who carry it, and he's never once been short.",
 		"card": "res://assets/ui/districts/shambles.jpg",
 		"sections": [&"shambles_yard", &"slaughter_hall", &"lowtown_alley"],
-		"pool": {&"footman": 3, &"gang_tough": 2, &"grenadier": 2, &"shock_trooper": 1},
+		"pool": {&"footman": 3, &"crossbowman": 2, &"grenadier": 2, &"shock_trooper": 1},
 		"officer_health": 1.25,
 	},
 	&"weavers_steps": {
@@ -60,7 +60,7 @@ const DISTRICTS := {
 		"rumour": "Vane's clerks count the looms every morning. Last week they came up one short, and a weaver hanged for it on Thursday.",
 		"card": "res://assets/ui/districts/weavers_steps.jpg",
 		"sections": [&"weavers_stairs", &"dye_works", &"lowtown_alley"],
-		"pool": {&"footman": 3, &"crossbowman": 2, &"grenadier": 2, &"shock_trooper": 1},
+		"pool": {&"footman": 2, &"crossbowman": 3, &"grenadier": 2, &"gang_tough": 1},
 		"officer_health": 1.25,
 	},
 	&"candle_lane": {
@@ -98,14 +98,15 @@ static func in_tier(tier: int) -> Array[StringName]:
 	return ids
 
 
-## What each district's service is called, and what it does once it works in the Old Baths.
+## What each district's service is called, and what it does once it works in the Old Baths
+## (written to follow a colon: "Freeing it brings the informants to the Old Baths: ...").
 const SERVICES := {
-	&"smith": {"name": "smith", "does": "He reforges worn gear a tier up, for coin."},
-	&"fence": {"name": "fence", "does": "Valuables sell for their full worth, and there's a piece of gear for sale each week."},
-	&"apothecary": {"name": "apothecary", "does": "A third field dressing on every raid, and the wounded are back a raid sooner."},
-	&"informants": {"name": "informants", "plural": true, "does": "The raid map shows the quiet rooms and strongboxes from the start."},
-	&"printer": {"name": "printer", "does": "His broadsheets take one off Varn notice at the end of every week."},
-	&"recruiter": {"name": "recruiter", "does": "He drills whoever's standing still: raids give a fifth more experience."},
+	&"smith": {"name": "smith", "does": "he reforges worn gear a tier up, for coin."},
+	&"fence": {"name": "fence", "does": "valuables fetch their full worth, and there's a piece of gear for sale each week."},
+	&"apothecary": {"name": "apothecary", "does": "a third field dressing on every raid, and the wounded are back a raid sooner."},
+	&"informants": {"name": "informants", "plural": true, "does": "the next raid's side rooms show on your map."},
+	&"printer": {"name": "printer", "does": "his broadsheets take one off Varn notice at the end of every week."},
+	&"recruiter": {"name": "recruiter", "does": "he drills whoever's standing still, and raids give a fifth more experience."},
 }
 
 
@@ -114,10 +115,15 @@ static func service_name(service: StringName) -> String:
 	return SERVICES.get(service, {}).get("name", String(service))
 
 
-## "The smith works in the Old Baths." / "The informants work in the Old Baths."
+## "The informants work in the Old Baths: the next raid's side rooms show on your map."
 static func service_works(service: StringName) -> String:
 	var many: bool = SERVICES.get(service, {}).get("plural", false)
-	return "The %s %s in the Old Baths." % [service_name(service), "work" if many else "works"]
+	return "The %s %s in the Old Baths: %s" % [service_name(service), "work" if many else "works", SERVICES.get(service, {}).get("does", "")]
+
+
+## "Freeing it brings the informants to the Old Baths: the next raid's side rooms show on your map."
+static func service_brings(service: StringName) -> String:
+	return "Freeing it brings the %s to the Old Baths: %s" % [service_name(service), SERVICES.get(service, {}).get("does", "")]
 
 
 ## "The smith comes to the Old Baths." / "The informants come to the Old Baths."

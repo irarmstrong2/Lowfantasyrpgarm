@@ -636,14 +636,15 @@ func _build_city() -> void:
 	# A quest's job can bring the uprising back to a free district (the pens in Saltmarket).
 	var job := Story.job_in(chosen)
 	var lines := ""
-	var does: String = DistrictData.SERVICES.get(data.get("service", &""), {}).get("does", "")
 	match state:
 		"free":
-			lines = "Free of the Varn. %s\n%s" % [DistrictData.service_works(data.service), does]
+			lines = "Free of the Varn. %s" % DistrictData.service_works(data.service)
 			if not job.is_empty():
 				lines += "\n%s leads back here." % StoryData.QUESTS[job.quest].title
 		"held":
-			lines = "Garrison under %s.\nFreeing it brings the %s to the Old Baths. %s" % [data.officer, DistrictData.service_name(data.service), does]
+			# The officer and his line, as the district card has them (frame 7 of cycle 4).
+			var line: String = data.officer_line
+			lines = "Garrison under %s, %s" % [data.officer, line[0].to_lower() + line.substr(1)]
 		_:
 			if Campaign.tier_open(data.tier):
 				lines = "Not yet scouted. The uprising hasn't reached this far."
@@ -657,11 +658,18 @@ func _build_city() -> void:
 		expect.add_theme_constant_override("h_separation", 8)
 		expect.add_theme_constant_override("v_separation", 8)
 		for enemy: StringName in data.pool:
+			# One of a kind reads "A shock trooper", as in the briefing.
+			var label: String = ENEMY_NAMES[enemy]
+			if data.pool[enemy] <= 1:
+				label = "A " + (label.trim_suffix("men") + "man" if label.ends_with("men") else label.trim_suffix("s")).to_lower()
 			var chip := PanelContainer.new()
 			chip.add_theme_stylebox_override("panel", UiTheme._box(Color(0.09, 0.075, 0.06), UiTheme.IRON, 1, 6))
-			chip.add_child(UiTheme.text(ENEMY_NAMES[enemy], 17, UiTheme.PARCHMENT, "sc", false))
+			chip.add_child(UiTheme.text(label, 17, UiTheme.PARCHMENT, "sc", false))
 			expect.add_child(chip)
 		page.add_child(expect)
+		var brings := UiTheme.text(DistrictData.service_brings(data.service), 21)
+		brings.custom_minimum_size.x = 340
+		page.add_child(brings)
 	if picking and (state == "held" or (state == "free" and not job.is_empty())):
 		page.add_child(UiTheme.key_button("", "Plan a raid here", func() -> void:
 			district_picked.emit(chosen)

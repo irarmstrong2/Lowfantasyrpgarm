@@ -522,8 +522,8 @@ func _dodge_fire() -> bool:
 	if player.state == player.State.FREE:
 		_move(away.normalized())
 		return true
-	# Mid-swing under a ring: don't chain the next blow; roll as soon as the swing allows.
-	return player.state == player.State.ATTACK and landing_in < INF
+	# Mid-swing in a ring: don't chain the next blow; get out once the swing is done.
+	return player.state == player.State.ATTACK
 
 
 ## The grenadiers' pots the bot has seen: coming down, or still burning.

@@ -319,8 +319,9 @@ func _low_town() -> bool:
 		var data: Dictionary = DistrictData.get_district(id)
 		_expect(load(data.card) is Texture2D, "%s has its district card" % id)
 		_expect(DistrictData.SERVICES.has(data.service), "%s's service is described" % id)
-	_expect(DistrictData.service_works(&"informants") == "The informants work in the Old Baths." and DistrictData.service_works(&"smith") == "The smith works in the Old Baths.",
-		"the city page names the services (%s)" % DistrictData.service_works(&"informants"))
+	_expect(DistrictData.service_brings(&"informants") == "Freeing it brings the informants to the Old Baths: the next raid's side rooms show on your map."
+		and DistrictData.service_works(&"smith").begins_with("The smith works in the Old Baths: "),
+		"the city page says what each service brings (%s)" % DistrictData.service_brings(&"informants"))
 
 	# Freeing the Shambles brings the informants.
 	for i in 3:

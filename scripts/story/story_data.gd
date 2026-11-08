@@ -99,7 +99,7 @@ const QUESTS := {
 			{"text": "Talk to the guardsman at the Old Baths", "when": {"talked": "arlan"}},
 		],
 		"reward": {"morale": 1},
-		"reward_text": "Pim Arlan stays at the Old Baths · Low Town's goodwill",
+		"reward_text": "Pim Arlan stays at the Old Baths · The people +1",
 	},
 }
 
@@ -179,7 +179,7 @@ const TIPS := {
 	&"block": {"title": "The shield", "text": "Hold right mouse to raise the shield: a blow costs stamina instead of blood. Raise it just as the blow lands to turn it aside.", "needs": "block"},
 	&"journal": {"title": "The journal", "text": "J opens the journal: your quests, the case board, the people you've met and the city.", "needs": "journal"},
 	&"map": {"title": "Finding your way", "text": "Tab shows what you've seen of the district: cleared ambushes, the stores and the officer's yard.", "needs": "raid_map"},
-	&"grenadier": {"title": "The grenadier", "text": "A red ring on the ground is where a grenadier's pot will land, and how wide it burns. Step or roll out before it fills, then go for him while he reaches for the next."},
+	&"grenadier": {"title": "The grenadier's pot", "text": "A ring on the ground shows where the pot will land. Its middle fills as the pot drops. Be somewhere else when it's full."},
 	&"cellar": {"title": "The cold cellar", "text": "E breaks the lock on the cell. Then hold the cellar until he's through the far gate."},
 }
 
