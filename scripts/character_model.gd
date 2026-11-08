@@ -96,7 +96,7 @@ func flash() -> void:
 func set_glow(amount: float) -> void:
 	if _overlay_tween and _overlay_tween.is_running():
 		return
-	_overlay.albedo_color = Color(1, 0.35, 0.05, amount * 0.45)
+	_overlay.albedo_color = Color(1, 0.35, 0.05, amount * 0.28)
 
 
 func _build_tree() -> void:

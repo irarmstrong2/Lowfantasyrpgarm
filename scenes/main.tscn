@@ -7,7 +7,11 @@
 [ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="5_host"]
 [ext_resource type="Script" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_3d.gd" id="6_pcam"]
 [ext_resource type="Script" path="res://scripts/hud.gd" id="7_hud"]
-[ext_resource type="PackedScene" path="res://scenes/melee_enemy.tscn" id="8_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/footman.tscn" id="8_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/crossbowman.tscn" id="13_crossbow"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/shock_trooper.tscn" id="14_trooper"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/gang_tough.tscn" id="15_tough"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/officer.tscn" id="16_officer"]
 [ext_resource type="Script" path="res://scripts/nav_region.gd" id="9_nav"]
 [ext_resource type="Script" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="10_tween"]
 [ext_resource type="Script" path="res://scripts/camera_rig.gd" id="11_rig"]
@@ -130,11 +134,23 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -6)
 
 [node name="Enemies" type="Node3D" parent="."]
 
-[node name="MeleeEnemy1" parent="Enemies" instance=ExtResource("8_enemy")]
+[node name="Footman1" parent="Enemies" instance=ExtResource("8_enemy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -15)
 
-[node name="MeleeEnemy2" parent="Enemies" instance=ExtResource("8_enemy")]
+[node name="Footman2" parent="Enemies" instance=ExtResource("8_enemy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -12)
+
+[node name="Crossbowman" parent="Enemies" instance=ExtResource("13_crossbow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 18)
+
+[node name="ShockTrooper" parent="Enemies" instance=ExtResource("14_trooper")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 14)
+
+[node name="GangTough" parent="Enemies" instance=ExtResource("15_tough")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, -6)
+
+[node name="Officer" parent="Enemies" instance=ExtResource("16_officer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -21)
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 

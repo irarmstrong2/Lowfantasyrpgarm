@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/enemies/officer.gd" id="2_script"]
+[ext_resource type="BehaviorTree" path="res://ai/trees/officer.tres" id="3_tree"]
+[ext_resource type="PackedScene" path="res://assets/characters/Knight.glb" id="4_model"]
+
+[node name="Officer" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+max_health = 300.0
+max_poise = 80.0
+move_speed = 3.4
+stagger_time = 0.9
+respawn_time = 0.0
+coin_drop = Vector2i(20, 35)
+
+[node name="Model" parent="Body"]
+transform = Transform3D(-0.82, 0, 0, 0, 0.82, 0, 0, 0, -0.82, 0, 0, 0)
+model = ExtResource("4_model")
+gear = PackedStringArray("2H_Sword")
+hidden_parts = PackedStringArray()
+tint = Color(1.1, 0.72, 0.48, 1)
+idle_animation = "2H_Melee_Idle"
+run_speed = 3.4
+
+[node name="BTPlayer" parent="."]
+behavior_tree = ExtResource("3_tree")

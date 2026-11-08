@@ -67,6 +67,26 @@ func damage_number(at: Vector3, amount: float, style := "normal") -> void:
 	tween.chain().tween_callback(label.queue_free)
 
 
+## A shouted line above someone's head.
+func bark(at: Vector3, text: String) -> void:
+	var label := Label3D.new()
+	label.text = text
+	label.font = FONT
+	label.font_size = 40
+	label.pixel_size = 0.006
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.modulate = Color(0.85, 0.8, 0.7)
+	label.outline_modulate = Color(0, 0, 0, 0.85)
+	label.outline_size = 8
+	_world_root().add_child(label)
+	label.global_position = at
+	var tween := label.create_tween()
+	tween.tween_property(label, "global_position:y", at.y + 0.4, 1.4)
+	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.4).set_delay(1.0)
+	tween.tween_callback(label.queue_free)
+
+
 func _burst(at: Vector3, direction: Vector3, mesh: Mesh, amount: int, speed: float, lifetime: float, gravity: float) -> void:
 	var particles := CPUParticles3D.new()
 	particles.mesh = mesh

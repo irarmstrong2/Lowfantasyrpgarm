@@ -90,6 +90,10 @@ func is_alive() -> bool:
 	return state != State.DEAD
 
 
+func is_invulnerable() -> bool:
+	return _invulnerable
+
+
 func take_damage(amount: float, from_position: Vector3) -> void:
 	if _invulnerable or state == State.DEAD:
 		return

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/melee_enemy.gd" id="1_script"]
-[ext_resource type="BehaviorTree" path="res://ai/trees/melee_enemy.tres" id="2_tree"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_base.gd" id="1_script"]
+[ext_resource type="BehaviorTree" path="res://ai/trees/footman.tres" id="2_tree"]
 [ext_resource type="Script" path="res://scripts/overhead_bars.gd" id="3_bars"]
 [ext_resource type="Script" path="res://scripts/character_model.gd" id="4_model"]
 [ext_resource type="PackedScene" path="res://assets/characters/Knight.glb" id="5_knight"]
@@ -38,7 +38,7 @@ top_radius = 1.0
 bottom_radius = 1.0
 height = 0.02
 
-[node name="MeleeEnemy" type="CharacterBody3D" groups=["enemies"]]
+[node name="Enemy" type="CharacterBody3D" groups=["enemies"]]
 collision_layer = 4
 collision_mask = 7
 script = ExtResource("1_script")

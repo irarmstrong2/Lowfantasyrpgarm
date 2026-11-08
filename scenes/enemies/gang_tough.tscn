@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/enemies/gang_tough.gd" id="2_script"]
+[ext_resource type="BehaviorTree" path="res://ai/trees/gang_tough.tres" id="3_tree"]
+[ext_resource type="PackedScene" path="res://assets/characters/Rogue.glb" id="4_model"]
+
+[node name="GangTough" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+max_health = 35.0
+max_poise = 10.0
+move_speed = 4.6
+coin_drop = Vector2i(3, 8)
+
+[node name="Model" parent="Body"]
+transform = Transform3D(-0.72, 0, 0, 0, 0.72, 0, 0, 0, -0.72, 0, 0, 0)
+model = ExtResource("4_model")
+gear = PackedStringArray("Knife")
+hidden_parts = PackedStringArray("Rogue_Cape")
+tint = Color(0.75, 0.62, 0.5, 1)
+run_speed = 4.6
+
+[node name="BTPlayer" parent="."]
+behavior_tree = ExtResource("3_tree")

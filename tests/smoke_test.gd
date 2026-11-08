@@ -49,7 +49,7 @@ func _run() -> void:
 		failures.append("navmesh did not bake")
 
 	# Enemy: dropped near the idle player, it should chase, telegraph, and land a hit.
-	var enemy: CharacterBody3D = main.get_node("Enemies/MeleeEnemy1")
+	var enemy: CharacterBody3D = main.get_node("Enemies/Footman1")
 	enemy.global_position = player.global_position + Vector3(5, 0, 0)
 	var saw_telegraph := false
 	for i in 300:
@@ -80,7 +80,7 @@ func _run() -> void:
 
 	# Lock-on: with the first enemy dead, the second is the only candidate. Its AI is paused
 	# so it can't stun the player mid-check.
-	var enemy2: CharacterBody3D = main.get_node("Enemies/MeleeEnemy2")
+	var enemy2: CharacterBody3D = main.get_node("Enemies/Footman2")
 	var lock_cam: Node3D = main.get_node("LockCam")
 	var bars: Control = enemy2.get_node("Overhead/Bars")
 	enemy2.bt_player.active = false

@@ -62,7 +62,7 @@ One raid takes 15 to 25 minutes. A full campaign is roughly 40 to 60 raids, plus
 ## Tier 1 enemies (The Waterside)
 | Enemy | Role | Key numbers (start) |
 |---|---|---|
-| **Varn spearman** | Basic melee; telegraphed lunge | Health 70, poise 30, damage 20, wind-up 0.7 s |
+| **Varn footman** | Basic melee (sword and shield); telegraphed thrust | Health 70, poise 30, damage 20, wind-up 0.7 s |
 | **Crossbowman** | Keeps 7 to 10 m away; a red **aim line** shows where the bolt will go; long reload after each shot | Health 45, poise 15, bolt damage 25, aiming 1.0 s, reload 2.5 s |
 | **Shock trooper** | Heavy armour; his charge lane shows on the ground, then he **shoulder-charges**; hitting a wall stuns him for 2 s | Health 140, poise 60, charge damage 30, telegraph 1.0 s |
 | **Gang tough** | Fast, weak brawler; below 30% health he runs, sometimes drops Coin | Health 35, poise 10, damage 10 |

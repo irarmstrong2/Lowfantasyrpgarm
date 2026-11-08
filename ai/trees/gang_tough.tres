@@ -1,0 +1,65 @@
+[gd_resource type="BehaviorTree" format=3]
+
+[ext_resource type="Script" path="res://ai/tasks/get_player.gd" id="get"]
+[ext_resource type="Script" path="res://ai/tasks/in_range.gd" id="range"]
+[ext_resource type="Script" path="res://ai/tasks/pursue.gd" id="pursue"]
+[ext_resource type="Script" path="res://ai/tasks/perform_action.gd" id="do"]
+[ext_resource type="Script" path="res://ai/tasks/flee.gd" id="flee"]
+
+[sub_resource type="BTAction" id="get_1"]
+script = ExtResource("get")
+
+[sub_resource type="BTAction" id="flee_2"]
+script = ExtResource("flee")
+
+[sub_resource type="BTSequence" id="BTSequence_3"]
+children = [SubResource("get_1"), SubResource("flee_2")]
+custom_name = "Run when hurt"
+
+[sub_resource type="BTAction" id="get_4"]
+script = ExtResource("get")
+
+[sub_resource type="BTCondition" id="range_5"]
+script = ExtResource("range")
+distance_min = 0
+distance_max = 2.0
+
+[sub_resource type="BTAction" id="do_6"]
+script = ExtResource("do")
+action = &"jab"
+
+[sub_resource type="BTCooldown" id="BTCooldown_7"]
+children = [SubResource("do_6")]
+duration = 0.6
+
+[sub_resource type="BTSequence" id="BTSequence_8"]
+children = [SubResource("get_4"), SubResource("range_5"), SubResource("BTCooldown_7")]
+custom_name = "Jab when close"
+
+[sub_resource type="BTAction" id="get_9"]
+script = ExtResource("get")
+
+[sub_resource type="BTCondition" id="range_10"]
+script = ExtResource("range")
+distance_min = 0
+distance_max = 12
+
+[sub_resource type="BTAction" id="pursue_11"]
+script = ExtResource("pursue")
+approach_distance = 1.5
+
+[sub_resource type="BTSequence" id="BTSequence_12"]
+children = [SubResource("get_9"), SubResource("range_10"), SubResource("pursue_11")]
+custom_name = "Chase"
+
+[sub_resource type="BTRandomWait" id="BTRandomWait_13"]
+custom_name = "Idle"
+min_duration = 0.4
+max_duration = 1.0
+
+[sub_resource type="BTSelector" id="BTSelector_14"]
+children = [SubResource("BTSequence_3"), SubResource("BTSequence_8"), SubResource("BTSequence_12"), SubResource("BTRandomWait_13")]
+
+[resource]
+description = "Gang tough: run while frightened; quick jabs up close; chase otherwise."
+root_task = SubResource("BTSelector_14")

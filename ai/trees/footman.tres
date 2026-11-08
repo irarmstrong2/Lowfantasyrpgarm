@@ -1,0 +1,54 @@
+[gd_resource type="BehaviorTree" format=3]
+
+[ext_resource type="Script" path="res://ai/tasks/get_player.gd" id="get"]
+[ext_resource type="Script" path="res://ai/tasks/in_range.gd" id="range"]
+[ext_resource type="Script" path="res://ai/tasks/pursue.gd" id="pursue"]
+[ext_resource type="Script" path="res://ai/tasks/perform_action.gd" id="do"]
+
+[sub_resource type="BTAction" id="get_1"]
+script = ExtResource("get")
+
+[sub_resource type="BTCondition" id="range_2"]
+script = ExtResource("range")
+distance_min = 0
+distance_max = 2.2
+
+[sub_resource type="BTAction" id="do_3"]
+script = ExtResource("do")
+action = &"thrust"
+
+[sub_resource type="BTCooldown" id="BTCooldown_4"]
+children = [SubResource("do_3")]
+duration = 1.0
+
+[sub_resource type="BTSequence" id="BTSequence_5"]
+children = [SubResource("get_1"), SubResource("range_2"), SubResource("BTCooldown_4")]
+custom_name = "Thrust when close"
+
+[sub_resource type="BTAction" id="get_6"]
+script = ExtResource("get")
+
+[sub_resource type="BTCondition" id="range_7"]
+script = ExtResource("range")
+distance_min = 0
+distance_max = 12
+
+[sub_resource type="BTAction" id="pursue_8"]
+script = ExtResource("pursue")
+approach_distance = 1.7
+
+[sub_resource type="BTSequence" id="BTSequence_9"]
+children = [SubResource("get_6"), SubResource("range_7"), SubResource("pursue_8")]
+custom_name = "Chase"
+
+[sub_resource type="BTRandomWait" id="BTRandomWait_10"]
+custom_name = "Idle"
+min_duration = 0.4
+max_duration = 1.0
+
+[sub_resource type="BTSelector" id="BTSelector_11"]
+children = [SubResource("BTSequence_5"), SubResource("BTSequence_9"), SubResource("BTRandomWait_10")]
+
+[resource]
+description = "Varn footman: thrust when close (with cooldown), chase within aggro range, otherwise idle."
+root_task = SubResource("BTSelector_11")

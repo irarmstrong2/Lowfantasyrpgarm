@@ -1,0 +1,351 @@
+class_name EnemyBase
+extends CharacterBody3D
+## Shared body for every enemy. A behavior tree (BTPlayer child) decides *what* to do and calls
+## start_action(name, target); this script and its subclasses decide *how*: movement, telegraphed
+## actions, poise/stagger, damage feedback, death and respawn.
+##
+## Melee actions are data: subclasses fill `melee_actions` with profiles (see MELEE_DEFAULTS).
+## Non-melee actions (shooting, charging) override _begin_custom_action / _process_custom_action.
+
+signal defeated(enemy: EnemyBase)
+
+enum State { ACTIVE, ACTION, STAGGER, DEAD }
+
+const MELEE_DEFAULTS := {
+	"windup": 0.7, "strike": 0.15, "recovery": 0.75, "damage": 20.0, "lunge": 6.0,
+	"animation": "1H_Melee_Attack_Stab",
+	"reach": 1.7, "width": 1.4,  # hitbox size in front of the body
+	"marker": 0.0,  # ground marker length; 0 = same as reach (longer for lunges)
+	"bark": [],  # shouted lines; one is picked when the windup starts
+}
+
+@export var move_speed := 3.6
+@export var turn_speed := 8.0
+@export var max_health := 70.0
+## Damage the enemy can absorb before staggering. Refills after a short pause without hits.
+@export var max_poise := 30.0
+@export var poise_regen := 15.0
+@export var poise_regen_delay := 2.5
+@export var stagger_time := 1.1
+## Seconds before a dead enemy returns to its start point; 0 keeps it dead.
+@export var respawn_time := 8.0
+## Coin dropped on death (random in range).
+@export var coin_drop := Vector2i.ZERO
+
+var health := 0.0
+var poise := 0.0
+var state := State.ACTIVE
+## Set by the player while locked on to this enemy (keeps the overhead bars visible).
+var targeted := false
+## Seconds the current stagger lasts (longer when stunned against a wall).
+var stagger_duration := 0.0
+
+var melee_actions := {}
+
+var _state_time := 0.0
+var _move_dir := Vector3.ZERO
+var _face_dir := Vector3.ZERO
+var _knockback := Vector3.ZERO
+var _poise_wait := 0.0
+var _action_name := &""
+var _action: Dictionary = {}
+var _action_target: Node3D
+var _hit_landed := false
+var _home := Vector3.ZERO
+var _telegraph_material: StandardMaterial3D
+var _hit_shape: BoxShape3D
+
+@onready var body: Node3D = $Body
+@onready var model: Node3D = $Body/Model
+@onready var hitbox: Area3D = $Body/Hitbox
+@onready var telegraph: MeshInstance3D = $Body/Telegraph
+@onready var nav_agent: NavigationAgent3D = $NavigationAgent3D
+@onready var bt_player: BTPlayer = $BTPlayer
+
+
+func _ready() -> void:
+	health = max_health
+	poise = max_poise
+	_home = global_position
+	_telegraph_material = telegraph.get_active_material(0).duplicate()
+	telegraph.material_override = _telegraph_material
+	_hit_shape = ($Body/Hitbox/Shape as CollisionShape3D).shape.duplicate()
+	($Body/Hitbox/Shape as CollisionShape3D).shape = _hit_shape
+	_set_tell(0.0)
+
+
+func _physics_process(delta: float) -> void:
+	_state_time += delta
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+
+	var planar := Vector3.ZERO
+	match state:
+		State.ACTIVE:
+			planar = _move_dir * move_speed
+			if _move_dir != Vector3.ZERO:
+				_turn_toward(_move_dir, delta)
+			elif _face_dir != Vector3.ZERO:
+				_turn_toward(_face_dir, delta)
+		State.ACTION:
+			planar = _process_melee(delta) if _action_is_melee() else _process_custom_action(delta)
+		State.STAGGER:
+			if _state_time >= stagger_duration:
+				_recover()
+
+	planar += _knockback
+	_knockback = _knockback.move_toward(Vector3.ZERO, 25.0 * delta)
+	velocity.x = planar.x
+	velocity.z = planar.z
+	move_and_slide()
+	if state == State.ACTION and not _action_is_melee():
+		_after_custom_move()
+	model.set_move_speed(Vector2(velocity.x, velocity.z).length() if state == State.ACTIVE else 0.0)
+
+	# Behavior tree tasks set these every tick they want movement.
+	_move_dir = Vector3.ZERO
+	_face_dir = Vector3.ZERO
+	_process_poise(delta)
+
+
+# --- Called by behavior tree tasks -------------------------------------------
+
+func is_alive() -> bool:
+	return state != State.DEAD
+
+
+func is_busy() -> bool:
+	return state == State.ACTION
+
+
+## Kept for the original melee tree and tests.
+func is_attacking() -> bool:
+	return is_busy()
+
+
+## Override to make an enemy break off (see GangTough).
+func is_frightened() -> bool:
+	return false
+
+
+func move_toward_point(point: Vector3) -> void:
+	nav_agent.target_position = point
+	var dir := nav_agent.get_next_path_position() - global_position
+	dir.y = 0.0
+	if dir.length() < 0.05:
+		# No path yet (navmesh still baking): head straight for it.
+		dir = point - global_position
+		dir.y = 0.0
+	_move_dir = dir.normalized()
+
+
+## Steps directly away from a point, sliding along walls.
+func move_away_from(point: Vector3) -> void:
+	var dir := global_position - point
+	dir.y = 0.0
+	_move_dir = dir.normalized()
+
+
+func face_point(point: Vector3) -> void:
+	_face_dir = point - global_position
+	_face_dir.y = 0.0
+
+
+func start_action(action_name: StringName, target: Node3D) -> void:
+	if state != State.ACTIVE:
+		return
+	state = State.ACTION
+	_state_time = 0.0
+	_action_name = action_name
+	_action_target = target
+	_hit_landed = false
+	if melee_actions.has(action_name):
+		_action = MELEE_DEFAULTS.merged(melee_actions[action_name], true)
+		_begin_melee()
+	else:
+		_action = {}
+		_begin_custom_action(action_name, target)
+
+
+## Melee shorthand used by the original tree.
+func start_attack(target: Node3D) -> void:
+	start_action(melee_actions.keys()[0], target)
+
+
+# --- Combat --------------------------------------------------------------------
+
+func take_damage(amount: float, from_position: Vector3) -> void:
+	if state == State.DEAD:
+		return
+	health -= amount
+	poise -= amount
+	_poise_wait = poise_regen_delay
+	model.flash()
+	Sfx.play("hit", global_position)
+	Fx.hit(global_position + Vector3.UP * 1.1, from_position, amount >= 20.0)
+	Fx.damage_number(global_position + Vector3.UP * 1.7, amount, "heavy" if amount >= 20.0 else "normal")
+
+	var away := global_position - from_position
+	away.y = 0.0
+	away = away.normalized()
+	if health <= 0.0:
+		_die()
+	else:
+		if poise <= 0.0:
+			stagger(away * 5.0, stagger_time)
+		else:
+			_knockback = away * 1.5
+		_on_damaged()
+
+
+func stagger(push: Vector3, duration: float) -> void:
+	_end_action()
+	state = State.STAGGER
+	_state_time = 0.0
+	stagger_duration = duration
+	poise = max_poise
+	_knockback = push
+	model.play_action("Hit_B", minf(duration, 1.2))
+	Sfx.play("stagger", global_position)
+	Fx.shake(0.5)
+	bt_player.active = false
+
+
+## Hook for subclasses (e.g. deciding to run away).
+func _on_damaged() -> void:
+	pass
+
+
+func _recover() -> void:
+	state = State.ACTIVE
+	bt_player.active = true
+	bt_player.restart()
+
+
+func _die() -> void:
+	_end_action()
+	state = State.DEAD
+	bt_player.active = false
+	collision_layer = 0
+	model.die()
+	Sfx.play("death", global_position)
+	if coin_drop.y > 0:
+		Sfx.play("coins", global_position)
+	defeated.emit(self)
+	if respawn_time <= 0.0:
+		return
+	await get_tree().create_timer(respawn_time).timeout
+	global_position = _home
+	reset_physics_interpolation()
+	model.revive()
+	health = max_health
+	poise = max_poise
+	collision_layer = 4
+	_recover()
+
+
+func _end_action() -> void:
+	if state == State.ACTION:
+		state = State.ACTIVE
+	telegraph.visible = false
+	_set_tell(0.0)
+	_end_custom_action()
+
+
+# --- Melee actions ------------------------------------------------------------
+
+func _action_is_melee() -> bool:
+	return not _action.is_empty()
+
+
+func _begin_melee() -> void:
+	var reach: float = _action.reach
+	var width: float = _action.width
+	_hit_shape.size = Vector3(width, 1.4, reach)
+	hitbox.position.z = -(reach * 0.5 + 0.35)
+	var marker: float = _action.marker if _action.marker > 0.0 else reach
+	telegraph.position.z = -(marker * 0.5 + 0.35)
+	telegraph.visible = true
+	model.play_action(_action.animation, _action.windup + _action.strike + _action.recovery * 0.5)
+	if not _action.bark.is_empty():
+		Fx.bark(global_position + Vector3.UP * 2.4, _action.bark.pick_random())
+
+
+func _process_melee(delta: float) -> Vector3:
+	var windup: float = _action.windup
+	var strike_end: float = windup + _action.strike
+	if _state_time < windup:
+		var p := _state_time / windup
+		# Tracks the target early in the windup, then commits so it can be dodged.
+		if p < 0.7 and is_instance_valid(_action_target):
+			_turn_toward(_action_target.global_position - global_position, delta * 2.0)
+		_set_tell(p)
+		return Vector3.ZERO
+
+	if _state_time < strike_end:
+		if telegraph.visible:
+			Sfx.play("swing", global_position)
+		telegraph.visible = false
+		_set_tell(0.0)
+		if not _hit_landed:
+			for target in hitbox.get_overlapping_bodies():
+				if target.is_in_group("player"):
+					target.take_damage(_action.damage, global_position)
+					_hit_landed = true
+		return -body.global_basis.z * float(_action.lunge)
+
+	if _state_time >= strike_end + float(_action.recovery):
+		_end_action()
+	return Vector3.ZERO
+
+
+## Telegraph strength 0..1: ground marker opacity/size and body glow.
+func _set_tell(amount: float) -> void:
+	model.set_glow(amount)
+	_telegraph_material.albedo_color.a = amount * 0.55
+	var width: float = _action.get("width", 1.4) / 1.4 if _action_is_melee() else 1.0
+	var reach := 1.0
+	if _action_is_melee():
+		reach = (_action.marker if _action.marker > 0.0 else _action.reach) / 1.7
+	var grow := lerpf(0.4, 1.0, amount)
+	telegraph.scale = Vector3(width * grow, 1.0, reach * grow)
+
+
+# --- Custom (non-melee) actions: override in subclasses -------------------------
+
+func _begin_custom_action(_name: StringName, _target: Node3D) -> void:
+	_end_action()
+
+
+func _process_custom_action(_delta: float) -> Vector3:
+	return Vector3.ZERO
+
+
+## Called right after move_and_slide during a custom action (e.g. to detect wall impacts).
+func _after_custom_move() -> void:
+	pass
+
+
+func _end_custom_action() -> void:
+	pass
+
+
+# --- Helpers ------------------------------------------------------------------
+
+func _process_poise(delta: float) -> void:
+	if _poise_wait > 0.0:
+		_poise_wait -= delta
+	elif poise < max_poise:
+		poise = minf(poise + poise_regen * delta, max_poise)
+
+
+func _turn_toward(dir: Vector3, delta: float) -> void:
+	if dir.length_squared() < 0.0001:
+		return
+	body.rotation.y = lerp_angle(body.rotation.y, atan2(-dir.x, -dir.z), 1.0 - exp(-turn_speed * delta))
+
+
+func _flat_direction_to(point: Vector3) -> Vector3:
+	var offset := point - global_position
+	offset.y = 0.0
+	return offset.normalized()
