@@ -121,11 +121,13 @@ const EVIDENCE := {
 }
 ## Pairs of evidence that can't both be true: [a, b, stamp, the flashback that settles it], and
 ## optionally where the stamp goes from the middle of the two cards' spots (else (-20, 150)).
-const CONTRADICTIONS := [[&"keep_stair", &"brenner_account", "Doesn't add up", &"keep_stair", Vector2(-153, 159)]]
+const CONTRADICTIONS := [[&"keep_stair", &"brenner_account", "Doesn't add up", &"keep_stair", Vector2(-153, 159)],
+	[&"brenner_account", &"treasury_statement", "Can't both be true", &"keep_stair_honest", Vector2(221, 165)]]
 
 ## Hand-built memories of the Night of the Gate. One opens once all of its "needs" are pinned to
-## the case board; remembering it the first time gives the crew member experience and a skill
-## point. Replays give nothing.
+## the case board (and every memory in "needs_told" has been told); remembering it the first
+## time gives the crew member experience and a skill point. Replays give nothing.
+## "look" is the memory overlay's: "warm" (as they tell it, the default) or "cold" (as it was).
 const FLASHBACKS := {
 	&"keep_stair": {"title": "The keep stair", "crew": "brenner", "button": "Remember the keep stair",
 		"telling": "The Night of the Gate, as Brenner tells it",
@@ -133,6 +135,12 @@ const FLASHBACKS := {
 		"scene": "res://scenes/flashback/keep_stair.tscn", "xp": 150,
 		"closing": "\"The duke got clear. I held them on that stair until they overwhelmed me at the last.\"",
 		"verdict": "That's how he tells it."},
+	&"keep_stair_honest": {"title": "The keep stair", "crew": "brenner", "button": "Remember it as it was",
+		"telling": "The Night of the Gate, as it was",
+		"needs": [&"keep_stair", &"brenner_account", &"duty_roster", &"treasury_statement"], "needs_told": [&"keep_stair"],
+		"scene": "res://scenes/flashback/keep_stair_honest.tscn", "xp": 150, "look": "cold",
+		"closing": "\"The treasury was open and nobody was watching it. I filled my coat. The duke didn't get clear.\"",
+		"verdict": "That's how it was."},
 }
 
 const PEOPLE := {

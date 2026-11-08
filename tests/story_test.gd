@@ -173,6 +173,10 @@ func _check_data() -> void:
 		var memory: Dictionary = data.FLASHBACKS[id]
 		_expect(memory.needs.all(func(need: StringName) -> bool: return data.EVIDENCE.has(need)), "memory %s needs only real cards" % id)
 		_expect(ResourceLoader.exists(memory.scene), "memory %s has a scene" % id)
+		for told: StringName in memory.get("needs_told", []):
+			_expect(told != id and data.FLASHBACKS.has(told), "memory %s follows a real memory (%s)" % [id, told])
+	for pair: Array in data.CONTRADICTIONS:
+		_expect(pair.size() < 5 or pair[4] is Vector2, "contradiction %s places its stamp with a Vector2" % [pair])
 	var districts := load("res://scripts/raid/district_data.gd")
 	for id: StringName in data.QUESTS:
 		for step: Dictionary in data.QUESTS[id].steps:

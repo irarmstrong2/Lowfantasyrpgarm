@@ -1,10 +1,17 @@
 ~ start
-if Story.flashback_done("keep_stair")
+if Story.flashback_done("keep_stair_honest")
+	Brenner: Both ways, now. Neither one gets any shorter.
+elif Story.flashback_ready("keep_stair_honest")
+	Brenner: A clerk under a counting table. Second bell, he says. A sergeant of the palace guard, filling his coat.
+	Brenner: There was one sergeant on the keep that night.
+elif Story.flashback_done("keep_stair")
 	Brenner: The keep stair again. It doesn't get any shorter in the telling.
 else
 	Brenner: Strand wrote it down. "Keep stair taken. One of the palace guard on it, alive."
 	Brenner: That'll be me, then. Course it was.
-- Remember the keep stair
+- Remember the keep stair [if Story.flashback_ready("keep_stair") /]
 	do Campaign.start_flashback("keep_stair")
+- Remember it as it was [if Story.flashback_ready("keep_stair_honest") /]
+	do Campaign.start_flashback("keep_stair_honest")
 - Not tonight
 => END
