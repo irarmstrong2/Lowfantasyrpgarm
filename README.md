@@ -100,13 +100,13 @@ godot --headless --path . -s res://tests/flashback_test.gd  # the keep stair mem
 ```
 godot --path . --resolution 1600x900 -s res://tests/render_screens.gd -- --out=C:/temp/screens
 ```
-Add `--only=story` for just the pens, the keep stair and Nell (shots 26 on).
+Add `--only=story` for just the pens, the keep stair and Nell (shots 26 on), or `--only=crew` for Nell in the crew: the briefing's crew choice, her dossier and her HUD (shots 34-36).
 
 **Bot playthrough** (`tests/bot_playthrough.gd`): plays whole raids through the real input actions to find stuck spots and soft-locks. It aims by locking on, since there's no mouse in headless runs, and takes crossbow bolts on its shield when it has the stamina. Each seed is played at normal damage; if the bot dies, the seed is replayed invulnerable to check the raid can be finished at all.
 ```
 godot --headless --fixed-fps 60 --path . -s res://tests/bot_playthrough.gd -- --seeds=10
 ```
-Options: `--first=S`, `--districts=quays,saltmarket,tanners_row`, `--difficulty=recruit,sergeant,veteran`, `--objective=pens` (the pens job instead of the stores), `--scale=X` (damage taken; 0 = invulnerable only). Set `BOT_DEBUG=1` for a trace every 2 s.
+Options: `--first=S`, `--districts=quays,saltmarket,tanners_row`, `--difficulty=recruit,sergeant,veteran`, `--objective=pens` (the pens job instead of the stores), `--scale=X` (damage taken; 0 = invulnerable only), `--crew=nell` (who goes; without a shield the bot rolls and catches instead). Set `BOT_DEBUG=1` for a trace every 2 s.
 
 ## Next cycle
 Nell as a playable crew member, the honest telling of the keep stair, reprisals and factions, tier 2 (Low Town), save slots, controller support, weather, and a further art pass.
