@@ -1,6 +1,7 @@
 extends SceneTree
-## Headless checks for the Story system: the quest chain from the prologue to the smith,
-## live raid counts, rewards, markers, evidence, tips and saving.
+## Headless checks for the Story system: the quest chain from the prologue to the smith, then
+## Low Town's The Lad on the Stair (Pell, the cold cellar, Arlan's account), live raid counts,
+## rewards, markers, evidence, tips and saving.
 ## Run: godot --headless --path . -s res://tests/story_test.gd
 
 var failures: Array[String] = []
@@ -128,6 +129,10 @@ func _run() -> void:
 	told = campaign.finish_flashback(&"keep_stair")
 	_expect(not told.first and told.xp == 0 and brenner.flashbacks == 1, "telling it again gives nothing more")
 
+	# A script error would cut the checks short without failing one, so they report reaching the end.
+	var finished = await _lad_on_stair(report)
+	_expect(finished == true, "The Lad on the Stair checks ran to the end")
+
 	# Evidence, notes and tips.
 	var pinned: int = story.evidence.size()
 	story.add_evidence("case_file")
@@ -159,6 +164,57 @@ func _run() -> void:
 	quit(0 if failures.is_empty() else 1)
 
 
+## The Lad on the Stair (Low Town's first main quest). By now the Quays and Saltmarket are free,
+## so Low Town is open and the quest has started at Pell; `report` is the raid that opened it.
+func _lad_on_stair(report: Dictionary) -> bool:
+	_expect(campaign.tier_open(2) and story.is_step(&"lad_on_stair", 0), "Low Town opening starts The Lad on the Stair at Pell")
+	_expect(report.quests.any(func(q: Array) -> bool: return q[1] == "The Lad on the Stair" and q[2].begins_with("new")), "the raid that opened Low Town reports the new quest (%s)" % [report.quests])
+	_expect(story.business_with("pell") != "", "Pell has business")
+	# Pell's news comes first, and hearing it leaves Pell's other business (the flour) waiting.
+	_expect(story.is_step(&"pells_flour", 1), "Pell's Flour is waiting on Pell too")
+	var said := await _talk_through("pell")
+	_expect(not said.is_empty() and "Shambles" in said[0], "Pell starts with the news from the Shambles (%s)" % [said.slice(0, 1)])
+	_expect(story.is_step(&"lad_on_stair", 1) and story.is_step(&"pells_flour", 1), "hearing Pell out moves only The Lad on the Stair on")
+	_expect(story.job_in(&"shambles") == {"quest": &"lad_on_stair", "objective": "cold_cellar", "prisoners": ["arlan"]}, "the Shambles get the cold cellar job with Arlan in it (%s)" % [story.job_in(&"shambles")])
+	_expect(story.job_in(&"weavers_steps").is_empty() and story.job_in(&"saltmarket").is_empty(), "other districts keep their jobs")
+	# Freed on the raid (pens_job.gd sets the flag), he waits at the Old Baths.
+	story.set_flag("arlan_freed")
+	_expect(story.is_step(&"lad_on_stair", 2) and story.job_in(&"shambles").is_empty(), "freeing him ends the cellar job")
+	_expect(story.business_with("arlan") == "new", "Arlan has business at the Old Baths")
+	var morale_before: int = campaign.morale
+	said = await _talk_through("arlan")
+	_expect("Arlan: You told me to hold the stair. You said you'd fetch the others." in said, "Arlan knows Brenner and says so (%s)" % [said.slice(0, 4)])
+	_expect(story.has_evidence(&"arlan_account") and story.met.has(&"arlan"), "his account goes up on the board")
+	_expect(story.is_done(&"lad_on_stair") and campaign.morale == mini(morale_before + 1, 10), "talking to him finishes the quest and lifts morale")
+	var pair: Array = StoryData.CONTRADICTIONS.filter(func(p: Array) -> bool: return p[1] == &"arlan_account")
+	_expect(pair.size() == 1 and pair[0] == [&"brenner_account", &"arlan_account", "He wasn't there"] and story.has_evidence(pair[0][0]),
+		"his account stamps Brenner's as a lie: he wasn't there (%s)" % [pair])
+	said = await _talk_through("arlan")
+	_expect(not said.is_empty() and not story.is_active(&"lad_on_stair"), "Arlan stays and talks after (%s)" % [said])
+	# A save from before the quest (Low Town already open) starts it on loading.
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(story.to_dict()))
+	saved.quests.erase("lad_on_stair")
+	story.from_dict(saved)
+	_expect(story.is_step(&"lad_on_stair", 0), "an older save with Low Town open starts the quest on loading")
+	saved.quests["lad_on_stair"] = {"state": "done", "step": 3, "count": 0, "week": 1}
+	story.from_dict(saved)
+	return true
+
+
+## Plays a conversation through to its end, taking the first choice each time. Returns the
+## lines as "Speaker: text".
+func _talk_through(file: String) -> Array[String]:
+	var manager: Node = root.get_node("DialogueManager")
+	var resource: Resource = load("res://dialogue/%s.dialogue" % file)
+	var said: Array[String] = []
+	var line = await manager.get_next_dialogue_line(resource, "start")
+	while line != null and said.size() < 80:
+		said.append("%s: %s" % [line.character, line.text])
+		var next_id: String = line.responses[0].next_id if not line.responses.is_empty() else line.next_id
+		line = await manager.get_next_dialogue_line(resource, next_id)
+	return said
+
+
 ## The written content hangs together: every board tie, contradiction and memory names real
 ## evidence, and every quest job names a district.
 func _check_data() -> void:
@@ -174,10 +230,37 @@ func _check_data() -> void:
 		_expect(memory.needs.all(func(need: StringName) -> bool: return data.EVIDENCE.has(need)), "memory %s needs only real cards" % id)
 		_expect(ResourceLoader.exists(memory.scene), "memory %s has a scene" % id)
 	var districts := load("res://scripts/raid/district_data.gd")
+	var jobs: Dictionary = load("res://scripts/raid/pens_job.gd").JOBS
+	var templates: Dictionary = load("res://scripts/raid/section_templates.gd").TEMPLATES
+	var looks: Dictionary = load("res://scripts/raid/pen.gd").NAMED
+	var hub := load("res://scripts/old_baths.gd")
+	var markers := load("res://scripts/ui/world_markers.gd")
 	for id: StringName in data.QUESTS:
 		for step: Dictionary in data.QUESTS[id].steps:
 			if step.has("job"):
 				_expect(districts.DISTRICTS.has(StringName(step.job.district)), "quest %s's job is in a real district" % id)
+				# A job that frees prisoners: its words exist, the cells match who it names, and
+				# the step waits on the flag the job sets.
+				var objective := StringName(step.job.objective)
+				_expect(templates.has(objective), "quest %s's job has a template (%s)" % [id, objective])
+				if jobs.has(objective):
+					var cages := 0
+					for row: String in templates[objective].rows:
+						cages += row.count("P")
+					var named: Array = step.job.get("prisoners", [])
+					_expect(named.is_empty() or named.size() == cages, "quest %s names one prisoner per cell (%d for %d)" % [id, named.size(), cages])
+					_expect(named.all(func(who: String) -> bool: return looks.has(StringName(who)) and data.PEOPLE.has(StringName(who))), "quest %s's prisoners have a look and a page (%s)" % [id, named])
+					_expect(step.get("when", {}).get("flag", "") == jobs[objective].flag, "quest %s's step waits on its job's flag" % id)
+			# Whoever a step sends you to has a page, a conversation and a marker in the Old Baths.
+			var person: String = step.get("when", {}).get("talked", "")
+			if person != "":
+				_expect(data.PEOPLE.has(StringName(person)) and hub.DIALOGUES.has(StringName(person)) and markers.PEOPLE.has(StringName(person)),
+					"quest %s sends you to %s, who can be found and talked to" % [id, person])
+		var starts: Dictionary = data.QUESTS[id].get("starts", {})
+		_expect(starts.is_empty() or (data.QUESTS[id].giver != "" and districts.TIER_NAMES.has(int(starts.get("tier_open", 0)))), "quest %s starts on something real" % id)
+	_expect(data.PEOPLE.has(&"arlan") and data.EVIDENCE.has(&"arlan_account") and data.TIPS.has(&"grenadier") and data.TIPS.has(&"cellar"), "Low Town's people, evidence and tips are written")
+	for id: StringName in hub.DIALOGUES:
+		_expect(ResourceLoader.exists(hub.DIALOGUES[id]), "%s has a dialogue file" % id)
 
 
 func _expect(condition: bool, what: String) -> void:

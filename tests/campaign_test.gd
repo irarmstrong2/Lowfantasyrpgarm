@@ -1,7 +1,8 @@
 extends SceneTree
 ## Headless checks for the campaign layer: Hold and flips, services, experience, wounds,
 ## the smith, reports and the Gazette, saving (and old saves), the hub's map, briefing and
-## smith, Pell's dialogue, the district card, raid loadout/Advantages, and difficulty.
+## smith, Pell's dialogue, the district card, raid loadout/Advantages, difficulty, and Low
+## Town (its services and Named pieces).
 ## Run: godot --headless --path . -s res://tests/campaign_test.gd
 
 var failures: Array[String] = []
@@ -110,6 +111,8 @@ func _run() -> void:
 	# A script error would cut the checks short without failing one, so they report reaching the end.
 	var finished = await _difficulty()
 	_expect(finished == true, "the difficulty checks ran to the end")
+	finished = await _low_town()
+	_expect(finished == true, "the Low Town checks ran to the end")
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
 	if failures.is_empty():
@@ -295,6 +298,117 @@ func _difficulty() -> bool:
 	file.close()
 	_expect(campaign.load_game() and campaign.difficulty == &"sergeant" and is_equal_approx(_windup_mult(), 1.0),
 		"a save from before difficulties plays on Sergeant (%s)" % campaign.difficulty)
+	return true
+
+
+## Low Town (tier 2): it opens with two Waterside districts free, and each of its districts
+## brings a service to the Old Baths: the informants (the raid map knows the side rooms), the
+## printer (Notice falls each week) and the recruiter (more experience). Its officers drop
+## Named pieces whose traits reach the raid.
+func _low_town() -> bool:
+	campaign.new_campaign()
+	var story: Node = root.get_node("Story")
+	var items: Node = root.get_node("Items")
+	story.start_after_prologue()
+	story.talked_to("pell")
+	_expect(campaign.district_state(&"shambles") == "locked", "Low Town is shut while the Waterside is held")
+	campaign.hold[&"quays"] = 0
+	campaign.hold[&"tanners_row"] = 0
+	for id: StringName in [&"shambles", &"weavers_steps", &"candle_lane"]:
+		_expect(campaign.district_state(id) == "held", "%s can be raided once Low Town opens" % id)
+		var data: Dictionary = DistrictData.get_district(id)
+		_expect(load(data.card) is Texture2D, "%s has its district card" % id)
+		_expect(DistrictData.SERVICES.has(data.service), "%s's service is described" % id)
+	_expect(DistrictData.service_works(&"informants") == "The informants work in the Old Baths." and DistrictData.service_works(&"smith") == "The smith works in the Old Baths.",
+		"the city page names the services (%s)" % DistrictData.service_works(&"informants"))
+
+	# Freeing the Shambles brings the informants.
+	for i in 3:
+		raid_state.begin(&"shambles", "brenner", 500 + i)
+		campaign.finish_raid(true, 0, 0, false)
+	_expect(campaign.is_free(&"shambles") and campaign.has_service(&"informants"), "freeing the Shambles brings the informants")
+
+	# The recruiter: a fifth more experience from a raid.
+	var brenner: Dictionary = campaign.crew.brenner
+	brenner.level = 1
+	brenner.xp = 0
+	raid_state.begin(&"candle_lane", "brenner", 600)
+	var report: Dictionary = campaign.finish_raid(true, 0, 0, false)
+	_expect(report.xp == 100, "a won raid gives 100 experience without the recruiter (%d)" % report.xp)
+	campaign.services.append(&"recruiter")
+	raid_state.begin(&"candle_lane", "brenner", 601)
+	report = campaign.finish_raid(true, 0, 1, false)
+	_expect(report.xp == 132, "the recruiter adds a fifth: 110 becomes 132 (%d)" % report.xp)
+
+	# The printer: Notice falls by one at each week's end, never below nothing.
+	campaign.notice = 4
+	raid_state.begin(&"weavers_steps", "brenner", 700)
+	report = campaign.finish_raid(true, 0, 0, false)
+	_expect(campaign.notice == 5 and report.notice_after == 5 and not report.has("printer"), "without the printer a raid raises Notice (%d)" % campaign.notice)
+	campaign.services.append(&"printer")
+	raid_state.begin(&"weavers_steps", "brenner", 701)
+	report = campaign.finish_raid(true, 0, 0, false)
+	_expect(campaign.notice == 5 and report.notice_after == 5 and report.get("printer", false), "the printer takes the raid's Notice back off (%d)" % campaign.notice)
+	report = campaign.lie_low()
+	_expect(campaign.notice == 3 and report.lines.any(func(l: String) -> bool: return "printer" in l), "a quiet week with the printer drops Notice by two (%d)" % campaign.notice)
+	campaign.notice = 0
+	campaign.lie_low()
+	_expect(campaign.notice == 0, "Notice never drops below nothing")
+	# The Gazette's curfews fall on Low Town after a Low Town raid.
+	var gazette: Dictionary = load("res://scripts/ui/gazette.gd").compose(9, 0, "A hanging.", 2, "The Shambles", [], true, "Low Town")
+	_expect("the Shambles" in gazette.proclamation and "Low Town" in gazette.proclamation and not "Waterside" in gazette.proclamation,
+		"the Gazette's curfew names the district and Low Town (%s)" % gazette.proclamation)
+	campaign.notice = 8
+	raid_state.begin(&"shambles", "brenner", 702)
+	report = campaign.finish_raid(true, 0, 0, false)
+	_expect("Low Town" in report.gazette.proclamation, "a Low Town raid's Gazette doubles the patrols in Low Town (%s)" % report.gazette.proclamation)
+
+	# The informants: the raid map shows the side rooms from the start.
+	var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
+	raid.district = &"shambles"
+	raid.raid_seed = 808
+	raid.finished.connect(func(_won: bool) -> void: pass)
+	root.add_child(raid)
+	await _frames(3)
+	var maps: Array = raid.get_children().filter(func(n: Node) -> bool: return n.get_script() == load("res://scripts/ui/raid_map.gd"))
+	var sides: Array = raid.layout.cells.filter(func(c: Dictionary) -> bool: return c.kind in ["quiet", "cache"]).map(func(c: Dictionary) -> Vector2i: return c.pos)
+	_expect(maps.size() == 1 and not sides.is_empty() and sides.all(func(at: Vector2i) -> bool: return maps[0].glimpsed_cells().has(at)), "with the informants the map shows the side rooms from the start")
+	campaign.services.erase(&"informants")
+	_expect(maps.size() == 1 and sides.all(func(at: Vector2i) -> bool: return not maps[0].glimpsed_cells().has(at)), "without them the side rooms stay dark")
+	raid.queue_free()
+	await _frames(2)
+
+	# Low Town's Named pieces: Sorn's apron, Vane's thimble, Dask's tallow stub.
+	for district: StringName in [&"shambles", &"weavers_steps", &"candle_lane"]:
+		_expect(ItemData.named_for(district) != &"", "%s's officer drops a Named piece" % district)
+	items.reset()
+	var health_before: float = campaign.crew_bonus("brenner").max_health
+	items.spare.append(ItemData.gear(&"sorns_apron"))
+	items.wear("brenner", items.spare.size() - 1)
+	var bonus: Dictionary = campaign.crew_bonus("brenner")
+	_expect(is_equal_approx(bonus.max_health, health_before + 30.0) and is_equal_approx(bonus.burn_taken_mult, 0.5), "Sorn's apron: 30 health, and burning hurts half as much (%s)" % [bonus.max_health])
+	items.spare.append(ItemData.gear(&"dasks_tallow_stub"))
+	items.wear("brenner", items.spare.size() - 1)
+	raid_state.begin(&"candle_lane", "brenner", 900)
+	raid = load("res://scenes/raid/raid.tscn").instantiate()
+	raid.show_card = false
+	raid.finished.connect(func(_won: bool) -> void: pass)
+	root.add_child(raid)
+	await _frames(3)
+	_expect(is_equal_approx(raid.player.bind_heal, 50.0) and is_equal_approx(raid.player.get_meta(&"burn_taken", 1.0), 0.5),
+		"in the raid, dressings heal 10 more and the apron halves the burning (%.0f, %.2f)" % [raid.player.bind_heal, raid.player.get_meta(&"burn_taken", 1.0)])
+	raid_state.end()
+	raid.queue_free()
+	await _frames(2)
+	items.spare.append(ItemData.gear(&"vanes_thimble"))
+	items.wear("brenner", items.spare.size() - 1)
+	var briefing: CanvasLayer = load("res://scripts/ui/raid_briefing.gd").new()
+	root.add_child(briefing)
+	briefing.open(&"candle_lane")
+	await _frames(2)
+	_expect(briefing._belt_slots() == ItemData.BELT_SLOTS + 1 and briefing._belt.size() == ItemData.BELT_SLOTS + 1, "Vane's thimble puts a fourth slot on the belt (%d)" % briefing._belt_slots())
+	briefing.close()
+	await _frames(2)
 	return true
 
 
