@@ -78,6 +78,10 @@ func _ready() -> void:
 	player.global_position = built.start
 	player.reset_physics_interpolation()
 	$PlayerRig/PlayerCam.teleport_position.call_deferred()
+	# Raid after raid, the background syncs of the map and the region could stall for good,
+	# leaving a raid with no navmesh at all (every path empty); synced in step, they don't.
+	NavigationServer3D.map_set_use_async_iterations(region.get_navigation_map(), false)
+	NavigationServer3D.region_set_use_async_iterations(region.get_rid(), false)
 	region.bake_finished.connect(_on_nav_baked)
 	region.bake_navigation_mesh(true)
 

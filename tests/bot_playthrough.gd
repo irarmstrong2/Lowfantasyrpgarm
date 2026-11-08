@@ -338,8 +338,10 @@ func _tick(delta: float) -> String:
 		return "stuck at %s while %s" % [_v(player.global_position), goal.label]
 	elif OS.get_environment("BOT_STUCK") != "" and time - _last_progress_time > 2.0 and int(time * 60) % 30 == 0:
 		var path := NavigationServer3D.map_get_path(map, player.global_position, goal.at, true)
-		print("  t=%.1f no progress: at %s goal %s state %d vel %s path %s" % [time, _v(player.global_position), _v(goal.at), player.state,
-			Vector2(player.velocity.x, player.velocity.z).snapped(Vector2.ONE * 0.01), Array(path).slice(0, 4).map(_v)])
+		print("  t=%.1f no progress: at %s goal %s state %d vel %s path %s | map: %d regions, %d agents, iteration %d, floor here is this raid's %s" % [
+			time, _v(player.global_position), _v(goal.at), player.state, Vector2(player.velocity.x, player.velocity.z).snapped(Vector2.ONE * 0.01),
+			Array(path).slice(0, 4).map(_v), NavigationServer3D.map_get_regions(map).size(), NavigationServer3D.map_get_agents(map).size(),
+			NavigationServer3D.map_get_iteration_id(map), NavigationServer3D.map_get_closest_point_owner(map, player.global_position) == raid.region.get_rid()])
 	return ""
 
 
@@ -520,6 +522,10 @@ func _dodge_fire() -> bool:
 		return false
 	if OS.get_environment("BOT_GUARD") != "" and int(time * 60) % 6 == 0:
 		print("  t=%.2f fire: lands in %.2f, state %d" % [time, landing_in, player.state])
+	# The shield is no use against fire, and it slows the walk out.
+	if Input.is_action_pressed("block"):
+		Input.action_release("block")
+		_resting.append("block")
 	if landing_in <= ROLL_LEAD + 0.05 and _can_roll():
 		_move(away.normalized())
 		_tap("dodge")
