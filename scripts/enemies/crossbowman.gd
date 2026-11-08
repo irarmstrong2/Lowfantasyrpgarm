@@ -34,6 +34,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	super()
+	aim_time *= windup_mult
 	_aim_material = aim_line.get_active_material(0).duplicate()
 	aim_line.material_override = _aim_material
 	aim_line.visible = false
@@ -56,7 +57,7 @@ func _process_custom_action(delta: float) -> Vector3:
 			_turn_toward(_action_target.global_position - global_position, delta * 3.0)
 			last_aim_direction = -body.global_basis.z
 		# Brightens as the shot approaches; once locked it stays solid.
-		_aim_material.albedo_color.a = lerpf(0.15, 0.8, minf(p / aim_lock, 1.0))
+		_aim_material.albedo_color = Settings.telegraph_color(lerpf(0.15, 0.8, minf(p / aim_lock, 1.0)))
 		if p >= 1.0:
 			_fire()
 		return Vector3.ZERO

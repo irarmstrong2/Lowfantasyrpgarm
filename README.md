@@ -4,45 +4,78 @@ A grimdark isometric action roguelite in Godot 4.7.
 
 A year ago the harbour city of Corvasse fell to the Varn in a single night, and someone opened the gate. You play Sergeant Hask Brenner, broken out of the hangman's cells. You take the city back one district at a time, uphill, with raids from a burned-out bathhouse. The story and the rules are in [docs/story.md](docs/story.md) and [docs/design.md](docs/design.md).
 
-**Run it:** double-click `play.bat` to start at the title screen. Or, to work on it in the editor, open Godot (`Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe`), choose **Import**, pick this folder's `project.godot`, and press **F5**. Saves go to `%APPDATA%\Godot\app_userdata\Corvasse\save.json`. `scenes/sandbox.tscn` is a combat test arena with every enemy type (F6 with it open).
+**Run it:** double-click `play.bat` to start at the title screen. Or, to work on it in the editor, open Godot (`Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe`), choose **Import**, pick this folder's `project.godot`, and press **F5**. Saves go to `%APPDATA%\Godot\app_userdata\Corvasse\save.json` and settings to `settings.cfg` beside it. `scenes/sandbox.tscn` is a combat test arena with every enemy type (F6 with it open).
+
+**New campaign** offers **Begin on Thursday** (the opening cards, then the playable breakout) or **Skip to the Old Baths** for when you've played the breakout before.
 
 ## Controls
 | Input | Action |
 |---|---|
-| WASD | Move |
-| Left click | Attack toward the cursor. Click again during a swing to chain up to 3 hits; the third is heavy. |
-| Space | Dodge roll. You can't be hurt for the first 75% of it, and it can cut short the end of an attack. |
-| Q / middle mouse | Lock on to the enemy nearest the cursor, and press again to release. While locked you face the target, attacks aim at it, and the camera frames you both. |
+| WASD | Move. Brenner has weight: he takes a moment to get up to speed, skids when he stops or turns back, and leans into turns. |
+| Shift | Sprint: 45% faster, drains 12 stamina a second with no regeneration, and won't start below 10 stamina. Run dry and you must let go before sprinting again. |
+| Left click | Attack toward the cursor. Click again during a swing to chain up to 3 hits; the third is heavy. Out of a sprint it's a running thrust (18 damage, 18 stamina). |
+| Space | Dodge roll. You can't be hurt for the first 75% of it, and it can cut short the end of an attack. Locked on, you roll any way while still facing the target, and with no direction held you step back. |
+| Right mouse | Hold to raise the shield and walk at about half speed. A blow from within 70° of straight ahead costs stamina (80% of its damage) instead of health; at 0 stamina the guard breaks and you reel for 0.8 s. Raise it in the instant before a blow lands to parry: no cost, and the attacker loses 40 poise (a footman staggers). Unlocked, the shield turns to the cursor. Crossbow bolts can be blocked too. |
+| F | Shield shove: 5 damage, 25 poise damage, drives the enemy back about 2 m. Costs 20 stamina. |
+| Q / middle mouse | Lock on to the enemy nearest the cursor, and press again to release. While locked you face the target (strafing and backpedalling, a little slower going back), attacks aim at it, and the camera frames you both. |
 | R | Bind wounds with a field dressing: rooted for 1 s, heals 40, and a hit cuts it short. 2 per raid (3 with the apothecary). Clearing an ambush also gives back 15. |
-| E | Interact: fire the stores, open strongboxes, sit in quiet rooms, use the hub's stations, talk to Pell |
+| E | Interact: fire the stores, break the pens' locks, open strongboxes, sit in quiet rooms, use the hub's stations, talk to people |
+| G | Hold to aim a fire pot (a ring shows where it lands and how wide it burns), let go to throw. The burst staggers, and the ground burns for 4 s. |
+| V | Drink a flask: 10 health, and stamina comes back 60% faster for 20 s. |
+| I | The stores in the Old Baths; your pack during a raid. |
+| J | Journal, anywhere: quests, the case board, people, and the city. Pauses the game. |
+| Tab | Raid map (in raids): what you've seen of the district, with the stores, the officer's yard and side rooms once glimpsed |
+| Esc | Pause: resume, journal, settings, abandon the raid (counts as a failed raid) or leave a memory (costs nothing), quit to title |
+| Space, 1 to 9 | In conversation: finish the line or move on; pick a numbered choice. Choices marked "will remember this" come up again. |
+
+Esc → Settings rebinds every action above except Esc and the conversation keys, and has volume, fullscreen, screen shake, damage numbers, and amber attack telegraphs for colour-blind players. The title screen has the same settings.
 
 ## The loop
-1. **The Old Baths (hub):** the city-map table, the crew board, Pell, and services unlocked by freeing districts. The smith comes first.
-2. **City map:** pick a Varn-held district and send a crew member who isn't wounded. If nobody is fit to go, lie low for a week.
-3. **The raid:** a seeded, procedurally built district.
+0. **The opening:** five narrated cards, then "Thursday", the breakout from the customs house cells. Each room teaches one thing: moving (the cell), striking and reading a blow (the guardroom), locking on and the crossbow's line (the archive, where Brenner takes his own case file), then a free fight with dressings, sprint and the shield (the yard). Blows land softer here, and dying restarts the room you were in.
+1. **The Old Baths (hub):** the map table, the crew board (the crew dossier), Pell, and services unlocked by freeing districts. The smith comes first. A gold diamond over someone means they have work for you; a teal tick means a quest to hand in. The tracker in the top right follows the tracked quest and one errand.
+2. **The map table:** opens the journal's City page. Pick a Varn-held district to read its briefing: the officer, the objective, the enemies to expect, a rumour, and the quests the raid would advance. Send a crew member who isn't wounded. If nobody is fit to go, the briefing offers to lie low for a week.
+3. **The raid:** a seeded, procedurally built district, behind a card with the district, its officer and a tip while it builds.
    - Ambushes lock the gates until they're cleared.
    - Quiet rooms offer 1 of 3 Advantages for this raid only.
    - Strongboxes hold coin.
-   - Fire the three supply stacks, and the officer's yard unbars.
+   - Do the raid's job and the officer's yard unbars: fire the three supply stacks, or, while A Name in the Pens asks for it in Saltmarket, break the three locks on the salt-shed pens and hold the sheds for twenty seconds while the prisoners get out.
    - Kill the officer, then slip out through the cellar grate.
-4. **Results:**
+4. **Results:** back at the Old Baths, the raid report shows the Hold, the coin and where it came from, experience, quest updates and Varn Notice. Then the week's Gazette: the hanging, a proclamation that grows harsher with Notice, fixed prices, and rumours from the bread line.
    - **Win:** −1 Hold on the district, plus coin and experience. A district at 0 Hold is free and unlocks its service.
    - **Lose:** the crew member is wounded for 2 raids, and the run's loot is lost.
    - **Either way:** a week passes, Varn Notice rises, and the Commission hangs someone.
-5. **Saves:** the game saves to `user://save.json` after every raid. The title screen offers Continue or New campaign.
+5. **Items:**
+   - **Gear:** weapon, armour and trinket, in tiers from Rusted to Masterwork; the smith reforges worn pieces a tier for coin. Officers always drop a piece, and their **Named** piece the first time each one falls (Strand's tally-stick, Ferren's bracer, Varga's lucky penny). Shock troopers sometimes drop one.
+   - **Kit:** the briefing fills three belt slots with fire pots and flasks from the stores; field dressings come every raid as before.
+   - **Valuables** come from strongboxes and officers. They ride in the pack, which is lost if the raid fails, and sell to Pell's man at half their worth or, once Saltmarket is free, to the fence at full worth (he also sells one piece of gear a week).
+   - **Keepsakes** are story items with a close-up you can turn; evidence pins to the case board.
+6. **Skills:** the crew dossier holds Brenner's three branches of five (Shieldwall, Veteran, Looter). Each node needs the one before; a point comes with each level and each flashback, and resetting is free in the Old Baths.
+7. **Difficulty:** Recruit, Sergeant or Veteran, chosen at New campaign and changeable in Settings.
+8. **Quests:** the main chain runs Thursday → A Roof Over Us → Bread and Stores → Free the Quays → A Name in the Pens (free the prisoners in Saltmarket's salt sheds; Nell Quarry comes to the Old Baths). The errands are Pell's Flour and The Smith's Price. Steps move on from prologue beats, talking to people, stores fired and kills on raids (counted live), raid jobs, raid wins, and freed districts.
+9. **Flashbacks:** once the evidence for a memory is pinned to the case board, **Remember** it there or **Sit and remember** by the Old Baths fire. The first is the keep stair, unlocked by Captain Strand's duty roster (he drops it the first time he falls). It plays the Night of the Gate as Brenner tells it: three waves up the stair with his narration, then a closing card ("That's how he tells it."). The first telling gives 150 experience and a skill point. Falling tells that wave again; Esc → Leave the memory goes back with nothing lost; no week passes.
+10. **Saves:** the game saves to `user://save.json` after every raid and conversation. The title screen offers Continue or New campaign. Saves from before the story still load; they pick up at Bread and Stores, as if the breakout had been played. A save with the Quays already free gets Strand's roster on the next visit to the Old Baths.
 
 ## Layout
 | Path | What |
 |---|---|
-| `scripts/player.gd`, `scenes/player.tscn` | Player: combo, dodge, stamina, hit-stun, lock-on, interaction, raid modifiers |
-| `scripts/character_model.gd` | KayKit character wrapper: gear, faction tint, AnimationTree, hit flash and wind-up glow |
+| `scripts/player.gd`, `scenes/player.tscn` | Player: momentum and lean, combo, directional rolls, sprint, shield (block, parry, shove), stamina, hit-stun, lock-on, interaction, raid modifiers |
+| `scripts/character_model.gd` | KayKit character wrapper: gear, faction tint, AnimationTree (2D locomotion blend with strafes and backpedal, upper-body shield layer, one-shot actions), hit flash and wind-up glow |
+| `scripts/camera_rig.gd` | Hands the view between the explore and lock-on cameras; the explore camera leads your movement and eases back while sprinting |
 | `scripts/enemies/` + `scenes/enemies/` | `EnemyBase` plus the footman, crossbowman, shock trooper, gang tough and officer |
 | `ai/trees/*.tres`, `ai/tasks/*.gd` | LimboAI behavior trees (editable in the LimboAI editor tab) and the custom tasks they use |
-| `scripts/raid/` | `RaidGenerator` (seed → layout → build), `SectionTemplates` (8×8 text layouts), `DistrictData`, `RaidKit` (batched kit geometry), sections, gates, depots and the exit |
-| `scripts/autoload/` | `Campaign` (long-term state and saving), `Raid` (the current run and Advantages), `Fx` (shake, particles, numbers, barks), `Sfx` (pooled sounds) |
-| `scripts/old_baths.gd`, `scripts/ui/` | The hub, its menus, the Advantage choice and the title screen |
-| `dialogue/pell.dialogue` | Pell's lines (Dialogue Manager) |
-| `scenes/player_rig.tscn` | Player, cameras and HUD, shared by the sandbox, raids and the hub |
+| `scripts/raid/` | `RaidGenerator` (seed → layout → build), `SectionTemplates` (8×8 text layouts), `DistrictData`, `RaidKit` (batched kit geometry), sections, gates, depots, the pens (`pen.gd` cages, `pens_job.gd` locks and the hold) and the exit |
+| `scripts/autoload/` | `Campaign` (long-term state, reports and saving), `Story` (quest progress, case-board evidence, who you've met and what they remember, first-time tips), `Raid` (the current run and Advantages), `Settings` (saved settings, Music and SFX buses), `Pause` (Esc and J anywhere), `Fx` (shake, particles, numbers, barks), `Sfx` (pooled sounds), `Music` (music by mood, ambush drums, stings, ambience loops) |
+| `assets/audio/music`, `assets/audio/ambience` | Tracks and loops, named for what they're used for (e.g. `raid.mp3`, `combat.mp3`, `wind.wav`); see [CREDITS.md](CREDITS.md) |
+| `scripts/autoload/items.gd`, `scripts/items/` | `Items` (worn gear, the stores, kit, valuables, keepsakes, the raid pack), `ItemData` (every item), `ItemModel` (models, tinted by tier), the fire pot |
+| `scripts/story/skill_data.gd` | The skill tree |
+| `scripts/story/story_data.gd` | The written story content: quests and their steps, evidence, people, tips, proclamations and rumours |
+| `scripts/old_baths.gd` | The hub: the room, its stations and markers, the report on return, Pell's welcome |
+| `scripts/ui/` | `UiTheme` and `UiScreen` (the shared look, and pausing behind a blur), the journal, dialogue window, raid briefing and report, Gazette, crew dossier, smith, pause and settings, HUD frame, quest tracker, tips, world markers, raid map, district card, opening cards and the title screen |
+| `scripts/prologue/`, `scenes/prologue/`, `scenes/intro.tscn` | The opening cards and "Thursday": a fixed layout built by `RaidGenerator` from its own room templates |
+| `scripts/flashback/`, `scenes/flashback/` | Flashbacks: the keep stair (its rooms, waves and narration) and the memory look (`memory_overlay.gd`, `shaders/memory.gdshader`); the closing card is `scripts/ui/memory_card.gd` |
+| `dialogue/` | Pell, the smith, Nell, the fire ("Sit and remember") and the prologue (Dialogue Manager); conditions and `do` lines call `Story` |
+| `scenes/player_rig.tscn` | Player, cameras and HUD, shared by the sandbox, the prologue, raids and the hub |
+| `docs/mockups/` | The approved screen mockups the UI is built from: `index.html` (cycle 2, 16 frames) and `cycle3.html` (11 frames) |
 | `tools/grim_textures.py` | Darkens and desaturates kit textures on import (see [CREDITS.md](CREDITS.md)) |
 
 Collision layers: 1 world, 2 player, 3 enemies.
@@ -50,18 +83,30 @@ Collision layers: 1 world, 2 player, 3 enemies.
 ## Tests
 Run each from this folder with Godot's console executable:
 ```
-godot --headless --path . -s res://tests/smoke_test.gd      # player combat, effects, lock-on, first enemy
+godot --headless --path . -s res://tests/scripts_test.gd    # every script and new scene compiles (quick first check)
+godot --headless --path . -s res://tests/music_test.gd      # each mood has a track, ambush drums come and go, ambience fades
+godot --headless --path . -s res://tests/items_test.gd      # gear, the belt, the raid pack, selling, the fence, saves, skills
+godot --headless --path . -s res://tests/smoke_test.gd      # momentum, combat, effects, lock-on strafe and rolls, shield, sprint, first enemy
 godot --headless --path . -s res://tests/roster_test.gd     # crossbow aim and lock, trooper wall stun, tough flees, officer
-godot --headless --path . -s res://tests/raid_test.gd       # seeded layouts over 600 seeds, navmesh reachability, raid flow
-godot --headless --path . -s res://tests/campaign_test.gd   # Hold and flips, crew experience and wounds, smith, saves, hub, dialogue
+godot --headless --path . -s res://tests/raid_test.gd       # seeded layouts over 600 seeds, navmesh reachability, raid flow, the pens job
+godot --headless --path . -s res://tests/story_test.gd      # the quest chain, live raid counts, raid jobs, rewards, markers, flashbacks, saving
+godot --headless --path . -s res://tests/campaign_test.gd   # Hold and flips, wounds, smith, reports and Gazette, saves old and new, hub, briefing, district card
+godot --headless --path . -s res://tests/prologue_test.gd   # the breakout room by room, its checkpoint, into the Old Baths and Pell's welcome
+godot --headless --path . -s res://tests/flashback_test.gd  # the keep stair memory wave by wave, retelling, its card and reward, leaving it, Nell's first talk
 ```
 "Parameter material is null" lines at exit come from Godot's headless dummy renderer and are harmless.
 
-**Bot playthrough** (`tests/bot_playthrough.gd`): plays whole raids through the real input actions to find stuck spots and soft-locks. It aims by locking on, since there's no mouse in headless runs. Each seed is played at normal damage; if the bot dies, the seed is replayed invulnerable to check the raid can be finished at all.
+**Screens** (`tests/render_screens.gd`): renders every story and menu screen to PNGs, to compare with `docs/mockups` after UI work. It needs a window, so run it without `--headless`:
+```
+godot --path . --resolution 1600x900 -s res://tests/render_screens.gd -- --out=C:/temp/screens
+```
+Add `--only=story` for just the pens, the keep stair and Nell (shots 26 on).
+
+**Bot playthrough** (`tests/bot_playthrough.gd`): plays whole raids through the real input actions to find stuck spots and soft-locks. It aims by locking on, since there's no mouse in headless runs, and takes crossbow bolts on its shield when it has the stamina. Each seed is played at normal damage; if the bot dies, the seed is replayed invulnerable to check the raid can be finished at all.
 ```
 godot --headless --fixed-fps 60 --path . -s res://tests/bot_playthrough.gd -- --seeds=10
 ```
-Options: `--first=S`, `--districts=quays,saltmarket,tanners_row`, `--scale=X` (damage taken; 0 = invulnerable only). Set `BOT_DEBUG=1` for a trace every 2 s.
+Options: `--first=S`, `--districts=quays,saltmarket,tanners_row`, `--difficulty=recruit,sergeant,veteran`, `--objective=pens` (the pens job instead of the stores), `--scale=X` (damage taken; 0 = invulnerable only). Set `BOT_DEBUG=1` for a trace every 2 s.
 
 ## Next cycle
-The prologue breakout, flashback runs, skill trees and gear tiers, the other crew members (Nell, Oddo, Ravel), reprisals and factions, tier 2 (Low Town), and menus and settings.
+Nell as a playable crew member, the honest telling of the keep stair, reprisals and factions, tier 2 (Low Town), save slots, controller support, weather, and a further art pass.

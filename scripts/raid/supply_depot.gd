@@ -22,6 +22,6 @@ func can_interact() -> bool:
 func interact(_player: Node3D) -> void:
 	lit = true
 	fire.visible = true
-	($Fire/Flames as CPUParticles3D).emitting = true
+	$Fire/Flames.emitting = true
 	Sfx.play("wall_slam", global_position)
 	burned.emit(self)

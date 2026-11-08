@@ -1,0 +1,179 @@
+class_name StoryData
+extends RefCounted
+## The written story content the Story autoload runs: quests, evidence for the case board,
+## people, and first-time tips. See docs/story.md for the plot this follows.
+##
+## Quest steps advance when their "when" condition holds:
+##   {"flag": name}          a Campaign flag is set (prologue beats, dialogue choices)
+##   {"talked": person}      you talked to that person while this step was current
+##   {"free": district}      the district is free of the Varn
+##   {"stores": district}    stores fired on raids in that district (with "count")
+##   {"kill": enemy}         enemies of that kind killed on raids (with "count")
+##   {"raid_won": district}  a raid in that district was won
+##
+## A step can also give a district's raids a different job: "job": {"district", "objective"}
+## (e.g. the pens instead of the stores). See Story.job_in().
+
+const QUESTS := {
+	&"thursday": {
+		"title": "Thursday", "line": "main", "giver": "",
+		"text": "The Commission meant to hang you this Thursday. A riot in the square outside the customs house has given you one chance to get out.",
+		"steps": [
+			{"text": "Get out of your cell", "when": {"flag": "prologue_cell"}},
+			{"text": "Take your case file from the archive", "when": {"flag": "prologue_case_file"}},
+			{"text": "Get out of the customs house", "when": {"flag": "prologue_done"}},
+		],
+		"next": [&"roof"],
+	},
+	&"roof": {
+		"title": "A Roof Over Us", "line": "main", "giver": "",
+		"text": "Word on the bread line: the Old Baths, where the Waterside meets Low Town. Burned out, forgotten, and nobody watches it. Someone called Pell will be there.",
+		"steps": [
+			{"text": "Talk to Pell at the Old Baths", "when": {"talked": "pell"}},
+		],
+		"next": [&"bread_and_stores"],
+	},
+	&"bread_and_stores": {
+		"title": "Bread and Stores", "line": "main", "giver": "pell",
+		"text": "Pell says the Varn quartermasters count every sack of flour twice. Burn their stores in the Quays and they'll be shouting at each other instead of at the bread line.",
+		"steps": [
+			{"text": "Ask Pell where to start", "when": {"talked": "pell"}},
+			{"text": "Fire the Varn stores on a raid in the Quays", "when": {"stores": "quays"}, "count": 3},
+			{"text": "Tell Pell it's done", "when": {"talked": "pell"}},
+		],
+		"reward": {"coin": 40, "morale": 1},
+		"reward_text": "40 coin · the bread line's goodwill",
+		"next": [&"free_quays", &"pells_flour"],
+	},
+	&"free_quays": {
+		"title": "Free the Quays", "line": "main", "giver": "pell",
+		"text": "Every raid loosens the Varn grip on the Quays. Break it, and the Quays' people will come up out of their cellars. Pell says a smith from the Quays is waiting for the chance.",
+		"steps": [
+			{"text": "Free the Quays from the Varn", "when": {"free": "quays"}},
+			{"text": "Talk to the smith in the Old Baths", "when": {"talked": "smith"}},
+		],
+		"reward_text": "The smith joins the Old Baths",
+		"next": [&"pens", &"smiths_price"],
+	},
+	&"pens": {
+		"title": "A Name in the Pens", "line": "main", "giver": "smith",
+		"text": "When the Quays fell, the Varn marched their prisoners up to the salt sheds in Saltmarket to wait on the Commission's pleasure. The smith says one of them keeps asking after a brother called Tam.",
+		"steps": [
+			{"text": "Free the prisoners in Saltmarket's salt sheds", "when": {"flag": "pens_freed"},
+				"job": {"district": "saltmarket", "objective": "pens"}},
+			{"text": "Talk to the prisoner who asked after Tam", "when": {"talked": "nell"}},
+		],
+		"reward": {"morale": 1},
+		"reward_text": "Nell Quarry stays at the Old Baths · the Waterside's goodwill",
+	},
+	&"pells_flour": {
+		"title": "Pell's Flour", "line": "side", "giver": "pell",
+		"text": "The Varn are sitting on the Low Town flour in the Saltmarket warehouses. A raid there would shake a few sacks loose, and Pell knows where to send the handcarts.",
+		"steps": [
+			{"text": "Win a raid in Saltmarket", "when": {"raid_won": "saltmarket"}},
+			{"text": "Tell Pell", "when": {"talked": "pell"}},
+		],
+		"reward": {"coin": 30, "morale": 1},
+		"reward_text": "30 coin · the bread line's goodwill",
+	},
+	&"smiths_price": {
+		"title": "The Smith's Price", "line": "side", "giver": "smith",
+		"text": "The smith will reforge your sword for nothing if you bring back Varn steel: a shock trooper's axe. \"Their steel's the only good thing they brought.\"",
+		"steps": [
+			{"text": "Take Varn steel from a shock trooper", "when": {"kill": "shock_trooper"}, "count": 1},
+			{"text": "Bring the steel to the smith", "when": {"talked": "smith"}},
+		],
+		"reward": {"weapon_tier": 1},
+		"reward_text": "A free reforge of your sword",
+	},
+}
+
+## The case board. "found" cards come from play; the rest show as dashed gaps with a hint.
+const BOARD_CENTRE := {"title": "The Harbour Gate", "text": "Opened before dawn on the Night of the Gate, hours early. By whom, and why?"}
+const EVIDENCE := {
+	&"case_file": {"title": "Brenner's case file", "source": "Customs house archive, Thursday",
+		"text": "Charged with opening the Harbour Gate. Evidence: a ducal signet ring found in his coat a year later.",
+		"at": Vector2(150, 60), "tilt": -3.0},
+	&"keep_stair": {"title": "The keep stair", "source": "Commission note, same file",
+		"text": "The duke was cut down on the keep stair while fleeing. The stair was unguarded.",
+		"at": Vector2(200, 400), "tilt": 2.0},
+	&"brenner_account": {"title": "Brenner's account", "source": "What he tells Pell",
+		"text": "\"I held the stair as long as a man could.\"",
+		"at": Vector2(620, 460), "tilt": -2.0},
+	&"duty_roster": {"title": "Strand's duty roster", "source": "Captain Strand's coat, the Quays",
+		"text": "\"Fourth bell. Keep stair taken. One of the palace guard on it, alive.\"",
+		"at": Vector2(540, 18), "tilt": 1.5, "width": 360,
+		"board_note": "It puts one of the palace guard on the keep stair, alive. You can Remember the keep stair on the case board now, or by the Old Baths fire."},
+	&"nell_account": {"title": "Nell's account", "source": "What she told you at the Old Baths",
+		"text": "\"I was nowhere near the sea wall that night.\" Nobody had said she was.",
+		"at": Vector2(1075, 226), "tilt": 2.0, "ties": &"postern"},
+	&"signal_fire": {"hint": "Something burned on a warehouse roof that night.", "where": "Someone on the Waterside saw it.",
+		"at": Vector2(950, 70), "tilt": 0.0},
+	&"postern": {"hint": "A small door in the sea wall.", "where": "Ask on the docks.",
+		"at": Vector2(990, 470), "tilt": 0.0},
+}
+## Pairs of evidence that can't both be true: [a, b, stamp, the flashback that settles it].
+const CONTRADICTIONS := [[&"keep_stair", &"brenner_account", "Doesn't add up", &"keep_stair"]]
+
+## Hand-built memories of the Night of the Gate. One opens once all of its "needs" are pinned to
+## the case board; remembering it the first time gives the crew member experience and a skill
+## point. Replays give nothing.
+const FLASHBACKS := {
+	&"keep_stair": {"title": "The keep stair", "crew": "brenner", "button": "Remember the keep stair",
+		"telling": "The Night of the Gate, as Brenner tells it",
+		"needs": [&"keep_stair", &"brenner_account", &"duty_roster"],
+		"scene": "res://scenes/flashback/keep_stair.tscn", "xp": 150,
+		"closing": "\"The duke got clear. I held them on that stair until they overwhelmed me at the last.\"",
+		"verdict": "That's how he tells it."},
+}
+
+const PEOPLE := {
+	&"brenner": {"name": "Hask Brenner", "role": "you", "portrait": "brenner",
+		"about": "Sergeant of the palace guard, disgraced. Due to hang on Thursday for opening the Harbour Gate."},
+	&"pell": {"name": "Pell", "role": "baker, the bread line", "portrait": "pell",
+		"about": "Baker. Runs the Low Town bread lines and says what everyone thinks."},
+	&"smith": {"name": "The smith", "role": "the Old Baths forge", "portrait": "smith",
+		"about": "Kept a forge on the Quays for twenty years. The Varn took the anvil and left the hammer."},
+	&"nell": {"name": "Nell Quarry", "role": "dock thief, out of the pens", "portrait": "nell",
+		"about": "Picked pockets on the Quays before the Varn came, and after. Freed from the salt-shed pens. Still asking after her brother Tam."},
+	&"dorrow": {"name": "Ilse Dorrow", "role": "Commissioner. Known by reputation.", "portrait": "",
+		"about": "Head of the Varn Commission of Inquiry. Patient, polite, never without a handkerchief. Hangs someone every Thursday."},
+}
+
+## First-time tips. "needs" names an input action that must exist for the tip to show.
+const TIPS := {
+	&"move": {"title": "Moving", "text": "Move with W A S D. The camera looks down from the corner of the room, so up on the keys is up the screen."},
+	&"attack": {"title": "Striking", "text": "Left click strikes toward the cursor. Click again as a blow lands to chain up to three; the third hits hardest."},
+	&"telegraph": {"title": "Reading the blow", "text": "A glowing mark on the ground shows where an attack will land. Roll through it with Space: you can't be hurt early in a roll."},
+	&"lock_on": {"title": "Fixing on one man", "text": "Q, or the middle mouse button, locks on to the enemy nearest the cursor. Your blows follow him and you circle him as you move."},
+	&"aim_line": {"title": "The crossbow's line", "text": "A crossbowman shows exactly where his bolt will fly. Step off the red line before it locks, then close in while he reloads."},
+	&"charge": {"title": "The charge", "text": "A shock trooper shows his charge lane on the ground and can't turn once he charges. Step aside and let the wall stop him."},
+	&"bind": {"title": "Binding wounds", "text": "R binds a wound with a field dressing: you stand still for a second while it heals, and a blow cuts it short. Clearing an ambush gives a little back too."},
+	&"interact": {"title": "Using things", "text": "E uses whatever is in front of you: doors, files, stores, people."},
+	&"stores": {"title": "The job", "text": "Every raid has a job. Fire the Varn supply stacks with E, and the officer's yard unbars."},
+	&"pens": {"title": "The pens", "text": "E breaks the lock on the cage in front of you. Once the last one is open, hold the sheds until the prisoners are through the far gate."},
+	&"memory": {"title": "A memory", "text": "This is the night as Brenner remembers it. If he falls, he tells it again from the last wave. Esc lets you leave the memory and lose nothing."},
+	&"sprint": {"title": "Running", "text": "Hold Shift to run flat out. It eats stamina; strike out of a run for a running thrust.", "needs": "sprint"},
+	&"block": {"title": "The shield", "text": "Hold right mouse to raise the shield: a blow costs stamina instead of blood. Raise it just as the blow lands to turn it aside.", "needs": "block"},
+	&"journal": {"title": "The journal", "text": "J opens the journal: your quests, the case board, the people you've met and the city.", "needs": "journal"},
+	&"map": {"title": "Finding your way", "text": "Tab shows what you've seen of the district: cleared ambushes, the stores and the officer's yard.", "needs": "raid_map"},
+}
+
+## Lines for the weekly Gazette: proclamations by Varn Notice, and rumours on the bread line.
+const PROCLAMATIONS := [
+	"The Commission thanks the people of Corvasse for their continued patience.",
+	"Following disturbances in %s, the curfew in the Waterside now begins at the seventh bell. Persons abroad after it will be questioned.",
+	"Householders in %s are reminded that sheltering fugitives is a hanging matter.",
+	"A reward of forty silver is offered for information on the escaped prisoner Brenner.",
+	"Patrols in the Waterside are doubled until further notice. Doors will be opened on request, or otherwise.",
+]
+const RUMOURS := {
+	&"bread_and_stores": "The quartermaster at the Quays sleeps in the warehouse now, with his accounts.",
+	&"pells_flour": "There's flour in Saltmarket the Varn don't know how to count. Pell's handcarts are waiting.",
+	&"free_quays": "The fishwives on the Quays have stopped bowing to the patrols.",
+	&"smiths_price": "A shock trooper's axe fetches more than his pay. The smith knows it.",
+	&"pens": "They marched the Quays' prisoners up to the salt sheds. You can hear them from the Saltmarket steps at night.",
+	&"_any": "A Tallow Man was seen measuring the Old Council's windows.",
+	&"_any2": "Someone is paying good silver for word of Sergeant Brenner.",
+	&"_any3": "Mother Grist sent flowers to the customs house again. Nobody knows what for.",
+}

@@ -1,0 +1,39 @@
+~ start
+if Story.is_step("pens", 1)
+	=> arrival
+else
+	=> chat
+
+~ arrival
+Nell: You're the one who broke the locks. The sergeant they meant to hang.
+Nell: Nell Quarry. I'd shake your hand, but I've had a month in a cage with a bucket.
+do Story.meet("nell")
+Nell: Did you see a fisherman in there? Young, red hair, bad teeth. Tam. Tam Quarry.
+- Nobody by that name.
+	Nell: No. There never is.
+- I'll keep an eye out for him. [#remembered]
+	do Story.remember("nell", "You said you'd keep an eye out for Tam.", true)
+	Nell: People say that. You look like you might mean it, which is worse.
+Nell: The Varn took him off his boat a year back. They said he'd be let go if... They said he'd be let go.
+Nell: They say you opened the Harbour Gate.
+Brenner: They say a lot.
+Nell: Well, it wasn't me either. I was nowhere near the sea wall that night.
+do Story.add_evidence("nell_account")
+Brenner: Nobody said you were.
+Nell: Good. Then we understand each other.
+do Story.remember("nell", "Says she was nowhere near the sea wall the night the gate opened. Nobody had asked.")
+Nell: Here. I took it off the turnkey on the way out. In case they ever put you in one.
+do Items.take_keepsake("pens_key")
+do Story.talked_to("nell")
+Nell: I'll stay a while, if the bread here is real. Somebody ought to know how to open a lock.
+=> END
+
+~ chat
+if Story.is_active("pells_flour")
+	Nell: Pell says the flour's in Saltmarket. I know a way into those warehouses that isn't the front door.
+elif Campaign.notice >= 4
+	Nell: The patrols on the Steps have doubled. Somebody's been counting heads, and it's not the bread line.
+else
+	Nell: Still no word of Tam. I ask everyone who comes down the steps.
+Nell: Mind your pockets, Sergeant. Not from me. Mostly.
+=> END

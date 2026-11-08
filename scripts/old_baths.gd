@@ -2,14 +2,18 @@ extends Node3D
 ## The Old Baths: the uprising's hiding place and the hub between raids. A burned-out bathhouse
 ## built from the dungeon kit, with the city-map table, the crew board, Pell, and the services
 ## that free districts bring (the smith first).
+## The map table opens the journal's City page to pick a district, then the raid briefing.
+## People talk through the dialogue window; markers over their heads say who has work.
+## Back from a raid, the report (and the Gazette) comes first.
 
 const TILE := 3.0
 const HALF := 9.0  # the room is 6 x 6 tiles
 const STATION := preload("res://scripts/hub_station.gd")
 const MODEL := preload("res://scripts/character_model.gd")
-const PELL_DIALOGUE := "res://dialogue/pell.dialogue"
+const DIALOGUES := {&"pell": "res://dialogue/pell.dialogue", &"smith": "res://dialogue/smith.dialogue",
+	&"nell": "res://dialogue/nell.dialogue", &"remember": "res://dialogue/remember.dialogue"}
+const UI := "res://scripts/ui/"
 
-var ui: CanvasLayer
 var stations := {}
 
 @onready var player: CharacterBody3D = $PlayerRig/Player
@@ -19,19 +23,83 @@ var stations := {}
 func _ready() -> void:
 	get_tree().paused = false
 	hud.reload_on_death = false
+	hud.context = "hub"
+	Music.play(&"hub")
+	Music.ambience([&"drips", &"wind"])
 	_build_room()
 	_build_stations()
-	player.global_position = Vector3(2.5, 0.1, 5.0)
+	# Mid-room, so the far wall's stations and their labels sit well inside the view.
+	player.global_position = Vector3(1.0, 0.1, 1.5)
 	player.reset_physics_interpolation()
 	$PlayerRig/PlayerCam.teleport_position.call_deferred()
 
-	ui = load("res://scripts/ui/hub_ui.gd").new()
-	ui.player = player
-	add_child(ui)
+	add_child(load(UI + "quest_tracker.gd").new())
+	add_child(load(UI + "tip_card.gd").new())
+	var markers: CanvasLayer = load(UI + "world_markers.gd").new()
+	markers.stations = stations
+	add_child(markers)
+	_arrive.call_deferred()
+
+
+## Back from a raid: the report first. Then, the first time here, Pell comes to talk.
+func _arrive() -> void:
 	if not Campaign.last_report.is_empty():
-		ui.show_report.call_deferred(Campaign.last_report)
-		Campaign.last_report = {}
+		show_report(Campaign.last_report)
+	while UiScreen.any_open():
+		await get_tree().process_frame
+	# Saves from before Strand carried his roster: it turns up anyway once the Quays are free.
+	if Campaign.is_free(&"quays") and &"duty_roster" not in Items.keepsakes:
+		Items.take_keepsake(&"duty_roster")
+		var view: UiScreen = load(UI + "inspect_view.gd").new()
+		add_child(view)
+		view.open(&"duty_roster", Campaign.week)
+		await view.closed
 		Campaign.save_game()
+	if Story.is_step(&"roof", 0):
+		await get_tree().create_timer(0.8).timeout
+		talk(&"pell")
+	else:
+		Story.show_tip(&"journal")
+
+
+## The raid report (or a quiet week's news), which leads on to the Gazette.
+func show_report(report: Dictionary) -> void:
+	var screen: UiScreen = load(UI + "raid_report.gd").new()
+	add_child(screen)
+	screen.open(report)
+	Campaign.last_report = {}
+	Campaign.save_game()
+
+
+func talk(person: StringName) -> void:
+	if UiScreen.any_open():
+		return
+	var window: UiScreen = load(UI + "dialogue_window.gd").new()
+	add_child(window)
+	window.start(load(DIALOGUES[person]), "start")
+	await window.finished
+	Campaign.save_game()
+	Campaign.changed.emit()
+
+
+## Into a memory (from the case board or the fire): the flashback scene, no week passing.
+func remember(id: StringName) -> void:
+	Campaign.start_flashback(id)
+
+
+func open_map() -> UiScreen:
+	var journal: UiScreen = load(UI + "journal.gd").new()
+	add_child(journal)
+	journal.open("City", true)
+	journal.district_picked.connect(open_briefing)
+	return journal
+
+
+func open_briefing(district: StringName) -> UiScreen:
+	var briefing: UiScreen = load(UI + "raid_briefing.gd").new()
+	add_child(briefing)
+	briefing.open(district)
+	return briefing
 
 
 func _build_room() -> void:
@@ -127,25 +195,69 @@ func _build_stations() -> void:
 	var pell := _station(&"pell", "Talk to Pell", Vector3(-6.2, 0, 3.0))
 	_person(pell, "res://assets/characters/Mage.glb", ["Mage_Hat", "Mage_Cape"], Color(0.95, 0.88, 0.78), Vector3.ZERO, PI * 0.5)
 
+	# The crew's stores: a chest by the crates (frame 1).
+	var stores := _station(&"stores", "Open the stores", Vector3(-4.6, 0, -7.6))
+	_prop(stores, "res://assets/dungeon/chest.glb", Transform3D(Basis.IDENTITY, Vector3.ZERO))
+	var stores_body := StaticBody3D.new()
+	stores.add_child(stores_body)
+	_box(stores_body, Vector3(1.4, 1.0, 1.0), Vector3(0, 0.5, 0))
+
+	# Who buys valuables: Pell's man, or the fence once Saltmarket is free (frame 4).
+	var fence := Campaign.has_service(&"fence")
+	var seller := _station(&"sell", "Talk to the fence" if fence else "Sell to Pell's man", Vector3(-6.3, 0, 5.6))
+	_person(seller, "res://assets/characters/Rogue_Hooded.glb", [], Color(0.55, 0.5, 0.46) if fence else Color(0.7, 0.64, 0.56), Vector3.ZERO, PI * 0.5)
+
+	# Nell Quarry, out of the salt-shed pens: by the east pillar, watching the door.
+	if Campaign.flags.has("pens_freed"):
+		var nell := _station(&"nell", "Talk to Nell", Vector3(6.4, 0, -4.4))
+		_person(nell, "res://assets/characters/Rogue.glb", ["Rogue_Cape"], Color(0.74, 0.66, 0.58), Vector3.ZERO, -PI * 0.4)
+
+	# "Sit and remember" at the east fire, once a memory's evidence is pinned up (frame 10).
+	var fire := _station(&"remember", "Sit and remember", Vector3(5.6, 0, 3.4))
+	_prop(fire, "res://assets/dungeon/stool.gltf.glb", Transform3D(Basis(Vector3.UP, 0.4), Vector3.ZERO))
+	_update_fire()
+	Story.changed.connect(_update_fire)
+
 	for id: StringName in stations:
 		stations[id].used.connect(_on_station_used.bind(id))
 
 
+func _update_fire() -> void:
+	stations[&"remember"].visible = not Story.flashbacks_ready().is_empty()
+
+
 func _on_station_used(_station: Node3D, id: StringName) -> void:
-	if ui.is_open():
+	if UiScreen.any_open():
 		return
 	match id:
 		&"map":
-			ui.show_city_map()
+			open_map()
 		&"crew":
-			ui.show_crew()
+			var dossier: UiScreen = load(UI + "crew_dossier.gd").new()
+			add_child(dossier)
+			dossier.open("brenner")
 		&"smith":
-			ui.show_smith()
-		&"pell":
-			var balloon: Node = DialogueManager.show_dialogue_balloon(load(PELL_DIALOGUE), "start")
-			balloon.process_mode = Node.PROCESS_MODE_ALWAYS
-			get_tree().paused = true
-			DialogueManager.dialogue_ended.connect(func(_r: Resource) -> void: get_tree().paused = false, CONNECT_ONE_SHOT)
+			if Story.business_with("smith") != "":
+				talk(&"smith")
+			else:
+				var smith: UiScreen = load(UI + "smith_screen.gd").new()
+				add_child(smith)
+				smith.open()
+		&"pell", &"nell", &"remember":
+			talk(id)
+		&"stores":
+			open_stores()
+		&"sell":
+			var seller: UiScreen = load(UI + "sell_screen.gd").new()
+			add_child(seller)
+			seller.open(Campaign.has_service(&"fence"))
+
+
+func open_stores() -> UiScreen:
+	var screen: UiScreen = load(UI + "stores_screen.gd").new()
+	add_child(screen)
+	screen.open(false)
+	return screen
 
 
 func _station(id: StringName, prompt: String, at: Vector3) -> Node3D:

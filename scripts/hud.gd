@@ -1,12 +1,19 @@
 extends CanvasLayer
+## The player's HUD: the frame (scripts/ui/hud_frame.gd: medallion, health, stamina,
+## dressings, key hints, the district), the damage vignette, the interact prompt, messages
+## across the top and the death text.
+
+const FRAME := preload("res://scripts/ui/hud_frame.gd")
 
 @export var player_path: NodePath
 ## The sandbox restarts itself on death; raids and the hub handle death themselves.
 @export var reload_on_death := true
+## Set by the scene in its _ready: "raid", "hub" or "prologue" (which keys the frame hints at),
+## and the raid's district for the banner.
+var context := "raid"
+var district: StringName = &""
+var frame: Control
 
-@onready var health_bar: ProgressBar = $Bars/Health
-@onready var stamina_bar: ProgressBar = $Bars/Stamina
-@onready var dressings_label: Label = $Bars/Dressings
 @onready var vignette: ColorRect = $Vignette
 @onready var prompt: Label = $Prompt
 @onready var message: Label = $Message
@@ -18,16 +25,21 @@ var _message_tween: Tween
 
 func _ready() -> void:
 	var player := get_node(player_path)
-	player.health_changed.connect(_set_bar.bind(health_bar))
 	player.health_changed.connect(_on_health_changed)
-	player.stamina_changed.connect(_set_bar.bind(stamina_bar))
 	player.died.connect(_on_player_died)
 	player.interact_target_changed.connect(_on_interact_target_changed)
-	player.dressings_changed.connect(_on_dressings_changed)
-	_on_dressings_changed(player.dressings)
-	_set_bar(player.health, player.max_health, health_bar)
-	_set_bar(player.stamina, player.max_stamina, stamina_bar)
 	_last_health = player.health
+	# After the scene's own _ready, which sets the context and district.
+	_build_frame.call_deferred(player)
+
+
+func _build_frame(player: Node) -> void:
+	frame = FRAME.new()
+	frame.context = context
+	frame.district = district
+	add_child(frame)
+	move_child(frame, vignette.get_index() + 1)
+	frame.bind(player)
 
 
 ## Flashes the red vignette on damage; it lingers faintly below 30% health.
@@ -57,14 +69,10 @@ func show_message(text: String, seconds := 3.0) -> void:
 	_message_tween.tween_property(message, "modulate:a", 0.0, 0.8)
 
 
-func _on_dressings_changed(count: int) -> void:
-	dressings_label.text = "Dressings: %d" % count if count > 0 else "No dressings left"
-
-
 func _on_interact_target_changed(target: Node3D) -> void:
 	prompt.visible = target != null
 	if target:
-		prompt.text = "E  ·  " + target.prompt
+		prompt.text = "%s  ·  %s" % [Settings.key_text("interact"), target.prompt]
 
 
 func _on_player_died() -> void:
@@ -76,8 +84,3 @@ func _on_player_died() -> void:
 		return
 	await get_tree().create_timer(3.5).timeout
 	get_tree().reload_current_scene()
-
-
-func _set_bar(current: float, maximum: float, bar: ProgressBar) -> void:
-	bar.max_value = maximum
-	bar.value = current

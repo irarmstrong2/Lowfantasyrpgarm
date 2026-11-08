@@ -17,6 +17,9 @@ var crew_id := ""
 var raid_seed := 0
 var advantages: Array[StringName] = []
 var coins := 0
+## Where the coin came from, for the report.
+var coin_boxes := 0
+var coin_bodies := 0
 var elites := 0
 
 
@@ -27,6 +30,8 @@ func begin(new_district: StringName, new_crew_id: String, new_seed: int) -> void
 	raid_seed = new_seed
 	advantages.clear()
 	coins = 0
+	coin_boxes = 0
+	coin_bodies = 0
 	elites = 0
 
 

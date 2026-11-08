@@ -1,0 +1,203 @@
+class_name ItemData
+extends RefCounted
+## Every item: gear (weapon, armour, trinket), kit for the belt, valuables to sell, and
+## keepsakes (story items that pin to the case board). Gear the crew owns is stored as
+## {"id": StringName, "tier": int}; everything else by id and count.
+## Models: KayKit (assets/dungeon, assets/weapons), Quaternius (assets/items) or built in code
+## ("code:<shape>", see scripts/items/item_model.gd). Mockups: docs/mockups/cycle3.html.
+
+const TIERS := ["Rusted", "Issue", "Forged", "Masterwork", "Named"]
+const NAMED := 4
+## Tier colours (frame 3): rusted brown, issue bone, forged teal, masterwork ochre, named rust.
+const TIER_COLORS := [Color("9a7b5c"), Color("cfc3a3"), Color("78a39d"), Color("cf9f4f"), Color("d9774a")]
+const SLOTS := ["weapon", "armour", "trinket"]
+const SLOT_NAMES := {"weapon": "Weapon", "armour": "Armour", "trinket": "Trinket"}
+## Belt kit: the briefing fills these slots from the stores. Dressings come every raid.
+const KIT := [&"fire_pot", &"flask"]
+const BELT_SLOTS := 3
+
+const ITEMS := {
+	# --- Gear: tiered lines -------------------------------------------------------------
+	&"sword": {"kind": "gear", "slot": "weapon",
+		"names": ["Rusted sword", "Issue sword", "Forged sword", "Masterwork sword"],
+		"model": "res://assets/weapons/sword_1handed.gltf",
+		"text": "A guardsman's arming sword. Every tier is a little less like a crowbar.",
+		"damage_per_tier": 0.09, "worth": [10, 30, 60, 120]},
+	&"jack": {"kind": "gear", "slot": "armour",
+		"names": ["Rusted jack", "Issue jack", "Forged mail", "Masterwork mail"],
+		"models": ["res://assets/items/armor_leather.fbx", "res://assets/items/armor_leather.fbx",
+			"res://assets/items/armor_metal.fbx", "res://assets/items/armor_metal2.fbx"],
+		"text": "Padding, then rings, then good rings. None of it stops a crossbow, but it helps.",
+		"health_per_tier": 10, "worth": [10, 30, 60, 120], "model_rot": [Vector3(-PI / 2, 0, 0), Vector3(-PI / 2, 0, 0), Vector3.ZERO, Vector3.ZERO]},
+	&"charm": {"kind": "gear", "slot": "trinket",
+		"names": ["Tin charm", "Pewter charm", "Silver charm", "Saint's charm"],
+		"model": "res://assets/items/necklace1.fbx",
+		"text": "A saint nobody prays to any more. Wearing one is supposed to help your wind.",
+		"stamina_per_tier": 8, "worth": [5, 20, 45, 90]},
+
+	# --- Gear: Named pieces, one per tier-1 officer -------------------------------------
+	&"strands_tally": {"kind": "gear", "slot": "trinket", "named": true,
+		"name": "Strand's tally-stick", "model": "code:tally_stick", "officer": &"quays",
+		"text": "Captain Strand notched a stick for every crate he counted, and every man he hanged.",
+		"trait": "Strongboxes give a quarter more coin", "strongbox_coin": 0.25, "worth": 80},
+	&"ferrens_bracer": {"kind": "gear", "slot": "armour", "named": true,
+		"name": "Ferren's bracer", "model": "res://assets/items/glove.fbx", "officer": &"saltmarket",
+		"text": "A crossbowman's bracer, worn on the arm that takes the bolts. Ferren stood her ground in it.",
+		"trait": "Blocked bolts cost no stamina", "free_bolt_blocks": true, "health": 20, "worth": 90},
+	&"vargas_penny": {"kind": "gear", "slot": "trinket", "named": true,
+		"name": "Varga's lucky penny", "model": "res://assets/dungeon/coin.gltf.glb", "officer": &"tanners_row",
+		"text": "Lieutenant Varga kept it in his glove. It didn't help him.",
+		"trait": "One more field dressing every raid", "dressings": 1, "worth": 40, "tint": Color(0.72, 0.42, 0.28)},
+
+	# --- Kit -----------------------------------------------------------------------------
+	&"dressing": {"kind": "kit", "name": "Field dressings", "model": "code:bandage", "key": "bind",
+		"text": "given every raid", "worth": 0},
+	&"fire_pot": {"kind": "kit", "name": "Fire pots", "model": "res://assets/weapons/smokebomb.gltf", "key": "throw",
+		"text": "burns and staggers", "worth": 15},
+	&"flask": {"kind": "kit", "name": "Flasks", "model": "res://assets/dungeon/bottle_A_brown.gltf.glb", "key": "drink",
+		"text": "the apothecary's", "worth": 15},
+
+	# --- Valuables -----------------------------------------------------------------------
+	&"varn_silver": {"kind": "valuable", "name": "Varn silver", "model": "res://assets/dungeon/coin_stack_small.gltf.glb",
+		"text": "Confederacy coin, good anywhere a Varn soldier drinks.", "worth": 30},
+	&"commission_seal": {"kind": "valuable", "name": "Commission seals", "model": "code:seal",
+		"text": "Wax seals of the Commission of Inquiry. Forgers pay well for them.", "worth": 45},
+	&"salt_permit": {"kind": "valuable", "name": "Salt permit", "model": "res://assets/items/scroll.fbx",
+		"text": "A licence to buy salt, which is to say a licence to eat.", "worth": 20},
+	&"silver_chalice": {"kind": "valuable", "name": "Silver chalice", "model": "res://assets/items/chalice.fbx",
+		"text": "Taken from a chapel by the Varn, and from the Varn by you.", "worth": 35},
+	&"paymasters_purse": {"kind": "valuable", "name": "Paymaster's purse", "model": "res://assets/items/pouch.fbx",
+		"text": "A week's wages for a section of conscripts.", "worth": 25},
+
+	# --- Keepsakes -----------------------------------------------------------------------
+	&"case_file": {"kind": "keepsake", "name": "Your case file", "model": "res://assets/weapons/spellbook_closed.gltf",
+		"evidence": &"case_file", "source": "Customs house archive, Thursday",
+		"text": "\"Hask Brenner. Opened the Harbour Gate.\" A neat hand, and a year's worth of guessing."},
+	&"signet_ring": {"kind": "keepsake", "name": "The duke's signet ring", "model": "res://assets/items/ring3.fbx",
+		"evidence": &"case_file", "source": "Kept with your case file",
+		"text": "Found in your coat a year after the duke died. The Commission called it proof."},
+	&"duty_roster": {"kind": "keepsake", "name": "Captain Strand's duty roster", "model": "res://assets/items/parchment.fbx",
+		"evidence": &"duty_roster", "source": "From Captain Ebbe Strand's coat, the Quays",
+		"text": "Strand counted everything, the night the city fell included: every Varn company, where it went, and at what bell.",
+		"quote": "Fourth bell. Keep stair taken. One of the palace guard on it, alive."},
+	&"pens_key": {"kind": "keepsake", "name": "The pens' key", "model": "res://assets/dungeon/key.gltf.glb",
+		"source": "From Nell Quarry, out of the salt sheds",
+		"text": "Nell lifted it off the turnkey on her way out of the pens. \"In case they ever put you in one.\""},
+	&"varn_steel": {"kind": "keepsake", "name": "Varn steel", "model": "res://assets/weapons/axe_1handed.gltf",
+		"source": "A shock trooper's axe",
+		"text": "Good steel on a bad man. The smith wants it."},
+}
+
+
+static func get_item(id) -> Dictionary:
+	return ITEMS.get(StringName(id), {})
+
+
+static func is_gear(id) -> bool:
+	return get_item(id).get("kind", "") == "gear"
+
+
+static func is_named(id) -> bool:
+	return get_item(id).get("named", false)
+
+
+## A piece of gear as the stores keep it.
+static func gear(id: StringName, tier := 0) -> Dictionary:
+	return {"id": id, "tier": NAMED if is_named(id) else tier}
+
+
+static func display_name(entry) -> String:
+	var id: StringName = entry.id if entry is Dictionary else StringName(entry)
+	var data := get_item(id)
+	if data.has("names"):
+		var tier: int = entry.get("tier", 0) if entry is Dictionary else 0
+		return data.names[clampi(tier, 0, data.names.size() - 1)]
+	return data.get("name", String(id))
+
+
+static func tier_of(entry) -> int:
+	if entry is Dictionary:
+		return NAMED if is_named(entry.id) else int(entry.get("tier", 0))
+	return NAMED if is_named(entry) else 0
+
+
+static func tier_color(entry) -> Color:
+	return TIER_COLORS[tier_of(entry)]
+
+
+static func model_path(entry) -> String:
+	var id: StringName = entry.id if entry is Dictionary else StringName(entry)
+	var data := get_item(id)
+	if data.has("models"):
+		return data.models[clampi(tier_of(entry), 0, data.models.size() - 1)]
+	return data.get("model", "")
+
+
+## A rotation that stands a model upright, where its file has it lying down.
+static func model_rotation(entry) -> Vector3:
+	var data := get_item(entry.id if entry is Dictionary else entry)
+	var rot = data.get("model_rot", Vector3.ZERO)
+	if rot is Array:
+		return rot[clampi(tier_of(entry), 0, rot.size() - 1)]
+	return rot
+
+
+static func worth(entry) -> int:
+	var id: StringName = entry.id if entry is Dictionary else StringName(entry)
+	var value = get_item(id).get("worth", 0)
+	if value is Array:
+		return value[clampi(tier_of(entry), 0, value.size() - 1)]
+	return value
+
+
+## What a worn piece adds: {"damage": 0.18} (a fraction), {"health": 10}, {"stamina": 8},
+## plus a Named piece's own keys (strongbox_coin, free_bolt_blocks, dressings).
+static func stats(entry) -> Dictionary:
+	if entry == null or not (entry is Dictionary) or entry.is_empty():
+		return {}
+	var data := get_item(entry.id)
+	var tier := tier_of(entry)
+	var out := {}
+	if data.has("damage_per_tier"):
+		out.damage = data.damage_per_tier * tier
+	if data.has("health_per_tier"):
+		out.health = data.health_per_tier * tier
+	if data.has("stamina_per_tier"):
+		out.stamina = data.stamina_per_tier * tier
+	for key in ["health", "strongbox_coin", "free_bolt_blocks", "dressings"]:
+		if data.has(key):
+			out[key] = data[key]
+	return out
+
+
+## The line under a piece's name: "Damage +18%", "Health +10", or a Named piece's trait.
+static func summary(entry) -> String:
+	if entry == null or not (entry is Dictionary) or entry.is_empty():
+		return "Nothing"
+	var data := get_item(entry.id)
+	if data.has("trait"):
+		return data.trait
+	var s := stats(entry)
+	if s.has("damage"):
+		return "Damage +%d%%" % roundi(s.damage * 100.0)
+	if s.has("health"):
+		return "Health +%d" % s.health
+	if s.has("stamina"):
+		return "Stamina +%d" % s.stamina
+	return ""
+
+
+## Which officer's Named piece this district's officer drops the first time they fall.
+static func named_for(district: StringName) -> StringName:
+	for id: StringName in ITEMS:
+		if ITEMS[id].get("officer", &"") == district:
+			return id
+	return &""
+
+
+## Keepsakes that pin a card to the case board.
+static func keepsake_for_evidence(evidence: StringName) -> StringName:
+	for id: StringName in ITEMS:
+		if ITEMS[id].get("evidence", &"") == evidence:
+			return id
+	return &""

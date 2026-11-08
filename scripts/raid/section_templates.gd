@@ -8,6 +8,7 @@ extends RefCounted
 ##  t  long table       m  market stall           w  cart                 f  brazier (fire)
 ##  r  rubble (decor)   s  enemy spawn            O  officer spawn        o  supply depot
 ##  x  the section's special spot: player start, raid exit, quiet-room altar or cache chest
+##  P  a prisoner's cage (the pens job): walls on three sides and a barred gate facing south
 
 const TEMPLATES := {
 	# --- Harbour (the Quays, Saltmarket) -----------------------------------------
@@ -85,6 +86,17 @@ const TEMPLATES := {
 		"...o..f.",
 		"..s..s..",
 		"C......C"]},
+	# The salt sheds' pens (A Name in the Pens): three cages along the north wall. The prisoners
+	# walk out through the middle of the section, so rows 3-4 and columns 3-4 stay clear.
+	&"pens": {"floor": "dungeon/floor_wood_large_dark", "rows": [
+		"PPP...bb",
+		"........",
+		"..s...s.",
+		"........",
+		"........",
+		".f...s.C",
+		"b......C",
+		"bb....CC"]},
 	&"yard": {"floor": "dungeon/floor_tile_large", "rows": [
 		"p......p",
 		"..s..s..",

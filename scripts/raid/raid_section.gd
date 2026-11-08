@@ -18,9 +18,13 @@ const ENEMIES := {
 
 var kind := "combat"
 var enemy_ids: Array[StringName] = []
+## Directions to the neighbouring sections: on the main path, the way in first, then the way on.
+var links: Array[Vector2i] = []
+## Enemies held back for a job's second fight (the pens' wave), sent in by spawn_wave().
+var wave: Array[StringName] = []
 var spawns: Array[Vector3] = []
 var officer_spawn := Vector3.ZERO
-## Template "x" spot for quiet rooms and caches.
+## Template "x" spot: the quiet room's seat, the cache, or anything else a scene puts there.
 var special_spot := Vector3.ZERO
 var gates: Array[Node3D] = []
 var enemies: Array[EnemyBase] = []
@@ -56,18 +60,33 @@ func _on_body_entered(body: Node3D) -> void:
 	for gate in gates:
 		gate.hold(name)
 	Sfx.play("door", body.global_position)
-	var points := spawns.duplicate()
 	for i in enemy_ids.size():
 		var id := enemy_ids[i]
-		var enemy: EnemyBase = ENEMIES[id].instantiate()
-		enemy.respawn_time = 0.0
-		get_parent().get_node("Enemies").add_child(enemy)
-		var at: Vector3 = officer_spawn if id == &"officer" else points[i % points.size()]
-		enemy.global_position = at + Vector3(randf_range(-0.5, 0.5), 0.0, randf_range(-0.5, 0.5))
-		enemy.reset_physics_interpolation()
-		enemy.defeated.connect(_on_enemy_defeated)
-		enemies.append(enemy)
-		_alive += 1
+		_spawn(id, officer_spawn if id == &"officer" else spawns[i % spawns.size()])
+
+
+## A second fight in a section already entered (the pens' wave): the gates shut again until
+## these are down too. `points` are where they come in.
+func spawn_wave(ids: Array[StringName], points: Array[Vector3]) -> void:
+	if ids.is_empty() or points.is_empty():
+		return
+	if state != State.FIGHTING:
+		state = State.FIGHTING
+		for gate in gates:
+			gate.hold(name)
+	for i in ids.size():
+		_spawn(ids[i], points[i % points.size()])
+
+
+func _spawn(id: StringName, at: Vector3) -> void:
+	var enemy: EnemyBase = ENEMIES[id].instantiate()
+	enemy.respawn_time = 0.0
+	get_parent().get_node("Enemies").add_child(enemy)
+	enemy.global_position = at + Vector3(randf_range(-0.5, 0.5), 0.0, randf_range(-0.5, 0.5))
+	enemy.reset_physics_interpolation()
+	enemy.defeated.connect(_on_enemy_defeated)
+	enemies.append(enemy)
+	_alive += 1
 
 
 func _on_enemy_defeated(enemy: EnemyBase) -> void:

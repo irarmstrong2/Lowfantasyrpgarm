@@ -1,22 +1,56 @@
 ~ start
-if Campaign.week == 1
-	Pell: So you're the one they meant to hang on Thursday. The whole bread line knows your face by now.
-	Pell: They hang somebody every week. You're the first one who didn't stay hanged.
-	- Who are you?
-		Pell: Pell. I bake. When there's flour I bake bread, and when there isn't I bake excuses.
-	- Will people help us?
-		Pell: People help whoever's winning. Win something, then ask me again.
-	- I didn't open the gate.
-		Pell: Nobody did, to hear them tell it. And yet there it was, open.
-	Pell: Start at the Quays. The Varn keep their stores in the warehouses there, and they count every sack twice.
-elif Campaign.services.size() == 0
-	Pell: Nothing's changed yet, Sergeant. The Varn still weigh every loaf before it leaves my oven.
-	Pell: Burn their stores and the quartermasters start shouting at each other instead of at us.
+if Story.is_step("roof", 0)
+	=> arrival
+elif Story.is_step("bread_and_stores", 2)
+	=> stores_done
+elif Story.is_step("pells_flour", 1)
+	=> flour_done
+else
+	=> chat
+
+~ arrival
+Pell: So you're the one they meant to hang on Thursday. The whole bread line knows your face by now.
+Pell: They hang somebody every week. You're the first one who didn't stay hanged.
+- Who are you?
+	Pell: Pell. I bake. When there's flour I bake bread, and when there isn't I bake excuses.
+- Will people help us?
+	Pell: People help whoever's winning. Win something, then ask me again.
+- I didn't open the gate. [#remembered]
+	do Story.remember("pell", "You told Pell you didn't open the gate.", true)
+	Pell: Nobody did, to hear them tell it. And yet there it was, open.
+Pell: Where were you that night, then?
+Brenner: On the keep stair. I held it as long as a man could.
+do Story.add_evidence("brenner_account")
+Pell: Course you did. Everybody held something.
+do Story.remember("pell", "Knew your face before you'd said a word.")
+do Story.talked_to("pell")
+Pell: Start at the Quays. The Varn keep their stores in the warehouses there, and they count every sack twice.
+Pell: The map's on the table. Burn their stores and the quartermasters start shouting at each other instead of at us.
+=> END
+
+~ stores_done
+Pell: I smelled it from the ovens. Half the Quays did.
+Pell: The quartermaster's been screaming at his own clerks since dawn. Best morning I've had in a year.
+do Story.talked_to("pell")
+Pell: Here. It's not much, but it's honest. Mostly.
+Pell: Keep at the Quays. Every raid loosens their grip, and the people there will come up out of their cellars when it breaks.
+Pell: And if you're passing Saltmarket: the Varn are sitting on our flour. A raid there would shake a few sacks loose.
+=> END
+
+~ flour_done
+Pell: Forty sacks came up the Steps last night on handcarts. Nobody asked where from.
+do Story.talked_to("pell")
+Pell: There'll be bread on the line tomorrow. People will know who to thank, and who not to tell.
+=> END
+
+~ chat
+if Campaign.notice >= 4
+	Pell: Mind, the customs house is asking questions about the Waterside. Dorrow's started sending her clerks out with the patrols.
+elif Story.is_active("free_quays")
+	Pell: The Quays are wavering. One more push and the Varn will be counting fish instead of flour.
+elif Story.is_active("pells_flour")
+	Pell: The flour's in Saltmarket. The handcarts are waiting.
 else
 	Pell: There's talk on the bread line. Some of it's about you, and some of that's even good.
-	if Campaign.has_service("smith")
-		Pell: The smith's lit his forge again. He says he'll sharpen anything that ends up pointed at a Varn.
-	if Campaign.notice >= 4
-		Pell: Mind, the customs house is asking questions about the Waterside. Dorrow's started sending her clerks with the patrols.
 Pell: Mind yourself, Sergeant.
 => END

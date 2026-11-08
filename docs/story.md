@@ -29,7 +29,7 @@ On **the Night of the Gate**, one year before the game, three separate betrayals
 | Name | Weapons / style | What they claim | What they're hiding | How they join |
 |---|---|---|---|---|
 | **Hask Brenner** | Sword and shield; steady, high poise | "I held the stair as long as a man could." | He looted the treasury. The duke died because he wasn't there. | Prologue |
-| **Nell Quarry** | Paired knives; fast, fragile, can dodge twice in a row | "I was nowhere near the sea wall." | She opened the postern. She is still looking for Tam. | Rescued from a Varn holding pen in **the Quays** (first district flip) |
+| **Nell Quarry** | Paired knives; fast, fragile, can dodge twice in a row | "I was nowhere near the sea wall." | She opened the postern. She is still looking for Tam. | Freed from the Varn pens in **Saltmarket**'s salt sheds, where the Quays' prisoners were marched when the Quays fell (A Name in the Pens, after the first district flip) |
 | **Oddo Lenk** | Polearm; long reach, slow recovery, sweeping attacks | "I fought on the wall till it fell." | He ran. He saw the signal and told no one. | Found among conscript prisoners in **Tanners' Row** |
 | **Master Ravel** | Thrown flasks (caustic, smoke, flash powder), a bone saw up close | "I tended the wounded." | He saved the heir and has been hiding her. | Becomes available once the **apothecary** service is unlocked and his first case file is found |
 

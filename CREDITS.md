@@ -18,8 +18,36 @@ All third-party content used in this project, with its license and source.
 | KayKit Character Pack: Adventurers 1.0 (Kay Lousberg) | CC0 | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 |
 | KayKit Dungeon Remastered 1.0 (Kay Lousberg) | CC0 | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 |
 | Fantasy Town Kit 2.0 (Kenney) | CC0 | https://kenney.nl/assets/fantasy-town-kit |
+| Ultimate RPG Items Pack (Quaternius): rings, armour, glove, scroll, parchment, pouch, chalice, padlock in `assets/items` | CC0 | https://opengameart.org/content/low-poly-rpg-pack |
 | Impact Sounds (Kenney) | CC0 | https://kenney.nl/assets/impact-sounds |
 | RPG Audio (Kenney) | CC0 | https://kenney.nl/assets/rpg-audio |
 | IM FELL English SC (Igino Marini) | SIL OFL 1.1 (`assets/fonts/OFL.txt`) | https://github.com/google/fonts/tree/main/ofl/imfellenglishsc |
 
 Textures in `assets/characters`, `assets/weapons`, `assets/dungeon` and `assets/town` were darkened and desaturated by `tools/grim_textures.py`.
+
+## Music (`assets/audio/music`)
+| Used for | Track | Author | License | Source |
+|---|---|---|---|---|
+| Title and opening | "Dark Times" | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100747 |
+| The breakout | "Witch Hunt" | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100444 |
+| The Old Baths | "Heavy Heart" | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600002 |
+| Raids | "Oppressive Gloom" | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100885 |
+| Ambushes | "Satiate - only percussion" | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200057 |
+| The officer's yard | "Ringing of steel" | Alexandr Zhelanov | CC BY 4.0 | https://opengameart.org/content/ringing-of-steel |
+| Raid won | "Danse Macabre - Low Strings Finale" | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100552 |
+| Raid lost | "Game Over" | Kistol | CC0 | https://opengameart.org/content/game-over |
+
+Each Kevin MacLeod track: "Title" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+
+"Ringing of steel" was converted from 24-bit to 16-bit.
+
+## Ambience (`assets/audio/ambience`)
+| Loop | Source sound | Author | License | Source |
+|---|---|---|---|---|
+| Wind | "wind1" | Luke.RUSTLTD | CC0 | https://opengameart.org/content/wind1 |
+| Harbour | "Sea and river wave sounds" | RandomMind | CC0 | https://opengameart.org/content/sea-and-river-wave-sounds |
+| Rain | rain loop from "30 CC0 SFX loops" | rubberduck | CC0 | https://opengameart.org/content/30-cc0-sfx-loops |
+| Fire (braziers) | "Fireplace Sound loop" | PagDev | CC0 | https://opengameart.org/content/fireplace-sound-loop |
+| Cellar drips | "Dripping Water" | spookymodem | CC BY 3.0 | https://opengameart.org/content/dripping-water |
+
+Wind, fire and drips were converted to 16-bit mono; wind and fire were also halved to 22 kHz.

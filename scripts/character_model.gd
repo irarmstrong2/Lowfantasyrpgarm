@@ -1,11 +1,19 @@
 extends Node3D
 ## Wraps a KayKit character model for gameplay scripts:
 ## - chooses which built-in gear meshes show, and tints materials for the character's faction
-## - drives an AnimationTree: idle/walk/run blended by speed, one-shot actions, and death
+## - drives an AnimationTree: directional locomotion (idle, walk, run, backpedal, strafes),
+##   an upper-body shield guard layered over the legs, one-shot actions, and death
 ## - hit flash and telegraph glow via a shared overlay material
 ## Gameplay timing stays in the gameplay scripts; actions are time-scaled to fit their windows.
 
-const LOOPING := ["Idle", "Walking_A", "Running_A", "Blocking", "2H_Melee_Idle", "Unarmed_Idle", "2H_Ranged_Aiming"]
+const LOOPING := ["Idle", "Walking_A", "Running_A", "Walking_Backwards", "Running_Strafe_Left", "Running_Strafe_Right",
+	"Blocking", "2H_Melee_Idle", "Unarmed_Idle", "2H_Ranged_Aiming"]
+## Clips whose root bone travels. The gameplay scripts move the body themselves, so the travel is
+## taken out; otherwise the model drifts off its collision shape and snaps back as the clip ends.
+const TRAVELLING := ["Dodge_Forward", "Dodge_Backward", "Dodge_Left", "Dodge_Right"]
+## Bones the guard layer takes over; the hips and legs keep walking underneath.
+const UPPER_BODY := ["spine", "chest", "head", "upperarm.l", "lowerarm.l", "wrist.l", "hand.l", "handslot.l",
+	"upperarm.r", "lowerarm.r", "wrist.r", "hand.r", "handslot.r"]
 
 @export var model: PackedScene
 ## Names of gear meshes on the hand slots to keep visible; every other hand-slot mesh is hidden.
@@ -18,12 +26,17 @@ const LOOPING := ["Idle", "Walking_A", "Running_A", "Blocking", "2H_Melee_Idle",
 @export var run_speed := 5.5
 @export var idle_animation := "Idle"
 @export var death_animation := "Death_A"
+## How fast the shield comes up and goes down (share of the full pose per second).
+@export var guard_speed := 10.0
 
 var _tree: AnimationTree
 var _action: AnimationNodeAnimation
 var _player: AnimationPlayer
+var _skeleton_path := "Rig/Skeleton3D"
 var _overlay := StandardMaterial3D.new()
 var _overlay_tween: Tween
+var _guard := 0.0
+var _guard_target := 0.0
 
 
 func _ready() -> void:
@@ -49,12 +62,34 @@ func _ready() -> void:
 				materials[source] = copy
 			mesh.set_surface_override_material(i, materials[source])
 	_player = instance.find_child("AnimationPlayer", true, false)
+	var skeleton := instance.find_child("Skeleton3D", true, false)
+	if skeleton:
+		_skeleton_path = String(instance.get_path_to(skeleton))
 	_build_tree()
 
 
-## Horizontal speed in m/s; blends idle → walk → run.
+func _process(delta: float) -> void:
+	if _guard != _guard_target:
+		_guard = move_toward(_guard, _guard_target, guard_speed * delta)
+		_tree.set("parameters/guard/blend_amount", _guard)
+
+
+## Ground velocity in the body's own frame, in run-speed units: x is rightward, y is forward.
+## Blends idle, walk, run, backpedal and the two strafes; past 1 (a sprint) the run cycle quickens.
+func set_move_vector(local: Vector2) -> void:
+	var length := local.length()
+	_tree.set("parameters/loco/blend_position", local / maxf(length, 1.0))
+	_tree.set("parameters/loco_rate/scale", 1.0 + maxf(length - 1.0, 0.0) * 0.6)
+
+
+## Horizontal speed in m/s, straight ahead; blends idle → walk → run.
 func set_move_speed(speed: float) -> void:
-	_tree.set("parameters/loco/blend_position", clampf(speed / run_speed, 0.0, 1.0))
+	set_move_vector(Vector2(0.0, clampf(speed / run_speed, 0.0, 1.0)))
+
+
+## Raises or lowers the shield: an upper-body pose over whatever the legs are doing.
+func set_guard(up: bool) -> void:
+	_guard_target = 1.0 if up else 0.0
 
 
 ## Plays a one-shot animation over `duration` seconds (its natural length if <= 0).
@@ -69,6 +104,11 @@ func play_action(animation_name: String, duration := -1.0) -> void:
 	_tree.set("parameters/shot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
 
+## Name of the one-shot animation most recently started.
+func current_action() -> String:
+	return String(_action.animation)
+
+
 func stop_action() -> void:
 	_tree.set("parameters/shot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 
@@ -77,6 +117,9 @@ func die() -> void:
 	stop_action()
 	_tree.set("parameters/state/transition_request", "dead")
 	set_glow(0.0)
+	_guard_target = 0.0
+	_guard = 0.0
+	_tree.set("parameters/guard/blend_amount", 0.0)
 
 
 func revive() -> void:
@@ -104,11 +147,24 @@ func _build_tree() -> void:
 		var animation := _player.get_animation(animation_name)
 		if animation:
 			animation.loop_mode = Animation.LOOP_LINEAR
+	for animation_name in TRAVELLING:
+		_keep_root_in_place(_player.get_animation(animation_name))
 
-	var loco := AnimationNodeBlendSpace1D.new()
-	loco.add_blend_point(_clip(idle_animation), 0.0, -1, &"idle")
-	loco.add_blend_point(_clip("Walking_A"), 0.4, -1, &"walk")
-	loco.add_blend_point(_clip("Running_A"), 1.0, -1, &"run")
+	# Locomotion in the body's frame: forward is +y, right is +x.
+	var loco := AnimationNodeBlendSpace2D.new()
+	loco.add_blend_point(_clip(idle_animation), Vector2.ZERO, -1, &"idle")
+	loco.add_blend_point(_clip("Walking_A"), Vector2(0.0, 0.4), -1, &"walk")
+	loco.add_blend_point(_clip("Running_A"), Vector2(0.0, 1.0), -1, &"run")
+	loco.add_blend_point(_clip("Walking_Backwards"), Vector2(0.0, -0.7), -1, &"back")
+	loco.add_blend_point(_clip("Running_Strafe_Left"), Vector2(-1.0, 0.0), -1, &"strafe_left")
+	loco.add_blend_point(_clip("Running_Strafe_Right"), Vector2(1.0, 0.0), -1, &"strafe_right")
+	var loco_rate := AnimationNodeTimeScale.new()
+
+	# The guard: the shield pose blended over the upper body only.
+	var guard := AnimationNodeBlend2.new()
+	guard.filter_enabled = true
+	for bone in UPPER_BODY:
+		guard.set_filter_path(NodePath("%s:%s" % [_skeleton_path, bone]), true)
 
 	_action = _clip(idle_animation)
 	var speed := AnimationNodeTimeScale.new()
@@ -122,13 +178,19 @@ func _build_tree() -> void:
 
 	var root := AnimationNodeBlendTree.new()
 	root.add_node("loco", loco)
+	root.add_node("loco_rate", loco_rate)
+	root.add_node("guard_pose", _clip("Blocking"))
+	root.add_node("guard", guard)
 	root.add_node("action", _action)
 	root.add_node("speed", speed)
 	root.add_node("shot", shot)
 	root.add_node("death", _clip(death_animation))
 	root.add_node("state", state)
+	root.connect_node("loco_rate", 0, "loco")
+	root.connect_node("guard", 0, "loco_rate")
+	root.connect_node("guard", 1, "guard_pose")
 	root.connect_node("speed", 0, "action")
-	root.connect_node("shot", 0, "loco")
+	root.connect_node("shot", 0, "guard")
 	root.connect_node("shot", 1, "speed")
 	root.connect_node("state", 0, "shot")
 	root.connect_node("state", 1, "death")
@@ -141,6 +203,19 @@ func _build_tree() -> void:
 	_tree.active = true
 	# A Transition built in code starts on no input and outputs nothing until asked.
 	_tree.set("parameters/state/transition_request", "alive")
+
+
+## Flattens a clip's root-bone travel on the ground (keeping any bob). Every instance of a model
+## shares its animations, so this runs once per clip and is harmless to repeat.
+func _keep_root_in_place(animation: Animation) -> void:
+	if animation == null:
+		return
+	var track := animation.find_track(NodePath("%s:root" % _skeleton_path), Animation.TYPE_POSITION_3D)
+	if track < 0:
+		return
+	for key in animation.track_get_key_count(track):
+		var at: Vector3 = animation.track_get_key_value(track, key)
+		animation.track_set_key_value(track, key, Vector3(0.0, at.y, 0.0))
 
 
 func _clip(animation_name: String) -> AnimationNodeAnimation:

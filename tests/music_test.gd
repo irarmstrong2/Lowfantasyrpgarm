@@ -1,0 +1,66 @@
+extends SceneTree
+## Headless checks for the Music autoload: every mood and sting has a track, moods switch,
+## an ambush crossfades to the drums and the raid track comes back after it, and ambience
+## loops fade in and out. (The dummy audio driver mixes nothing, so this checks choices,
+## not sound.)
+## Run: godot --headless --path . -s res://tests/music_test.gd
+
+var failures: Array[String] = []
+var music: Node
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	music = root.get_node("Music")
+	for mood in music.MOODS:
+		_expect(music._clips.has(mood), "the %s mood has a track" % mood)
+	for id in [&"victory", &"defeat"]:
+		_expect(music.load_loop(music.MUSIC_DIR, StringName("sting_" + id), false) != null, "the %s sting loads" % id)
+	for id in music.AMBIENCE_DB:
+		_expect(music.load_loop(music.AMBIENCE_DIR, id) != null, "the %s ambience loads" % id)
+
+	music.play(&"title")
+	await _frames(2)
+	_expect(music._player.playing and music.current_clip() == &"title", "the title music plays")
+	music.play(&"raid")
+	await _frames(2)
+	_expect(music.current_clip() == &"raid", "a raid switches to the raid track")
+	music.combat(true)
+	_expect(music.current_clip() == &"combat", "an ambush brings in the drums")
+	music.combat(false)
+	_expect(music.current_clip() == &"combat", "the drums linger a moment after the ambush")
+	await create_timer(music.COMBAT_LINGER + 0.3).timeout
+	_expect(music.current_clip() == &"raid", "the raid track comes back after the ambush")
+	music.combat(true)
+	music.play(&"officer")
+	_expect(music.current_clip() == &"officer" and not music.in_combat, "the officer's yard has its own music")
+	music.play(&"hub")
+	_expect(music.current_clip() == &"hub", "back at the Old Baths")
+
+	music.ambience([&"wind", &"rain"])
+	await _frames(1)
+	_expect(music._ambience.has(&"wind") and music._ambience.has(&"rain"), "ambience loops start")
+	music.ambience([&"drips"])
+	await create_timer(music.AMBIENCE_FADE + 0.3).timeout
+	_expect(music._ambience.keys() == [&"drips"], "ambience loops that aren't wanted fade out (%s)" % [music._ambience.keys()])
+	music.sting(&"victory")
+
+	if failures.is_empty():
+		print("MUSIC TEST PASSED")
+	else:
+		for f in failures:
+			printerr("FAIL: " + f)
+	quit(0 if failures.is_empty() else 1)
+
+
+func _expect(condition: bool, what: String) -> void:
+	if not condition:
+		failures.append(what)
+
+
+func _frames(count: int) -> void:
+	for i in count:
+		await process_frame

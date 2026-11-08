@@ -1,0 +1,27 @@
+~ start
+if Story.is_step("free_quays", 1)
+	=> arrival
+elif Story.is_step("smiths_price", 1)
+	=> steel
+else
+	=> chat
+
+~ arrival
+Smith: You're the sergeant. I heard you burned the Quays out from under them.
+Smith: I kept a forge on the Quays for twenty years. The Varn took the anvil and left me the hammer.
+do Story.remember("smith", "Kept a forge on the Quays for twenty years.")
+do Story.talked_to("smith")
+Smith: Bring me a shock trooper's axe and I'll reforge your sword for nothing. Varn steel's the only good thing they brought.
+Smith: And there's talk on the Quays. When they fell, the Varn marched their prisoners up to the salt sheds in Saltmarket. One of them keeps asking after a brother called Tam.
+=> END
+
+~ steel
+Smith: That's Varn steel, all right. Still warm.
+do Items.hand_over("varn_steel")
+do Story.talked_to("smith")
+Smith: Give me a day. You'll carry a better blade than the man who swung this.
+=> END
+
+~ chat
+Smith: Coin for steel, steel for coin. The forge doesn't care who wins.
+=> END

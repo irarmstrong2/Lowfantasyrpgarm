@@ -13,8 +13,9 @@ func _ready() -> void:
 	add_to_group("interactable")
 
 
+## Hidden ones wait: the prologue's case file shows once its room is clear.
 func can_interact() -> bool:
-	return not spent
+	return not spent and is_visible_in_tree()
 
 
 func interact(_player: Node3D) -> void:

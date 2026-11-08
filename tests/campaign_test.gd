@@ -1,6 +1,7 @@
 extends SceneTree
 ## Headless checks for the campaign layer: Hold and flips, services, experience, wounds,
-## the smith, saving, the hub, Pell's dialogue, and raid loadout/Advantages.
+## the smith, reports and the Gazette, saving (and old saves), the hub's map, briefing and
+## smith, Pell's dialogue, the district card, raid loadout/Advantages, and difficulty.
 ## Run: godot --headless --path . -s res://tests/campaign_test.gd
 
 var failures: Array[String] = []
@@ -22,27 +23,46 @@ func _run() -> void:
 	_expect(campaign.district_state(&"shambles") == "locked", "Low Town starts locked")
 
 	# Three wins free the Quays and bring the smith.
+	var report: Dictionary
 	for i in 3:
 		raid_state.begin(&"quays", "brenner", 100 + i)
-		campaign.finish_raid(true, 30, 2, false)
+		raid_state.coin_boxes = 20
+		raid_state.coin_bodies = 10
+		report = campaign.finish_raid(true, 30, 2, false)
 	var brenner: Dictionary = campaign.crew.brenner
 	_expect(campaign.hold[&"quays"] == 0 and campaign.is_free(&"quays"), "the Quays flip after three wins (hold %d)" % campaign.hold[&"quays"])
 	_expect(campaign.has_service(&"smith"), "freeing the Quays unlocks the smith")
 	_expect(campaign.coin == 90 and campaign.week == 4, "coin and weeks add up (coin %d, week %d)" % [campaign.coin, campaign.week])
 	_expect(brenner.level == 3, "360 experience takes Brenner to level 3 (level %d, xp %d)" % [brenner.level, brenner.xp])
 	_expect(campaign.notice == 3, "each raid raises Varn Notice")
+	_expect(report.won and report.hold_before == 1 and report.hold_after == 0 and report.week_to == 4, "the report shows the Hold falling and the week (%s)" % [report])
+	_expect(report.coin == 30 and report.coin_note == "20 from strongboxes, 10 off the dead", "the report says where the coin came from (%s)" % report.coin_note)
+	_expect(report.levelled and report.level == 3 and report.xp == 120, "the report shows experience and the level-up")
+	_expect(report.gazette.week == 4 and report.gazette.headline != "" and report.gazette.rumours.size() == 3, "each week prints a Gazette (%s)" % [report.gazette])
+	_expect(report.gazette.wanted, "Notice 3 puts Brenner's face on the Gazette")
+	var screen: CanvasLayer = load("res://scripts/ui/raid_report.gd").new()
+	root.add_child(screen)
+	screen.open(report)
+	await _frames(2)
+	_expect(screen.find_children("*", "Button", true, false).size() == 2, "the report offers the Gazette and the way back")
+	screen.close()
+	await _frames(2)
+	_expect(not paused, "closing the report resumes")
 
-	_expect(campaign.smith_upgrade("brenner") and brenner.weapon_tier == 1 and campaign.coin == 50, "the smith reforges for 40 coin")
+	var items: Node = root.get_node("Items")
+	_expect(campaign.smith_upgrade("brenner") and items.wearing("brenner").weapon.tier == 1 and campaign.coin == 50, "the smith reforges for 40 coin")
 	var bonus: Dictionary = campaign.crew_bonus("brenner")
-	_expect(is_equal_approx(bonus.max_health, 108.0) and is_equal_approx(bonus.damage_mult, 1.04 * 1.12), "crew bonus reflects level and weapon (%s)" % [bonus])
+	_expect(is_equal_approx(bonus.max_health, 108.0) and is_equal_approx(bonus.damage_mult, 1.04 * 1.09), "crew bonus reflects level and the Issue sword (%s)" % [bonus])
 	_expect(campaign.dressings_for_raid() == 2, "two dressings per raid without the apothecary")
 
 	# A failed raid wounds; quiet weeks heal.
 	raid_state.begin(&"saltmarket", "brenner", 200)
-	campaign.finish_raid(false, 50, 0, false)
+	report = campaign.finish_raid(false, 50, 0, false)
 	_expect(campaign.hold[&"saltmarket"] == 3 and campaign.coin == 50, "a failed raid changes no Hold and loses its loot")
 	_expect(brenner.wounded == 2 and campaign.available_crew().is_empty(), "failure leaves Brenner out for two raids")
-	campaign.lie_low()
+	_expect(not report.won and report.wounded == 2 and report.coin == 0, "the report shows the wound and the lost loot")
+	report = campaign.lie_low()
+	_expect(report.title == "A quiet week" and report.has("gazette"), "a quiet week has its news and a Gazette")
 	campaign.lie_low()
 	_expect(campaign.available_crew() == ["brenner"], "two quiet weeks heal him")
 
@@ -54,17 +74,42 @@ func _run() -> void:
 	campaign.hold[&"saltmarket"] = 0
 	_expect(campaign.tier_open(2), "two free Waterside districts open Low Town")
 
-	# Save round trip.
+	# Save round trip, story included.
+	var story: Node = root.get_node("Story")
+	story.start_after_prologue()
+	story.talked_to("pell")
+	story.remember("pell", "A test note.", true)
 	campaign.save_game()
-	var before := var_to_str([campaign.week, campaign.coin, campaign.notice, campaign.hold, campaign.services, campaign.crew])
+	var before := var_to_str([campaign.week, campaign.coin, campaign.notice, campaign.hold, campaign.services, campaign.crew, story.to_dict()])
 	campaign.new_campaign()
+	_expect(story.quests.is_empty(), "a new campaign clears the story")
 	_expect(campaign.load_game(), "the save loads")
-	var after := var_to_str([campaign.week, campaign.coin, campaign.notice, campaign.hold, campaign.services, campaign.crew])
+	var after := var_to_str([campaign.week, campaign.coin, campaign.notice, campaign.hold, campaign.services, campaign.crew, story.to_dict()])
 	_expect(before == after, "the save round-trips")
+
+	# A save from before the story loads as if the prologue had been played.
+	var save_path: String = campaign.save_path
+	campaign.save_path = "user://test_save_v1.json"
+	var old := FileAccess.open(campaign.save_path, FileAccess.WRITE)
+	old.store_string(JSON.stringify({"version": 1, "week": 3, "coin": 25, "notice": 2, "morale": 3,
+		"hold": {"quays": 2}, "services": [], "flags": {},
+		"crew": {"brenner": {"name": "Hask Brenner", "level": 1, "xp": 40, "wounded": 0, "weapon_tier": 0}},
+		"last_report": {"title": "A quiet week", "lines": ["Old news."]}}))
+	old.close()
+	_expect(campaign.load_game(), "a version 1 save still loads")
+	_expect(campaign.week == 3 and campaign.hold[&"quays"] == 2, "the old save's campaign comes through")
+	_expect(story.is_done(&"thursday") and story.is_done(&"roof") and story.is_step(&"bread_and_stores", 1), "an old save picks up the story at Bread and Stores (%s)" % [story.quests])
+	_expect(campaign.flags.has("prologue_done"), "an old save counts the prologue as played")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
+	campaign.save_path = save_path
+	_expect(campaign.load_game(), "back to the round-tripped save")
 
 	await _dialogue()
 	await _hub()
 	await _raid_loadout()
+	# A script error would cut the checks short without failing one, so they report reaching the end.
+	var finished = await _difficulty()
+	_expect(finished == true, "the difficulty checks ran to the end")
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
 	if failures.is_empty():
@@ -77,34 +122,96 @@ func _run() -> void:
 
 func _dialogue() -> void:
 	var manager := root.get_node("DialogueManager")
-	var line = await manager.get_next_dialogue_line(load("res://dialogue/pell.dialogue"), "start")
+	var pell := load("res://dialogue/pell.dialogue")
+	var line = await manager.get_next_dialogue_line(pell, "start")
 	_expect(line != null and line.character == "Pell" and line.text.length() > 10, "Pell's dialogue loads and speaks")
+	for file in ["smith", "prologue"]:
+		var resource := load("res://dialogue/%s.dialogue" % file)
+		var cue := "start" if file == "smith" else "cell"
+		line = await manager.get_next_dialogue_line(resource, cue)
+		_expect(line != null and line.text.length() > 10, "the %s dialogue loads and speaks" % file)
 
 
 func _hub() -> void:
+	campaign.last_report = {}
 	var hub: Node3D = load("res://scenes/old_baths.tscn").instantiate()
 	root.add_child(hub)
 	await _frames(5)
 	_expect(hub.stations.has(&"map") and hub.stations.has(&"pell") and hub.stations.has(&"smith"), "the hub has its map, Pell and (now) the smith")
-	hub.ui.close()
-	hub.ui.show_city_map()
+	# The Quays were freed here without Strand dropping his roster (as in saves from before he
+	# carried it): it turns up on arrival, once.
+	var close_up: Array = hub.get_children().filter(func(n: Node) -> bool: return n is UiScreen and n.get("item") == &"duty_roster")
+	_expect(close_up.size() == 1 and &"duty_roster" in root.get_node("Items").keepsakes, "Strand's roster turns up once the Quays are free")
+	for view in close_up:
+		view.close()
+	await _frames(3)
+	_expect(not paused, "nothing waits on arrival once Pell has been met")
+
+	# The map table: the journal's City page in pick mode, then the briefing.
+	var journal: CanvasLayer = hub.open_map()
 	await _frames(2)
-	var buttons: Array = hub.ui.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return "\n" in b.text)
-	_expect(buttons.size() == 12, "the city map shows all twelve districts (%d)" % buttons.size())
-	hub.ui.close()
+	_expect(paused and journal.tab == "City" and journal.picking, "the map table opens the journal's city page to pick from")
+	journal.district_picked.emit(&"tanners_row")
+	journal.close()
+	await _frames(2)
+	var briefings: Array = hub.get_children().filter(func(n: Node) -> bool: return n.get_script() == load("res://scripts/ui/raid_briefing.gd"))
+	_expect(briefings.size() == 1 and briefings[0].district == &"tanners_row", "picking a district opens its briefing")
+	_expect(paused, "the briefing keeps the game paused")
+	if not briefings.is_empty():
+		var send: Array = briefings[0].find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return not b.disabled and "Send" in _words(b))
+		_expect(send.size() == 1, "the briefing offers to send Brenner")
+		briefings[0].close()
+	await _frames(2)
+	_expect(not paused, "closing the briefing resumes")
+
+	# The smith's forge, when he has no quest business.
+	hub._on_station_used(hub.stations[&"smith"], &"smith")
+	await _frames(2)
+	var forge: Array = hub.get_children().filter(func(n: Node) -> bool: return n is UiScreen)
+	_expect(forge.size() == 1, "the smith opens his forge or talks")
+	for screen in forge:
+		screen.close()
+	await _frames(2)
 	hub.queue_free()
 	await _frames(2)
 
 
+## A key button's words (they sit in labels inside it).
+func _words(button: Button) -> String:
+	var words := ""
+	for label in button.find_children("*", "Label", true, false):
+		words += label.text + " "
+	return words
+
+
 func _raid_loadout() -> void:
+	# The district card holds the raid paused while it builds, then lets go.
+	raid_state.begin(&"tanners_row", "brenner", 778)
+	var carded: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
+	carded.finished.connect(func(_won: bool) -> void: pass)
+	root.add_child(carded)
+	await _frames(3)
+	_expect(paused, "the district card pauses the raid while it loads")
+	for i in 600:
+		if not paused:
+			break
+		await physics_frame
+	_expect(not paused and carded.nav_ready, "the card lets go once the raid is ready")
+	carded.queue_free()
+	await _frames(2)
+
+	campaign.difficulty = &"veteran"
 	raid_state.begin(&"tanners_row", "brenner", 777)
 	var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
+	raid.show_card = false
 	raid.finished.connect(func(_won: bool) -> void: pass)
 	root.add_child(raid)
 	await _frames(3)
 	var player: CharacterBody3D = raid.player
 	_expect(raid.district == &"tanners_row" and raid.raid_seed == 777, "the raid takes its district and seed from the run")
 	_expect(is_equal_approx(player.max_health, 108.0), "the crew member's health carries into the raid (%.0f)" % player.max_health)
+	_expect(is_equal_approx(player.damage_taken_mult, 1.25), "the difficulty's damage taken carries into the raid (x%.2f on Veteran)" % player.damage_taken_mult)
+	campaign.difficulty = &"sergeant"
 	_expect(player.dressings == campaign.dressings_for_raid(), "the raid hands out the campaign's dressings")
 	var damage_before: float = player.damage_mult
 	if raid.quiet_corners.is_empty():
@@ -123,6 +230,78 @@ func _raid_loadout() -> void:
 	raid_state.end()
 	raid.queue_free()
 	await _frames(2)
+
+
+## Difficulty: Sergeant unless chosen. Recruit softens blows and lengthens wind-ups; Veteran hits
+## harder and adds an enemy to every ambush on the same map. It saves; older saves play on Sergeant.
+func _difficulty() -> bool:
+	_expect(campaign.difficulty == &"sergeant", "campaigns play on Sergeant unless chosen (%s)" % campaign.difficulty)
+	_expect(is_equal_approx(campaign.crew_bonus("brenner").damage_taken_mult, 1.0) and is_equal_approx(_windup_mult(), 1.0)
+		and campaign.raid_options().extra_per_ambush == 0, "Sergeant changes nothing")
+
+	# Recruit, through the loadout and on the enemies' tells.
+	campaign.difficulty = &"recruit"
+	var recruit: Dictionary = campaign.crew_bonus("brenner")
+	_expect(is_equal_approx(recruit.damage_taken_mult, 0.75) and is_equal_approx(_windup_mult(), 1.15), "Recruit takes 75% damage and gets 15% longer wind-ups")
+	var player: CharacterBody3D = load("res://scenes/player.tscn").instantiate()
+	root.add_child(player)
+	player.apply_loadout(recruit)
+	player.take_damage(20.0, player.global_position + Vector3(0, 0, 2))
+	_expect(is_equal_approx(player.health, player.max_health - 15.0), "on Recruit a 20-damage blow takes 15 health (%.1f left)" % player.health)
+	var foes := {}
+	for id in ["footman", "crossbowman", "shock_trooper"]:
+		var foe: CharacterBody3D = load("res://scenes/enemies/%s.tscn" % id).instantiate()
+		foe.position = Vector3(4.0 + 3.0 * foes.size(), 0.0, 0.0)
+		root.add_child(foe)
+		foes[id] = foe
+	foes.footman.start_action(&"thrust", player)
+	_expect(is_equal_approx(foes.footman._action.windup, 0.7 * 1.15) and is_equal_approx(foes.crossbowman.aim_time, 1.15)
+		and is_equal_approx(foes.shock_trooper.charge_telegraph, 1.15),
+		"Recruit's tells run 15%% longer (thrust %.3f s, aim %.3f s, charge %.3f s)" % [foes.footman._action.windup, foes.crossbowman.aim_time, foes.shock_trooper.charge_telegraph])
+	for node: Node in foes.values() + [player]:
+		node.queue_free()
+	await _frames(2)
+
+	# Veteran: harder blows, and one more enemy in every fight on an unchanged map.
+	campaign.difficulty = &"veteran"
+	_expect(is_equal_approx(campaign.crew_bonus("brenner").damage_taken_mult, 1.25) and is_equal_approx(_windup_mult(), 1.0), "Veteran takes 125% damage, with wind-ups as designed")
+	var plain := RaidGenerator.generate(321, &"saltmarket")
+	var harder := RaidGenerator.generate(321, &"saltmarket", campaign.raid_options())
+	var one_more: bool = plain.cells.size() == harder.cells.size()
+	for i in mini(plain.cells.size(), harder.cells.size()):
+		var a: Dictionary = plain.cells[i]
+		var b: Dictionary = harder.cells[i]
+		var extra := 0 if a.enemies.is_empty() else 1
+		one_more = one_more and a.pos == b.pos and a.template == b.template and a.links == b.links \
+			and b.enemies.size() == a.enemies.size() + extra and b.enemies.slice(0, a.enemies.size()) == a.enemies
+	_expect(one_more, "Veteran adds one enemy to every ambush and leaves the map alone")
+	_expect(var_to_str(plain) == var_to_str(RaidGenerator.generate(321, &"saltmarket", {"extra_per_ambush": 0})), "no extra enemies, no change to the layout")
+
+	campaign.difficulty = &"warlord"
+	_expect(campaign.difficulty == &"sergeant", "an unknown difficulty falls back to Sergeant")
+	campaign.new_campaign(&"veteran")
+	_expect(campaign.difficulty == &"veteran", "a new campaign can start on a chosen difficulty")
+
+	# Saved with the campaign; a save from before difficulties loads as Sergeant.
+	campaign.difficulty = &"recruit"
+	campaign.save_game()
+	campaign.new_campaign()
+	_expect(campaign.load_game() and campaign.difficulty == &"recruit" and is_equal_approx(_windup_mult(), 1.15),
+		"the difficulty saves and loads (%s)" % campaign.difficulty)
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(campaign.save_path))
+	data.erase("difficulty")
+	var file := FileAccess.open(campaign.save_path, FileAccess.WRITE)
+	file.store_string(JSON.stringify(data))
+	file.close()
+	_expect(campaign.load_game() and campaign.difficulty == &"sergeant" and is_equal_approx(_windup_mult(), 1.0),
+		"a save from before difficulties plays on Sergeant (%s)" % campaign.difficulty)
+	return true
+
+
+## The enemies' wind-up scale, looked up at run time: naming EnemyBase in this script would
+## compile it before the autoloads it uses exist.
+func _windup_mult() -> float:
+	return load("res://scripts/enemies/enemy_base.gd").windup_mult
 
 
 func _expect(condition: bool, what: String) -> void:

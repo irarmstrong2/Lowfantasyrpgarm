@@ -19,8 +19,16 @@ const MELEE_DEFAULTS := {
 	"bark": [],  # shouted lines; one is picked when the windup starts
 }
 
+## Scales every telegraphed wind-up: melee wind-ups here, the crossbow's aim and the trooper's
+## charge tell in their scripts. Campaign sets it from the difficulty (1.15 on Recruit).
+## Read when an enemy spawns (aim, charge) or starts a swing (melee).
+static var windup_mult := 1.0
+
 @export var move_speed := 3.6
 @export var turn_speed := 8.0
+## Ground acceleration and braking (m/s²): they take a moment to get going and to stop.
+@export var acceleration := 26.0
+@export var braking := 22.0
 @export var max_health := 70.0
 ## Damage the enemy can absorb before staggering. Refills after a short pause without hits.
 @export var max_poise := 30.0
@@ -45,6 +53,8 @@ var melee_actions := {}
 var _state_time := 0.0
 var _move_dir := Vector3.ZERO
 var _face_dir := Vector3.ZERO
+## Walking momentum; actions and staggers bleed it off rather than dropping it.
+var _walk_velocity := Vector3.ZERO
 var _knockback := Vector3.ZERO
 var _poise_wait := 0.0
 var _action_name := &""
@@ -80,15 +90,17 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * delta
 
 	var planar := Vector3.ZERO
+	var wanted := _move_dir * move_speed if state == State.ACTIVE else Vector3.ZERO
+	_walk_velocity = _walk_velocity.move_toward(wanted, (acceleration if wanted != Vector3.ZERO else braking) * delta)
 	match state:
 		State.ACTIVE:
-			planar = _move_dir * move_speed
+			planar = _walk_velocity
 			if _move_dir != Vector3.ZERO:
 				_turn_toward(_move_dir, delta)
 			elif _face_dir != Vector3.ZERO:
 				_turn_toward(_face_dir, delta)
 		State.ACTION:
-			planar = _process_melee(delta) if _action_is_melee() else _process_custom_action(delta)
+			planar = _walk_velocity + (_process_melee(delta) if _action_is_melee() else _process_custom_action(delta))
 		State.STAGGER:
 			if _state_time >= stagger_duration:
 				_recover()
@@ -98,6 +110,7 @@ func _physics_process(delta: float) -> void:
 	velocity.x = planar.x
 	velocity.z = planar.z
 	move_and_slide()
+	_slide_walk_velocity()
 	if state == State.ACTION and not _action_is_melee():
 		_after_custom_move()
 	model.set_move_speed(Vector2(velocity.x, velocity.z).length() if state == State.ACTIVE else 0.0)
@@ -161,6 +174,7 @@ func start_action(action_name: StringName, target: Node3D) -> void:
 	_hit_landed = false
 	if melee_actions.has(action_name):
 		_action = MELEE_DEFAULTS.merged(melee_actions[action_name], true)
+		_action.windup = float(_action.windup) * windup_mult
 		_begin_melee()
 	else:
 		_action = {}
@@ -196,6 +210,25 @@ func take_damage(amount: float, from_position: Vector3) -> void:
 		else:
 			_knockback = away * 1.5
 		_on_damaged()
+
+
+## Poise damage with no wound (a parried blow, a shield shove). Staggers when poise runs out.
+func break_poise(amount: float) -> void:
+	if state == State.DEAD:
+		return
+	poise -= amount
+	_poise_wait = poise_regen_delay
+	if poise <= 0.0:
+		# Thrown back the way they came.
+		stagger(body.global_basis.z * 3.0, stagger_time)
+
+
+## Shoves the body along the ground: `push` is the starting velocity, which bleeds off at 25 m/s²
+## (10 m/s carries about 2 m).
+func knock_back(push: Vector3) -> void:
+	if state != State.DEAD:
+		push.y = 0.0
+		_knockback = push
 
 
 func stagger(push: Vector3, duration: float) -> void:
@@ -290,7 +323,7 @@ func _process_melee(delta: float) -> Vector3:
 		if not _hit_landed:
 			for target in hitbox.get_overlapping_bodies():
 				if target.is_in_group("player"):
-					target.take_damage(_action.damage, global_position)
+					target.take_damage(_action.damage, global_position, self)
 					_hit_landed = true
 		return -body.global_basis.z * float(_action.lunge)
 
@@ -302,7 +335,7 @@ func _process_melee(delta: float) -> Vector3:
 ## Telegraph strength 0..1: ground marker opacity/size and body glow.
 func _set_tell(amount: float) -> void:
 	model.set_glow(amount)
-	_telegraph_material.albedo_color.a = amount * 0.55
+	_telegraph_material.albedo_color = Settings.telegraph_color(amount * 0.55)
 	var width: float = _action.get("width", 1.4) / 1.4 if _action_is_melee() else 1.0
 	var reach := 1.0
 	if _action_is_melee():
@@ -337,6 +370,15 @@ func _process_poise(delta: float) -> void:
 		_poise_wait -= delta
 	elif poise < max_poise:
 		poise = minf(poise + poise_regen * delta, max_poise)
+
+
+## Contacts take the into-the-obstacle part out of the walking momentum, so it slides along walls.
+func _slide_walk_velocity() -> void:
+	for i in get_slide_collision_count():
+		var normal := get_slide_collision(i).get_normal()
+		normal.y = 0.0
+		if normal.length_squared() > 0.01 and _walk_velocity.dot(normal) < 0.0:
+			_walk_velocity = _walk_velocity.slide(normal.normalized())
 
 
 func _turn_toward(dir: Vector3, delta: float) -> void:

@@ -5,24 +5,10 @@
 [ext_resource type="PackedScene" path="res://assets/dungeon/barrel_large.gltf.glb" id="3_barrel"]
 [ext_resource type="PackedScene" path="res://assets/dungeon/box_large.gltf.glb" id="4_box"]
 [ext_resource type="Script" path="res://scripts/brazier.gd" id="5_flicker"]
+[ext_resource type="Script" path="res://scripts/fx/fire_fx.gd" id="6_fire"]
 
 [sub_resource type="BoxShape3D" id="Shape"]
 size = Vector3(2.4, 1.8, 2.2)
-
-[sub_resource type="StandardMaterial3D" id="FlameMat"]
-shading_mode = 0
-vertex_color_use_as_albedo = true
-billboard_mode = 3
-emission_enabled = true
-emission = Color(1, 0.45, 0.1, 1)
-emission_energy_multiplier = 2.5
-
-[sub_resource type="QuadMesh" id="FlameMesh"]
-material = SubResource("FlameMat")
-size = Vector2(0.5, 0.5)
-
-[sub_resource type="Gradient" id="FlameColors"]
-colors = PackedColorArray(1, 0.8, 0.3, 1, 0.9, 0.25, 0.05, 1, 0.15, 0.1, 0.1, 0)
 
 [node name="SupplyDepot" type="StaticBody3D"]
 script = ExtResource("1_script")
@@ -46,24 +32,16 @@ shape = SubResource("Shape")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
 light_color = Color(1, 0.5, 0.18, 1)
 light_energy = 3.0
+light_volumetric_fog_energy = 2.5
+light_size = 0.08
 shadow_enabled = true
 omni_range = 11.0
 script = ExtResource("5_flicker")
 flicker_strength = 0.5
 
-[node name="Flames" type="CPUParticles3D" parent="Fire"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+[node name="Flames" type="Node3D" parent="Fire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+script = ExtResource("6_fire")
+size = 1.7
+area = Vector3(0.9, 0.35, 0.8)
 emitting = false
-amount = 40
-lifetime = 0.9
-mesh = SubResource("FlameMesh")
-emission_shape = 3
-emission_box_extents = Vector3(1, 0.4, 0.9)
-direction = Vector3(0, 1, 0)
-spread = 15.0
-gravity = Vector3(0, 2, 0)
-initial_velocity_min = 1.0
-initial_velocity_max = 2.2
-scale_amount_min = 0.6
-scale_amount_max = 1.6
-color_ramp = SubResource("FlameColors")

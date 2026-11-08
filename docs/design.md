@@ -23,7 +23,7 @@ One raid takes 15 to 25 minutes. A full campaign is roughly 40 to 60 raids, plus
 
 ## A raid
 - **Layout:** a generated chain of **6 to 9 sections** (streets, yards, interiors) in the district's style. It branches by one or two side sections, which hold caches or **quiet rooms**.
-- **Objective section:** about 60% of the way through. One of: *free prisoners* (break the pens, then protect them for 20 s), *burn the depot* (light 3 points), *seize dispatches* (kill the courier before he escapes), or *silence the bell-ringer* (stop the alarm).
+- **Objective section:** about 60% of the way through. One of: *free prisoners* (break the pens, then protect them for 20 s), *burn the depot* (light 3 points), *seize dispatches* (kill the courier before he escapes), or *silence the bell-ringer* (stop the alarm). Built so far: burning the depot (the default) and freeing prisoners, which a quest step asks for as a raid **job** (A Name in the Pens, in Saltmarket).
 - **Officer's yard:** the last section. The district's garrison officer fights here with escorts. Killing him wins the raid, and the exit opens.
 - **Ambushes:** entering a combat section triggers it. The exits lock until it's cleared.
 - **Healing in raids:** nothing else restores health, so the raid's length is the real enemy.
@@ -44,10 +44,10 @@ One raid takes 15 to 25 minutes. A full campaign is roughly 40 to 60 raids, plus
 ## Crew progression (kept for good)
 - **Experience:** win a raid: **100**. Lose: **40**. Each elite killed: **+10**. Each flashback: **+150**.
 - **Levels:** from level L to L+1 takes **80 + 40 × L** experience. The cap is **20**.
-- **Skill trees** (next cycle): each crew member has **3 branches of 5 nodes**. They get 1 point per level and 1 per flashback. Example for Brenner:
-  - **Shieldwall:** block, then shield bash.
-  - **Veteran:** stamina, then second wind.
-  - **Looter:** Coin, then gear finds. The tree itself admits what he is.
+- **Skill trees:** each crew member has **3 branches of 5 nodes**, each needing the one before. They get 1 point per level and 1 per flashback, and resetting is free in the Old Baths. Brenner's:
+  - **Shieldwall:** cheaper blocks, a longer parry window, a harder shove, a faster guard recovery, then *Hold the line* (blocking is free for 2 s after a parry).
+  - **Veteran:** more stamina, cheaper rolls, faster binding, shorter hurt time, then *Second wind* (once a raid, below 25% health, heal 25).
+  - **Looter:** more strongbox coin, more gear from shock troopers, better prices, a fourth belt slot, then *Light fingers* (officers drop better gear). The tree itself admits what he is.
 
 ## Gear (kept for good)
 - **Slots:** weapon, armour, trinket.
@@ -66,11 +66,11 @@ One raid takes 15 to 25 minutes. A full campaign is roughly 40 to 60 raids, plus
 ## Tier 1 enemies (The Waterside)
 | Enemy | Role | Key numbers (start) |
 |---|---|---|
-| **Varn footman** | Basic melee (sword and shield); telegraphed thrust | Health 70, poise 30, damage 20, wind-up 0.7 s |
+| **Varn footman** | Basic melee (sword and shield); telegraphed thrust | Health 70, poise 30, damage 18, wind-up 0.7 s |
 | **Crossbowman** | Keeps 7 to 10 m away; a red **aim line** shows where the bolt will go; long reload after each shot | Health 45, poise 15, bolt damage 25, aiming 1.0 s, reload 2.5 s |
-| **Shock trooper** | Heavy armour; his charge lane shows on the ground, then he **shoulder-charges**; hitting a wall stuns him for 2 s | Health 140, poise 60, charge damage 30, telegraph 1.0 s |
+| **Shock trooper** | Heavy armour; his charge lane shows on the ground, then he **shoulder-charges**; hitting a wall stuns him for 2 s | Health 140, poise 60, charge damage 26 (bash 15), telegraph 1.0 s |
 | **Gang tough** | Fast, weak brawler; below 30% health he runs, sometimes drops Coin | Health 35, poise 10, damage 10 |
-| **Garrison officer** | Elite; a sweep (wide, short) and a lunge (narrow, long); calls out each attack | Health 300, poise 80, two telegraphs |
+| **Garrison officer** | Elite; a sweep (wide, short) and a lunge (narrow, long); calls out each attack | Health 300, poise 80, sweep 23 and lunge 27; one footman guards the yard with him |
 
 ## Art direction
 - **Palette:** soot-black, wet stone, bruised blue night, with fire as the only warm colour. Blood is dark, not bright.
@@ -86,4 +86,28 @@ One raid takes 15 to 25 minutes. A full campaign is roughly 40 to 60 raids, plus
 - Procedural raids for the Waterside, with the Quays and Saltmarket styles.
 - The hub city map with Hold and flipping, the smith unlocked by the first flip, and wounds, experience, Coin and saving.
 
-**Next cycle:** the prologue, flashbacks, skill trees, Nell, Oddo and Ravel, reprisals and factions, and tier 2.
+## Second cycle: movement, the opening, and the story on screen
+- **Weighty movement:** momentum and lean, directional strafes and rolls while locked on, sprint and the running thrust, the shield (block, parry, shove), and a camera that leads your movement.
+- **The opening:** five narrated cards, then "Thursday", a fixed-layout breakout that teaches one thing per room. Blows land at 70% there, and dying restarts the room.
+- **Quests** (`scripts/story/story_data.gd`): each step moves on when its condition holds: a flag, talking to someone, stores fired or kills of a kind on raids (counted live), a raid won in a district, or a district freed. Rewards are coin, morale, or a sword tier. The tracker shows the tracked main quest and one errand.
+- **The case board:** evidence cards come from the prologue and conversations; pairs that can't both be true get a red stamp. Next cycle, a contradiction unlocks the flashback that settles it.
+- **People:** what you've learned about each person, dated by week, and the choices they'll remember.
+- **Each week:** the raid report, then the Gazette. Its proclamation follows Varn Notice: thanks at 0–1, a curfew after a raid at 2–3, a warning against sheltering fugitives at 4–5, a bounty on Brenner at 6–7, and doubled patrols beyond. A wanted notice for Brenner appears from Notice 3.
+- **Tips:** shown once each, kept in the journal under Lessons.
+
+## Third cycle: sound, items, skills, difficulty, the pens and the first flashback
+- **Sound:** music by mood (title, prologue, hub, raid, officer), ambush drums that come and go, stings for a won or lost raid, and ambience loops (wind, harbour, rain on some seeds, cellar drips, braziers' fire). Credits in CREDITS.md and on a credits screen.
+- **Difficulty:** Recruit (damage taken ×0.75, wind-ups +15%), Sergeant, Veteran (damage taken ×1.25, one more enemy per ambush). The bot wins about 97%, 40% and 10% of raids.
+- **Items:** gear (weapon, armour, trinket; Rusted to Masterwork, plus each tier-1 officer's Named piece), kit on a three-slot belt (fire pots, flasks), valuables sold to Pell's man at half or the fence at full worth, and keepsakes with a turning close-up.
+- **Skill trees:** Brenner's three branches, in the crew dossier.
+- **A Name in the Pens:** when the Quays fall the smith says the Varn marched their prisoners up to Saltmarket's salt sheds. While the quest asks for it, a Saltmarket raid's job is the pens:
+  - three cages; E breaks each lock, and its prisoner stands;
+  - the third lock starts a **20 s hold**: a wave of **4** (5 on Veteran) comes in from the yard side, half at once and half at 8 s, while the prisoners walk out by the way you came (1.6 m/s);
+  - when the time is up the yard unbars. The quest's next step is talking to **Nell Quarry** at the Old Baths: she asks after Tam, claims she was nowhere near the sea wall (a case-board card tied to the postern), and gives you the pens' key. +1 Morale.
+  - A district already free can still be raided for a quest's job; it doesn't lift Morale again.
+- **Flashbacks:** a memory opens once its evidence is pinned to the case board; played from the board or the Old Baths fire, with no week passing. The first, **the keep stair** (needs the Commission's note, Brenner's account and Strand's duty roster, which Strand drops the first time he falls):
+  - the hall at the foot of the keep stair, the duke's party climbing; three waves (3 footmen; 2 footmen and a crossbowman; 2 footmen and a shock trooper), then six more pour in and the memory fades;
+  - blows land at **65%** in the telling, **35** health back between waves, no dressings; falling tells that wave again;
+  - the closing card: "The duke got clear. I held them on that stair until they overwhelmed me at the last." *That's how he tells it.* The first telling gives **150** experience and a skill point.
+
+**Next cycle:** Nell playable, the honest keep stair, reprisals and factions, tier 2 (Low Town), save slots, controller support, weather, and more art.

@@ -1,10 +1,15 @@
 class_name RaidGenerator
 extends RefCounted
 ## Builds a raid in two steps:
-## 1. generate(seed, district): a pure-data layout. Same seed and district, same layout.
+## 1. generate(seed, district, raid_options): a pure-data layout. Same seed and district, same layout.
 ##    A main path of sections climbs "uphill" (north, away from the camera) from the start to
 ##    the officer's yard, with the objective about 60% of the way, plus 1-2 side sections.
+##    raid_options (all optional; Campaign.raid_options() gives the difficulty's): extra_per_ambush,
+##    more enemies from the district's pool in every fight. The map itself stays the same.
+##    objective: the objective section's template, "depot" (fire the stores) unless a quest's
+##    job says otherwise ("pens": break three locks, then hold against the cell's "wave").
 ## 2. build(layout, raid): geometry, colliders, gates and markers under the raid node.
+##    Pass other templates to build a hand-made layout (the prologue does).
 
 const CELL := 24.0
 const TILE := 3.0
@@ -23,6 +28,9 @@ const EXIT_SCENE := "res://scenes/raid/raid_exit.tscn"
 const BRAZIER_SCENE := "res://scenes/brazier.tscn"
 const QUIET_SCENE := "res://scenes/raid/quiet_corner.tscn"
 const CACHE_SCENE := "res://scenes/raid/cache_chest.tscn"
+const PEN_SCRIPT := "res://scripts/raid/pen.gd"
+## The pens' wave: how many come in from the yard side while the prisoners run.
+const PENS_WAVE := 4
 
 ## Template char -> [kit piece, collision box size (zero = no collision), random yaw?]
 const PROPS := {
@@ -40,10 +48,11 @@ const PROPS := {
 }
 
 
-static func generate(seed: int, district: StringName) -> Dictionary:
+static func generate(seed: int, district: StringName, raid_options := {}) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
 	var data := DistrictData.get_district(district)
+	var objective := StringName(raid_options.get("objective", "depot"))
 	for attempt in 50:
 		var length := rng.randi_range(5, 7)
 		var path: Array[Vector2i] = [Vector2i.ZERO]
@@ -74,7 +83,7 @@ static func generate(seed: int, district: StringName) -> Dictionary:
 				template = &"yard"
 			elif i == objective_at:
 				kind = "objective"
-				template = &"depot"
+				template = objective
 			var links: Array[Vector2i] = []
 			if i > 0:
 				links.append(path[i - 1] - path[i])
@@ -104,6 +113,16 @@ static func generate(seed: int, district: StringName) -> Dictionary:
 				if placed:
 					middle.erase(i)
 					break
+		# Drawn after everything else, so the extra enemies leave the map as it was.
+		for extra in int(raid_options.get("extra_per_ambush", 0)):
+			for cell: Dictionary in cells:
+				if not cell.enemies.is_empty():
+					cell.enemies.append(_weighted(data.pool, rng))
+		if objective == &"pens":
+			var wave: Array[StringName] = []
+			for i in PENS_WAVE + int(raid_options.get("extra_per_ambush", 0)):
+				wave.append(_weighted(data.pool, rng))
+			cells[objective_at].wave = wave
 		return {"seed": seed, "district": district, "cells": cells}
 	push_error("Could not lay out a raid for seed %d" % seed)
 	return {}
@@ -119,7 +138,8 @@ static func _encounter(kind: String, data: Dictionary, rng: RandomNumberGenerato
 			for i in 3:
 				enemies.append(_weighted(data.pool, rng))
 		"officer":
-			enemies.assign([&"officer", &"footman", &"footman"])
+			# One guard: the officer is the fight.
+			enemies.assign([&"officer", &"footman"])
 	return enemies
 
 
@@ -143,8 +163,11 @@ static func _shuffle(items: Array, rng: RandomNumberGenerator) -> void:
 		items[j] = swap
 
 
-## Builds the layout under `raid`. Returns {sections, depots, exit, start, quiet, caches}.
-static func build(layout: Dictionary, raid: Node3D) -> Dictionary:
+## Builds the layout under `raid`. Returns {sections, depots, pens, exit, start, quiet, caches}.
+## `templates` defaults to SectionTemplates.TEMPLATES.
+static func build(layout: Dictionary, raid: Node3D, templates := {}) -> Dictionary:
+	if templates.is_empty():
+		templates = SectionTemplates.TEMPLATES
 	var kit := RaidKit.new()
 	var geometry := Node3D.new()
 	geometry.name = "Geometry"
@@ -153,7 +176,7 @@ static func build(layout: Dictionary, raid: Node3D) -> Dictionary:
 	for cell: Dictionary in layout.cells:
 		by_pos[cell.pos] = cell
 
-	var result := {"sections": [], "depots": [], "exit": null, "start": Vector3.ZERO, "quiet": [], "caches": []}
+	var result := {"sections": [], "depots": [], "pens": [], "exit": null, "start": Vector3.ZERO, "quiet": [], "caches": []}
 	var sections_by_pos := {}
 	for cell: Dictionary in layout.cells:
 		var section: Node3D = load(SECTION_SCRIPT).new()
@@ -161,10 +184,12 @@ static func build(layout: Dictionary, raid: Node3D) -> Dictionary:
 		section.position = cell_center(cell.pos)
 		section.kind = cell.kind
 		section.enemy_ids.assign(cell.enemies)
+		section.links.assign(cell.links)
+		section.wave.assign(cell.get("wave", []))
 		raid.add_child(section)
 		sections_by_pos[cell.pos] = section
 		result.sections.append(section)
-		_build_cell(cell, section, kit, result, layout.seed)
+		_build_cell(cell, templates[cell.template], section, kit, result, layout.seed)
 
 	# Edges: each shared or outer cell edge once.
 	var done := {}
@@ -194,8 +219,7 @@ static func _edge_key(a: Vector2i, b: Vector2i) -> String:
 	return "%s|%s" % [a, b] if (a.x < b.x or (a.x == b.x and a.y < b.y)) else "%s|%s" % [b, a]
 
 
-static func _build_cell(cell: Dictionary, section: Node3D, kit: RaidKit, result: Dictionary, seed: int) -> void:
-	var template: Dictionary = SectionTemplates.TEMPLATES[cell.template]
+static func _build_cell(cell: Dictionary, template: Dictionary, section: Node3D, kit: RaidKit, result: Dictionary, seed: int) -> void:
 	var center := cell_center(cell.pos)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([seed, cell.pos])
@@ -235,6 +259,13 @@ static func _build_cell(cell: Dictionary, section: Node3D, kit: RaidKit, result:
 					depot.position = local
 					section.add_child(depot)
 					result.depots.append(depot)
+				"P":
+					_build_pen(line, col, local, center, solid, kit)
+					var pen: Node3D = load(PEN_SCRIPT).new()
+					pen.position = local
+					pen.index = result.pens.size()
+					section.add_child(pen)
+					result.pens.append(pen)
 				"x":
 					match cell.kind:
 						"start":
@@ -253,6 +284,23 @@ static func _build_cell(cell: Dictionary, section: Node3D, kit: RaidKit, result:
 								result.quiet.append(spot)
 							else:
 								result.caches.append(spot)
+						_:
+							section.special_spot = center + local
+
+
+## A cage's fixed walls: the back (just inside the tile's north side) and the sides, shared with
+## a neighbouring cage. Its barred gate belongs to the pen node, which opens it.
+static func _build_pen(line: String, col: int, local: Vector3, center: Vector3, solid: StaticBody3D, kit: RaidKit) -> void:
+	var back := local + Vector3(0, 0, -0.75)
+	kit.add("dungeon/wall", Transform3D(Basis.IDENTITY, center + back))
+	_box(solid, Vector3(TILE, 3.0, 0.6), back + Vector3(0, 1.5, 0))
+	var sides: Array[float] = [1.5]
+	if col == 0 or line[col - 1] != "P":
+		sides.append(-1.5)
+	for side in sides:
+		var at := local + Vector3(side, 0, 0)
+		kit.add("dungeon/wall", Transform3D(Basis(Vector3.UP, PI * 0.5), center + at))
+		_box(solid, Vector3(0.6, 3.0, TILE), at + Vector3(0, 1.5, 0))
 
 
 static func _build_edge(pos: Vector2i, dir: Vector2i, linked: bool, tall: bool, kit: RaidKit, raid: Node3D) -> Node3D:

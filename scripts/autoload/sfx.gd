@@ -7,6 +7,7 @@ const CUES := {
 	"hit": ["impact/impactPunch_heavy_000.ogg", "impact/impactPunch_heavy_001.ogg", "impact/impactPunch_heavy_002.ogg", "impact/impactPunch_heavy_003.ogg", "impact/impactPunch_heavy_004.ogg"],
 	"hit_armour": ["impact/impactPlate_medium_000.ogg", "impact/impactPlate_medium_001.ogg", "impact/impactPlate_medium_002.ogg"],
 	"stagger": ["impact/impactPlate_heavy_000.ogg", "impact/impactPlate_heavy_001.ogg", "impact/impactPlate_heavy_002.ogg"],
+	"parry": ["impact/impactBell_heavy_000.ogg", "impact/impactBell_heavy_001.ogg", "impact/impactBell_heavy_002.ogg"],
 	"hurt": ["impact/impactPunch_medium_000.ogg", "impact/impactPunch_medium_001.ogg", "impact/impactPunch_medium_002.ogg"],
 	"dodge": ["rpg/cloth1.ogg", "rpg/cloth2.ogg", "rpg/cloth3.ogg", "rpg/cloth4.ogg"],
 	"death": ["impact/impactSoft_heavy_000.ogg", "impact/impactSoft_heavy_001.ogg", "impact/impactSoft_heavy_002.ogg"],
@@ -32,6 +33,7 @@ func _ready() -> void:
 		var player := AudioStreamPlayer3D.new()
 		player.unit_size = 8.0
 		player.max_distance = 40.0
+		player.bus = &"SFX"
 		add_child(player)
 		_players.append(player)
 

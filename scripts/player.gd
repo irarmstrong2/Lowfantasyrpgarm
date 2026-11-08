@@ -1,9 +1,15 @@
 extends CharacterBody3D
-## Player controller for an isometric action RPG: WASD moves (camera-relative),
-## left click attacks toward the cursor (3-hit combo), Space dodges with i-frames,
-## Q / middle mouse locks on to the enemy nearest the cursor, E uses the nearest interactable
-## (any node in the "interactable" group with can_interact(), interact(player) and `prompt`),
-## R binds wounds with a field dressing.
+## Player controller for an isometric action RPG. Movement has weight: the body speeds up, brakes
+## and skids rather than snapping to the stick, and leans into turns.
+## - WASD moves (camera-relative); Shift sprints, draining stamina.
+## - Left click attacks toward the cursor (3-hit combo); out of a sprint it's a running thrust.
+## - Space rolls with i-frames.
+## - Right mouse raises the shield: frontal hits cost stamina instead of health, and the first
+##   instant of a raised guard parries. F shoves with the shield.
+## - Q / middle mouse locks on to the enemy nearest the cursor. Locked, the player keeps facing
+##   it: strafing, backpedalling and rolling in any direction.
+## - E uses the nearest interactable (any node in the "interactable" group with can_interact(),
+##   interact(player) and `prompt`); R binds wounds with a field dressing.
 
 signal health_changed(current: float, maximum: float)
 signal stamina_changed(current: float, maximum: float)
@@ -11,21 +17,51 @@ signal died
 signal lock_target_changed(target: Node3D)
 signal interact_target_changed(target: Node3D)
 signal dressings_changed(count: int)
+## A frontal blow landed on the raised shield; `parried` if it came in the guard's opening instant.
+signal blocked(parried: bool)
+## The shield went up or came down.
+signal guard_changed(up: bool)
+## A blocked blow cost more stamina than was left: the player reels for guard_break_time.
+signal guard_broken
+## Stamina ran out mid-sprint; Shift has to be let go before sprinting again.
+signal sprint_spent
+## A flask started working (true) or wore off (false).
+signal flask_changed(active: bool)
 
 enum State { FREE, ATTACK, DODGE, HURT, BIND, DEAD }
 
 ## The isometric camera looks down a 45-degree diagonal, so input is rotated to match.
 const ISO_YAW := PI / 4.0
 
-## One entry per combo step. Times are in seconds; the animation is stretched to fit the swing.
+## One entry per swing. Times are in seconds; the animation is stretched to fit the swing.
+## Optional keys: cost (stamina; attack_cost if absent), next (the COMBO step a queued click chains
+## into), heavy (bigger shake and hitstop), poise (total poise damage, when more than the damage),
+## push (knockback speed in m/s), carry (keeps the run's momentum through the wind-up) and
+## brake (slowdown during recovery, m/s²).
 const COMBO := [
-	{"windup": 0.10, "active": 0.10, "recovery": 0.28, "damage": 12.0, "lunge": 3.0, "animation": "1H_Melee_Attack_Slice_Diagonal"},
-	{"windup": 0.08, "active": 0.10, "recovery": 0.30, "damage": 14.0, "lunge": 3.5, "animation": "1H_Melee_Attack_Slice_Horizontal"},
-	{"windup": 0.22, "active": 0.14, "recovery": 0.55, "damage": 26.0, "lunge": 6.0, "animation": "1H_Melee_Attack_Chop"},
+	{"windup": 0.10, "active": 0.10, "recovery": 0.28, "damage": 12.0, "lunge": 3.0, "animation": "1H_Melee_Attack_Slice_Diagonal", "next": 1},
+	{"windup": 0.08, "active": 0.10, "recovery": 0.30, "damage": 14.0, "lunge": 3.5, "animation": "1H_Melee_Attack_Slice_Horizontal", "next": 2},
+	{"windup": 0.22, "active": 0.14, "recovery": 0.55, "damage": 26.0, "lunge": 6.0, "animation": "1H_Melee_Attack_Chop", "heavy": true},
 ]
+## Attacking out of a sprint: a running thrust that keeps the run's momentum.
+const SPRINT_THRUST := {"windup": 0.08, "active": 0.14, "recovery": 0.42, "damage": 18.0, "lunge": 9.0, "cost": 18.0,
+	"animation": "1H_Melee_Attack_Stab", "carry": true, "brake": 40.0, "next": 1}
+## Shield shove: barely a wound, but it knocks the wind out of them and drives them back about 2 m.
+const SHOVE := {"windup": 0.12, "active": 0.12, "recovery": 0.36, "damage": 5.0, "poise": 25.0, "push": 10.0,
+	"lunge": 2.0, "cost": 20.0, "animation": "Block_Attack"}
 
 @export var move_speed := 5.5
 @export var turn_speed := 14.0
+## Ground acceleration toward the input's velocity, and braking with no input (m/s²).
+@export var acceleration := 45.0
+@export var braking := 35.0
+## Share of acceleration left when reversing: turning back on yourself skids.
+@export var reverse_grip := 0.7
+## Locked on, stepping straight back moves at this share of move_speed.
+@export var backpedal_mult := 0.7
+## The body rolls into turns: this much per rad/s of turning at full speed, up to max_lean_degrees.
+@export var lean_per_turn_rate := 0.05
+@export var max_lean_degrees := 8.0
 @export var max_health := 100.0
 @export var max_stamina := 100.0
 @export var stamina_regen := 30.0
@@ -34,6 +70,22 @@ const COMBO := [
 @export var dodge_cost := 25.0
 @export var dodge_speed := 13.0
 @export var dodge_time := 0.32
+## Sprint (hold Shift): faster, drains stamina with no regeneration, and won't start below
+## sprint_min_stamina. Running dry needs the key let go before sprinting again.
+@export var sprint_mult := 1.45
+@export var sprint_drain := 12.0
+@export var sprint_min_stamina := 10.0
+## Shield (hold right mouse): a slow walk. Hits from within block_arc_degrees of straight ahead
+## cost block_cost stamina per point of damage instead of health; at 0 stamina the guard breaks.
+@export var block_move_mult := 0.45
+@export var block_arc_degrees := 70.0
+@export var block_cost := 0.8
+@export var guard_break_time := 0.8
+## The first parry_window seconds of a raised guard parry: no cost, and the attacker loses
+## parry_poise. A new window needs parry_rearm seconds since the last, so mashing doesn't work.
+@export var parry_window := 0.15
+@export var parry_poise := 40.0
+@export var parry_rearm := 0.4
 ## Hit-stun: being struck interrupts attacks and pushes the player back.
 @export var hurt_time := 0.3
 ## Enemies within this distance can be locked on to; the lock breaks beyond lock_break_range.
@@ -56,16 +108,38 @@ var interact_target: Node3D
 var dressings := 2
 
 var _state_time := 0.0
-var _combo_step := 0
+var _swing: Dictionary = COMBO[0]
 var _attack_queued := false
 var _hit_this_swing: Array[Node] = []
 var _regen_wait := 0.0
 var _dodge_dir := Vector3.ZERO
 var _invulnerable := false
 var _hurt_push := Vector3.ZERO
+var _hurt_duration := 0.0
 var _swing_sounded := false
 var _step_timer := 0.0
 var _bind_healed := 0.0
+var _sprinting := false
+var _sprint_spent := false
+var _guard_up := false
+## Kit and skills (Items, SkillData): the fire pot's aim, the flask, and skill effects that
+## aren't plain stats.
+const THROW_RANGE := 9.0
+const FLASK_TIME := 20.0
+const FLASK_REGEN := 1.6
+var shove_poise_bonus := 0.0
+var hold_the_line := false
+var second_wind := false
+var free_bolt_blocks := false
+var _aiming := false
+var _aim_ring: MeshInstance3D
+var _flask_left := 0.0
+var _free_block_left := 0.0
+var _second_wind_used := false
+var _parry_left := 0.0
+var _parry_rearm_left := 0.0
+var _last_yaw := 0.0
+var _dust_wait := 0.0
 
 @onready var body: Node3D = $Body
 @onready var model: Node3D = $Body/Model
@@ -76,10 +150,19 @@ var _bind_healed := 0.0
 func _ready() -> void:
 	health = max_health
 	stamina = max_stamina
+	_last_yaw = body.rotation.y
 
 
 func _physics_process(delta: float) -> void:
 	_state_time += delta
+	_parry_left = maxf(_parry_left - delta, 0.0)
+	_parry_rearm_left -= delta
+	_free_block_left = maxf(_free_block_left - delta, 0.0)
+	if _flask_left > 0.0:
+		_flask_left -= delta
+		if _flask_left <= 0.0:
+			flask_changed.emit(false)
+	_dust_wait -= delta
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
@@ -91,16 +174,16 @@ func _physics_process(delta: float) -> void:
 		State.ATTACK:
 			_process_attack(delta)
 		State.DODGE:
-			_process_dodge()
+			_process_dodge(delta)
 		State.HURT:
 			_process_hurt(delta)
 		State.BIND:
-			_process_bind()
+			_process_bind(delta)
 		State.DEAD:
-			_set_planar_velocity(Vector3.ZERO)
+			_accelerate_toward(Vector3.ZERO, delta)
 
 	move_and_slide()
-	model.set_move_speed(Vector2(velocity.x, velocity.z).length() if state == State.FREE else 0.0)
+	_update_body(delta)
 	_process_stamina(delta)
 
 
@@ -110,6 +193,25 @@ func is_alive() -> bool:
 
 func is_invulnerable() -> bool:
 	return _invulnerable
+
+
+func is_sprinting() -> bool:
+	return _sprinting
+
+
+func is_guard_up() -> bool:
+	return _guard_up
+
+
+## True when the raised shield faces `from_position`: within block_arc_degrees of straight ahead.
+func is_guarding(from_position: Vector3) -> bool:
+	if state != State.FREE or not _guard_up:
+		return false
+	var to := from_position - global_position
+	to.y = 0.0
+	if to.length() < 0.05:
+		return false
+	return to.normalized().dot(_body_forward()) >= cos(deg_to_rad(block_arc_degrees))
 
 
 func heal(amount: float) -> void:
@@ -122,19 +224,36 @@ func set_dressings(count: int) -> void:
 	dressings_changed.emit(dressings)
 
 
-## Applies a crew member's raid stats (Campaign.crew_bonus) at full health.
+## Applies a crew member's raid stats (Campaign.crew_bonus) at full health. damage_taken_mult
+## is the difficulty's; Advantages taken later in the raid multiply onto it.
 func apply_loadout(bonus: Dictionary) -> void:
 	max_health = bonus.max_health
 	health = max_health
 	damage_mult = bonus.damage_mult
+	damage_taken_mult = bonus.get("damage_taken_mult", 1.0)
+	max_stamina = bonus.get("max_stamina", max_stamina)
+	stamina = max_stamina
+	# Skills that set a stat outright (scripts/story/skill_data.gd).
+	for key in ["block_cost", "parry_window", "guard_break_time", "dodge_cost", "bind_time", "hurt_time"]:
+		if bonus.has(key):
+			set(key, bonus[key])
+	shove_poise_bonus = bonus.get("shove_poise", 0.0)
+	hold_the_line = bonus.get("hold_the_line", false)
+	second_wind = bonus.get("second_wind", false)
+	free_bolt_blocks = bonus.get("free_bolt_blocks", false)
 	health_changed.emit(health, max_health)
+	stamina_changed.emit(stamina, max_stamina)
 
 
-func take_damage(amount: float, from_position: Vector3) -> void:
+## `attacker`, when given, is whoever struck the blow: parrying it costs them poise.
+func take_damage(amount: float, from_position: Vector3, attacker: Node = null) -> void:
 	if _invulnerable or state == State.DEAD:
 		return
 	amount *= damage_taken_mult
 	if amount <= 0.0:
+		return
+	if is_guarding(from_position):
+		_take_on_shield(amount, from_position, attacker)
 		return
 	health = maxf(health - amount, 0.0)
 	health_changed.emit(health, max_health)
@@ -144,71 +263,251 @@ func take_damage(amount: float, from_position: Vector3) -> void:
 	Fx.damage_number(global_position + Vector3.UP * 1.7, amount, "player")
 	Sfx.play("hurt", global_position)
 	if health <= 0.0:
-		state = State.DEAD
+		_enter_state(State.DEAD)
 		model.die()
 		Sfx.play("death", global_position)
 		died.emit()
 		return
-	var away := global_position - from_position
-	away.y = 0.0
-	_hurt_push = away.normalized() * 5.0
-	state = State.HURT
-	_state_time = 0.0
-	model.play_action("Hit_A", hurt_time + 0.2)
+	if second_wind and not _second_wind_used and health < max_health * 0.25:
+		# Second wind (Veteran): once a raid, a quarter of the way to dying brings 25 back.
+		_second_wind_used = true
+		heal(25.0)
+		Fx.bark(global_position + Vector3.UP * 2.2, "Not yet.")
+	_knock_off_balance(from_position, hurt_time, 5.0, "Hit_A")
 
+
+# --- Moving ----------------------------------------------------------------------
 
 func _process_free(delta: float) -> void:
 	var dir := _input_direction()
-	_set_planar_velocity(dir * move_speed)
-	if lock_target:
+	_update_guard()
+	_update_sprint(dir, delta)
+	var speed := move_speed
+	if _sprinting:
+		speed *= sprint_mult
+	elif _guard_up:
+		speed *= block_move_mult
+	elif lock_target and dir != Vector3.ZERO:
+		# Locked on, stepping back is slower than pressing in.
+		var back := clampf(-dir.dot(_flat_direction_to(lock_target)), 0.0, 1.0)
+		speed *= lerpf(1.0, backpedal_mult, back)
+	var was_still := _planar_velocity().length() < 0.6
+	_accelerate_toward(dir * speed, delta)
+	_kick_dust(dir, was_still)
+
+	if lock_target and not _sprinting:
 		_turn_toward(_flat_direction_to(lock_target), delta)
+	elif _guard_up:
+		# Unlocked, the shield follows the cursor.
+		var aim := _mouse_aim_direction()
+		if aim != Vector3.ZERO:
+			_turn_toward(aim, delta)
 	elif dir != Vector3.ZERO:
 		_turn_toward(dir, delta)
-	_step_timer -= delta
-	if dir != Vector3.ZERO and _step_timer <= 0.0:
-		_step_timer = 0.33
-		Sfx.play("step", global_position, -12.0)
+	_footsteps(delta)
 
 	if Input.is_action_just_pressed("dodge") and stamina >= dodge_cost:
 		_start_dodge(dir)
 	elif Input.is_action_just_pressed("attack") and stamina > 0.0:
-		_start_attack(0)
+		# Still carrying a sprint's speed: the running thrust.
+		var running := _sprinting or _planar_velocity().length() > move_speed * 1.2
+		_start_swing(SPRINT_THRUST if running else COMBO[0])
+	elif Input.is_action_just_pressed("shove") and stamina > 0.0:
+		var shove := SHOVE.duplicate()
+		shove.poise += shove_poise_bonus
+		_start_swing(shove)
 	elif Input.is_action_just_pressed("bind") and dressings > 0 and health < max_health:
 		_start_bind()
+	elif InputMap.has_action("drink") and Input.is_action_just_pressed("drink"):
+		_drink()
+	_update_throw()
 
 
-func _start_attack(step: int) -> void:
-	state = State.ATTACK
-	_state_time = 0.0
-	_combo_step = step
+# --- Kit: fire pots and flasks ------------------------------------------------------------
+
+## Holding the throw key shows where the pot will land and how wide it burns; letting go throws.
+func _update_throw() -> void:
+	if not InputMap.has_action("throw"):
+		return
+	var have := Items.belt_count(&"fire_pot") > 0
+	if have and Input.is_action_pressed("throw"):
+		_aiming = true
+		_show_ring(_throw_target())
+	elif _aiming:
+		_aiming = false
+		_hide_ring()
+		if have and Items.use_kit(&"fire_pot"):
+			_throw(_throw_target())
+
+
+func _throw_target() -> Vector3:
+	var target := lock_target.global_position if lock_target else _mouse_aim_point()
+	target.y = global_position.y
+	var offset := target - global_position
+	if offset.length() > THROW_RANGE:
+		target = global_position + offset.normalized() * THROW_RANGE
+	return target
+
+
+func _throw(target: Vector3) -> void:
+	var aim := target - global_position
+	aim.y = 0.0
+	if aim.length() > 0.1:
+		body.rotation.y = _yaw_for(aim.normalized())
+	model.play_action("Throw", 0.5)
+	Sfx.play("swing", global_position)
+	var pot: Node3D = load("res://scripts/items/fire_pot.gd").new()
+	get_tree().current_scene.add_child(pot)
+	pot.launch(global_position + Vector3.UP * 1.5 + _body_forward() * 0.3, target)
+
+
+func _show_ring(at: Vector3) -> void:
+	if _aim_ring == null:
+		_aim_ring = MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = 2.05
+		torus.outer_radius = 2.2
+		torus.rings = 48
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.albedo_color = Color(0.95, 0.72, 0.35, 0.75)
+		material.no_depth_test = true
+		torus.material = material
+		_aim_ring.mesh = torus
+		_aim_ring.scale = Vector3(1, 0.05, 1)
+		_aim_ring.top_level = true
+		add_child(_aim_ring)
+	_aim_ring.visible = true
+	_aim_ring.global_position = at + Vector3.UP * 0.05
+
+
+func _hide_ring() -> void:
+	if _aim_ring:
+		_aim_ring.visible = false
+
+
+## A flask (V): stamina comes back faster for a while, and a little health.
+func _drink() -> void:
+	if not Items.use_kit(&"flask"):
+		return
+	_flask_left = FLASK_TIME
+	heal(10.0)
+	model.play_action("Use_Item", 0.5)
+	Sfx.play("dodge", global_position)
+	flask_changed.emit(true)
+
+
+func is_aiming_throw() -> bool:
+	return _aiming
+
+
+## Moves the planar velocity toward `target` at the acceleration, braking or (reversing) skid rate.
+func _accelerate_toward(target: Vector3, delta: float) -> void:
+	var current := _planar_velocity()
+	var rate := braking
+	if target != Vector3.ZERO:
+		rate = acceleration
+		if current.length() > 0.5:
+			var reversal := clampf(-current.normalized().dot(target.normalized()), 0.0, 1.0)
+			rate *= lerpf(1.0, reverse_grip, reversal)
+	_set_planar_velocity(current.move_toward(target, rate * delta))
+
+
+func _update_sprint(dir: Vector3, delta: float) -> void:
+	var held := Input.is_action_pressed("sprint")
+	if not held:
+		_sprint_spent = false
+	var want := held and dir != Vector3.ZERO and not _guard_up and not _sprint_spent
+	if want and not _sprinting and stamina < sprint_min_stamina:
+		want = false
+	if want and not _sprinting:
+		Fx.dust(global_position, -dir, 8)
+		_dust_wait = 0.4
+	_sprinting = want
+	if not _sprinting:
+		return
+	stamina = maxf(stamina - sprint_drain * delta, 0.0)
+	_regen_wait = stamina_regen_delay
+	stamina_changed.emit(stamina, max_stamina)
+	if stamina <= 0.0:
+		_sprinting = false
+		_sprint_spent = true
+		sprint_spent.emit()
+
+
+## Dust at the feet: pushing off from a standstill, and skidding into a stop or a hard turn back.
+func _kick_dust(dir: Vector3, was_still: bool) -> void:
+	if _dust_wait > 0.0 or _guard_up:
+		return
+	var planar := _planar_velocity()
+	if was_still and dir != Vector3.ZERO:
+		Fx.dust(global_position, -dir, 6)
+		_dust_wait = 0.4
+	elif planar.length() > move_speed * 0.8 and (dir == Vector3.ZERO or planar.normalized().dot(dir) < -0.3):
+		Fx.dust(global_position + planar.normalized() * 0.3, planar.normalized(), 10)
+		_dust_wait = 0.5
+
+
+func _footsteps(delta: float) -> void:
+	_step_timer -= delta
+	if _planar_velocity().length() > 1.0 and _step_timer <= 0.0:
+		_step_timer = 0.24 if _sprinting else (0.45 if _guard_up else 0.33)
+		Sfx.play("step", global_position, -9.0 if _sprinting else -12.0)
+
+
+## Leans the body into turns (and a touch forward while sprinting), and feeds the locomotion blend.
+func _update_body(delta: float) -> void:
+	var planar := _planar_velocity()
+	var yaw := body.rotation.y
+	var turn_rate := wrapf(yaw - _last_yaw, -PI, PI) / maxf(delta, 0.0001)
+	_last_yaw = yaw
+	var lean := 0.0
+	var local := Vector2.ZERO
+	if state == State.FREE:
+		var max_lean := deg_to_rad(max_lean_degrees)
+		lean = clampf(turn_rate * lean_per_turn_rate * clampf(planar.length() / move_speed, 0.0, 1.0), -max_lean, max_lean)
+		var forward := _body_forward()
+		local = Vector2(planar.dot(forward.cross(Vector3.UP)), planar.dot(forward)) / model.run_speed
+	var settle := 1.0 - exp(-10.0 * delta)
+	body.rotation.z = lerpf(body.rotation.z, lean, settle)
+	body.rotation.x = lerpf(body.rotation.x, deg_to_rad(-4.0) if _sprinting else 0.0, settle)
+	model.set_move_vector(local)
+
+
+# --- Attacks -----------------------------------------------------------------------
+
+func _start_swing(swing: Dictionary) -> void:
+	_enter_state(State.ATTACK)
+	_swing = swing
 	_attack_queued = false
 	_hit_this_swing.clear()
 	_swing_sounded = false
-	_spend_stamina(attack_cost)
+	_spend_stamina(swing.get("cost", attack_cost))
 	var aim := _flat_direction_to(lock_target) if lock_target else _mouse_aim_direction()
 	if aim != Vector3.ZERO:
 		body.rotation.y = _yaw_for(aim)
-	var swing: Dictionary = COMBO[step]
 	model.play_action(swing.animation, swing.windup + swing.active + swing.recovery)
 
 
 func _process_attack(delta: float) -> void:
-	var swing: Dictionary = COMBO[_combo_step]
-	var active_start: float = swing.windup
-	var active_end: float = swing.windup + swing.active
-	var total: float = active_end + swing.recovery
-	var forward := -body.global_basis.z
+	var active_start: float = _swing.windup
+	var active_end: float = active_start + _swing.active
+	var total: float = active_end + _swing.recovery
+	var forward := _body_forward()
 
 	if _state_time < active_start:
-		_set_planar_velocity(Vector3.ZERO)
+		# Plant for the wind-up; a running thrust keeps its run instead.
+		var keep: Vector3 = forward * _swing.lunge if _swing.get("carry", false) else Vector3.ZERO
+		_set_planar_velocity(_planar_velocity().move_toward(keep, 60.0 * delta))
 	elif _state_time < active_end:
 		if not _swing_sounded:
 			_swing_sounded = true
 			Sfx.play("swing", global_position)
-		_set_planar_velocity(forward * swing.lunge)
-		_apply_hits(swing.damage)
+		_set_planar_velocity(forward * _swing.lunge)
+		_apply_hits()
 	else:
-		_set_planar_velocity(Vector3(velocity.x, 0.0, velocity.z).move_toward(Vector3.ZERO, 30.0 * delta))
+		_set_planar_velocity(_planar_velocity().move_toward(Vector3.ZERO, _swing.get("brake", 30.0) * delta))
 
 	if Input.is_action_just_pressed("attack") and _state_time > active_start:
 		_attack_queued = true
@@ -217,51 +516,141 @@ func _process_attack(delta: float) -> void:
 		if Input.is_action_just_pressed("dodge") and stamina >= dodge_cost:
 			_start_dodge(_input_direction())
 			return
-		if _attack_queued and _combo_step < COMBO.size() - 1 and stamina > 0.0:
-			_start_attack(_combo_step + 1)
+		var next: int = _swing.get("next", -1)
+		if _attack_queued and next >= 0 and stamina > 0.0:
+			_start_swing(COMBO[next])
 			return
 
 	if _state_time >= total:
-		state = State.FREE
+		_enter_state(State.FREE)
 
 
-func _apply_hits(damage: float) -> void:
+func _apply_hits() -> void:
+	var heavy: bool = _swing.get("heavy", false)
 	for target in hitbox.get_overlapping_bodies():
 		if target in _hit_this_swing or not target.has_method("take_damage"):
 			continue
 		_hit_this_swing.append(target)
-		target.take_damage(damage * damage_mult, global_position)
-		var heavy := _combo_step == COMBO.size() - 1
+		var damage: float = _swing.damage * damage_mult
+		target.take_damage(damage, global_position)
+		var extra_poise: float = _swing.get("poise", 0.0) - damage
+		if extra_poise > 0.0 and target.has_method("break_poise"):
+			target.break_poise(extra_poise)
+		if _swing.has("push") and target.has_method("knock_back"):
+			target.knock_back(_flat_direction_to(target) * float(_swing.push))
 		Fx.shake(0.45 if heavy else 0.2)
 		_hitstop(0.09 if heavy else 0.05)
 
 
+# --- Rolling ---------------------------------------------------------------------
+
 func _start_dodge(dir: Vector3) -> void:
 	if dir == Vector3.ZERO:
-		dir = -body.global_basis.z
+		# Nothing held: roll the way you face, or step back from a locked target.
+		dir = -_body_forward() if lock_target else _body_forward()
 	_dodge_dir = dir.normalized()
-	state = State.DODGE
-	_state_time = 0.0
+	_enter_state(State.DODGE)
 	_invulnerable = true
 	_spend_stamina(dodge_cost)
-	body.rotation.y = _yaw_for(_dodge_dir)
-	model.play_action("Dodge_Forward", dodge_time)
+	var clip := "Dodge_Forward"
+	if lock_target:
+		# Locked on, the body keeps facing the target and rolls whichever way it's going.
+		clip = _dodge_clip(_dodge_dir)
+	else:
+		body.rotation.y = _yaw_for(_dodge_dir)
+	model.play_action(clip, dodge_time)
 	Sfx.play("dodge", global_position)
+	Fx.dust(global_position, -_dodge_dir, 8)
+	_dust_wait = 0.3
 
 
-func _process_dodge() -> void:
+func _process_dodge(delta: float) -> void:
 	var t := _state_time / dodge_time
 	_set_planar_velocity(_dodge_dir * lerpf(dodge_speed, move_speed * 0.5, t))
+	if lock_target:
+		_turn_toward(_flat_direction_to(lock_target), delta)
 	# Invulnerable for the first 75% of the roll; the tail end is punishable.
 	_invulnerable = t < 0.75
 	if t >= 1.0:
 		_invulnerable = false
-		state = State.FREE
+		_enter_state(State.FREE)
 
+
+## The roll animation for a direction, relative to where the body faces.
+func _dodge_clip(dir: Vector3) -> String:
+	var forward := _body_forward()
+	var ahead := dir.dot(forward)
+	var side := dir.dot(forward.cross(Vector3.UP))
+	if absf(ahead) >= absf(side):
+		return "Dodge_Forward" if ahead >= 0.0 else "Dodge_Backward"
+	return "Dodge_Right" if side > 0.0 else "Dodge_Left"
+
+
+# --- The shield ------------------------------------------------------------------
+
+func _update_guard() -> void:
+	var want := Input.is_action_pressed("block") and stamina > 0.0
+	if want != _guard_up:
+		_set_guard(want)
+	if want and Input.is_action_just_pressed("block") and _parry_rearm_left <= 0.0:
+		_parry_left = parry_window
+		_parry_rearm_left = parry_rearm
+
+
+func _set_guard(up: bool) -> void:
+	_guard_up = up
+	model.set_guard(up)
+	if not up:
+		_parry_left = 0.0
+	guard_changed.emit(up)
+
+
+func _take_on_shield(amount: float, from_position: Vector3, attacker: Node) -> void:
+	var at := global_position + Vector3.UP * 1.1 + _body_forward() * 0.45
+	if _parry_left > 0.0:
+		# Parried: the blow is turned aside and the attacker is thrown off balance.
+		_parry_left = 0.0
+		_parry_rearm_left = 0.0
+		Fx.parry(at)
+		Sfx.play("parry", at)
+		Fx.shake(0.35)
+		model.play_action("Block", 0.3)
+		if attacker and attacker.has_method("break_poise"):
+			attacker.break_poise(parry_poise)
+		if hold_the_line:
+			_free_block_left = 2.0
+		blocked.emit(true)
+		_hitstop(0.07)
+		return
+	var cost := amount * block_cost
+	# Hold the line (after a parry) and Ferren's bracer (bolts come with no attacker) block free.
+	if _free_block_left > 0.0 or (free_bolt_blocks and attacker == null):
+		cost = 0.0
+	if cost >= stamina:
+		# Guard broken: the arm gives, and the player reels.
+		_spend_stamina(stamina)
+		Sfx.play("stagger", at)
+		Fx.sparks(at, from_position, 10)
+		Fx.shake(0.6)
+		blocked.emit(false)
+		_knock_off_balance(from_position, guard_break_time, 4.0, "Hit_B")
+		guard_broken.emit()
+		return
+	_spend_stamina(cost)
+	model.play_action("Block_Hit", 0.4)
+	Sfx.play("hit_armour", at)
+	Fx.sparks(at, from_position, 6)
+	Fx.shake(0.25)
+	var away := global_position - from_position
+	away.y = 0.0
+	_set_planar_velocity(away.normalized() * 3.5)
+	blocked.emit(false)
+
+
+# --- Other states ----------------------------------------------------------------
 
 func _start_bind() -> void:
-	state = State.BIND
-	_state_time = 0.0
+	_enter_state(State.BIND)
 	_bind_healed = 0.0
 	set_dressings(dressings - 1)
 	model.play_action("Use_Item", bind_time)
@@ -269,22 +658,46 @@ func _start_bind() -> void:
 
 
 ## Healing arrives over the whole binding, so being interrupted early wastes most of it.
-func _process_bind() -> void:
-	_set_planar_velocity(Vector3.ZERO)
+func _process_bind(delta: float) -> void:
+	_accelerate_toward(Vector3.ZERO, delta)
 	var due := bind_heal * minf(_state_time / bind_time, 1.0)
 	if due > _bind_healed:
 		heal(due - _bind_healed)
 		_bind_healed = due
 	if _state_time >= bind_time:
-		state = State.FREE
+		_enter_state(State.FREE)
+
+
+## Knocked off balance for `duration` seconds: pushed away from the blow, with no control until it ends.
+func _knock_off_balance(from_position: Vector3, duration: float, push: float, animation: String) -> void:
+	var away := global_position - from_position
+	away.y = 0.0
+	_hurt_push = away.normalized() * push
+	_hurt_duration = duration
+	_enter_state(State.HURT)
+	model.play_action(animation, duration + 0.2)
 
 
 func _process_hurt(delta: float) -> void:
 	_set_planar_velocity(_hurt_push)
 	_hurt_push = _hurt_push.move_toward(Vector3.ZERO, 25.0 * delta)
-	if _state_time >= hurt_time:
-		state = State.FREE
+	if _state_time >= _hurt_duration:
+		_enter_state(State.FREE)
 
+
+## Every state change goes through here: leaving FREE drops the shield and ends a sprint.
+func _enter_state(new_state: State) -> void:
+	state = new_state
+	_state_time = 0.0
+	if new_state != State.FREE:
+		if _guard_up:
+			_set_guard(false)
+		_sprinting = false
+		_aiming = false
+		_hide_ring()
+
+
+# --- Lock-on and interaction -------------------------------------------------------
 
 func _update_lock_on() -> void:
 	if state == State.DEAD:
@@ -349,13 +762,16 @@ func _process(_delta: float) -> void:
 		lock_marker.rotate_y(0.04)
 
 
+# --- Stamina and helpers -------------------------------------------------------------
+
 func _process_stamina(delta: float) -> void:
-	if state == State.ATTACK or state == State.DODGE:
+	if state == State.ATTACK or state == State.DODGE or _sprinting:
 		return
 	if _regen_wait > 0.0:
 		_regen_wait -= delta
 	elif stamina < max_stamina:
-		stamina = minf(stamina + stamina_regen * delta, max_stamina)
+		var regen := stamina_regen * (FLASK_REGEN if _flask_left > 0.0 else 1.0)
+		stamina = minf(stamina + regen * delta, max_stamina)
 		stamina_changed.emit(stamina, max_stamina)
 
 
@@ -399,12 +815,22 @@ func _flat_direction_to(target: Node3D) -> Vector3:
 	return offset.normalized()
 
 
+## Where the body faces on the ground plane (ignoring its lean).
+func _body_forward() -> Vector3:
+	var yaw := body.rotation.y
+	return Vector3(-sin(yaw), 0.0, -cos(yaw))
+
+
 func _turn_toward(dir: Vector3, delta: float) -> void:
 	body.rotation.y = lerp_angle(body.rotation.y, _yaw_for(dir), 1.0 - exp(-turn_speed * delta))
 
 
 func _yaw_for(dir: Vector3) -> float:
 	return atan2(-dir.x, -dir.z)
+
+
+func _planar_velocity() -> Vector3:
+	return Vector3(velocity.x, 0.0, velocity.z)
 
 
 func _set_planar_velocity(v: Vector3) -> void:

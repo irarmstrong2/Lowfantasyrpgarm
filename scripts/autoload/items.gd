@@ -1,0 +1,279 @@
+extends Node
+## What the crew owns, and what a raid picks up.
+## - Worn gear per crew member (weapon, armour, trinket) and the spare gear in the stores.
+## - Kit in the stores (fire pots, flasks) and the belt filled from it in the raid briefing.
+## - Valuables in the stores, sold to Pell's man (half worth) or the fence (full worth).
+## - Keepsakes: story items, each pinning a card to the case board.
+## - The raid's pack: gear and valuables found on this raid, lost if the raid fails.
+## Gear is stored as {"id", "tier"} (see ItemData). Saved inside the campaign save.
+
+signal changed
+## Something was picked up on a raid: `entry` is an item id or a gear entry, `note` the toast's
+## second line.
+signal picked_up(entry, note: String)
+
+const START_KIT := {&"fire_pot": 2, &"flask": 1}
+
+var worn := {}  # crew_id -> {"weapon": entry, "armour": entry, "trinket": entry} ({} = empty)
+var spare: Array = []  # gear entries in the stores
+var kit := {}  # id -> count in the stores
+var valuables := {}  # id -> count in the stores
+var keepsakes: Array[StringName] = []
+## Officers whose Named piece has already dropped (only the first fall drops it).
+var named_dropped: Array[StringName] = []
+## The fence's piece for sale this week (a gear entry, or {}), and the week it was set.
+var fence_offer := {}
+var fence_week := 0
+
+## The raid in progress.
+var belt: Array[StringName] = []  # one kit id per slot, &"" when empty
+var pack_gear: Array = []
+var pack_valuables := {}
+
+
+func _ready() -> void:
+	reset()
+
+
+func reset() -> void:
+	worn = {"brenner": {"weapon": ItemData.gear(&"sword", 0), "armour": ItemData.gear(&"jack", 0), "trinket": {}}}
+	spare.clear()
+	kit = START_KIT.duplicate()
+	valuables.clear()
+	keepsakes.clear()
+	named_dropped.clear()
+	fence_offer = {}
+	fence_week = 0
+	_clear_raid()
+	changed.emit()
+
+
+func _clear_raid() -> void:
+	belt.clear()
+	pack_gear.clear()
+	pack_valuables.clear()
+
+
+# --- Gear -----------------------------------------------------------------------------
+
+func wearing(crew_id: String) -> Dictionary:
+	if not worn.has(crew_id):
+		worn[crew_id] = {"weapon": {}, "armour": {}, "trinket": {}}
+	return worn[crew_id]
+
+
+## Puts spare piece `index` on `crew_id`; what was in that slot goes back to the stores.
+func wear(crew_id: String, index: int) -> void:
+	if index < 0 or index >= spare.size():
+		return
+	var piece: Dictionary = spare[index]
+	var slot: String = ItemData.get_item(piece.id).slot
+	var gear := wearing(crew_id)
+	spare.remove_at(index)
+	if not gear[slot].is_empty():
+		spare.insert(index, gear[slot])
+	gear[slot] = piece
+	changed.emit()
+
+
+## What worn gear adds: damage (fraction), health, stamina, and Named traits.
+func bonus(crew_id: String) -> Dictionary:
+	var out := {"damage": 0.0, "health": 0.0, "stamina": 0.0}
+	for slot: String in wearing(crew_id):
+		var stats := ItemData.stats(wearing(crew_id)[slot])
+		for key: String in stats:
+			if stats[key] is bool:
+				out[key] = stats[key]
+			else:
+				out[key] = out.get(key, 0.0) + stats[key]
+	return out
+
+
+## The smith's work on a worn piece: one tier up, Masterwork at most, never a Named piece.
+func can_reforge(crew_id: String, slot: String) -> bool:
+	var piece: Dictionary = wearing(crew_id).get(slot, {})
+	return not piece.is_empty() and not ItemData.is_named(piece.id) and int(piece.tier) < 3
+
+
+func reforge(crew_id: String, slot: String) -> void:
+	if can_reforge(crew_id, slot):
+		wearing(crew_id)[slot].tier += 1
+		changed.emit()
+
+
+# --- Kit ------------------------------------------------------------------------------
+
+## Fills the belt from the stores for a raid (the briefing's choice); slots left empty stay &"".
+func fill_belt(choice: Array) -> void:
+	_clear_raid()
+	for id in choice:
+		id = StringName(id)
+		if id != &"" and kit.get(id, 0) > 0:
+			kit[id] -= 1
+			belt.append(id)
+		else:
+			belt.append(&"")
+	changed.emit()
+
+
+func belt_count(id: StringName) -> int:
+	return belt.count(id)
+
+
+## Uses one of `id` from the belt; false when there's none left.
+func use_kit(id: StringName) -> bool:
+	var at := belt.find(id)
+	if at < 0:
+		return false
+	belt[at] = &""
+	changed.emit()
+	return true
+
+
+# --- Raid pickups ---------------------------------------------------------------------
+
+## Something found on a raid goes into the pack; keepsakes are kept at once.
+func pick_up(entry, note := "") -> void:
+	var id: StringName = entry.id if entry is Dictionary else StringName(entry)
+	match ItemData.get_item(id).get("kind", ""):
+		"gear":
+			pack_gear.append(entry if entry is Dictionary else ItemData.gear(id))
+			if ItemData.is_named(id):
+				named_dropped.append(ItemData.get_item(id).officer)
+		"valuable":
+			pack_valuables[id] = pack_valuables.get(id, 0) + 1
+		"kit":
+			kit[id] = kit.get(id, 0) + 1
+		"keepsake":
+			take_keepsake(id)
+	picked_up.emit(entry, note)
+	changed.emit()
+
+
+## Keeps a story item, and pins its card to the case board.
+func take_keepsake(id: StringName) -> void:
+	if id in keepsakes:
+		return
+	keepsakes.append(id)
+	var evidence: StringName = ItemData.get_item(id).get("evidence", &"")
+	if evidence != &"":
+		Story.add_evidence(evidence)
+	changed.emit()
+
+
+## Gives up a keepsake (Varn steel to the smith).
+func hand_over(id: StringName) -> void:
+	keepsakes.erase(id)
+	changed.emit()
+
+
+## At the raid's end: a win brings the pack home to the stores, a loss loses it. Unused kit on
+## the belt goes back to the stores either way. Returns the loot for the report.
+func raid_finished(won: bool) -> Array:
+	var loot := []
+	if won:
+		for piece in pack_gear:
+			spare.append(piece)
+			loot.append(piece)
+		for id: StringName in pack_valuables:
+			valuables[id] = valuables.get(id, 0) + pack_valuables[id]
+			loot.append({"id": id, "count": pack_valuables[id]})
+	for id in belt:
+		if id != &"":
+			kit[id] = kit.get(id, 0) + 1
+	_clear_raid()
+	changed.emit()
+	return loot
+
+
+# --- Selling and the fence ------------------------------------------------------------
+
+## What one valuable fetches: half at Pell's man, full worth at the fence, plus Fair price.
+func price(id: StringName, at_fence: bool, bonus_fraction := 0.0) -> int:
+	var base := ItemData.worth(id) * (1.0 if at_fence else 0.5)
+	return roundi(base * (1.0 + bonus_fraction))
+
+
+func sell(id: StringName, at_fence: bool, bonus_fraction := 0.0) -> int:
+	if valuables.get(id, 0) <= 0:
+		return 0
+	valuables[id] -= 1
+	if valuables[id] <= 0:
+		valuables.erase(id)
+	changed.emit()
+	return price(id, at_fence, bonus_fraction)
+
+
+## One random piece of gear a week at the fence: Issue or Forged.
+func fence_piece(week: int) -> Dictionary:
+	if fence_week != week:
+		fence_week = week
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([week, "fence"])
+		var lines := [&"sword", &"jack", &"charm"]
+		fence_offer = ItemData.gear(lines[rng.randi() % lines.size()], rng.randi_range(1, 2))
+	return fence_offer
+
+
+func buy_fence_piece() -> void:
+	if fence_offer.is_empty():
+		return
+	spare.append(fence_offer)
+	fence_offer = {}
+	changed.emit()
+
+
+func valuables_worth(at_fence := true) -> int:
+	var total := 0
+	for id: StringName in valuables:
+		total += price(id, at_fence) * valuables[id]
+	return total
+
+
+# --- Saving ---------------------------------------------------------------------------
+
+func to_dict() -> Dictionary:
+	return {"worn": worn, "spare": spare, "kit": kit, "valuables": valuables, "keepsakes": keepsakes,
+		"named_dropped": named_dropped, "fence_offer": fence_offer, "fence_week": fence_week}
+
+
+func from_dict(data: Dictionary) -> void:
+	reset()
+	worn = {}
+	for crew_id: String in data.get("worn", {}):
+		var slots := {}
+		for slot: String in data.worn[crew_id]:
+			slots[slot] = _entry(data.worn[crew_id][slot])
+		worn[crew_id] = slots
+	if worn.is_empty():
+		reset()
+	spare = data.get("spare", []).map(_entry)
+	kit = _counts(data.get("kit", START_KIT))
+	valuables = _counts(data.get("valuables", {}))
+	for id in data.get("keepsakes", []):
+		keepsakes.append(StringName(id))
+	for id in data.get("named_dropped", []):
+		named_dropped.append(StringName(id))
+	fence_offer = _entry(data.get("fence_offer", {}))
+	fence_week = int(data.get("fence_week", 0))
+	changed.emit()
+
+
+## A save from before items (version 2): Brenner's weapon tier becomes the matching sword.
+func from_weapon_tier(tier: int) -> void:
+	reset()
+	worn.brenner.weapon = ItemData.gear(&"sword", clampi(tier, 0, 3))
+	changed.emit()
+
+
+static func _entry(value) -> Dictionary:
+	if not (value is Dictionary) or value.is_empty():
+		return {}
+	return {"id": StringName(value.id), "tier": int(value.get("tier", 0))}
+
+
+static func _counts(value) -> Dictionary:
+	var out := {}
+	for id in value:
+		out[StringName(id)] = int(value[id])
+	return out

@@ -1,0 +1,21 @@
+~ cell
+Guard: On your feet, Sergeant. Thursday's come round.
+Guard: They've built the drop extra long for you. The Commissioner wants it to look like justice.
+Brenner: Tell her I'm flattered.
+Guard: Tell her yourself, at the...
+Guard: What's that? What's all that noise in the square?
+Brenner: Sounds like bread prices.
+Guard: Stay here. Don't go anywhere.
+Brenner: Wouldn't dream of it.
+=> END
+
+~ case_file
+Brenner: My own file. "Hask Brenner. Opened the Harbour Gate." Neat hand.
+Brenner: A ducal signet ring, found in my coat. They kept that, did they.
+Brenner: "The keep stair was unguarded." Was it, now.
+=> END
+
+~ alleys
+Brenner: The alleys. Somewhere on the bread line there's a place for a man who didn't hang.
+Brenner: The Old Baths, they said. Burned out, forgotten. Suits me.
+=> END

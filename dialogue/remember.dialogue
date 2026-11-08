@@ -1,0 +1,10 @@
+~ start
+if Story.flashback_done("keep_stair")
+	Brenner: The keep stair again. It doesn't get any shorter in the telling.
+else
+	Brenner: Strand wrote it down. "Keep stair taken. One of the palace guard on it, alive."
+	Brenner: That'll be me, then. Course it was.
+- Remember the keep stair
+	do Campaign.start_flashback("keep_stair")
+- Not tonight
+=> END

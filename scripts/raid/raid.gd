@@ -2,24 +2,39 @@ extends Node3D
 ## One raid on a district: generates the map from a seed, drops the player at the start, and
 ## runs the flow: fight through → fire the stores (objective) → the officer's yard unbars →
 ## kill the officer → slip away through the cellar exit. Emits `finished` with the result.
+## Campaign raids open behind the district card (scripts/ui/district_card.gd), feed the Story
+## (stores fired, kills) and carry the quest tracker, tips and the Tab raid map.
 
 signal finished(won: bool)
 
 const BREATHER_HEAL := 15.0
+const CARD := "res://scripts/ui/district_card.gd"
+## Valuables a strongbox may hold, and how often one does.
+const BOX_VALUABLES: Array[StringName] = [&"varn_silver", &"salt_permit", &"silver_chalice", &"paymasters_purse"]
+const BOX_VALUABLE_CHANCE := 0.4
+## How often a shock trooper drops a piece of gear (Keen eye doubles it).
+const TROOPER_DROP := 0.12
 
 @export var district: StringName = &"quays"
 ## 0 picks a random seed.
 @export var raid_seed := 0
+## The district card while the raid loads (campaign raids only).
+@export var show_card := true
+## The objective section's template ("depot", "pens"). Empty: a quest's job here, else the stores.
+@export var objective: StringName = &""
 
 var layout: Dictionary
 var sections: Array = []
 var depots: Array = []
+## The pens job (A Name in the Pens) when a quest asks for it here instead of the stores.
+var pens_job: Node
 var quiet_corners: Array = []
 var caches: Array = []
 var exit: Node3D
 var nav_ready := false
 var outcome := ""
 var coins_found := 0
+var toasts: CanvasLayer
 
 @onready var region: NavigationRegion3D = $NavigationRegion3D
 @onready var player: CharacterBody3D = $PlayerRig/Player
@@ -32,16 +47,28 @@ func _ready() -> void:
 		raid_seed = Raid.raid_seed
 	if raid_seed == 0:
 		raid_seed = randi_range(1, 2_000_000_000)
-	layout = RaidGenerator.generate(raid_seed, district)
+	var options := Campaign.raid_options()
+	if objective != &"":
+		options.objective = objective
+	elif Raid.active:
+		options.objective = Story.job_in(district).get("objective", "depot")
+	layout = RaidGenerator.generate(raid_seed, district, options)
 	var built := RaidGenerator.build(layout, self)
 	sections = built.sections
 	depots = built.depots
 	exit = built.exit
 	quiet_corners = built.quiet
 	caches = built.caches
+	if not built.pens.is_empty():
+		pens_job = load("res://scripts/raid/pens_job.gd").new()
+		add_child(pens_job)
+		var pens_section: Node3D = sections.filter(func(section: Node3D) -> bool: return section.kind == "objective")[0]
+		pens_job.setup(self, pens_section, built.pens)
+		pens_job.done.connect(_on_pens_freed)
 	if Raid.active:
 		player.apply_loadout(Campaign.crew_bonus(Raid.crew_id))
 		player.set_dressings(Campaign.dressings_for_raid())
+		Story.begin_raid_tracking(district)
 
 	player.global_position = built.start
 	player.reset_physics_interpolation()
@@ -50,6 +77,7 @@ func _ready() -> void:
 	region.bake_navigation_mesh(true)
 
 	hud.reload_on_death = false
+	hud.district = district
 	player.died.connect(_on_player_died)
 	for depot in depots:
 		depot.burned.connect(_on_depot_burned)
@@ -60,28 +88,83 @@ func _ready() -> void:
 		cache.used.connect(_on_cache_opened)
 	for section in sections:
 		section.enemy_defeated.connect(_on_enemy_defeated)
+		section.entered.connect(_on_section_entered)
 		section.cleared.connect(_on_section_cleared)
 		if section.kind == "officer":
 			for gate in section.gates:
 				gate.hold("barred")
 	var data := DistrictData.get_district(district)
-	hud.show_message.call_deferred("%s.  Fire the Varn stores, then find %s." % [data.name, data.officer], 5.0)
+	var job := "Free the prisoners in the salt sheds" if pens_job else "Fire the Varn stores"
+	hud.show_message.call_deferred("%s.  %s, then find %s." % [data.name, job, data.officer], 5.0)
+	_add_screens()
+	_start_sound()
+
+
+## The raid's music and weather: wind always, the harbour on the Quays, rain on some seeds.
+func _start_sound() -> void:
+	Music.play(&"raid")
+	var loops := [&"wind"]
+	if district == &"quays":
+		loops.append(&"harbour")
+	if raid_seed % 3 == 0:
+		loops.append(&"rain")
+	Music.ambience(loops)
+
+
+## An ambush brings the drums; the officer's yard has its own music.
+func _on_section_entered(section: Node3D) -> void:
+	if section.enemy_ids.is_empty():
+		return
+	if section.kind == "officer":
+		Music.play(&"officer")
+	else:
+		Music.combat(true)
+
+
+func _add_screens() -> void:
+	toasts = load("res://scripts/ui/item_toasts.gd").new()
+	add_child(toasts)
+	var watcher: Node = load("res://scripts/ui/tip_watcher.gd").new()
+	watcher.player = player
+	add_child(watcher)
+	add_child(load("res://scripts/ui/quest_tracker.gd").new())
+	add_child(load("res://scripts/ui/tip_card.gd").new())
+	var map: CanvasLayer = load("res://scripts/ui/raid_map.gd").new()
+	map.raid = self
+	add_child(map)
+	if Raid.active and show_card:
+		var card: CanvasLayer = load(CARD).new()
+		add_child(card)
+		card.open(self, district, raid_seed)
 
 
 func objective_done() -> bool:
+	if pens_job:
+		return pens_job.freed
 	return depots.all(func(depot: Node3D) -> bool: return depot.lit)
 
 
 func _on_depot_burned(_depot: Node3D) -> void:
 	var lit := depots.filter(func(depot: Node3D) -> bool: return depot.lit).size()
+	if Raid.active:
+		Story.store_fired()
 	if lit < depots.size():
 		hud.show_message("The stores catch.  (%d of %d)" % [lit, depots.size()], 2.5)
 		return
+	_open_yard()
+	hud.show_message("The stores are burning.  The yard gate is open.", 4.0)
+
+
+func _on_pens_freed() -> void:
+	_open_yard()
+	hud.show_message("They're through.  The yard gate is open.", 4.0)
+
+
+func _open_yard() -> void:
 	for section in sections:
 		if section.kind == "officer":
 			for gate in section.gates:
 				gate.release("barred")
-	hud.show_message("The stores are burning.  The yard gate is open.", 4.0)
 
 
 func _on_quiet_corner_used(_corner: Node3D) -> void:
@@ -93,16 +176,65 @@ func _on_quiet_corner_used(_corner: Node3D) -> void:
 
 
 func _on_cache_opened(cache: Node3D) -> void:
-	var found := randi_range(15, 35)
-	_add_coins(found)
+	var bonus := _crew_bonus()
+	var found := roundi(randi_range(15, 35) * (1.0 + bonus.get("strongbox_coin", 0.0)))
+	_add_coins(found, true)
 	Sfx.play("coins", cache.global_position)
-	hud.show_message("%d coin in the strongbox." % found, 2.5)
+	if Raid.active:
+		toasts.show_coin(found, "from the strongbox")
+		if randf() < BOX_VALUABLE_CHANCE:
+			Items.pick_up(BOX_VALUABLES.pick_random())
+	else:
+		hud.show_message("%d coin in the strongbox." % found, 2.5)
 
 
-func _add_coins(amount: int) -> void:
+## The crew member's raid stats (gear, skills), or nothing outside a campaign raid.
+func _crew_bonus() -> Dictionary:
+	return Campaign.crew_bonus(Raid.crew_id) if Raid.active else {}
+
+
+## What an officer drops: their Named piece the first time they fall, otherwise a piece of
+## gear (Light fingers makes it a tier better), and always something to sell. Captain Strand
+## also carries his duty roster for the Night of the Gate (frame 2).
+func _officer_drops() -> void:
+	var data := DistrictData.get_district(district)
+	var from := "Dropped by %s, week %d" % [data.officer, Campaign.week]
+	if district == &"quays" and &"duty_roster" not in Items.keepsakes:
+		Items.take_keepsake(&"duty_roster")
+		var view: UiScreen = load("res://scripts/ui/inspect_view.gd").new()
+		add_child(view)
+		view.open(&"duty_roster", Campaign.week)
+	var named := ItemData.named_for(district)
+	if named != &"" and district not in Items.named_dropped:
+		var piece := ItemData.gear(named)
+		piece.from = from
+		Items.pick_up(piece)
+	else:
+		var tier := clampi(randi_range(0, 1) + int(_crew_bonus().get("officer_tier", 0)), 0, 3)
+		var piece := ItemData.gear([&"sword", &"jack", &"charm"].pick_random(), tier)
+		piece.from = from
+		Items.pick_up(piece)
+	Items.pick_up([&"commission_seal", &"paymasters_purse"].pick_random())
+
+
+func _trooper_drops() -> void:
+	if randf() < TROOPER_DROP * _crew_bonus().get("trooper_drops", 1.0):
+		var piece := ItemData.gear([&"sword", &"jack"].pick_random(), randi_range(0, 1))
+		piece.from = "Off a shock trooper, week %d" % Campaign.week
+		Items.pick_up(piece)
+	# The Smith's Price: the first trooper down gives up his Varn steel.
+	if Story.is_active(&"smiths_price") and &"varn_steel" not in Items.keepsakes:
+		Items.pick_up(&"varn_steel", "for the smith")
+
+
+func _add_coins(amount: int, from_strongbox := false) -> void:
 	coins_found += amount
 	if Raid.active:
 		Raid.coins += amount
+		if from_strongbox:
+			Raid.coin_boxes += amount
+		else:
+			Raid.coin_bodies += amount
 
 
 func _on_enemy_defeated(enemy: EnemyBase) -> void:
@@ -110,13 +242,21 @@ func _on_enemy_defeated(enemy: EnemyBase) -> void:
 		_add_coins(randi_range(enemy.coin_drop.x, enemy.coin_drop.y))
 	if Raid.active and (enemy.max_poise >= 60.0):
 		Raid.elites += 1
+	if Raid.active:
+		Story.enemy_killed(enemy.scene_file_path.get_file().get_basename())
+		if enemy.scene_file_path.ends_with("officer.tscn"):
+			_officer_drops()
+		elif enemy.scene_file_path.ends_with("shock_trooper.tscn"):
+			_trooper_drops()
 	if enemy.scene_file_path.ends_with("officer.tscn"):
 		exit.active = true
+		Music.play(&"raid")
 		hud.show_message("%s is down.  Get out through the cellars." % DistrictData.get_district(district).officer, 5.0)
 
 
 ## A breather after each ambush: a little health back.
 func _on_section_cleared(section: Node3D) -> void:
+	Music.combat(false)
 	if section.enemy_ids.is_empty() or not player.is_alive():
 		return
 	player.heal(BREATHER_HEAL)
@@ -129,10 +269,22 @@ func _on_player_died() -> void:
 	_finish(false)
 
 
+## From the pause screen: give up. It counts as a failed raid (loot lost, wounded).
+func abandon(go_to_hub := true) -> void:
+	if outcome != "":
+		return
+	outcome = "lost"
+	if Raid.active:
+		Campaign.finish_raid(false, 0, Raid.elites, go_to_hub)
+	elif go_to_hub:
+		get_tree().reload_current_scene()
+
+
 func _finish(won: bool) -> void:
 	if outcome != "":
 		return
 	outcome = "won" if won else "lost"
+	Music.sting(&"victory" if won else &"defeat")
 	if Raid.active:
 		finished.emit(won)
 		hud.show_message("You slip away into the alleys." if won else "Hands drag you out of the gutter.", 2.5)

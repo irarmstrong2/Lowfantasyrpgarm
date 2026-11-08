@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://c44ppqaf0hm0s"
+path="res://.godot/imported/remember.dialogue-9d6316f1e02b5c3307dec83e18a5a6bc.tres"
+
+[deps]
+
+source_file="res://dialogue/remember.dialogue"
+dest_files=["res://.godot/imported/remember.dialogue-9d6316f1e02b5c3307dec83e18a5a6bc.tres"]
+
+[params]
+
+defaults=true

@@ -13,7 +13,9 @@ func _initialize() -> void:
 func _run() -> void:
 	_check_templates()
 	_check_layouts()
+	_check_pens_layouts()
 	await _check_built_raid()
+	await _check_pens_raid()
 	if failures.is_empty():
 		print("RAID TEST PASSED")
 	else:
@@ -135,6 +137,106 @@ func _check_built_raid() -> void:
 	await _frames(2)
 	if results != [true]:
 		failures.append("raid did not finish as won (%s)" % [results])
+	raid.queue_free()
+	await _frames(2)
+
+
+## The pens job swaps only the objective's template and adds its wave; the map stays the same.
+func _check_pens_layouts() -> void:
+	for seed in range(1, 41):
+		var plain := RaidGenerator.generate(seed, &"saltmarket")
+		var pens := RaidGenerator.generate(seed, &"saltmarket", {"objective": "pens"})
+		var objective: Array = pens.cells.filter(func(c: Dictionary) -> bool: return c.kind == "objective")
+		if objective.size() != 1 or objective[0].template != &"pens" or objective[0].get("wave", []).size() != RaidGenerator.PENS_WAVE:
+			failures.append("saltmarket/%d: the pens job didn't set up the pens and their wave" % seed)
+			return
+		var same: bool = plain.cells.size() == pens.cells.size()
+		for i in mini(plain.cells.size(), pens.cells.size()):
+			same = same and plain.cells[i].pos == pens.cells[i].pos and plain.cells[i].links == pens.cells[i].links \
+				and plain.cells[i].enemies == pens.cells[i].enemies
+		if not same:
+			failures.append("saltmarket/%d: the pens job changed the map" % seed)
+			return
+	var veteran := RaidGenerator.generate(7, &"saltmarket", {"objective": "pens", "extra_per_ambush": 1})
+	var wave: Array = veteran.cells.filter(func(c: Dictionary) -> bool: return c.kind == "objective")[0].wave
+	if wave.size() != RaidGenerator.PENS_WAVE + 1:
+		failures.append("Veteran's extra enemy doesn't join the pens' wave (%d)" % wave.size())
+
+
+## A Saltmarket raid with the pens job: the cages build, the locks break one by one, the third
+## starts the hold and its wave, and when the time is up the prisoners are through and the
+## officer's yard unbars.
+func _check_pens_raid() -> void:
+	var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
+	raid.raid_seed = 4242
+	raid.district = &"saltmarket"
+	raid.objective = &"pens"
+	raid.finished.connect(func(_won: bool) -> void: pass)
+	root.add_child(raid)
+	for i in 600:
+		await physics_frame
+		if raid.nav_ready:
+			break
+	await _frames(3)
+	var job: Node = raid.pens_job
+	if job == null or job.pens.size() != 3 or not raid.depots.is_empty():
+		failures.append("the pens raid built no pens job with three cages (%s)" % [job])
+		raid.queue_free()
+		return
+	var player: CharacterBody3D = raid.player
+	var map: RID = raid.region.get_navigation_map()
+	var start := NavigationServer3D.map_get_closest_point(map, player.global_position)
+	for pen: Node3D in job.pens:
+		var lock: Vector3 = pen.lock_position()
+		var near := NavigationServer3D.map_get_closest_point(map, lock)
+		var path := NavigationServer3D.map_get_path(map, start, near, true)
+		if near.distance_to(Vector3(lock.x, near.y, lock.z)) > 1.6 or path.is_empty() or path[-1].distance_to(near) > 0.5:
+			failures.append("cage %d's lock can't be reached on foot" % pen.index)
+	var yard = raid.sections.filter(func(s: Node3D) -> bool: return s.kind == "officer")[0]
+	_expect_closed(yard, true, "the yard is barred before the prisoners are out")
+
+	# The sheds' guards, then the locks.
+	var shed: Node3D = job.section
+	await _teleport(player, shed.global_position)
+	for enemy: CharacterBody3D in shed.enemies.duplicate():
+		enemy.take_damage(9999.0, player.global_position)
+	await _frames(2)
+	for i in job.pens.size():
+		var pen: Node3D = job.pens[i]
+		_expect_true(pen._lock.can_interact(), "cage %d's lock can be broken" % i)
+		pen._lock.interact(player)
+		await _frames(2)
+		_expect_true(pen.open and not pen._lock.can_interact(), "cage %d opens once" % i)
+		_expect_true(job.holding == (i == job.pens.size() - 1), "the hold starts with the third lock, not before (lock %d)" % i)
+	var alive: int = shed.enemies.filter(func(e: Node3D) -> bool: return e.is_alive()).size()
+	_expect_true(shed.state == shed.State.FIGHTING and alive == ceili(shed.wave.size() / 2.0), "the first half of the wave comes in (%d)" % alive)
+	await _frames(2)
+	_expect_true(job.pens[0].running, "the first prisoner sets off for the far gate")
+	_expect_true(not raid.objective_done(), "the job isn't done until the hold is")
+
+	# Time's up: the rest of the wave has come, the prisoners are through, the yard opens.
+	player.health = player.max_health
+	job.time_left = 0.05
+	for i in 60:
+		await physics_frame
+		if job.freed:
+			break
+	_expect_true(job.freed and raid.objective_done(), "the hold ends and the prisoners are free")
+	_expect_true(shed.enemies.size() == 3 + shed.wave.size(), "the second half of the wave came in (%d)" % shed.enemies.size())
+	_expect_closed(yard, false, "the yard opens once they're through")
+	raid.queue_free()
+	await _frames(2)
+
+
+func _expect_true(condition: bool, what: String) -> void:
+	if not condition:
+		failures.append(what)
+
+
+func _expect_closed(section: Node3D, closed: bool, what: String) -> void:
+	var gates: Array = section.gates.filter(func(g: Node3D) -> bool: return g.is_closed())
+	if (gates.size() == section.gates.size()) != closed or (not closed and not gates.is_empty()):
+		failures.append(what)
 
 
 func _teleport(player: CharacterBody3D, at: Vector3) -> void:

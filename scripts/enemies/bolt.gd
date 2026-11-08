@@ -1,5 +1,6 @@
 extends Area3D
 ## Crossbow bolt: flies straight, hurts the player (unless they're mid-dodge), stops in walls.
+## A raised shield facing it catches it: the player's take_damage turns the hit into stamina.
 
 var direction := Vector3.FORWARD
 var speed := 24.0
@@ -23,7 +24,11 @@ func _on_body_entered(body: Node3D) -> void:
 	if body.is_in_group("player"):
 		if body.is_invulnerable():
 			return
-		body.take_damage(damage, global_position - direction)
+		# Where it came from: a point back along its flight, so the shield's facing is judged against that.
+		var from := global_position - direction
+		if body.is_guarding(from):
+			Sfx.play("bolt", global_position)
+		body.take_damage(damage, from)
 		queue_free()
 	elif body is StaticBody3D:
 		Sfx.play("bolt", global_position)

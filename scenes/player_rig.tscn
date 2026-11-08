@@ -18,20 +18,6 @@ duration = 0.4
 transition = 1
 ease = 1
 
-[sub_resource type="StyleBoxFlat" id="BarBack"]
-bg_color = Color(0.05, 0.04, 0.04, 0.85)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.25, 0.22, 0.2, 1)
-
-[sub_resource type="StyleBoxFlat" id="HealthFill"]
-bg_color = Color(0.55, 0.06, 0.05, 1)
-
-[sub_resource type="StyleBoxFlat" id="StaminaFill"]
-bg_color = Color(0.55, 0.52, 0.38, 1)
-
 [node name="PlayerRig" type="Node3D"]
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
@@ -66,10 +52,11 @@ auto_follow_distance_min = 20.0
 auto_follow_distance_max = 30.0
 auto_follow_distance_divisor = 14.0
 
-[node name="CameraRig" type="Node" parent="." node_paths=PackedStringArray("player", "lock_cam")]
+[node name="CameraRig" type="Node" parent="." node_paths=PackedStringArray("player", "lock_cam", "player_cam")]
 script = ExtResource("11_rig")
 player = NodePath("../Player")
 lock_cam = NodePath("../LockCam")
+player_cam = NodePath("../PlayerCam")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 script = ExtResource("7_hud")
@@ -83,47 +70,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-
-[node name="Bars" type="VBoxContainer" parent="HUD"]
-offset_left = 24.0
-offset_top = 24.0
-offset_right = 344.0
-offset_bottom = 70.0
-theme_override_constants/separation = 6
-
-[node name="Health" type="ProgressBar" parent="HUD/Bars"]
-custom_minimum_size = Vector2(320, 16)
-theme_override_styles/background = SubResource("BarBack")
-theme_override_styles/fill = SubResource("HealthFill")
-value = 100.0
-show_percentage = false
-
-[node name="Stamina" type="ProgressBar" parent="HUD/Bars"]
-custom_minimum_size = Vector2(240, 10)
-size_flags_horizontal = 0
-theme_override_styles/background = SubResource("BarBack")
-theme_override_styles/fill = SubResource("StaminaFill")
-value = 100.0
-show_percentage = false
-
-[node name="Dressings" type="Label" parent="HUD/Bars"]
-theme_override_colors/font_color = Color(0.82, 0.76, 0.62, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 6
-theme_override_fonts/font = ExtResource("13_font")
-theme_override_font_sizes/font_size = 22
-text = "Dressings"
-
-[node name="Controls" type="Label" parent="HUD"]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = -48.0
-offset_right = 900.0
-offset_bottom = -20.0
-theme_override_colors/font_color = Color(0.55, 0.52, 0.48, 1)
-text = "WASD move   ·   Left click attack (click again to combo)   ·   Space dodge   ·   Q / middle mouse lock on   ·   R bind wounds   ·   E interact"
 
 [node name="DeathText" type="Label" parent="HUD"]
 visible = false
@@ -166,10 +112,10 @@ visible = false
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -500.0
-offset_top = 90.0
-offset_right = 500.0
-offset_bottom = 140.0
+offset_left = -380.0
+offset_top = 150.0
+offset_right = 380.0
+offset_bottom = 200.0
 theme_override_colors/font_color = Color(0.92, 0.86, 0.72, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 10

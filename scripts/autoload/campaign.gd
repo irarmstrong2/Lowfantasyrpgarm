@@ -1,17 +1,20 @@
 extends Node
 ## The long game: which districts the Varn still hold, the crew, Coin, Notice and the week.
-## Saved to user://save.json after every raid. See docs/design.md for the rules and numbers.
+## Saved to user://save.json after every raid, with the Story's progress inside.
+## See docs/design.md for the rules and numbers.
 
 signal changed
 
-const SAVE_VERSION := 1
+## 2 added the story; version 1 saves still load (as if the prologue had been played).
+const SAVE_VERSION := 3
 const HUB_SCENE := "res://scenes/old_baths.tscn"
 const RAID_SCENE := "res://scenes/raid/raid.tscn"
+const GAZETTE := "res://scripts/ui/gazette.gd"
 const START_HOLD := 3
 const WOUND_RAIDS := 2
 const SMITH_COSTS := [40, 90, 160]
 const WEAPON_TIERS := ["Rusted", "Issue", "Forged", "Masterwork"]
-## Weekly news from the customs house, read in order.
+## The week's hanging, read in order: the Gazette's front page.
 const HANGINGS := [
 	"The Commission hanged a ferryman on Thursday. The placard said he opened the gate.",
 	"Two dockers hanged for 'conspiracy'. Dorrow attended, and sneezed throughout.",
@@ -21,8 +24,22 @@ const HANGINGS := [
 	"A Tallow Man hanged. Mother Grist sent flowers to the customs house.",
 	"The Commission hanged three conscripts who deserted. They were Varn.",
 ]
+## How hard the Varn hit, how long their attacks wind up, and how many come to each ambush.
+## Sergeant is the game as designed. (No choice screen yet: it waits for its mockup.)
+const DIFFICULTIES := {
+	&"recruit": {"name": "Recruit", "damage_taken": 0.75, "windup": 1.15, "extra_per_ambush": 0},
+	&"sergeant": {"name": "Sergeant", "damage_taken": 1.0, "windup": 1.0, "extra_per_ambush": 0},
+	&"veteran": {"name": "Veteran", "damage_taken": 1.25, "windup": 1.0, "extra_per_ambush": 1},
+}
+const DEFAULT_DIFFICULTY := &"sergeant"
 
 var save_path := "user://save.json"
+## One of DIFFICULTIES; anything else (an unknown name in a save) falls back to Sergeant.
+## Setting it also sets every enemy's wind-up length (EnemyBase.windup_mult).
+var difficulty: StringName = DEFAULT_DIFFICULTY:
+	set(value):
+		difficulty = StringName(value) if DIFFICULTIES.has(StringName(value)) else DEFAULT_DIFFICULTY
+		EnemyBase.windup_mult = DIFFICULTIES[difficulty].windup
 
 var week := 1
 var coin := 0
@@ -32,7 +49,8 @@ var hold := {}
 var services: Array[StringName] = []
 var crew := {}
 var flags := {}
-## Summary of the last raid (or quiet week), shown when the hub opens. Cleared once shown.
+## The last raid's report (or a quiet week's news), shown when the hub opens. Cleared once
+## shown. scripts/ui/raid_report.gd reads it.
 var last_report := {}
 
 
@@ -40,7 +58,8 @@ func _ready() -> void:
 	new_campaign()
 
 
-func new_campaign() -> void:
+func new_campaign(new_difficulty: StringName = DEFAULT_DIFFICULTY) -> void:
+	difficulty = new_difficulty
 	week = 1
 	coin = 0
 	notice = 0
@@ -50,13 +69,12 @@ func new_campaign() -> void:
 		hold[id] = START_HOLD
 	services.clear()
 	crew = {
-		"brenner": {"name": "Hask Brenner", "level": 1, "xp": 0, "wounded": 0, "weapon_tier": 0},
+		"brenner": {"name": "Hask Brenner", "level": 1, "xp": 0, "wounded": 0, "skills": [], "flashbacks": 0},
 	}
 	flags.clear()
-	last_report = {"title": "The Old Baths",
-		"lines": ["Thursday came and went without you on the rope.",
-			"The Old Baths will do for now. Damp, burned, forgotten.",
-			"Study the map on the table, Sergeant. The Waterside is where it starts."]}
+	last_report = {}
+	Story.reset()
+	Items.reset()
 	changed.emit()
 
 
@@ -95,19 +113,35 @@ static func xp_needed(level: int) -> int:
 	return 80 + 40 * level
 
 
-## Stats a crew member brings into a raid from levels and gear.
+## Stats a crew member brings into a raid from levels, worn gear and learned skills, and the
+## difficulty's damage taken. Skill keys (block_cost, parry_window, ...) pass through as they
+## are for player.apply_loadout(); see scripts/story/skill_data.gd.
 func crew_bonus(crew_id: String) -> Dictionary:
 	var member: Dictionary = crew[crew_id]
 	var level: int = member.level
-	return {
-		"max_health": 100.0 + 4.0 * (level - 1),
-		"damage_mult": (1.0 + 0.02 * (level - 1)) * (1.0 + 0.12 * member.weapon_tier),
-	}
+	var gear := Items.bonus(crew_id)
+	var skills := SkillData.effects(crew_id, member.get("skills", []))
+	var bonus := skills.duplicate()
+	bonus.merge({
+		"max_health": 100.0 + 4.0 * (level - 1) + gear.get("health", 0.0),
+		"damage_mult": (1.0 + 0.02 * (level - 1)) * (1.0 + gear.get("damage", 0.0)),
+		"damage_taken_mult": DIFFICULTIES[difficulty].damage_taken,
+		"max_stamina": 100.0 + gear.get("stamina", 0.0) + skills.get("max_stamina", 0.0),
+		"strongbox_coin": gear.get("strongbox_coin", 0.0) + skills.get("strongbox_coin", 0.0),
+		"free_bolt_blocks": gear.get("free_bolt_blocks", false),
+	}, true)
+	return bonus
 
 
-## Field dressings a crew member carries into a raid.
-func dressings_for_raid() -> int:
-	return 3 if has_service(&"apothecary") else 2
+## Options for RaidGenerator.generate() from the difficulty (Veteran's extra enemy per ambush).
+func raid_options() -> Dictionary:
+	return {"extra_per_ambush": DIFFICULTIES[difficulty].extra_per_ambush}
+
+
+## Field dressings a crew member carries into a raid (Varga's penny adds one).
+func dressings_for_raid(crew_id := "brenner") -> int:
+	var base := 3 if has_service(&"apothecary") else 2
+	return base + int(Items.bonus(crew_id).get("dressings", 0))
 
 
 ## Accepts a String too, for dialogue conditions.
@@ -115,8 +149,11 @@ func has_service(service) -> bool:
 	return StringName(service) in services
 
 
-func smith_cost(crew_id: String) -> int:
-	var tier: int = crew[crew_id].weapon_tier
+## What the smith charges to reforge a worn piece a tier up; -1 when he can't.
+func smith_cost(crew_id: String, slot := "weapon") -> int:
+	if not Items.can_reforge(crew_id, slot):
+		return -1
+	var tier: int = Items.wearing(crew_id)[slot].tier
 	return SMITH_COSTS[tier] if tier < SMITH_COSTS.size() else -1
 
 
@@ -127,61 +164,115 @@ func start_raid(district: StringName, crew_id: String, raid_seed := 0) -> void:
 	get_tree().change_scene_to_file(RAID_SCENE)
 
 
-## Applies a raid's result, advances the week, saves, and returns to the hub.
+## Applies a raid's result, advances the week, saves, and returns to the hub. Returns the
+## report: Hold, coin, experience, wounds, quest updates, Notice and the week's Gazette.
 func finish_raid(won: bool, coins: int, elites: int, go_to_hub := true) -> Dictionary:
 	var district: StringName = Raid.district
 	var member: Dictionary = crew[Raid.crew_id]
 	var data := DistrictData.get_district(district)
-	var lines: Array[String] = []
+	var report := {"district": district, "won": won, "week_from": week, "week_to": week + 1,
+		"hold_before": hold[district], "notice_before": notice, "member": member.name, "wounded": 0}
 
 	var xp := (100 if won else 40) + 10 * elites
-	member.xp += xp
-	lines.append("%s gains %d experience." % [member.name, xp])
-	while member.level < 20 and member.xp >= xp_needed(member.level):
-		member.xp -= xp_needed(member.level)
-		member.level += 1
-		lines.append("%s reaches level %d." % [member.name, member.level])
+	var levelled := _add_xp(member, xp)
+	report.merge({"xp": xp, "level": member.level, "xp_now": member.xp,
+		"xp_need": xp_needed(member.level), "levelled": levelled})
 
 	if won:
 		coin += coins
 		hold[district] = maxi(hold[district] - 1, 0)
-		lines.append("Coin taken: %d." % coins)
-		if hold[district] == 0:
+		report.coin = coins
+		report.coin_note = _coin_note(coins)
+		# Only on the raid that flips it: a free district raided again for a quest's job
+		# (the pens) doesn't count twice.
+		if hold[district] == 0 and int(report.hold_before) > 0:
 			morale = mini(morale + 1, 10)
-			lines.append("%s is free of the Varn." % data.name)
 			if not has_service(data.service):
 				services.append(data.service)
-				lines.append("New in the Old Baths: the %s." % data.service)
-		else:
-			lines.append("The Varn hold on %s weakens.  (%d left)" % [data.name, hold[district]])
 	else:
 		member.wounded = WOUND_RAIDS - (1 if has_service(&"apothecary") else 0) + 1
-		lines.append("%s was dragged out half dead. Out for %d raid%s." % [member.name, member.wounded - 1, "" if member.wounded == 2 else "s"])
-		lines.append("Everything found on the raid is lost.")
+		report.wounded = member.wounded - 1
+		report.coin = 0
+		report.coin_note = "Lost with the raid."
+	report.hold_after = hold[district]
 
 	notice = mini(notice + 1, 10)
-	var report := _end_week({"title": ("%s: raid won" if won else "%s: raid failed") % data.name, "won": won, "lines": lines})
+	report.notice_after = notice
+	report.quests = Story.raid_finished(district, won)
+	report.loot = Items.raid_finished(won)
+	_end_week(report)
 	Raid.end()
 	if go_to_hub:
 		get_tree().change_scene_to_file(HUB_SCENE)
 	return report
 
 
+## Adds experience and levels up as far as it goes. Returns whether a level was gained.
+func _add_xp(member: Dictionary, xp: int) -> bool:
+	member.xp += xp
+	var levelled := false
+	while member.level < 20 and member.xp >= xp_needed(member.level):
+		member.xp -= xp_needed(member.level)
+		member.level += 1
+		levelled = true
+	return levelled
+
+
+## Into a memory of the Night of the Gate (StoryData.FLASHBACKS). No week passes.
+func start_flashback(id: StringName) -> void:
+	var data: Dictionary = StoryData.FLASHBACKS.get(id, {})
+	if data.is_empty() or not Story.flashback_ready(id):
+		return
+	save_game()
+	get_tree().change_scene_to_file.call_deferred(data.scene)
+
+
+## The end of a memory played through. The first time, its crew member gets the experience and
+## a skill point (a flashback); replays give nothing. Returns what the closing card shows.
+func finish_flashback(id: StringName) -> Dictionary:
+	var data: Dictionary = StoryData.FLASHBACKS[id]
+	var result := {"first": not Story.flashback_done(id), "xp": 0, "levelled": false}
+	if result.first and crew.has(data.crew):
+		var member: Dictionary = crew[data.crew]
+		result.xp = data.xp
+		result.levelled = _add_xp(member, data.xp)
+		member.flashbacks = int(member.get("flashbacks", 0)) + 1
+		result.level = member.level
+	flags["flashback_" + String(id)] = true
+	save_game()
+	changed.emit()
+	return result
+
+
+## Where the coin came from, when the raid's own tally adds up to it.
+func _coin_note(coins: int) -> String:
+	if coins <= 0:
+		return "Nothing worth carrying."
+	if Raid.coin_boxes + Raid.coin_bodies != coins:
+		return "Taken on the raid."
+	var parts: Array[String] = []
+	if Raid.coin_boxes > 0:
+		parts.append("%d from strongboxes" % Raid.coin_boxes)
+	if Raid.coin_bodies > 0:
+		parts.append("%d off the dead" % Raid.coin_bodies)
+	return ", ".join(parts)
+
+
 ## Nobody fit to raid, or a pause on purpose: a week passes, wounds heal, Notice cools.
 func lie_low(go_to_hub := false) -> Dictionary:
 	notice = maxi(notice - 1, 0)
-	var report := _end_week({"title": "A quiet week", "lines": ["The crew keeps its head down. The Varn look elsewhere."] as Array[String]})
+	var report := _end_week({"title": "A quiet week", "lines": ["The crew keeps its head down. The Varn look elsewhere."]})
 	if go_to_hub:
 		get_tree().change_scene_to_file(HUB_SCENE)
 	return report
 
 
-func smith_upgrade(crew_id: String) -> bool:
-	var cost := smith_cost(crew_id)
+func smith_upgrade(crew_id: String, slot := "weapon") -> bool:
+	var cost := smith_cost(crew_id, slot)
 	if not has_service(&"smith") or cost < 0 or coin < cost:
 		return false
 	coin -= cost
-	crew[crew_id].weapon_tier += 1
+	Items.reforge(crew_id, slot)
 	save_game()
 	changed.emit()
 	return true
@@ -190,8 +281,11 @@ func smith_upgrade(crew_id: String) -> bool:
 func _end_week(report: Dictionary) -> Dictionary:
 	for id: String in crew:
 		crew[id].wounded = maxi(crew[id].wounded - 1, 0)
-	report.lines.append(HANGINGS[(week - 1) % HANGINGS.size()])
+	var hanging := (week - 1) % HANGINGS.size()
 	week += 1
+	var district_name: String = DistrictData.get_district(report.district).name if report.has("district") else ""
+	report.gazette = load(GAZETTE).compose(week, hanging, HANGINGS[hanging], notice, district_name,
+		Story.active_quests(), Story.met.has(&"pell"))
 	last_report = report
 	save_game()
 	changed.emit()
@@ -208,8 +302,12 @@ func save_game() -> void:
 	var data := {
 		"version": SAVE_VERSION, "week": week, "coin": coin, "notice": notice, "morale": morale,
 		"hold": hold, "services": services, "crew": crew, "flags": flags, "last_report": last_report,
+		"story": Story.to_dict(), "difficulty": String(difficulty), "items": Items.to_dict(),
 	}
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
+	if file == null:
+		push_error("Could not write the save to %s (%s)" % [save_path, error_string(FileAccess.get_open_error())])
+		return
 	file.store_string(JSON.stringify(data, "\t"))
 
 
@@ -217,8 +315,13 @@ func load_game() -> bool:
 	if not has_save():
 		return false
 	var data = JSON.parse_string(FileAccess.get_file_as_string(save_path))
-	if typeof(data) != TYPE_DICTIONARY or data.get("version", 0) != SAVE_VERSION:
+	if typeof(data) != TYPE_DICTIONARY:
 		return false
+	var version := int(data.get("version", 0))
+	if version < 1 or version > SAVE_VERSION:
+		return false
+	# Optional: saves from before difficulty settings play on Sergeant.
+	difficulty = StringName(str(data.get("difficulty", DEFAULT_DIFFICULTY)))
 	week = int(data.week)
 	coin = int(data.coin)
 	notice = int(data.notice)
@@ -235,9 +338,43 @@ func load_game() -> bool:
 	crew = {}
 	for id: String in data.crew:
 		var member: Dictionary = data.crew[id]
+		var skills: Array = []
+		for skill in member.get("skills", []):
+			skills.append(StringName(skill))
 		crew[id] = {"name": member.name, "level": int(member.level), "xp": int(member.xp),
-			"wounded": int(member.wounded), "weapon_tier": int(member.get("weapon_tier", 0))}
+			"wounded": int(member.wounded), "skills": skills, "flashbacks": int(member.get("flashbacks", 0))}
 	flags = data.flags
-	last_report = data.last_report
+	last_report = _whole_numbers(data.last_report)
+	if last_report.has("district"):
+		last_report.district = StringName(last_report.district)
+	if version >= 2:
+		Story.from_dict(data.get("story", {}))
+	else:
+		# From before the story: the breakout and Pell's welcome have already happened.
+		Story.start_after_prologue()
+		Story.talked_to("pell")
+	if version >= 3:
+		Items.from_dict(data.get("items", {}))
+	else:
+		# From before items: the weapon tier becomes the matching sword, and the breakout's
+		# case file and ring are kept.
+		Items.from_weapon_tier(int(data.crew.get("brenner", {}).get("weapon_tier", 0)))
+		if Story.has_evidence(&"case_file"):
+			Items.keepsakes.append_array([&"case_file", &"signet_ring"] as Array[StringName])
 	changed.emit()
 	return true
+
+
+## JSON reads every number back as a float; the report wants its counts as ints.
+static func _whole_numbers(value: Variant) -> Variant:
+	match typeof(value):
+		TYPE_DICTIONARY:
+			for key in value:
+				value[key] = _whole_numbers(value[key])
+		TYPE_ARRAY:
+			for i in value.size():
+				value[i] = _whole_numbers(value[i])
+		TYPE_FLOAT:
+			if value == floorf(value):
+				return int(value)
+	return value

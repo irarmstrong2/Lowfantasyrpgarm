@@ -4,5 +4,5 @@ extends EnemyBase
 
 func _init() -> void:
 	melee_actions = {
-		&"thrust": {"animation": "1H_Melee_Attack_Stab"},
+		&"thrust": {"damage": 18.0, "animation": "1H_Melee_Attack_Stab"},
 	}

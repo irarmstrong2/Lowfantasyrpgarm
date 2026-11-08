@@ -4,6 +4,8 @@ extends RefCounted
 ## every placement is collected into one MultiMeshInstance3D per mesh when finish() is called,
 ## so a whole raid is a few dozen draw nodes rather than thousands.
 
+## Gives the batched level geometry its grime (soot, damp, mottling); see scripts/fx/grim_surfaces.gd.
+const GRIM := preload("res://scripts/fx/grim_surfaces.gd")
 ## Scale that puts each kit on the 3 m tile grid used by sections.
 const DUNGEON_SCALE := 0.75
 const TOWN_SCALE := 3.0
@@ -35,6 +37,7 @@ func finish(parent: Node3D) -> void:
 			multimesh.set_instance_transform(i, transforms[i])
 		var instance := MultiMeshInstance3D.new()
 		instance.multimesh = multimesh
+		GRIM.dress(instance)
 		parent.add_child(instance)
 	_batches.clear()
 
