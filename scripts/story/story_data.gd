@@ -146,6 +146,8 @@ const PEOPLE := {
 		"about": "Picked pockets on the Quays before the Varn came, and after. Freed from the salt-shed pens. Still asking after her brother Tam."},
 	&"dorrow": {"name": "Ilse Dorrow", "role": "Commissioner. Known by reputation.", "portrait": "",
 		"about": "Head of the Varn Commission of Inquiry. Patient, polite, never without a handkerchief. Hangs someone every Thursday."},
+	&"arlan": {"name": "Pim Arlan", "role": "palace guard, taken alive", "portrait": "",
+		"about": "Nineteen, of the palace guard. Left to hold the keep stair on the Night of the Gate. He threw down his sword and was taken alive."},
 }
 
 ## First-time tips. "needs" names an input action that must exist for the tip to show.
@@ -184,4 +186,5 @@ const RUMOURS := {
 	&"_any": "A Tallow Man was seen measuring the Old Council's windows.",
 	&"_any2": "Someone is paying good silver for word of Sergeant Brenner.",
 	&"_any3": "Mother Grist sent flowers to the customs house again. Nobody knows what for.",
+	&"_any4": "A palace guardsman was taken alive the night the gate opened. Nobody's seen him since.",
 }
