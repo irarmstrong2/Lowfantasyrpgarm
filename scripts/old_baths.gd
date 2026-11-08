@@ -55,6 +55,14 @@ func _arrive() -> void:
 		view.open(&"duty_roster", Campaign.week)
 		await view.closed
 		Campaign.save_game()
+	# And the treasury clerk's statement, from before Varga carried it, once Tanners' Row is free.
+	if Campaign.is_free(&"tanners_row") and &"treasury_statement" not in Items.keepsakes:
+		Items.take_keepsake(&"treasury_statement")
+		var statement: UiScreen = load(UI + "inspect_view.gd").new()
+		add_child(statement)
+		statement.open(&"treasury_statement", Campaign.week)
+		await statement.closed
+		Campaign.save_game()
 	if Story.is_step(&"roof", 0):
 		await get_tree().create_timer(0.8).timeout
 		talk(&"pell")

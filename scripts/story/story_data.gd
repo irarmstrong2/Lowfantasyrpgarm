@@ -89,31 +89,39 @@ const QUESTS := {
 }
 
 ## The case board. "found" cards come from play; the rest show as dashed gaps with a hint.
-const BOARD_CENTRE := {"title": "The Harbour Gate", "text": "Opened before dawn on the Night of the Gate, hours early. By whom, and why?"}
+## "at" is a card's top-left on the 1400 x 701 board (cards are 300 wide unless "width" says).
+## A 300 x 170 spot at (746, 36), between the roster and the signal fire, is kept free for
+## arlan_account (Arlan's account).
+const BOARD_CENTRE := {"title": "The Harbour Gate", "text": "Opened before dawn on the Night of the Gate, hours early. By whom, and why?", "at": Vector2(364, 234)}
 const EVIDENCE := {
 	&"case_file": {"title": "Brenner's case file", "source": "Customs house archive, Thursday",
 		"text": "Charged with opening the Harbour Gate. Evidence: a ducal signet ring found in his coat a year later.",
-		"at": Vector2(150, 60), "tilt": -3.0},
+		"at": Vector2(16, 42), "tilt": -3.0},
 	&"keep_stair": {"title": "The keep stair", "source": "Commission note, same file",
 		"text": "The duke was cut down on the keep stair while fleeing. The stair was unguarded.",
-		"at": Vector2(200, 400), "tilt": 2.0},
+		"at": Vector2(16, 280), "tilt": 2.0},
 	&"brenner_account": {"title": "Brenner's account", "source": "What he tells Pell",
 		"text": "\"I held the stair as long as a man could.\"",
-		"at": Vector2(620, 460), "tilt": -2.0},
+		"at": Vector2(378, 482), "tilt": -2.0},
 	&"duty_roster": {"title": "Strand's duty roster", "source": "Captain Strand's coat, the Quays",
 		"text": "\"Fourth bell. Keep stair taken. One of the palace guard on it, alive.\"",
-		"at": Vector2(540, 18), "tilt": 1.5, "width": 360,
+		"at": Vector2(348, 32), "tilt": 1.5, "width": 360,
 		"board_note": "It puts one of the palace guard on the keep stair, alive. You can Remember the keep stair on the case board now, or by the Old Baths fire."},
 	&"nell_account": {"title": "Nell's account", "source": "What she told you at the Old Baths",
 		"text": "\"I was nowhere near the sea wall that night.\" Nobody had said she was.",
-		"at": Vector2(1075, 226), "tilt": 2.0, "ties": &"postern"},
+		"at": Vector2(1088, 224), "tilt": 2.0, "ties": &"postern"},
 	&"signal_fire": {"hint": "Something burned on a warehouse roof that night.", "where": "Someone on the Waterside saw it.",
-		"at": Vector2(950, 70), "tilt": 0.0},
+		"at": Vector2(1104, 36), "tilt": 0.0},
 	&"postern": {"hint": "A small door in the sea wall.", "where": "Ask on the docks.",
-		"at": Vector2(990, 470), "tilt": 0.0},
+		"at": Vector2(1104, 452), "tilt": 0.0},
+	&"treasury_statement": {"title": "The treasury clerk's statement", "source": "Lieutenant Varga's satchel, Tanners' Row",
+		"text": "\"Second bell. A sergeant of the palace guard, filling his coat with coin.\"",
+		"at": Vector2(708, 252), "tilt": -1.5, "width": 360,
+		"board_note": "A sergeant of the palace guard in the treasury at the second bell, filling his coat. Brenner says he was on the stair. Once he's told it his way, Remember it as it was on the case board or by the Old Baths fire."},
 }
-## Pairs of evidence that can't both be true: [a, b, stamp, the flashback that settles it].
-const CONTRADICTIONS := [[&"keep_stair", &"brenner_account", "Doesn't add up", &"keep_stair"]]
+## Pairs of evidence that can't both be true: [a, b, stamp, the flashback that settles it], and
+## optionally where the stamp goes from the middle of the two cards' spots (else (-20, 150)).
+const CONTRADICTIONS := [[&"keep_stair", &"brenner_account", "Doesn't add up", &"keep_stair", Vector2(-153, 159)]]
 
 ## Hand-built memories of the Night of the Gate. One opens once all of its "needs" are pinned to
 ## the case board; remembering it the first time gives the crew member experience and a skill
