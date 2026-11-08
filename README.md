@@ -4,7 +4,7 @@ A grimdark isometric action roguelite in Godot 4.7.
 
 A year ago the harbour city of Corvasse fell to the Varn in a single night, and someone opened the gate. You play Sergeant Hask Brenner, broken out of the hangman's cells. You take the city back one district at a time, uphill, with raids from a burned-out bathhouse. The story and the rules are in [docs/story.md](docs/story.md) and [docs/design.md](docs/design.md).
 
-**Run it:** open Godot (`Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe`), choose **Import**, and pick this folder's `project.godot`. Press **F5** to start at the title screen. `scenes/sandbox.tscn` is a combat test arena with every enemy type (F6 with it open).
+**Run it:** double-click `play.bat` to start at the title screen. Or, to work on it in the editor, open Godot (`Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe`), choose **Import**, pick this folder's `project.godot`, and press **F5**. Saves go to `%APPDATA%\Godot\app_userdata\Corvasse\save.json`. `scenes/sandbox.tscn` is a combat test arena with every enemy type (F6 with it open).
 
 ## Controls
 | Input | Action |
