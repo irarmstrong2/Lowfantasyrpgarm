@@ -216,7 +216,7 @@ func _burning_ground() -> void:
 		await _frames(12)
 		player.global_position = at
 		player.health = player.max_health
-		for i in 40:
+		for i in 80:
 			await physics_frame
 			player.global_position = at
 			if player.health < player.max_health:

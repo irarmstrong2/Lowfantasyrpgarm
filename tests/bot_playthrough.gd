@@ -271,7 +271,8 @@ func _tick(delta: float) -> String:
 	# once a whole dressing's worth is missing (topping up before the next ambush).
 	var between_fights: bool = not raid.sections.any(func(s: Node3D) -> bool: return s.state == s.State.FIGHTING)
 	var hurt: bool = player.health < 50.0 or (between_fights and player.health <= player.max_health - player.bind_heal)
-	if player.dressings > 0 and hurt and _alive_near(6.0) == 0 and player.state == player.State.FREE:
+	# A grenadier in range would land a pot on a man standing still to bind.
+	if player.dressings > 0 and hurt and _alive_near(6.0) == 0 and _grenadiers_near(11.0) == 0 and player.state == player.State.FREE:
 		_move(Vector3.ZERO)
 		_tap("bind")
 		return ""
@@ -329,6 +330,10 @@ func _tick(delta: float) -> String:
 		_last_progress_time = time
 	elif time - _last_progress_time > STUCK_TIME:
 		return "stuck at %s while %s" % [_v(player.global_position), goal.label]
+	elif OS.get_environment("BOT_STUCK") != "" and time - _last_progress_time > 2.0 and int(time * 60) % 30 == 0:
+		var path := NavigationServer3D.map_get_path(map, player.global_position, goal.at, true)
+		print("  t=%.1f no progress: at %s goal %s state %d vel %s path %s" % [time, _v(player.global_position), _v(goal.at), player.state,
+			Vector2(player.velocity.x, player.velocity.z).snapped(Vector2.ONE * 0.01), Array(path).slice(0, 4).map(_v)])
 	return ""
 
 
@@ -485,36 +490,71 @@ func _defend() -> bool:
 
 
 ## A grenadier's pot coming down on the bot (its ring on the ground), or burning ground under it:
-## it steps out of the ring, or rolls out when the pot is about to land. Like blows, each pot is
-## judged once as it appears, and MISS_CHANCE of them go unseen. True while it's moving clear.
+## it stops swinging, steps out of the ring (away from every ring it's in), and rolls out when a
+## pot is about to land. Like blows, each pot is judged once as it appears, and MISS_CHANCE of
+## them go unseen. True while it's getting clear.
 func _dodge_fire() -> bool:
+	var radius: float = load("res://scripts/items/fire_pot.gd").RADIUS
+	var away := Vector3.ZERO
+	var landing_in := INF
+	for pot: Node in _pots_seen():
+		var off: Vector3 = player.global_position - pot.global_position
+		off.y = 0.0
+		var coming: bool = not pot.landed
+		# A ring coming down: clear it with a margin. Burning ground: just get out.
+		if off.length() > radius + (0.6 if coming else 0.1):
+			continue
+		if off.length() < 0.1:
+			off = (player.global_position - _nearest_enemy_position()).cross(Vector3.UP)
+			off.y = 0.0
+		away += off.normalized() * (2.0 if coming else 1.0)
+		if coming:
+			landing_in = minf(landing_in, pot.lands_in - pot.shown)
+	if away.length() < 0.01:
+		return false
+	if OS.get_environment("BOT_GUARD") != "" and int(time * 60) % 6 == 0:
+		print("  t=%.2f fire: lands in %.2f, state %d" % [time, landing_in, player.state])
+	if landing_in <= ROLL_LEAD + 0.05 and _can_roll():
+		_move(away.normalized())
+		_tap("dodge")
+		_dodge_cooldown = 0.5
+		return true
+	if player.state == player.State.FREE:
+		_move(away.normalized())
+		return true
+	# Mid-swing under a ring: don't chain the next blow; roll as soon as the swing allows.
+	return player.state == player.State.ATTACK and landing_in < INF
+
+
+## The grenadiers' pots the bot has seen: coming down, or still burning.
+func _pots_seen() -> Array:
+	var seen := []
 	var holder: Node = raid.get_node_or_null("Enemies")
 	if holder == null:
-		return false
-	var reach: float = load("res://scripts/items/fire_pot.gd").RADIUS + 0.6
+		return seen
 	for pot: Node in holder.get_children():
 		if not pot.has_method("burning") or pot.cancelled or (pot.landed and not pot.burning()):
 			continue
 		var id := pot.get_instance_id()
 		if not _judged.has(id):
 			_judged[id] = {"miss": _rng.randf() < MISS_CHANCE, "t": 0.0}
-		if _judged[id].miss:
-			continue
-		var away: Vector3 = player.global_position - pot.global_position
-		away.y = 0.0
-		if away.length() > reach:
-			continue
-		if away.length() < 0.1:
-			away = Vector3.RIGHT
-		if not pot.landed and pot.lands_in - pot.shown <= ROLL_LEAD + 0.05 and _can_roll():
-			_move(away.normalized())
-			_tap("dodge")
-			_dodge_cooldown = 0.5
-			return true
-		if player.state == player.State.FREE:
-			_move(away.normalized())
+		if not _judged[id].miss:
+			seen.append(pot)
+	return seen
+
+
+## True when `point` is on ground the bot has seen burning (or about to).
+func _in_fire(point: Vector3) -> bool:
+	var radius: float = load("res://scripts/items/fire_pot.gd").RADIUS
+	for pot: Node in _pots_seen():
+		if Vector2(point.x - pot.global_position.x, point.z - pot.global_position.z).length() <= radius + 0.2:
 			return true
 	return false
+
+
+func _nearest_enemy_position() -> Vector3:
+	var enemy := _nearest_threat()
+	return enemy.global_position if enemy else player.global_position + Vector3.FORWARD
 
 
 ## Whether a dodge press now would roll: when free, or once a swing's hit is done (a roll cuts
@@ -612,6 +652,9 @@ func _walk_to(goal: Vector3) -> void:
 			break
 	var dir := target - player.global_position
 	dir.y = 0.0
+	# Burning ground ahead: wait for it to go out rather than walk into it.
+	if dir.length() > 0.15 and _in_fire(player.global_position + dir.normalized() * 0.8) and not _in_fire(player.global_position):
+		dir = Vector3.ZERO
 	_move(dir.normalized() if dir.length() > 0.15 else Vector3.ZERO)
 	if OS.get_environment("BOT_PATH") != "" and time > 90.0 and int(time * 60) % 60 == 0:
 		print("  path from %s: %s  target %s  closest-on-mesh %s" % [_v(player.global_position), Array(path).map(_v), _v(target), _v(NavigationServer3D.map_get_closest_point(map, player.global_position))])
@@ -670,16 +713,13 @@ func _answer_choice_screen() -> void:
 
 
 ## Which enemy most likely dealt the damage just taken (the nearest one mid-attack, else the
-## nearest); a grenadier's pot landing or burning under the bot is "fire".
+## nearest); a grenadier's pot that hurt the bot this frame is "fire".
 func _blame() -> String:
 	var holder: Node = raid.get_node_or_null("Enemies")
 	if holder:
 		for pot: Node in holder.get_children():
-			if pot.has_method("burning") and pot.burning():
-				var flat: Vector3 = player.global_position - pot.global_position
-				flat.y = 0.0
-				if flat.length() <= load("res://scripts/items/fire_pot.gd").RADIUS + 0.1:
-					return "fire"
+			if pot.has_method("burning") and pot.hurt_frame == Engine.get_physics_frames():
+				return "fire"
 	var best := ""
 	var best_d := INF
 	for section in raid.sections:
@@ -702,6 +742,16 @@ func _reads_near() -> String:
 				var read: Dictionary = _judged.get(enemy.get_instance_id(), {})
 				parts.append("%s %s t%.2f eta %.2f%s d%.1f" % [enemy.name, enemy._action_name, enemy._state_time, _impact_in(enemy), " MISSED" if read.get("miss", false) else "", enemy.global_position.distance_to(player.global_position)])
 	return "; ".join(parts)
+
+
+func _grenadiers_near(radius: float) -> int:
+	var count := 0
+	for section in raid.sections:
+		for enemy in section.enemies:
+			if is_instance_valid(enemy) and enemy.is_alive() and enemy.has_method("winding_up") \
+					and enemy.global_position.distance_to(player.global_position) < radius:
+				count += 1
+	return count
 
 
 func _alive_near(radius: float) -> int:

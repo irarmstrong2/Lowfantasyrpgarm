@@ -8,6 +8,10 @@ extends Node3D
 
 const FIRE_POT := preload("res://scripts/items/fire_pot.gd")
 const FIRE_FX := "res://scripts/fx/fire_fx.gd"
+## The ground burns the player once a second, at the crew's pots' rate (BURN_DPS). Every hit
+## knocks the player off balance, so ticking twice a second as the crew's do would pin them in
+## the flames; once a second leaves time to walk out.
+const TICK := 1.0
 
 ## Where it lands (set by aim()).
 var target := Vector3.ZERO
@@ -17,6 +21,9 @@ var shown := 0.0
 var flying := false
 var landed := false
 var cancelled := false
+## The physics frame it last hurt the player on (-1: never), so whoever's watching can tell
+## its hits from the blows landing around them.
+var hurt_frame := -1
 
 var _from := Vector3.ZERO
 var _flight := 0.55
@@ -118,10 +125,11 @@ func _physics_process(delta: float) -> void:
 	_burn_left -= delta
 	_tick_left -= delta
 	if _tick_left <= 0.0 and _burn_left > 0.0:
-		_tick_left = FIRE_POT.TICK
+		_tick_left = TICK
 		var player := _player_inside()
 		if player:
-			player.take_damage(FIRE_POT.BURN_DPS * FIRE_POT.TICK * float(player.get_meta(&"burn_taken", 1.0)), global_position)
+			hurt_frame = Engine.get_physics_frames()
+			player.take_damage(FIRE_POT.BURN_DPS * TICK * float(player.get_meta(&"burn_taken", 1.0)), global_position)
 	if _burn_left <= 0.0 and _fire:
 		_fire.emitting = false
 		_fire = null
@@ -138,7 +146,7 @@ func _burst() -> void:
 	_fill.visible = false
 	_ring_material.albedo_color.a = 0.35
 	_burn_left = FIRE_POT.BURN_TIME
-	_tick_left = FIRE_POT.TICK
+	_tick_left = TICK
 	var fire_script: Script = load(FIRE_FX)
 	if fire_script:
 		_fire = fire_script.new()
@@ -158,6 +166,7 @@ func _burst() -> void:
 	# The burst: it hurts and knocks the player off balance (a roll's opening is still safe).
 	var player := _player_inside()
 	if player:
+		hurt_frame = Engine.get_physics_frames()
 		player.take_damage(FIRE_POT.BURST_DAMAGE, global_position)
 
 
