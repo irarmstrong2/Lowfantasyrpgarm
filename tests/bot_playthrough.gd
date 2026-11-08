@@ -538,7 +538,8 @@ func _dodge_fire() -> bool:
 	return player.state == player.State.ATTACK
 
 
-## The grenadiers' pots the bot has seen: coming down, or still burning.
+## The grenadiers' pots the bot has seen: coming down (it misses some rings, as it misses some
+## blows), or burning (nobody misses standing in a fire).
 func _pots_seen() -> Array:
 	var seen := []
 	var holder: Node = raid.get_node_or_null("Enemies")
@@ -550,7 +551,7 @@ func _pots_seen() -> Array:
 		var id := pot.get_instance_id()
 		if not _judged.has(id):
 			_judged[id] = {"miss": _rng.randf() < MISS_CHANCE, "t": 0.0}
-		if not _judged[id].miss:
+		if pot.landed or not _judged[id].miss:
 			seen.append(pot)
 	return seen
 
