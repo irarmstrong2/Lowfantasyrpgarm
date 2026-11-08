@@ -143,12 +143,17 @@ func _skills() -> void:
 				ids[node.id] = ids.get(node.id, 0) + 1
 	_expect(ids.size() == 30 and ids.values().all(func(n: int) -> bool: return n == 1), "no skill id is in both trees")
 	_expect(SkillData.find("brenner", &"nell_keen_edge").is_empty() and SkillData.find("nell", &"braced").is_empty(), "each crew member learns only from their own tree")
-	var nell_learned: Array = [&"nell_keen_edge", &"nell_quick_hands", &"nell_opening", &"nell_light_step", &"nell_third_roll", &"nell_fences_friend", &"nell_deep_pockets"]
+	var nell_learned: Array = [&"nell_keen_edge", &"nell_nimble_fingers", &"nell_opening", &"nell_soft_feet", &"nell_third_roll", &"nell_fences_friend", &"nell_deep_pockets"]
 	effects = SkillData.effects("nell", nell_learned)
 	_expect(is_equal_approx(effects.damage, 0.1) and is_equal_approx(effects.swing_discount, 3.0) and is_equal_approx(effects.behind_mult, 1.75)
 		and is_equal_approx(effects.dodge_cost, CrewData.get_crew("nell").dodge_cost - 4.0) and effects.dodge_charges == 1
 		and is_equal_approx(effects.valuable_price, 0.15) and effects.belt_slots == 1, "Nell's effects merge (%s)" % [effects])
 	_expect(SkillData.can_learn("nell", [], &"nell_keen_edge", 1) and not SkillData.can_learn("nell", [], &"nell_flurry", 1), "her nodes need the one before too")
+	var start: int = CrewData.get_crew("nell").start_points
+	_expect(SkillData.points(1, 0, [], start) == 3 and SkillData.points(1, 0, [&"nell_keen_edge", &"nell_soft_feet"], start) == 1
+		and SkillData.points(1, 0, [], CrewData.get_crew("brenner").start_points) == 0, "Nell joins with three points to spend; Brenner with none")
+	_expect(SkillData.find("nell", &"nell_nimble_fingers").name == "Nimble fingers" and SkillData.find("nell", &"nell_soft_feet").name == "Soft feet",
+		"her second Knives and first Light feet nodes are Nimble fingers and Soft feet")
 
 
 func _expect(condition: bool, what: String) -> void:

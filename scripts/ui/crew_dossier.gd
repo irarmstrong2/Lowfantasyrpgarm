@@ -2,7 +2,8 @@ extends UiScreen
 ## The crew dossier (frames 16 and 8), opened from the crew board: portrait, stats and worn
 ## gear; the skill tree (three branches of five, each node needing the one before, points from
 ## levels and flashbacks, reset free in the Old Baths); and what the crew member says happened
-## that night against what the record says.
+## that night against what the record says. Cycle 4 frame 2 adds the Crew board bar with a tab
+## per crew member, and Nell's page.
 
 const NUMERALS := ["I", "II", "III", "IV", "V"]
 const ORDINALS := ["first", "second", "third", "fourth", "fifth"]
@@ -20,9 +21,7 @@ func open(id := "brenner") -> void:
 	style.bg_color = Color(0.063, 0.055, 0.047, 0.96)
 	style.border_color = UiTheme.IRON
 	style.set_border_width_all(1)
-	style.set_content_margin_all(30)
-	style.content_margin_left = 34
-	style.content_margin_right = 34
+	style.set_content_margin_all(0)
 	_frame.add_theme_stylebox_override("panel", style)
 	place(_frame, Vector2(90, 50), Vector2(1420, 800))
 	root.add_child(_frame)
@@ -38,37 +37,121 @@ func _learned() -> Array:
 
 func _points() -> int:
 	var member: Dictionary = Campaign.crew[member_id]
-	return SkillData.points(member.level, member.get("flashbacks", 0), _learned())
+	return SkillData.points(member.level, member.get("flashbacks", 0), _learned(), CrewData.get_crew(member_id).get("start_points", 0))
 
 
 func _rebuild() -> void:
 	for child in _frame.get_children():
 		child.queue_free()
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", 0)
+	_frame.add_child(page)
+	page.add_child(_tab_bar())
+	var room := MarginContainer.new()
+	room.add_theme_constant_override("margin_left", 34)
+	room.add_theme_constant_override("margin_right", 34)
+	room.add_theme_constant_override("margin_top", 22)
+	room.add_theme_constant_override("margin_bottom", 22)
+	page.add_child(room)
 	var columns := HBoxContainer.new()
-	columns.add_theme_constant_override("separation", 34)
-	_frame.add_child(columns)
+	columns.add_theme_constant_override("separation", 36)
+	room.add_child(columns)
 	columns.add_child(_left())
 	columns.add_child(_skills())
 	columns.add_child(_right())
+
+
+## The Crew board bar along the top: a tab per crew member (face and name; the open one in
+## parchment over an ochre line), and how to close.
+func _tab_bar() -> Control:
+	var bar := VBoxContainer.new()
+	bar.add_theme_constant_override("separation", 0)
+	var row := HBoxContainer.new()
+	row.custom_minimum_size.y = 71
+	row.add_theme_constant_override("separation", 30)
+	var room := MarginContainer.new()
+	room.add_theme_constant_override("margin_left", 34)
+	room.add_theme_constant_override("margin_right", 34)
+	room.add_child(row)
+	bar.add_child(room)
+	var title := UiTheme.text("Crew board", 36, UiTheme.PARCHMENT, "sc", false)
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(title)
+	for id: String in Campaign.crew:
+		row.add_child(_tab(id))
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(gap)
+	var close_hint := HBoxContainer.new()
+	close_hint.add_theme_constant_override("separation", 8)
+	close_hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	close_hint.add_child(UiTheme.key("Esc"))
+	close_hint.add_child(UiTheme.text("close", 18, UiTheme.DIM, "sc", false))
+	row.add_child(close_hint)
+	var line := ColorRect.new()
+	line.color = Color("4d3f33")
+	line.custom_minimum_size.y = 1
+	bar.add_child(line)
+	return bar
+
+
+func _tab(id: String) -> Control:
+	var on := id == member_id
+	var tab := VBoxContainer.new()
+	tab.add_theme_constant_override("separation", 8)
+	tab.size_flags_vertical = Control.SIZE_SHRINK_END
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var face := UiTheme.portrait(CrewData.get_crew(id).get("portrait", ""), 32, true)
+	face.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(face)
+	row.add_child(UiTheme.text(CrewData.short_name(id), 24, UiTheme.PARCHMENT if on else UiTheme.DIM, "sc", false))
+	tab.add_child(row)
+	var under := ColorRect.new()
+	under.color = UiTheme.OCHRE if on else Color(0, 0, 0, 0)
+	under.custom_minimum_size.y = 2
+	under.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tab.add_child(under)
+	if not on:
+		tab.mouse_filter = Control.MOUSE_FILTER_STOP
+		tab.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		tab.gui_input.connect(func(event: InputEvent) -> void:
+			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+				show_member(id))
+	return tab
+
+
+## Turns to another crew member's page.
+func show_member(id: String) -> void:
+	if not Campaign.crew.has(id):
+		return
+	member_id = id
+	_selected = &""
+	_rebuild()
 
 
 # --- Left: who, stats, gear ------------------------------------------------------------
 
 func _left() -> Control:
 	var member: Dictionary = Campaign.crew[member_id]
-	var person: Dictionary = StoryData.PEOPLE[StringName(member_id)]
+	var who := CrewData.get_crew(member_id)
 	var bonus := Campaign.crew_bonus(member_id)
 	var left := VBoxContainer.new()
 	left.add_theme_constant_override("separation", 10)
-	left.custom_minimum_size.x = 260
-	left.add_child(UiTheme.portrait(person.portrait, 260))
+	left.custom_minimum_size.x = 250
+	var face := UiTheme.portrait(who.get("portrait", ""), 250)
+	face.custom_minimum_size = Vector2(250, 190)
+	left.add_child(face)
 	left.add_child(UiTheme.text(member.name, 34, UiTheme.PARCHMENT, "sc", false))
-	left.add_child(UiTheme.text("Sergeant of the palace guard, disgraced", 18, UiTheme.DIM, "italic"))
-	var chips := HBoxContainer.new()
-	chips.add_theme_constant_override("separation", 8)
+	left.add_child(UiTheme.text(who.get("role", ""), 19, UiTheme.DIM, "italic"))
+	var chips := HFlowContainer.new()
+	chips.add_theme_constant_override("h_separation", 6)
+	chips.add_theme_constant_override("v_separation", 6)
 	var ready: bool = member.wounded <= 0
 	chips.add_child(_chip("Ready" if ready else "Wounded", UiTheme.TEAL if ready else Color(0.79, 0.25, 0.16)))
-	chips.add_child(_chip("Sword and shield", UiTheme.PARCHMENT))
+	for words: String in who.get("chips", []):
+		chips.add_child(_chip(words, UiTheme.PARCHMENT))
 	left.add_child(chips)
 	left.add_child(UiTheme.rule())
 	var stats := GridContainer.new()
@@ -80,15 +163,20 @@ func _left() -> Control:
 	_stat(stats, "Health", str(roundi(bonus.get("max_health", 100.0))))
 	_stat(stats, "Damage", "+%d%%" % roundi((bonus.get("damage_mult", 1.0) - 1.0) * 100.0))
 	_stat(stats, "Stamina", str(roundi(bonus.get("max_stamina", 100.0))))
+	if int(bonus.get("dodge_charges", 1)) > 1:
+		_stat(stats, "Rolls in a row", str(bonus.dodge_charges))
 	_stat(stats, "Dressings", str(Campaign.dressings_for_raid(member_id)))
 	left.add_child(UiTheme.text("Gear", 17, UiTheme.DIM, "sc", false))
 	var gear := Items.wearing(member_id)
+	var gear_lines := VBoxContainer.new()
+	gear_lines.add_theme_constant_override("separation", 2)
+	left.add_child(gear_lines)
 	for slot: String in ItemData.SLOTS:
 		var piece: Dictionary = gear.get(slot, {})
 		if piece.is_empty():
-			left.add_child(UiTheme.text("No %s" % slot, 19, UiTheme.DIM, "body", false))
+			gear_lines.add_child(UiTheme.text("No %s yet" % slot, 19, UiTheme.DIM, "italic", false))
 		else:
-			left.add_child(UiTheme.text(ItemData.display_name(piece), 19, ItemData.tier_color(piece), "body", false))
+			gear_lines.add_child(UiTheme.text(ItemData.display_name(piece), 19, ItemData.tier_color(piece), "body", false))
 	return left
 
 
@@ -100,21 +188,48 @@ func _skills() -> Control:
 	var middle := VBoxContainer.new()
 	middle.add_theme_constant_override("separation", 16)
 	middle.custom_minimum_size.x = 690
+	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 12)
-	head.add_child(UiTheme.text("Skills", 30, UiTheme.PARCHMENT, "sc", false))
+	head.add_child(UiTheme.text("Skills", 32, UiTheme.PARCHMENT, "sc", false))
 	head.add_child(UiTheme.pips(points, maxi(points, 1)) if points > 0 else Control.new())
-	head.add_child(UiTheme.text("%d point%s to spend" % [points, "" if points == 1 else "s"] if points > 0 else "no points to spend", 19, UiTheme.OCHRE if points > 0 else UiTheme.DIM, "sc", false))
+	head.add_child(UiTheme.text("%d point%s to spend" % [points, "" if points == 1 else "s"] if points > 0 else "no points to spend", 20, UiTheme.OCHRE if points > 0 else UiTheme.DIM, "sc", false))
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(spacer)
-	var reset := UiTheme.key_button("", "Reset, free here", _reset)
+	# A quiet button, smaller than the screen's main ones (frame 2).
+	var reset := Button.new()
+	reset.text = "Reset, free here"
+	reset.add_theme_font_override("font", UiTheme.FONT)
+	reset.add_theme_font_size_override("font_size", 18)
+	reset.add_theme_color_override("font_color", UiTheme.DIM)
+	for name in ["normal", "hover", "pressed", "disabled"]:
+		var box := UiTheme._box(Color("1c1814") if name != "hover" else Color("241d16"), UiTheme.IRON, 1, 0)
+		box.content_margin_left = 14
+		box.content_margin_right = 14
+		box.content_margin_top = 5
+		box.content_margin_bottom = 6
+		reset.add_theme_stylebox_override(name, box)
+	reset.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	reset.focus_mode = Control.FOCUS_NONE
+	reset.pressed.connect(_reset)
 	reset.disabled = learned.is_empty()
 	head.add_child(reset)
 	middle.add_child(head)
 	var member: Dictionary = Campaign.crew[member_id]
 	var flashbacks: int = member.get("flashbacks", 0)
-	middle.add_child(UiTheme.text("%d from levels, %d from %s, %d spent" % [member.level - 1, flashbacks, "a flashback" if flashbacks == 1 else "flashbacks", learned.size()], 17, UiTheme.DIM, "body", false))
+	# Where the points came from: "2 from levels, 1 from a flashback, 1 spent"; Nell's start
+	# with the three she joined with ("3 she came with, 2 spent").
+	var start: int = CrewData.get_crew(member_id).get("start_points", 0)
+	var sources: Array[String] = []
+	if start > 0:
+		sources.append("%d %s came with" % [start, CrewData.get_crew(member_id).get("pronoun", "they")])
+	if start == 0 or member.level > 1:
+		sources.append("%d from levels" % (member.level - 1))
+	if start == 0 or flashbacks > 0:
+		sources.append("%d from %s" % [flashbacks, "a flashback" if flashbacks == 1 else "flashbacks"])
+	sources.append("%d spent" % learned.size())
+	middle.add_child(UiTheme.text(", ".join(sources), 17, UiTheme.DIM, "body", false))
 	for branch: Dictionary in SkillData.branches(member_id):
 		middle.add_child(_branch_row(branch, learned, points))
 	if _selected == &"":
@@ -229,17 +344,19 @@ func _detail(id: StringName, learned: Array, points: int) -> Control:
 	card.add_child(column)
 	var title := HBoxContainer.new()
 	title.add_theme_constant_override("separation", 12)
-	title.add_child(UiTheme.text(node.name, 26, UiTheme.PARCHMENT, "sc", false))
-	title.add_child(UiTheme.text("%s, %s of five" % [branch.name, ORDINALS[where.y]], 17, UiTheme.DIM, "italic", false))
+	title.add_child(UiTheme.text(node.name, 28, UiTheme.PARCHMENT, "sc", false))
+	title.add_child(UiTheme.text("%s, %s of five" % [branch.name, ORDINALS[where.y]], 18, UiTheme.DIM, "italic", false))
 	column.add_child(title)
-	var text := UiTheme.text(node.text, 21)
+	var text := UiTheme.text(node.text, 22)
 	text.custom_minimum_size.x = 600
 	column.add_child(text)
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 12)
 	var need := SkillData.requires(member_id, id)
 	var needs := "The first of its branch" if need == &"" else "Needs %s %s" % [SkillData.find(member_id, need).name, "✓" if learned.has(need) else "first"]
-	foot.add_child(UiTheme.text(needs + "  ·  costs 1 point", 17, UiTheme.DIM, "body", false))
+	var needs_line := UiTheme.text(needs + "  ·  costs 1 point", 19, UiTheme.DIM, "body", false)
+	needs_line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	foot.add_child(needs_line)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(spacer)
@@ -292,8 +409,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func _right() -> Control:
 	var right := VBoxContainer.new()
 	right.add_theme_constant_override("separation", 14)
-	right.custom_minimum_size.x = 300
+	right.custom_minimum_size.x = 290
 	right.add_child(UiTheme.text("The night of the gate", 18, UiTheme.DIM, "sc", false))
+	if member_id == "nell":
+		return _nell_night(right)
 	var says := "\"I held the stair as long as a man could.\"" if Story.has_evidence("brenner_account") else "He hasn't said, yet."
 	right.add_child(_quote_box("What he says", says, UiTheme.OCHRE, false))
 	var record := "Sealed. The rest of his file is still in the customs house."
@@ -303,6 +422,42 @@ func _right() -> Control:
 	if Campaign.flags.has("flashback_keep_stair"):
 		right.add_child(_quote_box("Remembered", "The keep stair, as he tells it.  +1 point", UiTheme.PARCHMENT, false))
 	return right
+
+
+## Nell's side of the night (frame 2): what she says, what the record says (nothing), and a
+## memory still to come.
+func _nell_night(right: VBoxContainer) -> Control:
+	var says := "\"I was nowhere near the sea wall that night.\"" if Story.has_evidence("nell_account") else "She hasn't said, yet."
+	right.add_child(_quote_box("What she says", says, UiTheme.OCHRE, false, 18, 23))
+	var record := PanelContainer.new()
+	record.add_theme_stylebox_override("panel", _night_box(Color("17130f"), Color("4a3e31")))
+	var record_lines := VBoxContainer.new()
+	record_lines.add_theme_constant_override("separation", 6)
+	record_lines.add_child(UiTheme.text("What the record says", 18, UiTheme.DIM, "sc", false))
+	var nothing := UiTheme.text("Nothing yet. Nobody writes down a dock thief.", 21, UiTheme.PARCHMENT, "italic")
+	nothing.custom_minimum_size.x = 250
+	record_lines.add_child(nothing)
+	record.add_child(record_lines)
+	right.add_child(record)
+	var memory: PanelContainer = load("res://scripts/ui/dashed_panel.gd").new()
+	memory.dash = Color("4a3e31")
+	memory.add_theme_stylebox_override("panel", _night_box(Color("141110"), Color(0, 0, 0, 0)))
+	var memory_lines := VBoxContainer.new()
+	memory_lines.add_theme_constant_override("separation", 6)
+	memory_lines.add_child(UiTheme.text("Remembered", 18, UiTheme.DIM, "sc", false))
+	var not_yet := UiTheme.text("Not yet. Her side of the night opens once the case board has something to put to her.", 20, UiTheme.DIM)
+	not_yet.custom_minimum_size.x = 250
+	memory_lines.add_child(not_yet)
+	memory.add_child(memory_lines)
+	right.add_child(memory)
+	return right
+
+
+func _night_box(fill: Color, edge: Color) -> StyleBoxFlat:
+	var style := UiTheme._box(fill, edge, 1 if edge.a > 0.0 else 0, 14)
+	style.content_margin_left = 18
+	style.content_margin_right = 18
+	return style
 
 
 func _chip(words: String, colour: Color) -> PanelContainer:
@@ -317,7 +472,7 @@ func _stat(grid: GridContainer, name: String, value: String) -> void:
 	grid.add_child(UiTheme.text(value, 20, UiTheme.PARCHMENT, "body", false))
 
 
-func _quote_box(title: String, words: String, colour: Color, sealed: bool) -> PanelContainer:
+func _quote_box(title: String, words: String, colour: Color, sealed: bool, title_size := 17, words_size := 21) -> PanelContainer:
 	var box := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0, 0, 0, 0) if sealed else Color(0.11, 0.094, 0.07)
@@ -331,8 +486,8 @@ func _quote_box(title: String, words: String, colour: Color, sealed: bool) -> Pa
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 6)
 	box.add_child(column)
-	column.add_child(UiTheme.text(title, 17, colour if not sealed else UiTheme.DIM, "sc", false))
-	var text := UiTheme.text(words, 21 if not sealed else 19, UiTheme.PARCHMENT if not sealed else UiTheme.DIM, "italic" if not sealed else "body")
-	text.custom_minimum_size.x = 264
+	column.add_child(UiTheme.text(title, title_size, colour if not sealed else UiTheme.DIM, "sc", false))
+	var text := UiTheme.text(words, words_size if not sealed else 19, UiTheme.PARCHMENT if not sealed else UiTheme.DIM, "italic" if not sealed else "body")
+	text.custom_minimum_size.x = 250
 	column.add_child(text)
 	return box

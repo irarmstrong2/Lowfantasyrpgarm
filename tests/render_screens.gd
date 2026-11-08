@@ -2,7 +2,8 @@ extends SceneTree
 ## Renders each story and menu screen to PNGs, to compare with docs/mockups after UI work.
 ## Opens a window (rendering needs one). Uses its own save file, then deletes it.
 ## Run: godot --path . --resolution 1600x900 -s res://tests/render_screens.gd -- --out=DIR
-## Add --only=story for just the pens, the keep stair and Nell (shots 26 on).
+## Add --only=story for just the pens, the keep stair and Nell (shots 26 on), or --only=crew for
+## Nell in the crew (cycle 4 frames 1-3: the briefing's crew choice, her dossier, her HUD).
 
 var out := "user://screens"
 var only := ""
@@ -27,6 +28,10 @@ func _run() -> void:
 	campaign.new_campaign()
 	if only == "story":
 		await _story_shots()
+		_finish()
+		return
+	if only == "crew":
+		await _crew_shots()
 		_finish()
 		return
 
@@ -372,6 +377,86 @@ func _story_shots() -> void:
 	key.global_position = nell_at + Vector3(-1.4, 2.0, 1.0)
 	await _seconds(0.8)
 	await _shot("portrait_nell")
+	await _crew_shots()
+
+
+## Cycle 4 frames 1-3: Nell in the crew. The briefing with her picked (and with Brenner wounded),
+## her dossier page with two skills learned and the second Knives node picked, and her HUD in a
+## Saltmarket fight: hurt, one roll spent and coming back, a man with his back to her.
+func _crew_shots() -> void:
+	var items: Node = root.get_node("Items")
+	var raid_state: Node = root.get_node("Raid")
+	campaign.new_campaign()
+	story.start_after_prologue()
+	story.talked_to("pell")
+	story.add_evidence("nell_account")
+	campaign.crew.brenner.level = 4
+	items.wearing("brenner").weapon = ItemData.gear(&"sword", 2)
+	items.wearing("brenner").armour = ItemData.gear(&"jack", 1)
+	campaign.add_crew("nell")
+	campaign.crew.nell.xp = 40
+	campaign.hold[&"tanners_row"] = 2
+	items.kit = {&"fire_pot": 4, &"flask": 2}
+	story.tips_seen.append_array([&"journal", &"telegraph", &"interact", &"stores", &"move", &"attack", &"lock_on"] as Array[StringName])
+	await _go("res://scenes/old_baths.tscn")
+	await _seconds(1.0)
+	var hub: Node3D = current_scene
+	var briefing: CanvasLayer = hub.open_briefing(&"tanners_row")
+	await _seconds(0.5)
+	briefing._pick("nell")
+	await _seconds(0.6)
+	await _shot("34_briefing_crew")
+	briefing.close()
+	await _seconds(0.2)
+	campaign.crew.brenner.wounded = 1
+	briefing = hub.open_briefing(&"tanners_row")
+	await _seconds(0.8)
+	await _shot("34b_briefing_crew_wounded")
+	briefing.close()
+	campaign.crew.brenner.wounded = 0
+	await _seconds(0.2)
+
+	campaign.crew.nell.skills = [&"nell_keen_edge", &"nell_soft_feet"]
+	var dossier: CanvasLayer = load("res://scripts/ui/crew_dossier.gd").new()
+	hub.add_child(dossier)
+	dossier.open("nell")
+	dossier._selected = &"nell_nimble_fingers"
+	dossier._rebuild()
+	await _seconds(0.8)
+	await _shot("35_dossier_nell")
+	dossier.close()
+	await _seconds(0.2)
+	campaign.crew.nell.skills = []
+
+	raid_state.begin(&"saltmarket", "nell", 4242)
+	items.fill_belt([&"fire_pot", &"fire_pot", &"flask"])
+	await _go("res://scenes/raid/raid.tscn")
+	while paused:
+		await process_frame
+	await _seconds(1.0)
+	var raid: Node3D = current_scene
+	var player: CharacterBody3D = raid.player
+	player.damage_taken_mult = 0.0
+	# A footman standing still, three paces up the screen, his back to her.
+	var ahead := Vector3(0, 0, -1).rotated(Vector3.UP, player.ISO_YAW)
+	var foe: CharacterBody3D = load("res://scenes/enemies/footman.tscn").instantiate()
+	raid.get_node("Enemies").add_child(foe)
+	foe.bt_player.active = false
+	foe.global_position = player.global_position + ahead * 3.2 + ahead.cross(Vector3.UP) * 0.8
+	foe.body.rotation.y = atan2(-ahead.x, -ahead.z)
+	player.body.rotation.y = atan2(-ahead.x, -ahead.z)
+	player.health = roundf(player.max_health * 0.69)
+	player.health_changed.emit(player.health, player.max_health)
+	# Past the hurt flash and the raid's opening line.
+	await _seconds(2.0)
+	raid.hud.message.visible = false
+	player.stamina = player.max_stamina * 0.58
+	player.stamina_changed.emit(player.stamina, player.max_stamina)
+	player._regen_wait = 10.0
+	player._dodges_left = player.dodge_charges - 1
+	player._dodge_refill_left = player.dodge_refill * 0.6
+	await _shot("36_raid_hud_nell")
+	raid_state.end()
 
 
 func _go(path: String) -> void:

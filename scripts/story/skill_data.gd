@@ -47,32 +47,32 @@ const TREES := {
 	],
 	# Nell's tree. Ids carry "nell_" so none is shared with Brenner's.
 	"nell": [
-		{"id": "knives", "name": "Knives", "line": "close and quick", "nodes": [
+		{"id": "knives", "name": "Knives", "line": "the short blade", "nodes": [
 			{"id": &"nell_keen_edge", "name": "Keen edge", "effect": {"+damage": 0.1},
 				"text": "Your cuts do a tenth more damage."},
-			{"id": &"nell_quick_hands", "name": "Quick hands", "effect": {"+swing_discount": 3.0},
-				"text": "Every cut costs 3 less stamina."},
+			{"id": &"nell_nimble_fingers", "name": "Nimble fingers", "effect": {"+swing_discount": 3.0},
+				"text": "Each swing costs 3 less stamina. Knives swing often, so it adds up."},
 			{"id": &"nell_opening", "name": "Opening", "effect": {"behind_mult": 1.75},
-				"text": "A blow from behind does 75% more damage instead of 50%."},
+				"text": "A strike from behind does ×1.75 instead of ×1.5."},
 			{"id": &"nell_red_ribbon", "name": "Red ribbon", "effect": {"bleed": 2.0},
-				"text": "Your cuts bleed: 2 damage a second for three seconds."},
+				"text": "Your cuts make them bleed: 2 a second for three seconds."},
 			{"id": &"nell_flurry", "name": "Flurry", "effect": {"flurry": true},
-				"text": "The fourth cut of the chain lands twice."},
+				"text": "The fourth cut of the chain strikes twice."},
 		]},
-		{"id": "light_feet", "name": "Light feet", "line": "never where they swing", "nodes": [
-			# Light step sets Nell's roll from 18 to 14; keep it 4 under CrewData's dodge_cost.
-			{"id": &"nell_light_step", "name": "Light step", "effect": {"dodge_cost": 14.0},
-				"text": "A roll costs 14 stamina instead of 18."},
+		{"id": "light_feet", "name": "Light feet", "line": "out of reach", "nodes": [
+			# Soft feet sets Nell's roll from 18 to 14; keep it 4 under CrewData's dodge_cost.
+			{"id": &"nell_soft_feet", "name": "Soft feet", "effect": {"dodge_cost": 14.0},
+				"text": "A roll costs 4 less stamina."},
 			{"id": &"nell_long_roll", "name": "Long roll", "effect": {"dodge_reach": 1.2},
 				"text": "Your rolls carry you a fifth further."},
 			{"id": &"nell_third_roll", "name": "Third roll", "effect": {"+dodge_charges": 1},
-				"text": "Three rolls in a row before you need a breather, not two."},
+				"text": "A third roll in a row before you need a breather."},
 			{"id": &"nell_quick_catch", "name": "Quick catch", "effect": {"+catch_window": 0.05},
-				"text": "A little longer to catch a blow: 0.23 seconds instead of 0.18."},
+				"text": "A little longer to catch a blow: a twentieth of a second more."},
 			{"id": &"nell_ghost", "name": "Ghost", "effect": {"ghost": true},
-				"text": "Roll through a blow and your next cut lands as if from behind."},
+				"text": "Roll through a blow and your next cut counts as from behind."},
 		]},
-		{"id": "thief", "name": "Thief", "line": "other people's things", "nodes": [
+		{"id": "thief", "name": "Thief", "line": "coin and pockets", "nodes": [
 			{"id": &"nell_light_purse", "name": "Light purse", "effect": {"+strongbox_coin": 0.2},
 				"text": "Strongboxes give a fifth more coin."},
 			{"id": &"nell_fingersmith", "name": "Fingersmith", "effect": {"+officer_valuables": 1},
@@ -125,9 +125,10 @@ static func can_learn(crew_id: String, learned: Array, id, points: int) -> bool:
 		and (need == &"" or learned.has(need))
 
 
-## Points to spend: one per level gained and one per flashback, less what's been learned.
-static func points(level: int, flashbacks: int, learned: Array) -> int:
-	return maxi(level - 1 + flashbacks - learned.size(), 0)
+## Points to spend: one per level gained and one per flashback, plus any the crew member joined
+## with (CrewData "start_points": Nell's three), less what's been learned.
+static func points(level: int, flashbacks: int, learned: Array, start := 0) -> int:
+	return maxi(level - 1 + flashbacks + start - learned.size(), 0)
 
 
 ## All learned effects merged: "+key" values add up, plain keys are set.

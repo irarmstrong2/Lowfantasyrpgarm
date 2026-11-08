@@ -369,15 +369,23 @@ func _nell(main: Node, player: CharacterBody3D, failures: Array[String]) -> void
 	var heard := {"parried": 0, "guard": 0}
 	player.blocked.connect(func(parried: bool) -> void: heard.parried += (1 if parried else 0))
 	player.guard_changed.connect(func(_up: bool) -> void: heard.guard += 1)
+	var frame: Control = main.get_node("PlayerRig/HUD").frame
+	if frame._rolls.visible:
+		failures.append("Brenner's HUD shows roll pips")
 
 	await _frames(30)
 	_place(player, Vector3(-1, 0, 16))
 	player.set_crew("nell")
 	await _frames(10)
+	# Her HUD (cycle 4 frame 3): two roll pips under the stamina bar, both lit.
+	var pips: Array = frame._rolls.get_children()
+	if not frame._rolls.visible or pips.size() != 2 or not pips.all(func(pip: Control) -> bool: return pip.lit):
+		failures.append("Nell's HUD lacks two lit roll pips (%d)" % pips.size())
 	var knives: Array = player.model.find_children("Knife*", "MeshInstance3D", true, false).filter(func(m: MeshInstance3D) -> bool: return m.is_visible_in_tree())
 	var shields: Array = player.model.find_children("Round_Shield", "MeshInstance3D", true, false)
-	if player.crew_id != "nell" or player.has_shield or not is_equal_approx(player.max_health, 80.0) or not is_equal_approx(player.health, 80.0) \
-			or not is_equal_approx(player.move_speed, 5.5 * 1.08) or player.dodge_charges != 2:
+	var nell: Dictionary = CrewData.get_crew("nell")
+	if player.crew_id != "nell" or player.has_shield or not is_equal_approx(player.max_health, nell.max_health) or not is_equal_approx(player.health, nell.max_health) \
+			or not is_equal_approx(player.move_speed, 5.5 * nell.speed_mult) or player.dodge_charges != 2:
 		failures.append("set_crew did not give Nell her numbers (health %.0f, speed %.2f, shield %s, rolls %d)" % [player.max_health, player.move_speed, player.has_shield, player.dodge_charges])
 	if knives.size() != 2 or not shields.is_empty() or player.model.model.resource_path != "res://assets/characters/Rogue.glb":
 		failures.append("Nell's model is not the Rogue with two knives (knives %d, shields %d)" % [knives.size(), shields.size()])
@@ -400,39 +408,40 @@ func _nell(main: Node, player: CharacterBody3D, failures: Array[String]) -> void
 	# The chain: four cuts, the fourth the heavy one; each click lands while the cut before is still going.
 	foe.health = 500.0
 	player.stamina = player.max_stamina
-	var clips: Array[String] = []
-	var swing: Dictionary = {}
-	await _tap("attack")
-	for i in 240:
-		if player.state == player.State.ATTACK:
-			if not is_same(player._swing, swing):
-				swing = player._swing
-				clips.append(player.model.current_action())
-			if swing.has("next") and not player._attack_queued and player._state_time > swing.windup:
-				await _tap("attack")
-				continue
-		elif not clips.is_empty():
-			break
-		await physics_frame
+	var clips: Array[String] = await _chain_cuts(player)
 	var want: Array[String] = ["Dualwield_Melee_Attack_Slice", "Dualwield_Melee_Attack_Stab", "Dualwield_Melee_Attack_Slice", "Dualwield_Melee_Attack_Chop"]
 	if clips != want:
 		failures.append("Nell's chain played %s (want %s)" % [clips, want])
-	if absf((500.0 - foe.health) - 41.0) > 0.01 or absf((player.max_stamina - player.stamina) - 36.0) > 1.0:
-		failures.append("Nell's four cuts did %.1f damage for %.1f stamina (want 8+8+9+16 = 41, for 36)" % [500.0 - foe.health, player.max_stamina - player.stamina])
+	var chain_damage: float = nell.combo.reduce(func(sum: float, cut: Dictionary) -> float: return sum + cut.damage, 0.0)
+	if absf((500.0 - foe.health) - chain_damage) > 0.01 or absf((player.max_stamina - player.stamina) - 4.0 * nell.attack_cost) > 1.0:
+		failures.append("Nell's four cuts did %.1f damage for %.1f stamina (want %.0f, for %.0f)" % [500.0 - foe.health, player.max_stamina - player.stamina, chain_damage, 4.0 * nell.attack_cost])
 
-	# From behind: half as much again (within 60 degrees of his back).
+	# From behind: half as much again (within 60 degrees of his back). The faint "From behind"
+	# shows over him first, and the strike is counted towards it fading for good.
+	var campaign: Node = root.get_node("Campaign")
+	campaign.flags.erase("behind_strikes")
 	await _stand(foe, player, ahead * 1.3, false)
+	await _frames(30)
+	var labels: Array = frame.find_children("*", "CanvasLayer", true, false).filter(func(n: Node) -> bool: return n.has_method("_target"))
+	var shown: bool = not labels.is_empty() and labels[0]._box.visible and labels[0]._words.text == "From behind ×1.5"
 	var before: float = foe.health
 	await _tap("attack")
 	await _frames(30)
 	var behind_cut: float = before - foe.health
+	if not shown or int(campaign.flags.get("behind_strikes", 0)) != 1:
+		failures.append("the From behind label was not shown or the strike not counted (shown %s, counted %s)" % [shown, campaign.flags.get("behind_strikes", 0)])
+	campaign.flags["behind_strikes"] = 5
+	await _frames(30)
+	if labels.is_empty() or labels[0]._box.visible:
+		failures.append("the From behind label still shows after a handful of strikes")
 	await _stand(foe, player, ahead * 1.3, true)
 	before = foe.health
 	await _tap("attack")
 	await _frames(30)
 	var front_cut: float = before - foe.health
-	if not is_equal_approx(behind_cut, 12.0) or not is_equal_approx(front_cut, 8.0):
-		failures.append("a cut from behind did %.1f and from the front %.1f (want 12 and 8)" % [behind_cut, front_cut])
+	var first_cut: float = nell.combo[0].damage
+	if not is_equal_approx(behind_cut, first_cut * 1.5) or not is_equal_approx(front_cut, first_cut):
+		failures.append("a cut from behind did %.1f and from the front %.1f (want %.1f and %.1f)" % [behind_cut, front_cut, first_cut * 1.5, first_cut])
 
 	_place(foe, Vector3(-1, 0, 16) + Vector3(7, 0, 7))  # out of the way of the rolls
 	await _double_roll(player, failures)
@@ -451,17 +460,125 @@ func _nell(main: Node, player: CharacterBody3D, failures: Array[String]) -> void
 		await physics_frame
 		reeled = reeled or foe.state == foe.State.STAGGER
 	var pushed: float = player.global_position.distance_to(foe.global_position) - gap
-	if kicked != "Unarmed_Melee_Attack_Kick" or not reeled or absf((before - foe.health) - 3.0) > 0.01:
-		failures.append("the kick (%s) did %.1f damage, staggered %s (want 3 and a stagger)" % [kicked, before - foe.health, reeled])
+	if kicked != "Unarmed_Melee_Attack_Kick" or not reeled or absf((before - foe.health) - nell.f_move.damage) > 0.01:
+		failures.append("the kick (%s) did %.1f damage, staggered %s (want %.0f and a stagger)" % [kicked, before - foe.health, reeled, nell.f_move.damage])
 	if pushed < 0.5 or pushed > 1.8:
 		failures.append("the kick opened the gap by %.2f m (want about 1)" % pushed)
-	if absf(kick_cost - 15.0) > 0.5:
-		failures.append("the kick cost %.1f stamina (want 15)" % kick_cost)
+	if absf(kick_cost - nell.f_move.cost) > 0.5:
+		failures.append("the kick cost %.1f stamina (want %.0f)" % [kick_cost, nell.f_move.cost])
 	if heard.guard != 0 or player.is_guard_up():
 		failures.append("Nell raised a shield she doesn't have")
+	await _nell_skills(player, foe, ahead, failures)
 	player._set_lock_target(null)
 	foe.queue_free()
 	await _frames(5)
+
+
+## The whole chain: clicks once each cut's wind-up is past, so the next is queued. Returns the
+## clips played, in order.
+func _chain_cuts(player: CharacterBody3D) -> Array[String]:
+	var clips: Array[String] = []
+	var swing: Dictionary = {}
+	await _tap("attack")
+	for i in 240:
+		if player.state == player.State.ATTACK:
+			if not is_same(player._swing, swing):
+				swing = player._swing
+				clips.append(player.model.current_action())
+			if swing.has("next") and not player._attack_queued and player._state_time > swing.windup:
+				await _tap("attack")
+				continue
+		elif not clips.is_empty():
+			break
+		await physics_frame
+	return clips
+
+
+## Her skills, learned in the campaign and put on the player by apply_loadout(): Quick hands and
+## Flurry, Red ribbon, Opening and Ghost, and Long roll.
+func _nell_skills(player: CharacterBody3D, foe: CharacterBody3D, ahead: Vector3, failures: Array[String]) -> void:
+	var campaign: Node = root.get_node("Campaign")
+	var base: Dictionary = CrewData.get_crew("nell")
+	campaign.add_crew("nell")
+	var nell: Dictionary = campaign.crew.nell
+	var learn := func(ids: Array) -> void:
+		nell.skills = ids
+		player.apply_loadout(campaign.crew_bonus("nell"))
+
+	# Nimble fingers and Flurry: every cut 3 cheaper, and the fourth lands twice.
+	learn.call([&"nell_nimble_fingers", &"nell_flurry"])
+	await _stand(foe, player, ahead * 1.3, true)
+	player._set_lock_target(foe)
+	await _frames(5)
+	foe.health = 500.0
+	player.stamina = player.max_stamina
+	await _chain_cuts(player)
+	var want: float = base.combo.reduce(func(sum: float, cut: Dictionary) -> float: return sum + cut.damage, 0.0) + base.combo[3].damage
+	if absf((500.0 - foe.health) - want) > 0.01 or absf((player.max_stamina - player.stamina) - 4.0 * (base.attack_cost - 3.0)) > 1.0:
+		failures.append("with Nimble fingers and Flurry the chain did %.1f for %.1f stamina (want %.0f for %.0f)" % [500.0 - foe.health, player.max_stamina - player.stamina, want, 4.0 * (base.attack_cost - 3.0)])
+
+	# Red ribbon: a cut, then 2 a second for three seconds, and no more.
+	learn.call([&"nell_red_ribbon"])
+	await _stand(foe, player, ahead * 1.3, true)
+	foe.health = 500.0
+	await _tap("attack")
+	await _frames(205)
+	var bled: float = 500.0 - foe.health
+	await _frames(70)
+	if absf(bled - (base.combo[0].damage + 6.0)) > 0.01 or not is_equal_approx(500.0 - foe.health, bled):
+		failures.append("with Red ribbon a cut did %.1f in all, then %.1f (want %.0f: the cut and 3 x 2)" % [bled, 500.0 - foe.health, base.combo[0].damage + 6.0])
+
+	# Opening and Ghost: from behind is three quarters more; a blow rolled through sets up the next
+	# cut the same way, even from the front, once.
+	learn.call([&"nell_opening", &"nell_ghost"])
+	await _stand(foe, player, ahead * 1.3, false)
+	var before: float = foe.health
+	await _tap("attack")
+	await _frames(30)
+	var behind_cut: float = before - foe.health
+	await _stand(foe, player, ahead * 1.3, true)
+	await _tap("dodge")
+	var health: float = player.health
+	player.take_damage(10.0, foe.global_position, foe)
+	var primed: bool = player._ghost_ready and player.health == health
+	await _frames(40)
+	await _stand(foe, player, ahead * 1.3, true)
+	before = foe.health
+	await _tap("attack")
+	await _frames(30)
+	var ghost_cut: float = before - foe.health
+	before = foe.health
+	await _tap("attack")
+	await _frames(30)
+	var plain_cut: float = before - foe.health
+	var first: float = base.combo[0].damage
+	if not is_equal_approx(behind_cut, first * 1.75) or not primed or not is_equal_approx(ghost_cut, first * 1.75) or not is_equal_approx(plain_cut, first):
+		failures.append("Opening and Ghost: behind %.1f, primed %s, after the roll %.1f, then %.1f (want %.2f, true, %.2f, %.1f)" % [behind_cut, primed, ghost_cut, plain_cut, first * 1.75, first * 1.75, first])
+
+	# Long roll: a fifth further.
+	_place(foe, Vector3(-1, 0, 16) + Vector3(7, 0, 7))
+	learn.call([])
+	var plain_roll: float = await _roll_distance(player)
+	learn.call([&"nell_long_roll"])
+	var long_roll: float = await _roll_distance(player)
+	if absf(long_roll / maxf(plain_roll, 0.01) - 1.2) > 0.06:
+		failures.append("Long roll carried her %.2f m against %.2f m (want a fifth further)" % [long_roll, plain_roll])
+	learn.call([])
+
+
+func _roll_distance(player: CharacterBody3D) -> float:
+	player._set_lock_target(null)
+	_place(player, Vector3(-1, 0, 16))
+	# Up the screen, over the open floor the lock-on checks use.
+	player.body.rotation.y = player._yaw_for(Vector3(0, 0, -1).rotated(Vector3.UP, player.ISO_YAW))
+	await _frames(60)
+	var from: Vector3 = player.global_position
+	await _tap("dodge")
+	for i in 40:
+		if player.state != player.State.DODGE:
+			break
+		await physics_frame
+	return Vector2(player.global_position.x - from.x, player.global_position.z - from.z).length()
 
 
 ## The double roll: a second may start once the first is past halfway, both cost stamina, a third
@@ -487,8 +604,8 @@ func _double_roll(player: CharacterBody3D, failures: Array[String]) -> void:
 			break
 	if not chained or first_ran < player.dodge_time * 0.5 - 0.02:
 		failures.append("Nell's second roll did not follow the first past halfway (chained %s after %.2f s)" % [chained, first_ran])
-	if absf((player.max_stamina - player.stamina) - 36.0) > 1.0:
-		failures.append("two rolls cost %.1f stamina (want 18 each)" % (player.max_stamina - player.stamina))
+	if absf((player.max_stamina - player.stamina) - 2.0 * player.dodge_cost) > 1.0:
+		failures.append("two rolls cost %.1f stamina (want %.0f each)" % [player.max_stamina - player.stamina, player.dodge_cost])
 	# A third press, mid-roll, with nothing left: no third roll.
 	await _frames(8)
 	await _tap("dodge")

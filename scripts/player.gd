@@ -33,6 +33,8 @@ signal sprint_spent
 signal flask_changed(active: bool)
 ## set_crew() put someone else on the player (a CrewData id).
 signal crew_changed(id: String)
+## A blow landed from behind (or set up by Ghost) and did behind_mult damage.
+signal struck_from_behind(target: Node3D)
 
 enum State { FREE, ATTACK, DODGE, HURT, BIND, DEAD, CATCH }
 
@@ -278,6 +280,26 @@ func set_dressings(count: int) -> void:
 ## True in the opening of a catch (no shield), while a blow landing would be turned aside.
 func is_catching() -> bool:
 	return state == State.CATCH and _state_time < catch_window
+
+
+## Rolls in hand right now (the HUD's roll pips).
+func rolls_ready() -> int:
+	return _dodges_left
+
+
+## How far the spent rolls are on their way back, 0 to 1: they all return together,
+## dodge_refill seconds after the last roll ends.
+func roll_refill_progress() -> float:
+	if _dodges_left >= dodge_charges:
+		return 1.0
+	if state == State.DODGE or dodge_refill <= 0.0:
+		return 0.0
+	return clampf(1.0 - _dodge_refill_left / dodge_refill, 0.0, 1.0)
+
+
+## True when the player stands where a blow on `target` would count as from behind.
+func is_behind(target: Node3D) -> bool:
+	return _is_behind(target)
 
 
 ## Puts a crew member (CrewData) on the player at full health: model, health, stamina, speed,
@@ -662,6 +684,7 @@ func _apply_hits() -> void:
 		if behind_mult > 1.0 and (_ghost_ready or _is_behind(target)):
 			damage *= behind_mult
 			_ghost_ready = false
+			struck_from_behind.emit(target)
 		if bleed_dps > 0.0 and not _swing.get("blunt", false):
 			# Red ribbon: a fresh cut keeps an open wound bleeding three more seconds.
 			var wound: Dictionary = _bleeding.get(target, {"wait": 1.0})
