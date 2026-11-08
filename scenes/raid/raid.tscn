@@ -13,7 +13,7 @@ cell_height = 0.25
 agent_height = 2.0
 agent_radius = 0.5
 
-[node name="Raid" type="Node3D"]
+[node name="RaidMap" type="Node3D"]
 script = ExtResource("1_script")
 
 [node name="NightEnvironment" parent="." instance=ExtResource("2_env")]

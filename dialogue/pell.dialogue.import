@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://diax04wvnd0fn"
+path="res://.godot/imported/pell.dialogue-62c79b041f844bf91c8d7ed0dcf948a4.tres"
+
+[deps]
+
+source_file="res://dialogue/pell.dialogue"
+dest_files=["res://.godot/imported/pell.dialogue-62c79b041f844bf91c8d7ed0dcf948a4.tres"]
+
+[params]
+
+defaults=true

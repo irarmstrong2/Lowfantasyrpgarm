@@ -21,6 +21,8 @@ const GATE_SCRIPT := "res://scripts/raid/raid_gate.gd"
 const DEPOT_SCENE := "res://scenes/raid/supply_depot.tscn"
 const EXIT_SCENE := "res://scenes/raid/raid_exit.tscn"
 const BRAZIER_SCENE := "res://scenes/brazier.tscn"
+const QUIET_SCENE := "res://scenes/raid/quiet_corner.tscn"
+const CACHE_SCENE := "res://scenes/raid/cache_chest.tscn"
 
 ## Template char -> [kit piece, collision box size (zero = no collision), random yaw?]
 const PROPS := {
@@ -141,7 +143,7 @@ static func _shuffle(items: Array, rng: RandomNumberGenerator) -> void:
 		items[j] = swap
 
 
-## Builds the layout under `raid`. Returns {sections, depots, exit, start}.
+## Builds the layout under `raid`. Returns {sections, depots, exit, start, quiet, caches}.
 static func build(layout: Dictionary, raid: Node3D) -> Dictionary:
 	var kit := RaidKit.new()
 	var geometry := Node3D.new()
@@ -151,7 +153,7 @@ static func build(layout: Dictionary, raid: Node3D) -> Dictionary:
 	for cell: Dictionary in layout.cells:
 		by_pos[cell.pos] = cell
 
-	var result := {"sections": [], "depots": [], "exit": null, "start": Vector3.ZERO}
+	var result := {"sections": [], "depots": [], "exit": null, "start": Vector3.ZERO, "quiet": [], "caches": []}
 	var sections_by_pos := {}
 	for cell: Dictionary in layout.cells:
 		var section: Node3D = load(SECTION_SCRIPT).new()
@@ -242,8 +244,15 @@ static func _build_cell(cell: Dictionary, section: Node3D, kit: RaidKit, result:
 							exit.position = local
 							section.add_child(exit)
 							result.exit = exit
-						_:
+						"quiet", "cache":
 							section.special_spot = center + local
+							var spot: Node3D = load(QUIET_SCENE if cell.kind == "quiet" else CACHE_SCENE).instantiate()
+							spot.position = local
+							section.add_child(spot)
+							if cell.kind == "quiet":
+								result.quiet.append(spot)
+							else:
+								result.caches.append(spot)
 
 
 static func _build_edge(pos: Vector2i, dir: Vector2i, linked: bool, tall: bool, kit: RaidKit, raid: Node3D) -> Node3D:

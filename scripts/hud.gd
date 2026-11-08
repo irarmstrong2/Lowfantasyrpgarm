@@ -36,8 +36,9 @@ func _on_health_changed(current: float, maximum: float) -> void:
 	if _last_health >= 0.0 and current < _last_health:
 		material.set_shader_parameter("intensity", 0.9)
 	_vignette_tween = create_tween()
+	var from: Variant = material.get_shader_parameter("intensity")
 	_vignette_tween.tween_method(func(v: float) -> void: material.set_shader_parameter("intensity", v),
-		material.get_shader_parameter("intensity"), resting, 0.6)
+		from if from != null else 0.0, resting, 0.6)
 	_last_health = current
 
 

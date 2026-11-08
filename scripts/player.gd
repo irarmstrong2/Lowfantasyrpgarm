@@ -42,6 +42,9 @@ const COMBO := [
 var health := 0.0
 var stamina := 0.0
 var state := State.FREE
+## Raid modifiers from crew level, gear and Advantages.
+var damage_mult := 1.0
+var damage_taken_mult := 1.0
 var lock_target: Node3D
 var interact_target: Node3D
 
@@ -99,9 +102,23 @@ func is_invulnerable() -> bool:
 	return _invulnerable
 
 
+func heal(amount: float) -> void:
+	health = minf(health + amount, max_health)
+	health_changed.emit(health, max_health)
+
+
+## Applies a crew member's raid stats (Campaign.crew_bonus) at full health.
+func apply_loadout(bonus: Dictionary) -> void:
+	max_health = bonus.max_health
+	health = max_health
+	damage_mult = bonus.damage_mult
+	health_changed.emit(health, max_health)
+
+
 func take_damage(amount: float, from_position: Vector3) -> void:
 	if _invulnerable or state == State.DEAD:
 		return
+	amount *= damage_taken_mult
 	health = maxf(health - amount, 0.0)
 	health_changed.emit(health, max_health)
 	model.flash()
@@ -194,7 +211,7 @@ func _apply_hits(damage: float) -> void:
 		if target in _hit_this_swing or not target.has_method("take_damage"):
 			continue
 		_hit_this_swing.append(target)
-		target.take_damage(damage, global_position)
+		target.take_damage(damage * damage_mult, global_position)
 		var heavy := _combo_step == COMBO.size() - 1
 		Fx.shake(0.45 if heavy else 0.2)
 		_hitstop(0.09 if heavy else 0.05)

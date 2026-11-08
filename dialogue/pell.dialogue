@@ -1,0 +1,22 @@
+~ start
+if Campaign.week == 1
+	Pell: So you're the one they meant to hang on Thursday. The whole bread line knows your face by now.
+	Pell: They hang somebody every week. You're the first one who didn't stay hanged.
+	- Who are you?
+		Pell: Pell. I bake. When there's flour I bake bread, and when there isn't I bake excuses.
+	- Will people help us?
+		Pell: People help whoever's winning. Win something, then ask me again.
+	- I didn't open the gate.
+		Pell: Nobody did, to hear them tell it. And yet there it was, open.
+	Pell: Start at the Quays. The Varn keep their stores in the warehouses there, and they count every sack twice.
+elif Campaign.services.size() == 0
+	Pell: Nothing's changed yet, Sergeant. The Varn still weigh every loaf before it leaves my oven.
+	Pell: Burn their stores and the quartermasters start shouting at each other instead of at us.
+else
+	Pell: There's talk on the bread line. Some of it's about you, and some of that's even good.
+	if Campaign.has_service("smith")
+		Pell: The smith's lit his forge again. He says he'll sharpen anything that ends up pointed at a Varn.
+	if Campaign.notice >= 4
+		Pell: Mind, the customs house is asking questions about the Waterside. Dorrow's started sending her clerks with the patrols.
+Pell: Mind yourself, Sergeant.
+=> END

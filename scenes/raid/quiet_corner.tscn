@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/one_shot_interactable.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/dungeon/candle_triple.gltf.glb" id="2_candles"]
+[ext_resource type="PackedScene" path="res://assets/dungeon/stool.gltf.glb" id="3_stool"]
+[ext_resource type="Script" path="res://scripts/brazier.gd" id="4_flicker"]
+
+[node name="QuietCorner" type="Node3D"]
+script = ExtResource("1_script")
+prompt = "Sit a moment"
+
+[node name="Stool" parent="." instance=ExtResource("3_stool")]
+transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, 0.9, 0, 0.6)
+
+[node name="Candles" parent="." instance=ExtResource("2_candles")]
+transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 1.6
+omni_range = 6.0
+script = ExtResource("4_flicker")
+flicker_strength = 0.2

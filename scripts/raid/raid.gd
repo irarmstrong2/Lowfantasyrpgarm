@@ -12,6 +12,8 @@ signal finished(won: bool)
 var layout: Dictionary
 var sections: Array = []
 var depots: Array = []
+var quiet_corners: Array = []
+var caches: Array = []
 var exit: Node3D
 var nav_ready := false
 var outcome := ""
@@ -23,6 +25,9 @@ var coins_found := 0
 
 
 func _ready() -> void:
+	if Raid.active:
+		district = Raid.district
+		raid_seed = Raid.raid_seed
 	if raid_seed == 0:
 		raid_seed = randi_range(1, 2_000_000_000)
 	layout = RaidGenerator.generate(raid_seed, district)
@@ -30,6 +35,10 @@ func _ready() -> void:
 	sections = built.sections
 	depots = built.depots
 	exit = built.exit
+	quiet_corners = built.quiet
+	caches = built.caches
+	if Raid.active:
+		player.apply_loadout(Campaign.crew_bonus(Raid.crew_id))
 
 	player.global_position = built.start
 	player.reset_physics_interpolation()
@@ -42,6 +51,10 @@ func _ready() -> void:
 	for depot in depots:
 		depot.burned.connect(_on_depot_burned)
 	exit.used.connect(_finish.bind(true))
+	for corner in quiet_corners:
+		corner.used.connect(_on_quiet_corner_used)
+	for cache in caches:
+		cache.used.connect(_on_cache_opened)
 	for section in sections:
 		section.enemy_defeated.connect(_on_enemy_defeated)
 		if section.kind == "officer":
@@ -67,9 +80,32 @@ func _on_depot_burned(_depot: Node3D) -> void:
 	hud.show_message("The stores are burning.  The yard gate is open.", 4.0)
 
 
+func _on_quiet_corner_used(_corner: Node3D) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = raid_seed
+	var choice: CanvasLayer = load("res://scripts/ui/advantage_choice.gd").new()
+	add_child(choice)
+	choice.open(Raid.offer(rng), player)
+
+
+func _on_cache_opened(cache: Node3D) -> void:
+	var found := randi_range(15, 35)
+	_add_coins(found)
+	Sfx.play("coins", cache.global_position)
+	hud.show_message("%d coin in the strongbox." % found, 2.5)
+
+
+func _add_coins(amount: int) -> void:
+	coins_found += amount
+	if Raid.active:
+		Raid.coins += amount
+
+
 func _on_enemy_defeated(enemy: EnemyBase) -> void:
 	if enemy.coin_drop.y > 0:
-		coins_found += randi_range(enemy.coin_drop.x, enemy.coin_drop.y)
+		_add_coins(randi_range(enemy.coin_drop.x, enemy.coin_drop.y))
+	if Raid.active and (enemy.max_poise >= 60.0):
+		Raid.elites += 1
 	if enemy.scene_file_path.ends_with("officer.tscn"):
 		exit.active = true
 		hud.show_message("%s is down.  Get out through the cellars." % DistrictData.get_district(district).officer, 5.0)
@@ -84,7 +120,12 @@ func _finish(won: bool) -> void:
 	if outcome != "":
 		return
 	outcome = "won" if won else "lost"
-	if finished.get_connections().is_empty():
+	if Raid.active:
+		finished.emit(won)
+		hud.show_message("You slip away into the alleys." if won else "Hands drag you out of the gutter.", 2.5)
+		await get_tree().create_timer(2.5).timeout
+		Campaign.finish_raid(won, Raid.coins, Raid.elites)
+	elif finished.get_connections().is_empty():
 		# Played on its own (no campaign listening): report and start a fresh raid.
 		hud.show_message("Raid %s." % ("won" if won else "lost"), 3.0)
 		await get_tree().create_timer(3.0).timeout

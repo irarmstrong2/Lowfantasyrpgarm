@@ -1,0 +1,69 @@
+extends Node
+## The raid in progress: where, who, which seed, and what's been picked up along the way.
+## Advantages and loot live here only until the raid ends; Campaign keeps what lasts.
+
+const ADVANTAGES := {
+	&"whetstone": {"name": "Whetstone", "text": "+15% damage."},
+	&"boots": {"name": "Good boots", "text": "Dodging costs a quarter less stamina."},
+	&"brandy": {"name": "Brandy", "text": "+20 max health, and heals 20."},
+	&"buckler": {"name": "Captured buckler", "text": "Take 15% less damage."},
+	&"bread": {"name": "Heel of bread", "text": "Heals 40."},
+	&"wineskin": {"name": "Wineskin", "text": "Stamina comes back 30% faster."},
+}
+
+var active := false
+var district: StringName
+var crew_id := ""
+var raid_seed := 0
+var advantages: Array[StringName] = []
+var coins := 0
+var elites := 0
+
+
+func begin(new_district: StringName, new_crew_id: String, new_seed: int) -> void:
+	active = true
+	district = new_district
+	crew_id = new_crew_id
+	raid_seed = new_seed
+	advantages.clear()
+	coins = 0
+	elites = 0
+
+
+func end() -> void:
+	active = false
+
+
+## Three different Advantages not already taken this raid.
+func offer(rng: RandomNumberGenerator) -> Array[StringName]:
+	var pool: Array[StringName] = []
+	for id: StringName in ADVANTAGES:
+		if id not in advantages or id == &"bread":
+			pool.append(id)
+	var picks: Array[StringName] = []
+	while picks.size() < 3 and not pool.is_empty():
+		picks.append(pool.pop_at(rng.randi() % pool.size()))
+	return picks
+
+
+## Records an Advantage and applies it to the player.
+func take(id: StringName, player: Node) -> void:
+	advantages.append(id)
+	apply(id, player)
+
+
+static func apply(id: StringName, player: Node) -> void:
+	match id:
+		&"whetstone":
+			player.damage_mult *= 1.15
+		&"boots":
+			player.dodge_cost *= 0.75
+		&"brandy":
+			player.max_health += 20.0
+			player.heal(20.0)
+		&"buckler":
+			player.damage_taken_mult *= 0.85
+		&"bread":
+			player.heal(40.0)
+		&"wineskin":
+			player.stamina_regen *= 1.3

@@ -1,43 +1,60 @@
-# Grimdark ARPG (working title)
+# Corvasse
 
-A 3D isometric action RPG in Godot 4.7. This is a clean start with no lore yet.
+A grimdark isometric action roguelite in Godot 4.7.
 
-**Open:** run `C:\Users\irarm\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe`, choose **Import**, and select this folder's `project.godot`. Press F5 to play.
+A year ago the harbour city of Corvasse fell to the Varn in a single night, and someone opened the gate. You play Sergeant Hask Brenner, broken out of the hangman's cells. You take the city back one district at a time, uphill, with raids from a burned-out bathhouse. The story and the rules are in [docs/story.md](docs/story.md) and [docs/design.md](docs/design.md).
+
+**Run it:** open Godot (`Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe`), choose **Import**, and pick this folder's `project.godot`. Press **F5** to start at the title screen. `scenes/sandbox.tscn` is a combat test arena with every enemy type (F6 with it open).
 
 ## Controls
 | Input | Action |
 |---|---|
-| WASD | Move (camera-relative) |
-| Left click | Attack toward cursor; click again during the swing to combo (3 hits, last one heavy) |
-| Space | Dodge roll (i-frames for the first 75%; can cancel attack recovery) |
-| Q / middle mouse | Lock on to the enemy nearest the cursor (press again to release). While locked you face the target, attacks aim at it, and the camera frames you both. The lock jumps to the next enemy when the target dies and breaks beyond 20 m. |
+| WASD | Move |
+| Left click | Attack toward the cursor. Click again during a swing to chain up to 3 hits; the third is heavy. |
+| Space | Dodge roll. You can't be hurt for the first 75% of it, and it can cut short the end of an attack. |
+| Q / middle mouse | Lock on to the enemy nearest the cursor, and press again to release. While locked you face the target, attacks aim at it, and the camera frames you both. |
+| E | Interact: fire the stores, open strongboxes, sit in quiet rooms, use the hub's stations, talk to Pell |
+
+## The loop
+1. **The Old Baths (hub):** the city-map table, the crew board, Pell, and services unlocked by freeing districts. The smith comes first.
+2. **City map:** pick a Varn-held district and send a crew member who isn't wounded. If nobody is fit to go, lie low for a week.
+3. **The raid:** a seeded, procedurally built district.
+   - Ambushes lock the gates until they're cleared.
+   - Quiet rooms offer 1 of 3 Advantages for this raid only.
+   - Strongboxes hold coin.
+   - Fire the three supply stacks, and the officer's yard unbars.
+   - Kill the officer, then slip out through the cellar grate.
+4. **Results:**
+   - **Win:** −1 Hold on the district, plus coin and experience. A district at 0 Hold is free and unlocks its service.
+   - **Lose:** the crew member is wounded for 2 raids, and the run's loot is lost.
+   - **Either way:** a week passes, Varn Notice rises, and the Commission hangs someone.
+5. **Saves:** the game saves to `user://save.json` after every raid. The title screen offers Continue or New campaign.
 
 ## Layout
-- `scenes/main.tscn`: test arena (fog, moonlight, braziers, pillars, 3 training dummies, HUD)
-- `scenes/player.tscn` + `scripts/player.gd`: movement, combo, dodge, stamina, hit-stop
-- `scripts/training_dummy.gd`: anything with `take_damage(amount, from_position)` can be hit
-- `scenes/melee_enemy.tscn` + `scripts/melee_enemy.gd`: first enemy. The body handles movement, the telegraphed attack (blade rises, eyes flare, red ground marker, then a lunge), poise/stagger, death and respawn.
-- `ai/trees/melee_enemy.tres`: its LimboAI behavior tree (attack when close with cooldown → chase in aggro range → idle). Open it in the LimboAI editor tab to edit. Custom tasks live in `ai/tasks/`.
-- `scripts/nav_region.gd`: bakes the navmesh at startup from nodes in the `nav_source` group
-- The player now has hit-stun; on death the arena reloads.
-- `scripts/camera_rig.gd`: swaps `PlayerCam` (explore) and `LockCam` (Phantom Camera group mode) by priority
-- `scripts/overhead_bars.gd`: enemy health (red) and poise (bone) bars, shown when hurt or targeted
-- `tests/smoke_test.gd`: `godot --headless --path . -s res://tests/smoke_test.gd`
+| Path | What |
+|---|---|
+| `scripts/player.gd`, `scenes/player.tscn` | Player: combo, dodge, stamina, hit-stun, lock-on, interaction, raid modifiers |
+| `scripts/character_model.gd` | KayKit character wrapper: gear, faction tint, AnimationTree, hit flash and wind-up glow |
+| `scripts/enemies/` + `scenes/enemies/` | `EnemyBase` plus the footman, crossbowman, shock trooper, gang tough and officer |
+| `ai/trees/*.tres`, `ai/tasks/*.gd` | LimboAI behavior trees (editable in the LimboAI editor tab) and the custom tasks they use |
+| `scripts/raid/` | `RaidGenerator` (seed → layout → build), `SectionTemplates` (8×8 text layouts), `DistrictData`, `RaidKit` (batched kit geometry), sections, gates, depots and the exit |
+| `scripts/autoload/` | `Campaign` (long-term state and saving), `Raid` (the current run and Advantages), `Fx` (shake, particles, numbers, barks), `Sfx` (pooled sounds) |
+| `scripts/old_baths.gd`, `scripts/ui/` | The hub, its menus, the Advantage choice and the title screen |
+| `dialogue/pell.dialogue` | Pell's lines (Dialogue Manager) |
+| `scenes/player_rig.tscn` | Player, cameras and HUD, shared by the sandbox, raids and the hub |
+| `tools/grim_textures.py` | Darkens and desaturates kit textures on import (see [CREDITS.md](CREDITS.md)) |
 
 Collision layers: 1 world, 2 player, 3 enemies.
 
-## Addons (in `addons/`)
-| Addon | Version | Use it for |
-|---|---|---|
-| Phantom Camera | 0.11.0.4 | Isometric follow camera (already wired up); lock-on, boss framing, shake |
-| LimboAI | 1.8.1 (GDExtension) | Enemy behavior trees and state machines |
-| Godot State Charts | 0.22.5 | Complex player and boss state logic as it grows |
-| Dialogue Manager | 4.2.0 | NPC dialogue and branching conversations |
-| GUT | 9.7.1 | Unit tests |
+## Tests
+Run each from this folder with Godot's console executable:
+```
+godot --headless --path . -s res://tests/smoke_test.gd      # player combat, effects, lock-on, first enemy
+godot --headless --path . -s res://tests/roster_test.gd     # crossbow aim and lock, trooper wall stun, tough flees, officer
+godot --headless --path . -s res://tests/raid_test.gd       # seeded layouts over 600 seeds, navmesh reachability, raid flow
+godot --headless --path . -s res://tests/campaign_test.gd   # Hold and flips, crew experience and wounds, smith, saves, hub, dialogue
+```
+"Parameter material is null" lines at exit come from Godot's headless dummy renderer and are harmless.
 
-## Next steps
-1. Enemy variety: a ranged or charging enemy, attack variations, circling while on cooldown
-2. Hit feedback: camera shake, damage numbers, sound
-3. Replace placeholder capsules with models (Blender or CC0 packs)
-4. Loot and inventory
-5. World and lore: write it fresh
+## Next cycle
+The prologue breakout, flashback runs, skill trees and gear tiers, the other crew members (Nell, Oddo, Ravel), reprisals and factions, tier 2 (Low Town), and menus and settings.
