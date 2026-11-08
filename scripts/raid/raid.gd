@@ -5,6 +5,8 @@ extends Node3D
 
 signal finished(won: bool)
 
+const BREATHER_HEAL := 15.0
+
 @export var district: StringName = &"quays"
 ## 0 picks a random seed.
 @export var raid_seed := 0
@@ -39,6 +41,7 @@ func _ready() -> void:
 	caches = built.caches
 	if Raid.active:
 		player.apply_loadout(Campaign.crew_bonus(Raid.crew_id))
+		player.set_dressings(Campaign.dressings_for_raid())
 
 	player.global_position = built.start
 	player.reset_physics_interpolation()
@@ -57,6 +60,7 @@ func _ready() -> void:
 		cache.used.connect(_on_cache_opened)
 	for section in sections:
 		section.enemy_defeated.connect(_on_enemy_defeated)
+		section.cleared.connect(_on_section_cleared)
 		if section.kind == "officer":
 			for gate in section.gates:
 				gate.hold("barred")
@@ -109,6 +113,15 @@ func _on_enemy_defeated(enemy: EnemyBase) -> void:
 	if enemy.scene_file_path.ends_with("officer.tscn"):
 		exit.active = true
 		hud.show_message("%s is down.  Get out through the cellars." % DistrictData.get_district(district).officer, 5.0)
+
+
+## A breather after each ambush: a little health back.
+func _on_section_cleared(section: Node3D) -> void:
+	if section.enemy_ids.is_empty() or not player.is_alive():
+		return
+	player.heal(BREATHER_HEAL)
+	if section.kind != "officer":
+		hud.show_message("You catch your breath.", 2.0)
 
 
 func _on_player_died() -> void:

@@ -6,6 +6,7 @@ extends CanvasLayer
 
 @onready var health_bar: ProgressBar = $Bars/Health
 @onready var stamina_bar: ProgressBar = $Bars/Stamina
+@onready var dressings_label: Label = $Bars/Dressings
 @onready var vignette: ColorRect = $Vignette
 @onready var prompt: Label = $Prompt
 @onready var message: Label = $Message
@@ -22,6 +23,8 @@ func _ready() -> void:
 	player.stamina_changed.connect(_set_bar.bind(stamina_bar))
 	player.died.connect(_on_player_died)
 	player.interact_target_changed.connect(_on_interact_target_changed)
+	player.dressings_changed.connect(_on_dressings_changed)
+	_on_dressings_changed(player.dressings)
 	_set_bar(player.health, player.max_health, health_bar)
 	_set_bar(player.stamina, player.max_stamina, stamina_bar)
 	_last_health = player.health
@@ -52,6 +55,10 @@ func show_message(text: String, seconds := 3.0) -> void:
 	_message_tween = create_tween()
 	_message_tween.tween_interval(seconds)
 	_message_tween.tween_property(message, "modulate:a", 0.0, 0.8)
+
+
+func _on_dressings_changed(count: int) -> void:
+	dressings_label.text = "Dressings: %d" % count if count > 0 else "No dressings left"
 
 
 func _on_interact_target_changed(target: Node3D) -> void:

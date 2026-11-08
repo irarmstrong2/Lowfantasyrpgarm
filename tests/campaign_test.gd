@@ -35,6 +35,7 @@ func _run() -> void:
 	_expect(campaign.smith_upgrade("brenner") and brenner.weapon_tier == 1 and campaign.coin == 50, "the smith reforges for 40 coin")
 	var bonus: Dictionary = campaign.crew_bonus("brenner")
 	_expect(is_equal_approx(bonus.max_health, 108.0) and is_equal_approx(bonus.damage_mult, 1.04 * 1.12), "crew bonus reflects level and weapon (%s)" % [bonus])
+	_expect(campaign.dressings_for_raid() == 2, "two dressings per raid without the apothecary")
 
 	# A failed raid wounds; quiet weeks heal.
 	raid_state.begin(&"saltmarket", "brenner", 200)
@@ -44,6 +45,10 @@ func _run() -> void:
 	campaign.lie_low()
 	campaign.lie_low()
 	_expect(campaign.available_crew() == ["brenner"], "two quiet weeks heal him")
+
+	campaign.services.append(&"apothecary")
+	_expect(campaign.dressings_for_raid() == 3, "the apothecary adds a third dressing")
+	campaign.services.erase(&"apothecary")
 
 	# Tier 2 opens once two Waterside districts are free.
 	campaign.hold[&"saltmarket"] = 0
@@ -100,6 +105,7 @@ func _raid_loadout() -> void:
 	var player: CharacterBody3D = raid.player
 	_expect(raid.district == &"tanners_row" and raid.raid_seed == 777, "the raid takes its district and seed from the run")
 	_expect(is_equal_approx(player.max_health, 108.0), "the crew member's health carries into the raid (%.0f)" % player.max_health)
+	_expect(player.dressings == campaign.dressings_for_raid(), "the raid hands out the campaign's dressings")
 	var damage_before: float = player.damage_mult
 	if raid.quiet_corners.is_empty():
 		raid_state.take(&"whetstone", player)

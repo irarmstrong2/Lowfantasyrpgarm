@@ -105,6 +105,11 @@ func crew_bonus(crew_id: String) -> Dictionary:
 	}
 
 
+## Field dressings a crew member carries into a raid.
+func dressings_for_raid() -> int:
+	return 3 if has_service(&"apothecary") else 2
+
+
 ## Accepts a String too, for dialogue conditions.
 func has_service(service) -> bool:
 	return StringName(service) in services

@@ -103,11 +103,14 @@ func _check_built_raid() -> void:
 	await _teleport(player, fight.global_position)
 	if fight.state != fight.State.FIGHTING or not fight.gates.all(func(g: Node3D) -> bool: return g.is_closed()):
 		failures.append("ambush did not spring and shut the gates")
+	player.health = 50.0
 	for enemy: CharacterBody3D in fight.enemies.duplicate():
 		enemy.take_damage(9999.0, player.global_position)
 	await _frames(2)
 	if fight.state != fight.State.CLEARED:
 		failures.append("fight section not cleared after its enemies died")
+	if not is_equal_approx(player.health, 65.0):
+		failures.append("clearing an ambush did not give the breather (health %.1f)" % player.health)
 
 	# Yard stays barred until the stores burn.
 	var yard = raid.sections.filter(func(s: Node3D) -> bool: return s.kind == "officer")[0]

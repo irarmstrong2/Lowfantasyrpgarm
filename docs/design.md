@@ -26,6 +26,10 @@ One raid takes 15 to 25 minutes. A full campaign is roughly 40 to 60 raids, plus
 - **Objective section:** about 60% of the way through. One of: *free prisoners* (break the pens, then protect them for 20 s), *burn the depot* (light 3 points), *seize dispatches* (kill the courier before he escapes), or *silence the bell-ringer* (stop the alarm).
 - **Officer's yard:** the last section. The district's garrison officer fights here with escorts. Killing him wins the raid, and the exit opens.
 - **Ambushes:** entering a combat section triggers it. The exits lock until it's cleared.
+- **Healing in raids:** nothing else restores health, so the raid's length is the real enemy.
+  - **Field dressings:** **2** per raid (**3** with the apothecary). Press R to bind: you're rooted for **1 s** while **40** health comes back over that second. A hit stops the binding; healing already done is kept, and the dressing is used up.
+  - **Breather:** clearing an ambush restores **15** health.
+  - Added after the bot playthrough: without them a raid's 15 to 20 enemies wore down 100 health with no way back.
 - **Advantages:** quiet rooms offer **1 of 3**. All are ordinary things, and all are lost when the raid ends.
   - Whetstone: +15% damage
   - Good boots: −25% dodge cost

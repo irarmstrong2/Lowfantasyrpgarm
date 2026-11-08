@@ -114,6 +114,24 @@ func _run() -> void:
 	if bars.visible:
 		failures.append("overhead bars still shown on a dead enemy")
 
+	# Binding wounds: heals over a second, rooted; a hit cuts it short and the dressing is gone.
+	await _frames(30)
+	player.health = 50.0
+	var dressings_before: int = player.dressings
+	Input.action_press("bind")
+	await _frames(1)
+	Input.action_release("bind")
+	await _frames(31)
+	if player.state != player.State.BIND or player.dressings != dressings_before - 1:
+		failures.append("binding did not start or use a dressing (state %s, dressings %d)" % [player.state, player.dressings])
+	if player.health < 60.0 or player.health > 75.0:
+		failures.append("binding should be about half done after half a second (health %.1f)" % player.health)
+	player.take_damage(5.0, player.global_position + Vector3(1, 0, 0))
+	var after_hit: float = player.health
+	await _frames(40)
+	if player.state == player.State.BIND or player.health > after_hit + 0.01:
+		failures.append("a hit did not stop the binding (health %.1f -> %.1f)" % [after_hit, player.health])
+
 	if failures.is_empty():
 		print("SMOKE TEST PASSED (dummy health %s, player health %s, navmesh polys %d)" % [
 			dummy.health, player.health, region.navigation_mesh.get_polygon_count()])

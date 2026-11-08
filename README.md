@@ -13,6 +13,7 @@ A year ago the harbour city of Corvasse fell to the Varn in a single night, and 
 | Left click | Attack toward the cursor. Click again during a swing to chain up to 3 hits; the third is heavy. |
 | Space | Dodge roll. You can't be hurt for the first 75% of it, and it can cut short the end of an attack. |
 | Q / middle mouse | Lock on to the enemy nearest the cursor, and press again to release. While locked you face the target, attacks aim at it, and the camera frames you both. |
+| R | Bind wounds with a field dressing: rooted for 1 s, heals 40, and a hit cuts it short. 2 per raid (3 with the apothecary). Clearing an ambush also gives back 15. |
 | E | Interact: fire the stores, open strongboxes, sit in quiet rooms, use the hub's stations, talk to Pell |
 
 ## The loop
@@ -55,6 +56,12 @@ godot --headless --path . -s res://tests/raid_test.gd       # seeded layouts ove
 godot --headless --path . -s res://tests/campaign_test.gd   # Hold and flips, crew experience and wounds, smith, saves, hub, dialogue
 ```
 "Parameter material is null" lines at exit come from Godot's headless dummy renderer and are harmless.
+
+**Bot playthrough** (`tests/bot_playthrough.gd`): plays whole raids through the real input actions to find stuck spots and soft-locks. It aims by locking on, since there's no mouse in headless runs. Each seed is played at normal damage; if the bot dies, the seed is replayed invulnerable to check the raid can be finished at all.
+```
+godot --headless --fixed-fps 60 --path . -s res://tests/bot_playthrough.gd -- --seeds=10
+```
+Options: `--first=S`, `--districts=quays,saltmarket,tanners_row`, `--scale=X` (damage taken; 0 = invulnerable only). Set `BOT_DEBUG=1` for a trace every 2 s.
 
 ## Next cycle
 The prologue breakout, flashback runs, skill trees and gear tiers, the other crew members (Nell, Oddo, Ravel), reprisals and factions, tier 2 (Low Town), and menus and settings.

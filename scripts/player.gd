@@ -2,15 +2,17 @@ extends CharacterBody3D
 ## Player controller for an isometric action RPG: WASD moves (camera-relative),
 ## left click attacks toward the cursor (3-hit combo), Space dodges with i-frames,
 ## Q / middle mouse locks on to the enemy nearest the cursor, E uses the nearest interactable
-## (any node in the "interactable" group with can_interact(), interact(player) and `prompt`).
+## (any node in the "interactable" group with can_interact(), interact(player) and `prompt`),
+## R binds wounds with a field dressing.
 
 signal health_changed(current: float, maximum: float)
 signal stamina_changed(current: float, maximum: float)
 signal died
 signal lock_target_changed(target: Node3D)
 signal interact_target_changed(target: Node3D)
+signal dressings_changed(count: int)
 
-enum State { FREE, ATTACK, DODGE, HURT, DEAD }
+enum State { FREE, ATTACK, DODGE, HURT, BIND, DEAD }
 
 ## The isometric camera looks down a 45-degree diagonal, so input is rotated to match.
 const ISO_YAW := PI / 4.0
@@ -38,6 +40,9 @@ const COMBO := [
 @export var lock_range := 15.0
 @export var lock_break_range := 20.0
 @export var interact_range := 2.4
+## Binding a wound: rooted for bind_time while bind_heal health comes back. A hit stops it.
+@export var bind_time := 1.0
+@export var bind_heal := 40.0
 
 var health := 0.0
 var stamina := 0.0
@@ -47,6 +52,8 @@ var damage_mult := 1.0
 var damage_taken_mult := 1.0
 var lock_target: Node3D
 var interact_target: Node3D
+## Field dressings left this raid.
+var dressings := 2
 
 var _state_time := 0.0
 var _combo_step := 0
@@ -58,6 +65,7 @@ var _invulnerable := false
 var _hurt_push := Vector3.ZERO
 var _swing_sounded := false
 var _step_timer := 0.0
+var _bind_healed := 0.0
 
 @onready var body: Node3D = $Body
 @onready var model: Node3D = $Body/Model
@@ -86,6 +94,8 @@ func _physics_process(delta: float) -> void:
 			_process_dodge()
 		State.HURT:
 			_process_hurt(delta)
+		State.BIND:
+			_process_bind()
 		State.DEAD:
 			_set_planar_velocity(Vector3.ZERO)
 
@@ -107,6 +117,11 @@ func heal(amount: float) -> void:
 	health_changed.emit(health, max_health)
 
 
+func set_dressings(count: int) -> void:
+	dressings = count
+	dressings_changed.emit(dressings)
+
+
 ## Applies a crew member's raid stats (Campaign.crew_bonus) at full health.
 func apply_loadout(bonus: Dictionary) -> void:
 	max_health = bonus.max_health
@@ -119,6 +134,8 @@ func take_damage(amount: float, from_position: Vector3) -> void:
 	if _invulnerable or state == State.DEAD:
 		return
 	amount *= damage_taken_mult
+	if amount <= 0.0:
+		return
 	health = maxf(health - amount, 0.0)
 	health_changed.emit(health, max_health)
 	model.flash()
@@ -156,6 +173,8 @@ func _process_free(delta: float) -> void:
 		_start_dodge(dir)
 	elif Input.is_action_just_pressed("attack") and stamina > 0.0:
 		_start_attack(0)
+	elif Input.is_action_just_pressed("bind") and dressings > 0 and health < max_health:
+		_start_bind()
 
 
 func _start_attack(step: int) -> void:
@@ -237,6 +256,26 @@ func _process_dodge() -> void:
 	_invulnerable = t < 0.75
 	if t >= 1.0:
 		_invulnerable = false
+		state = State.FREE
+
+
+func _start_bind() -> void:
+	state = State.BIND
+	_state_time = 0.0
+	_bind_healed = 0.0
+	set_dressings(dressings - 1)
+	model.play_action("Use_Item", bind_time)
+	Sfx.play("dodge", global_position)
+
+
+## Healing arrives over the whole binding, so being interrupted early wastes most of it.
+func _process_bind() -> void:
+	_set_planar_velocity(Vector3.ZERO)
+	var due := bind_heal * minf(_state_time / bind_time, 1.0)
+	if due > _bind_healed:
+		heal(due - _bind_healed)
+		_bind_healed = due
+	if _state_time >= bind_time:
 		state = State.FREE
 
 
