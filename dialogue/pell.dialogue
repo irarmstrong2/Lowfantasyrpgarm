@@ -1,6 +1,8 @@
 ~ start
 if Story.is_step("roof", 0)
 	=> arrival
+elif Story.is_step("lad_on_stair", 0)
+	=> cold_cellars
 elif Story.is_step("bread_and_stores", 2)
 	=> stores_done
 elif Story.is_step("pells_flour", 1)
@@ -53,4 +55,20 @@ elif Story.is_active("pells_flour")
 else
 	Pell: There's talk on the bread line. Some of it's about you, and some of that's even good.
 Pell: Mind yourself, Sergeant.
+=> END
+
+~ cold_cellars
+Pell: Something came down from the Shambles with the offal carts. You'll want to hear it from me before you hear it from someone who charges.
+Pell: Sorn keeps the cold cellars under his killing floor for the Commission. Meat, mostly. And one man they've kept alive for a year.
+Pell: A palace guardsman, they say. Taken on the keep stair, the night the city fell.
+Brenner: The keep stair.
+Pell: Where you held them as long as a man could. I remember. So might he.
+- Then he'll tell it the same way I do.
+	Pell: Then you've nothing to worry about, and you'll fetch him out anyway.
+- Did anyone say his name?
+	Pell: Rumours don't come with names. They come with prices, and this one was cheap.
+- Why would the Varn keep a guardsman alive?
+	Pell: Same reason they keep anything in a cold cellar. They mean to use him later.
+do Story.talked_to("pell", "lad_on_stair")
+Pell: Raid the Shambles and go down past the hooks. Bring him up here, and we'll see what he remembers.
 => END

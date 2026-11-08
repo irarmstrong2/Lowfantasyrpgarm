@@ -11,7 +11,8 @@ const HALF := 9.0  # the room is 6 x 6 tiles
 const STATION := preload("res://scripts/hub_station.gd")
 const MODEL := preload("res://scripts/character_model.gd")
 const DIALOGUES := {&"pell": "res://dialogue/pell.dialogue", &"smith": "res://dialogue/smith.dialogue",
-	&"nell": "res://dialogue/nell.dialogue", &"remember": "res://dialogue/remember.dialogue"}
+	&"nell": "res://dialogue/nell.dialogue", &"remember": "res://dialogue/remember.dialogue",
+	&"arlan": "res://dialogue/arlan.dialogue"}
 const UI := "res://scripts/ui/"
 
 var stations := {}
@@ -212,6 +213,25 @@ func _build_stations() -> void:
 		var nell := _station(&"nell", "Talk to Nell", Vector3(6.4, 0, -4.4))
 		_person(nell, "res://assets/characters/Rogue.glb", ["Rogue_Cape"], Color(0.74, 0.66, 0.58), Vector3.ZERO, -PI * 0.4)
 
+	# Pim Arlan, out of the Shambles' cold cellars: sitting against the west wall by the beds,
+	# as near the fire as he can get without anyone having to look at him.
+	if Campaign.flags.has("arlan_freed"):
+		var arlan := _station(&"arlan", "Talk to Arlan", Vector3(-7.3, 0, -3.2))
+		var model: Node3D = MODEL.new()
+		model.model = load("res://assets/characters/Knight.glb")
+		model.hidden_parts = PackedStringArray(["Knight_Helmet", "Knight_Cape"])
+		model.tint = Color(0.72, 0.68, 0.64)
+		model.idle_animation = "Sit_Floor_Idle"
+		model.transform = Transform3D(Basis(Vector3.UP, PI * 0.5).scaled(Vector3.ONE * 0.75), Vector3(-0.2, 0, 0))
+		arlan.add_child(model)
+		# The kit's sitting idle isn't marked to loop.
+		var clips: AnimationPlayer = model.find_child("AnimationPlayer", true, false)
+		if clips and clips.has_animation("Sit_Floor_Idle"):
+			clips.get_animation("Sit_Floor_Idle").loop_mode = Animation.LOOP_LINEAR
+		var arlan_body := StaticBody3D.new()
+		arlan.add_child(arlan_body)
+		_box(arlan_body, Vector3(1.0, 1.0, 0.9), Vector3(0, 0.5, 0))
+
 	# "Sit and remember" at the east fire, once a memory's evidence is pinned up (frame 10).
 	var fire := _station(&"remember", "Sit and remember", Vector3(5.6, 0, 3.4))
 	_prop(fire, "res://assets/dungeon/stool.gltf.glb", Transform3D(Basis(Vector3.UP, 0.4), Vector3.ZERO))
@@ -243,7 +263,7 @@ func _on_station_used(_station: Node3D, id: StringName) -> void:
 				var smith: UiScreen = load(UI + "smith_screen.gd").new()
 				add_child(smith)
 				smith.open()
-		&"pell", &"nell", &"remember":
+		&"pell", &"nell", &"remember", &"arlan":
 			talk(id)
 		&"stores":
 			open_stores()

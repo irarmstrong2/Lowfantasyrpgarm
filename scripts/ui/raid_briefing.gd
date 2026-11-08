@@ -13,6 +13,9 @@ var _kit_row: HBoxContainer
 ## What goes on the belt: one kit id per slot, &"" for an empty slot (frame 6).
 var _belt: Array[StringName] = []
 
+## The jobs that free prisoners (their words): scripts/raid/pens_job.gd.
+const PENS_JOB := "res://scripts/raid/pens_job.gd"
+
 
 func open(id: StringName) -> void:
 	district = id
@@ -87,11 +90,12 @@ func open(id: StringName) -> void:
 		chip.add_child(UiTheme.text(label, 18, UiTheme.PARCHMENT, "sc", false))
 		chips.add_child(chip)
 	left.add_child(chips)
-	# A quest's job here instead of the stores (frame 6: the pens).
-	var pens: bool = Story.job_in(id).get("objective", "") == "pens"
+	# A quest's job here instead of the stores (frame 6: the pens; the cold cellar in the Shambles).
+	var prison: Dictionary = load(PENS_JOB).JOBS.get(StringName(Story.job_in(id).get("objective", "")), {})
+	var pens: bool = not prison.is_empty()
 	if pens:
-		left.add_child(UiTheme.text("The pens", 19, UiTheme.DIM, "sc", false))
-		left.add_child(UiTheme.text("Three cages in the salt sheds. The Varn marched the Quays' prisoners up here when the Quays fell.", 21))
+		left.add_child(UiTheme.text(prison.brief_title, 19, UiTheme.DIM, "sc", false))
+		left.add_child(UiTheme.text(prison.brief, 21))
 
 	# Right: the job, the rumour, quests, crew, and the decision.
 	var right := VBoxContainer.new()
@@ -110,7 +114,7 @@ func open(id: StringName) -> void:
 	job.add_theme_color_override("default_color", UiTheme.PARCHMENT)
 	job.custom_minimum_size.x = 640
 	if pens:
-		job.text = "[color=#%s]Free the prisoners.[/color] Break the three locks on the pens, then hold the sheds for twenty seconds while they run for the far gate. %s's yard opens after, and the cellar exit once %s is down." % [UiTheme.OCHRE.to_html(false), officer, officer]
+		job.text = prison.job % [UiTheme.OCHRE.to_html(false), officer, officer]
 	else:
 		job.text = "Fire the Varn stores: three stacks in the warehouse section. Then find %s in the officer's yard. The cellar exit opens when the officer falls." % officer
 	right.add_child(job)
@@ -127,8 +131,8 @@ func open(id: StringName) -> void:
 	var words: String = data.rumour
 	var source := "Pell" if Story.met.has(&"pell") else "The bread line"
 	if pens:
-		words = "One of them keeps asking after a brother called Tam. Bring her out."
-		source = "The smith"
+		words = prison.rumour
+		source = prison.source
 	var said := UiTheme.text("\"%s\"" % words, 22, UiTheme.PARCHMENT, "italic")
 	said.custom_minimum_size.x = 600
 	rumour_row.add_child(said)

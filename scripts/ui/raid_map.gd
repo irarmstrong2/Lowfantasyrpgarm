@@ -50,7 +50,7 @@ func _ready() -> void:
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 12)
 	legend.add_child(rows)
-	for entry: Array in [["you", "You"], ["combat", "Ambush, cleared"], ["objective", "The pens" if raid.get("pens_job") else "The stores"], ["officer", "Officer's yard"], ["quiet", "Quiet corner"], ["cache", "Strongbox"], ["glimpsed", "Glimpsed, not entered"]]:
+	for entry: Array in [["you", "You"], ["combat", "Ambush, cleared"], ["objective", raid.pens_job.job.map if raid.get("pens_job") else "The stores"], ["officer", "Officer's yard"], ["quiet", "Quiet corner"], ["cache", "Strongbox"], ["glimpsed", "Glimpsed, not entered"]]:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		var icon := Control.new()

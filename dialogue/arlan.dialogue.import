@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cei863jwtykkp"
+path="res://.godot/imported/arlan.dialogue-67b704796f5eb5a3acb20d545bf62e65.tres"
+
+[deps]
+
+source_file="res://dialogue/arlan.dialogue"
+dest_files=["res://.godot/imported/arlan.dialogue-67b704796f5eb5a3acb20d545bf62e65.tres"]
+
+[params]
+
+defaults=true

@@ -12,7 +12,9 @@ extends RefCounted
 ##   {"raid_won": district}  a raid in that district was won
 ##
 ## A step can also give a district's raids a different job: "job": {"district", "objective"}
-## (e.g. the pens instead of the stores). See Story.job_in().
+## (e.g. the pens instead of the stores), naming who sits in the cages with "prisoners" if it
+## frees someone in particular. See Story.job_in() and scripts/raid/pens_job.gd.
+## A quest with "starts": {"tier_open": 2} starts on its own once that tier of the city opens.
 
 const QUESTS := {
 	&"thursday": {
@@ -86,6 +88,19 @@ const QUESTS := {
 		"reward": {"weapon_tier": 1},
 		"reward_text": "A free reforge of your sword",
 	},
+	&"lad_on_stair": {
+		"title": "The Lad on the Stair", "line": "main", "giver": "pell",
+		"starts": {"tier_open": 2},
+		"text": "Word has come down from the Shambles with the offal carts: the Commission keeps a palace guardsman alive in the cold cellars under Sorn's killing floor. Taken on the keep stair, the night the city fell. Nobody keeps a man a year for nothing.",
+		"steps": [
+			{"text": "Hear what Pell has heard from the Shambles", "when": {"talked": "pell"}},
+			{"text": "Free the guardsman from the Shambles' cold cellars", "when": {"flag": "arlan_freed"},
+				"job": {"district": "shambles", "objective": "cold_cellar", "prisoners": ["arlan"]}},
+			{"text": "Talk to the guardsman at the Old Baths", "when": {"talked": "arlan"}},
+		],
+		"reward": {"morale": 1},
+		"reward_text": "Pim Arlan stays at the Old Baths · Low Town's goodwill",
+	},
 }
 
 ## The case board. "found" cards come from play; the rest show as dashed gaps with a hint.
@@ -111,9 +126,14 @@ const EVIDENCE := {
 		"at": Vector2(950, 70), "tilt": 0.0},
 	&"postern": {"hint": "A small door in the sea wall.", "where": "Ask on the docks.",
 		"at": Vector2(990, 470), "tilt": 0.0},
+	# Placed on the board at merge (another track is rearranging it): Vector2(-1, -1) for now.
+	&"arlan_account": {"title": "Arlan's account", "source": "What he told you at the Old Baths",
+		"text": "\"The sergeant told me to hold the stair. He never came back.\"",
+		"at": Vector2(-1, -1), "tilt": 1.5},
 }
 ## Pairs of evidence that can't both be true: [a, b, stamp, the flashback that settles it].
-const CONTRADICTIONS := [[&"keep_stair", &"brenner_account", "Doesn't add up", &"keep_stair"]]
+const CONTRADICTIONS := [[&"keep_stair", &"brenner_account", "Doesn't add up", &"keep_stair"],
+	[&"brenner_account", &"arlan_account", "He wasn't there"]]
 
 ## Hand-built memories of the Night of the Gate. One opens once all of its "needs" are pinned to
 ## the case board; remembering it the first time gives the crew member experience and a skill
@@ -138,6 +158,8 @@ const PEOPLE := {
 		"about": "Picked pockets on the Quays before the Varn came, and after. Freed from the salt-shed pens. Still asking after her brother Tam."},
 	&"dorrow": {"name": "Ilse Dorrow", "role": "Commissioner. Known by reputation.", "portrait": "",
 		"about": "Head of the Varn Commission of Inquiry. Patient, polite, never without a handkerchief. Hangs someone every Thursday."},
+	&"arlan": {"name": "Pim Arlan", "role": "palace guard, taken alive", "portrait": "",
+		"about": "Nineteen, palace guard. Left to hold the keep stair on the Night of the Gate and taken alive at the fourth bell. A year in the Shambles' cold cellars."},
 }
 
 ## First-time tips. "needs" names an input action that must exist for the tip to show.
@@ -179,4 +201,5 @@ const RUMOURS := {
 	&"_any": "A Tallow Man was seen measuring the Old Council's windows.",
 	&"_any2": "Someone is paying good silver for word of Sergeant Brenner.",
 	&"_any3": "Mother Grist sent flowers to the customs house again. Nobody knows what for.",
+	&"lad_on_stair": "Somebody in the Shambles carries one tray of bread down to the cold cellars every morning. Meat doesn't eat bread.",
 }

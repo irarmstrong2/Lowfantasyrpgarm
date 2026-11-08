@@ -1,7 +1,8 @@
 extends Node3D
-## One cage in the salt sheds' pens (A Name in the Pens). A prisoner sits inside behind a barred
-## gate with a padlock. E breaks the lock: the gate swings open and the prisoner gets up. The
-## pens job (scripts/raid/pens_job.gd) then sends them running for the far gate.
+## One cage in a prison job: the salt sheds' pens (A Name in the Pens) or the Shambles' cold
+## cellar (The Lad on the Stair). A prisoner sits inside behind a barred gate with a padlock.
+## E breaks the lock: the gate swings open and the prisoner gets up. The job
+## (scripts/raid/pens_job.gd) then sends them running for the far gate.
 ## RaidGenerator builds the cage's walls; this node owns the gate, the lock and the prisoner.
 
 signal broken(pen: Node3D)
@@ -15,12 +16,19 @@ const PRISONERS := [
 	["res://assets/characters/Barbarian.glb", ["Barbarian_Hat", "Barbarian_Cape"], Color(0.6, 0.58, 0.55)],
 	["res://assets/characters/Knight.glb", ["Knight_Helmet", "Knight_Cape"], Color(0.55, 0.55, 0.56)],
 ]
+## Prisoners a job names (pens_job.gd JOBS "prisoners"), by person: the same model, parts, tint.
+## Pim Arlan, palace guard: a year in the cold cellars has left the livery grey.
+const NAMED := {
+	&"arlan": ["res://assets/characters/Knight.glb", ["Knight_Helmet", "Knight_Cape"], Color(0.66, 0.64, 0.62)],
+}
 ## A month in a cage: they make for the gate at a limping trot, and need most of the hold.
 const RUN_SPEED := 1.6
 ## The gate sits on the tile's south side, half a tile from the cage's middle.
 const FRONT := 1.5
 
 var index := 0
+## The person in the cage when a job names one (NAMED); &"" for one of the salt sheds' three.
+var who: StringName = &""
 var open := false
 var running := false
 var prisoner: Node3D
@@ -92,12 +100,22 @@ func _build_gate() -> void:
 	_lock.add_child(padlock)
 
 
+## Puts a named person in the cage (pens_job.gd does, from the job's "prisoners").
+func dress(person: StringName) -> void:
+	if not NAMED.has(person) or open:
+		return
+	who = person
+	if is_instance_valid(prisoner):
+		prisoner.free()
+	_build_prisoner()
+
+
 func _build_prisoner() -> void:
-	var who: Array = PRISONERS[index % PRISONERS.size()]
+	var look: Array = NAMED[who] if NAMED.has(who) else PRISONERS[index % PRISONERS.size()]
 	prisoner = MODEL.new()
-	prisoner.model = load(who[0])
-	prisoner.hidden_parts = PackedStringArray(who[1])
-	prisoner.tint = who[2]
+	prisoner.model = load(look[0])
+	prisoner.hidden_parts = PackedStringArray(look[1])
+	prisoner.tint = look[2]
 	prisoner.idle_animation = "Sit_Floor_Idle"
 	prisoner.scale = Vector3.ONE * 0.75
 	prisoner.position = Vector3(0, 0, -0.2)

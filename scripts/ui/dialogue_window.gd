@@ -11,6 +11,7 @@ const SPEAKERS := {
 	"Smith": {"portrait": "smith", "role": "the Quays forge"},
 	"Nell": {"portrait": "nell", "role": "dock thief, out of the pens"},
 	"Guard": {"portrait": "", "role": "Varn gaoler"},
+	"Arlan": {"portrait": "", "role": "palace guard, taken alive"},
 }
 ## Letters typed per second.
 const TYPE_SPEED := 48.0

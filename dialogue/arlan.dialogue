@@ -1,0 +1,36 @@
+~ start
+if Story.is_step("lad_on_stair", 2)
+	=> arrival
+else
+	=> chat
+
+~ arrival
+Arlan: They said it was a sergeant broke the cellar open. I didn't think they meant you.
+Arlan: Sergeant Brenner.
+do Story.meet("arlan")
+Arlan: You told me to hold the stair. You said you'd fetch the others.
+Arlan: I held it. There were four of us, then two, then me. Nobody came up those stairs after that but Varn.
+do Story.add_evidence("arlan_account")
+- I came back for you. You'd gone. [#remembered]
+	do Story.remember("arlan", "You told him you came back for him.", true)
+	Arlan: Did you. I was on that stair till the fourth bell, Sergeant. I'd have noticed.
+- I'm sorry, lad. [#remembered]
+	do Story.remember("arlan", "You told him you were sorry.", true)
+	Arlan: A year in a cellar with the meat, and that's the word I get. It'll do. It'll have to.
+- Say nothing.
+	Arlan: No. You were always good at that.
+do Story.remember("arlan", "Held the keep stair alone until the fourth bell. Says you never came back.")
+Arlan: They kept asking me who opened the gate. I told them I didn't know. It was the truth, and they hated it.
+do Story.talked_to("arlan")
+Arlan: I'll stay, if there's a corner going. I've had enough cold to last me.
+=> END
+
+~ chat
+if Campaign.notice >= 5
+	Arlan: Patrols on every stair in Low Town. They'll want me back. They'll want you more.
+elif Story.is_active("pens")
+	Arlan: The smith says there are more of us in the salt sheds. Cellars, sheds. The Varn never throw anything away.
+else
+	Arlan: Warm in here. I keep waiting for someone to tell me to move.
+Arlan: Watch the stairs, Sergeant. Somebody ought to.
+=> END

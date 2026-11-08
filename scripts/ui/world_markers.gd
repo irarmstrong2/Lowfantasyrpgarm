@@ -2,9 +2,9 @@ extends CanvasLayer
 ## Markers over the hub (frame 14): a gold diamond with "!" where someone has work for you,
 ## a teal tick where a quest is ready to hand in, and quiet labels on the stations.
 
-const PEOPLE := {&"pell": "pell", &"smith": "smith", &"nell": "nell"}
+const PEOPLE := {&"pell": "pell", &"smith": "smith", &"nell": "nell", &"arlan": "arlan"}
 const LABELS := {&"map": "City map", &"crew": "Crew board", &"stores": "The stores", &"sell": "Pell's man", &"remember": "Sit and remember"}
-const NAMES := {&"pell": "Pell", &"smith": "The smith", &"nell": "Nell"}
+const NAMES := {&"pell": "Pell", &"smith": "The smith", &"nell": "Nell", &"arlan": "Arlan"}
 
 var stations := {}
 
