@@ -10,6 +10,9 @@ extends CharacterBody3D
 ##   it: strafing, backpedalling and rolling in any direction.
 ## - E uses the nearest interactable (any node in the "interactable" group with can_interact(),
 ##   interact(player) and `prompt`); R binds wounds with a field dressing.
+## - Who it is comes from scripts/story/crew_data.gd (set_crew): Brenner by default. Nell has no
+##   shield: right mouse is a short catch instead, her rolls chain twice, F kicks, and her blows
+##   from behind cut deeper.
 
 signal health_changed(current: float, maximum: float)
 signal stamina_changed(current: float, maximum: float)
@@ -18,6 +21,7 @@ signal lock_target_changed(target: Node3D)
 signal interact_target_changed(target: Node3D)
 signal dressings_changed(count: int)
 ## A frontal blow landed on the raised shield; `parried` if it came in the guard's opening instant.
+## A blow caught without a shield (the catch) is always `parried`.
 signal blocked(parried: bool)
 ## The shield went up or came down.
 signal guard_changed(up: bool)
@@ -27,8 +31,10 @@ signal guard_broken
 signal sprint_spent
 ## A flask started working (true) or wore off (false).
 signal flask_changed(active: bool)
+## set_crew() put someone else on the player (a CrewData id).
+signal crew_changed(id: String)
 
-enum State { FREE, ATTACK, DODGE, HURT, BIND, DEAD }
+enum State { FREE, ATTACK, DODGE, HURT, BIND, DEAD, CATCH }
 
 ## The isometric camera looks down a 45-degree diagonal, so input is rotated to match.
 const ISO_YAW := PI / 4.0
@@ -95,6 +101,8 @@ const SHOVE := {"windup": 0.12, "active": 0.12, "recovery": 0.36, "damage": 5.0,
 ## Binding a wound: rooted for bind_time while bind_heal health comes back. A hit stops it.
 @export var bind_time := 1.0
 @export var bind_heal := 40.0
+## A blow landing within this many degrees of an enemy's back counts as from behind (behind_mult).
+@export var behind_arc_degrees := 60.0
 
 var health := 0.0
 var stamina := 0.0
@@ -140,6 +148,42 @@ var _parry_left := 0.0
 var _parry_rearm_left := 0.0
 var _last_yaw := 0.0
 var _dust_wait := 0.0
+## Who the player is (a CrewData id; set_crew() changes it), and what that brings. The defaults
+## are Brenner's.
+var crew_id := "brenner"
+var has_shield := true
+var combo: Array = COMBO
+var thrust: Dictionary = SPRINT_THRUST
+## What F does: the shield shove, or Nell's kick.
+var f_move: Dictionary = SHOVE
+## Rolls in a row before landing (a second may start once the first is past halfway), and the
+## seconds after the last roll before they all come back.
+var dodge_charges := 1
+var dodge_refill := 0.0
+## Rolls carry this much further (Long roll).
+var dodge_reach := 1.0
+## Damage for a blow from behind.
+var behind_mult := 1.0
+## No shield: right mouse catches. A blow landing in its first catch_window seconds is turned aside
+## like a parry; for catch_recovery seconds after, nothing is.
+var catch_window := 0.0
+var catch_recovery := 0.0
+## Nell's skills: cheaper cuts (Quick hands), bleeding (Red ribbon), the last cut twice (Flurry),
+## and a roll through a blow setting up a blow from behind (Ghost).
+const BLEED_TICKS := 3
+var swing_discount := 0.0
+var bleed_dps := 0.0
+var flurry := false
+var ghost := false
+var _dodges_left := 1
+var _dodge_refill_left := 0.0
+var _dodge_queued := false
+var _caught := false
+var _ghost_ready := false
+var _second_cut := false
+## Wounds still bleeding: target -> {"ticks": left, "wait": seconds to the next}.
+var _bleeding := {}
+var _base_speed := -1.0
 
 @onready var body: Node3D = $Body
 @onready var model: Node3D = $Body/Model
@@ -163,6 +207,8 @@ func _physics_process(delta: float) -> void:
 		if _flask_left <= 0.0:
 			flask_changed.emit(false)
 	_dust_wait -= delta
+	_refill_dodges(delta)
+	_process_bleeding(delta)
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
@@ -181,6 +227,8 @@ func _physics_process(delta: float) -> void:
 			_process_bind(delta)
 		State.DEAD:
 			_accelerate_toward(Vector3.ZERO, delta)
+		State.CATCH:
+			_process_catch(delta)
 
 	move_and_slide()
 	_update_body(delta)
@@ -204,7 +252,10 @@ func is_guard_up() -> bool:
 
 
 ## True when the raised shield faces `from_position`: within block_arc_degrees of straight ahead.
+## With no shield, only the catch's window counts (a crossbow bolt is knocked away too).
 func is_guarding(from_position: Vector3) -> bool:
+	if not has_shield:
+		return is_catching() and _faces(from_position)
 	if state != State.FREE or not _guard_up:
 		return false
 	var to := from_position - global_position
@@ -224,6 +275,54 @@ func set_dressings(count: int) -> void:
 	dressings_changed.emit(dressings)
 
 
+## True in the opening of a catch (no shield), while a blow landing would be turned aside.
+func is_catching() -> bool:
+	return state == State.CATCH and _state_time < catch_window
+
+
+## Puts a crew member (CrewData) on the player at full health: model, health, stamina, speed,
+## costs, moves, rolls, the catch and whether there's a shield. Campaign raids call this before
+## apply_loadout(), which adds levels, gear and skills on top.
+func set_crew(id: String) -> void:
+	var data := CrewData.get_crew(id)
+	if data.is_empty():
+		push_warning("No crew member called %s" % id)
+		return
+	crew_id = id
+	if _base_speed < 0.0:
+		_base_speed = move_speed
+	move_speed = _base_speed * float(data.speed_mult)
+	max_health = data.max_health
+	health = max_health
+	max_stamina = data.max_stamina
+	stamina = max_stamina
+	attack_cost = data.attack_cost
+	dodge_cost = data.dodge_cost
+	dodge_charges = data.dodge_charges
+	dodge_refill = data.dodge_refill
+	dodge_reach = 1.0
+	behind_mult = data.behind_mult
+	catch_window = data.catch_window
+	catch_recovery = data.catch_recovery
+	combo = data.combo.duplicate(true)
+	thrust = data.thrust.duplicate(true)
+	f_move = data.f_move.duplicate(true)
+	_swing = combo[0]
+	_dodges_left = dodge_charges
+	_ghost_ready = false
+	if _guard_up:
+		_set_guard(false)
+	has_shield = data.has_shield
+	var scene: PackedScene = load(data.model)
+	var gear := PackedStringArray(data.gear)
+	if model.model != scene or model.gear != gear:
+		model.rebuild(scene, gear, PackedStringArray(data.hidden), data.tint)
+	model.run_speed = move_speed
+	health_changed.emit(health, max_health)
+	stamina_changed.emit(stamina, max_stamina)
+	crew_changed.emit(id)
+
+
 ## Applies a crew member's raid stats (Campaign.crew_bonus) at full health. damage_taken_mult
 ## is the difficulty's; Advantages taken later in the raid multiply onto it.
 func apply_loadout(bonus: Dictionary) -> void:
@@ -234,13 +333,23 @@ func apply_loadout(bonus: Dictionary) -> void:
 	max_stamina = bonus.get("max_stamina", max_stamina)
 	stamina = max_stamina
 	# Skills that set a stat outright (scripts/story/skill_data.gd).
-	for key in ["block_cost", "parry_window", "guard_break_time", "dodge_cost", "bind_time", "hurt_time"]:
+	for key in ["block_cost", "parry_window", "guard_break_time", "dodge_cost", "bind_time", "hurt_time",
+			"dodge_charges", "catch_window", "behind_mult", "dodge_reach"]:
 		if bonus.has(key):
 			set(key, bonus[key])
 	shove_poise_bonus = bonus.get("shove_poise", 0.0)
 	hold_the_line = bonus.get("hold_the_line", false)
 	second_wind = bonus.get("second_wind", false)
 	free_bolt_blocks = bonus.get("free_bolt_blocks", false)
+	if not has_shield:
+		# Hold the line and Ferren's bracer both work through the shield.
+		hold_the_line = false
+		free_bolt_blocks = false
+	swing_discount = bonus.get("swing_discount", 0.0)
+	bleed_dps = bonus.get("bleed", 0.0)
+	flurry = bonus.get("flurry", false)
+	ghost = bonus.get("ghost", false)
+	_dodges_left = dodge_charges
 	health_changed.emit(health, max_health)
 	stamina_changed.emit(stamina, max_stamina)
 
@@ -248,11 +357,17 @@ func apply_loadout(bonus: Dictionary) -> void:
 ## `attacker`, when given, is whoever struck the blow: parrying it costs them poise.
 func take_damage(amount: float, from_position: Vector3, attacker: Node = null) -> void:
 	if _invulnerable or state == State.DEAD:
+		# Ghost: rolling through a blow sets up the next cut as if from behind.
+		if _invulnerable and ghost and attacker != null:
+			_ghost_ready = true
 		return
 	amount *= damage_taken_mult
 	if amount <= 0.0:
 		return
 	if is_guarding(from_position):
+		if not has_shield:
+			_catch_blow(from_position, attacker)
+			return
 		_take_on_shield(amount, from_position, attacker)
 		return
 	health = maxf(health - amount, 0.0)
@@ -306,14 +421,16 @@ func _process_free(delta: float) -> void:
 		_turn_toward(dir, delta)
 	_footsteps(delta)
 
-	if Input.is_action_just_pressed("dodge") and stamina >= dodge_cost:
+	if Input.is_action_just_pressed("dodge") and stamina >= dodge_cost and _dodges_left > 0:
 		_start_dodge(dir)
 	elif Input.is_action_just_pressed("attack") and stamina > 0.0:
 		# Still carrying a sprint's speed: the running thrust.
 		var running := _sprinting or _planar_velocity().length() > move_speed * 1.2
-		_start_swing(SPRINT_THRUST if running else COMBO[0])
+		_start_swing(thrust if running else combo[0])
+	elif not has_shield and Input.is_action_just_pressed("block"):
+		_start_catch()
 	elif Input.is_action_just_pressed("shove") and stamina > 0.0:
-		var shove := SHOVE.duplicate()
+		var shove := f_move.duplicate()
 		shove.poise += shove_poise_bonus
 		_start_swing(shove)
 	elif Input.is_action_just_pressed("bind") and dressings > 0 and health < max_health:
@@ -483,7 +600,11 @@ func _start_swing(swing: Dictionary) -> void:
 	_attack_queued = false
 	_hit_this_swing.clear()
 	_swing_sounded = false
-	_spend_stamina(swing.get("cost", attack_cost))
+	_second_cut = false
+	var cost: float = swing.get("cost", attack_cost)
+	if not swing.get("blunt", false):
+		cost = maxf(cost - swing_discount, 0.0)
+	_spend_stamina(cost)
 	var aim := _flat_direction_to(lock_target) if lock_target else _mouse_aim_direction()
 	if aim != Vector3.ZERO:
 		body.rotation.y = _yaw_for(aim)
@@ -505,6 +626,11 @@ func _process_attack(delta: float) -> void:
 			_swing_sounded = true
 			Sfx.play("swing", global_position)
 		_set_planar_velocity(forward * _swing.lunge)
+		# Flurry: the last cut of the chain lands again in the second half of its stroke.
+		if flurry and _swing.get("finisher", false) and not _second_cut and _state_time >= active_start + _swing.active * 0.5:
+			_second_cut = true
+			_hit_this_swing.clear()
+			Sfx.play("swing", global_position)
 		_apply_hits()
 	else:
 		_set_planar_velocity(_planar_velocity().move_toward(Vector3.ZERO, _swing.get("brake", 30.0) * delta))
@@ -513,12 +639,12 @@ func _process_attack(delta: float) -> void:
 		_attack_queued = true
 
 	if _state_time >= active_end:
-		if Input.is_action_just_pressed("dodge") and stamina >= dodge_cost:
+		if Input.is_action_just_pressed("dodge") and stamina >= dodge_cost and _dodges_left > 0:
 			_start_dodge(_input_direction())
 			return
 		var next: int = _swing.get("next", -1)
 		if _attack_queued and next >= 0 and stamina > 0.0:
-			_start_swing(COMBO[next])
+			_start_swing(combo[next])
 			return
 
 	if _state_time >= total:
@@ -532,6 +658,15 @@ func _apply_hits() -> void:
 			continue
 		_hit_this_swing.append(target)
 		var damage: float = _swing.damage * damage_mult
+		# From behind (or set up by Ghost): the blow they never saw.
+		if behind_mult > 1.0 and (_ghost_ready or _is_behind(target)):
+			damage *= behind_mult
+			_ghost_ready = false
+		if bleed_dps > 0.0 and not _swing.get("blunt", false):
+			# Red ribbon: a fresh cut keeps an open wound bleeding three more seconds.
+			var wound: Dictionary = _bleeding.get(target, {"wait": 1.0})
+			wound.ticks = BLEED_TICKS
+			_bleeding[target] = wound
 		target.take_damage(damage, global_position)
 		var extra_poise: float = _swing.get("poise", 0.0) - damage
 		if extra_poise > 0.0 and target.has_method("break_poise"):
@@ -552,6 +687,9 @@ func _start_dodge(dir: Vector3) -> void:
 	_enter_state(State.DODGE)
 	_invulnerable = true
 	_spend_stamina(dodge_cost)
+	_dodges_left -= 1
+	_dodge_refill_left = dodge_refill
+	_dodge_queued = false
 	var clip := "Dodge_Forward"
 	if lock_target:
 		# Locked on, the body keeps facing the target and rolls whichever way it's going.
@@ -566,11 +704,17 @@ func _start_dodge(dir: Vector3) -> void:
 
 func _process_dodge(delta: float) -> void:
 	var t := _state_time / dodge_time
-	_set_planar_velocity(_dodge_dir * lerpf(dodge_speed, move_speed * 0.5, t))
+	_set_planar_velocity(_dodge_dir * lerpf(dodge_speed, move_speed * 0.5, t) * dodge_reach)
 	if lock_target:
 		_turn_toward(_flat_direction_to(lock_target), delta)
 	# Invulnerable for the first 75% of the roll; the tail end is punishable.
 	_invulnerable = t < 0.75
+	# A roll left in hand (Nell): one pressed past a quarter of this roll goes once it's halfway.
+	if _dodges_left > 0 and t >= 0.25 and Input.is_action_just_pressed("dodge"):
+		_dodge_queued = true
+	if _dodge_queued and t >= 0.5 and stamina >= dodge_cost:
+		_start_dodge(_input_direction())
+		return
 	if t >= 1.0:
 		_invulnerable = false
 		_enter_state(State.FREE)
@@ -589,6 +733,8 @@ func _dodge_clip(dir: Vector3) -> String:
 # --- The shield ------------------------------------------------------------------
 
 func _update_guard() -> void:
+	if not has_shield:
+		return
 	var want := Input.is_action_pressed("block") and stamina > 0.0
 	if want != _guard_up:
 		_set_guard(want)
@@ -645,6 +791,103 @@ func _take_on_shield(amount: float, from_position: Vector3, attacker: Node) -> v
 	away.y = 0.0
 	_set_planar_velocity(away.normalized() * 3.5)
 	blocked.emit(false)
+
+
+# --- The catch (no shield) ---------------------------------------------------------
+# Right mouse without a shield: a planted moment, facing the cursor or the lock target. A blow
+# landing in its first catch_window seconds is turned aside like a parry; miss it and there are
+# catch_recovery seconds when nothing is. Catch one and you're free to answer it at once.
+
+func _start_catch() -> void:
+	_enter_state(State.CATCH)
+	_caught = false
+	var aim := _flat_direction_to(lock_target) if lock_target else _mouse_aim_direction()
+	if aim != Vector3.ZERO:
+		body.rotation.y = _yaw_for(aim)
+	model.play_action("Block", catch_window + catch_recovery)
+
+
+func _process_catch(delta: float) -> void:
+	_set_planar_velocity(_planar_velocity().move_toward(Vector3.ZERO, 60.0 * delta))
+	if lock_target:
+		_turn_toward(_flat_direction_to(lock_target), delta)
+	if _caught:
+		# Caught one: the rest of the window still turns blows aside, or a cut or a roll ends it.
+		if Input.is_action_just_pressed("attack") and stamina > 0.0:
+			_start_swing(combo[0])
+			return
+		if Input.is_action_just_pressed("dodge") and stamina >= dodge_cost and _dodges_left > 0:
+			_start_dodge(_input_direction())
+			return
+		if _state_time >= catch_window:
+			_enter_state(State.FREE)
+		return
+	if _state_time >= catch_window + catch_recovery:
+		_enter_state(State.FREE)
+
+
+## A blow caught in the window: no damage, and the attacker loses parry_poise (a bolt has no
+## attacker; it's just knocked away).
+func _catch_blow(from_position: Vector3, attacker: Node) -> void:
+	var at := global_position + Vector3.UP * 1.1 + _body_forward() * 0.45
+	_caught = true
+	Fx.parry(at)
+	Sfx.play("parry", at)
+	Fx.sparks(at, from_position, 6)
+	Fx.shake(0.35)
+	model.play_action("Block", 0.3)
+	if attacker and attacker.has_method("break_poise"):
+		attacker.break_poise(parry_poise)
+	blocked.emit(true)
+	_hitstop(0.07)
+
+
+## True when `from_position` is within block_arc_degrees of straight ahead.
+func _faces(from_position: Vector3) -> bool:
+	var to := from_position - global_position
+	to.y = 0.0
+	if to.length() < 0.05:
+		return false
+	return to.normalized().dot(_body_forward()) >= cos(deg_to_rad(block_arc_degrees))
+
+
+## True when the player stands within behind_arc_degrees of straight behind `target` (by the way
+## its body faces).
+func _is_behind(target: Node3D) -> bool:
+	var facing: Node3D = target.get("body") if target.get("body") is Node3D else target
+	var back := facing.global_basis.z
+	back.y = 0.0
+	var to_me := global_position - target.global_position
+	to_me.y = 0.0
+	if back.length() < 0.01 or to_me.length() < 0.05:
+		return false
+	return to_me.normalized().dot(back.normalized()) >= cos(deg_to_rad(behind_arc_degrees))
+
+
+## Rolls come back all at once, dodge_refill seconds after the last one ends.
+func _refill_dodges(delta: float) -> void:
+	if state == State.DODGE or _dodges_left >= dodge_charges:
+		return
+	_dodge_refill_left -= delta
+	if _dodge_refill_left <= 0.0:
+		_dodges_left = dodge_charges
+
+
+## Red ribbon: each open wound bleeds bleed_dps once a second, BLEED_TICKS times.
+func _process_bleeding(delta: float) -> void:
+	for target in _bleeding.keys():
+		if not is_instance_valid(target) or (target.has_method("is_alive") and not target.is_alive()):
+			_bleeding.erase(target)
+			continue
+		var wound: Dictionary = _bleeding[target]
+		wound.wait -= delta
+		if wound.wait > 0.0:
+			continue
+		wound.wait += 1.0
+		wound.ticks -= 1
+		target.take_damage(bleed_dps, target.global_position)
+		if wound.ticks <= 0:
+			_bleeding.erase(target)
 
 
 # --- Other states ----------------------------------------------------------------
