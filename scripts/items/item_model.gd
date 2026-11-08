@@ -114,11 +114,14 @@ static func _shape(kind: String) -> Node3D:
 			_add(root, _box(Vector3(0.9, 0.04, 0.04)), Color(0.2, 0.14, 0.1), Vector3(0, 0.1, 0.01), Vector3.ZERO)
 			_add(root, _box(Vector3(0.3, 0.26, 0.02)), Color(0.3, 0.07, 0.05), Vector3(0.08, -0.22, 0.03), Vector3(0, 0, 0.3))
 		"thimble":
-			# A silver thimble on its chain.
-			_add(root, _cylinder(0.24, 0.5), Color(0.72, 0.72, 0.7), Vector3.ZERO, Vector3.ZERO)
-			_add(root, _cylinder(0.26, 0.08), Color(0.55, 0.55, 0.53), Vector3(0, -0.22, 0), Vector3.ZERO)
-			_add(root, _cylinder(0.2, 0.04), Color(0.48, 0.48, 0.46), Vector3(0, 0.26, 0), Vector3.ZERO)
-			_add(root, _box(Vector3(0.03, 0.03, 0.6)), Color(0.5, 0.5, 0.48), Vector3(0, 0.3, 0.3), Vector3(0.6, 0, 0))
+			# A dented silver thimble: a dark rolled rim, a domed top, rows of dimples.
+			_add(root, _cylinder(0.3, 0.46), Color(0.42, 0.43, 0.46), Vector3.ZERO, Vector3.ZERO)
+			_add(root, _cylinder(0.33, 0.08), Color(0.26, 0.26, 0.28), Vector3(0, -0.21, 0), Vector3.ZERO)
+			_add(root, _cylinder(0.25, 0.06), Color(0.5, 0.51, 0.54), Vector3(0, 0.25, 0), Vector3.ZERO)
+			for row in 3:
+				for i in 5:
+					var turn := -0.9 + i * 0.45 + row * 0.22
+					_add(root, _box(Vector3(0.05, 0.05, 0.02)), Color(0.18, 0.18, 0.2), Vector3(sin(turn) * 0.3, -0.08 + row * 0.12, cos(turn) * 0.3), Vector3(0, turn, 0))
 		_:
 			_add(root, _box(Vector3(0.6, 0.6, 0.6)), Color(0.3, 0.28, 0.26), Vector3.ZERO, Vector3.ZERO)
 	return root
