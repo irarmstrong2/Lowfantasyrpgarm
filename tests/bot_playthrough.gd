@@ -24,7 +24,7 @@ extends SceneTree
 ## A grenadier's pot is read like a blow: the bot steps out of its ring, or rolls out as it lands.
 ## Traces: BOT_DEBUG=1 (every 2 s), BOT_GUARD=1 (each shield press, roll and hit, with what the bot
 ## made of the attacks around it), BOT_FRAMES=T (every frame a seen blow is near, for 40 s from
-## game time T).
+## game time T), BOT_STUCK=1 (the navmesh as each raid starts, and moments without progress).
 
 const TIME_LIMIT := 420.0  # game seconds per raid
 const STUCK_TIME := 6.0
@@ -284,12 +284,15 @@ func _tick(delta: float) -> String:
 		return ""
 	if player.state == player.State.BIND:
 		return ""
-	if _dodge_fire():
+	# The invulnerable replay only checks the raid can be finished: nothing to dodge or block,
+	# and a bot that rolls from every blow can trade rolls with a shock trooper forever.
+	var sturdy: bool = player.damage_taken_mult <= 0.0
+	if not sturdy and _dodge_fire():
 		_last_progress_time = time  # getting out of a fire isn't being stuck
 		_last_progress_pos = player.global_position
 		return ""
 
-	_blow = _next_blow()
+	_blow = {} if sturdy else _next_blow()
 	# BOT_FRAMES=T traces each frame a seen blow is near, for 40 s from game time T.
 	var frames_from := float(OS.get_environment("BOT_FRAMES")) if OS.get_environment("BOT_FRAMES") != "" else INF
 	if time >= frames_from and time < frames_from + 40.0 and not _blow.is_empty() and _blow.in < 0.6:
@@ -303,7 +306,9 @@ func _tick(delta: float) -> String:
 	if enemy:
 		_goal_label = "fighting %s" % enemy.name
 		if OS.get_environment("BOT_DEBUG") != "" and int(time * 60) % 120 == 0:
-			print("  t=%.0f fighting %s at %s alive %s player %s" % [time, enemy.name, _v(enemy.global_position), enemy.is_alive(), _v(player.global_position)])
+			print("  t=%.0f fighting %s at %s alive %s player %s | enemy state %d %s t%.1f | bot state %d stamina %.0f blow %s | time scale %.2f, bot in state for %.2f s (roll %.2f s), processing %s" % [time, enemy.name, _v(enemy.global_position), enemy.is_alive(), _v(player.global_position),
+				enemy.state, enemy._action_name, enemy._state_time, player.state, player.stamina, _blow.get("in", -1.0), Engine.time_scale,
+				player._state_time, player.dodge_time, player.is_physics_processing()])
 		_fight(enemy)
 		_last_progress_time = time  # fights don't count as being stuck
 		_last_progress_pos = player.global_position
@@ -666,7 +671,7 @@ func _walk_to(goal: Vector3) -> void:
 	var dir := target - player.global_position
 	dir.y = 0.0
 	# Burning ground ahead: wait for it to go out rather than walk into it.
-	if dir.length() > 0.15 and _in_fire(player.global_position + dir.normalized() * 0.8) and not _in_fire(player.global_position):
+	if dir.length() > 0.15 and player.damage_taken_mult > 0.0 and _in_fire(player.global_position + dir.normalized() * 0.8) and not _in_fire(player.global_position):
 		dir = Vector3.ZERO
 	_move(dir.normalized() if dir.length() > 0.15 else Vector3.ZERO)
 	if OS.get_environment("BOT_PATH") != "" and time > 90.0 and int(time * 60) % 60 == 0:
