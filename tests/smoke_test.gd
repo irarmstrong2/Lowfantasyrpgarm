@@ -15,6 +15,18 @@ func _run() -> void:
 	var dummy: CharacterBody3D = main.get_node("Dummies/Dummy1")
 	var failures: Array[String] = []
 
+	# Animation: bones must actually move (a broken AnimationTree leaves everyone in bind pose).
+	var footman: Node3D = main.get_node("Enemies/Footman1")
+	for who: Node3D in [player, footman]:
+		if _arm_from_rest(who.model) < 10.0:
+			failures.append("%s is stuck in its bind pose (arm %.1f deg from rest)" % [who.name, _arm_from_rest(who.model)])
+	var before_run := _arm_rotation(player.model)
+	Input.action_press("move_up")
+	await _frames(12)
+	Input.action_release("move_up")
+	if rad_to_deg(_arm_rotation(player.model).angle_to(before_run)) < 5.0:
+		failures.append("running did not animate the player")
+
 	# Put the dummy wherever the (headless) cursor aims so the swing is pointed at it.
 	var aim: Vector3 = player._mouse_aim_direction()
 	if aim == Vector3.ZERO:
@@ -22,10 +34,14 @@ func _run() -> void:
 	dummy.global_position = player.global_position + aim * 1.3
 	await _frames(5)
 
+	var before_swing := _arm_rotation(player.model)
 	Input.action_press("attack")
 	await _frames(1)
 	Input.action_release("attack")
-	await _frames(40)
+	await _frames(8)
+	if not player.model._tree.get("parameters/shot/active") or rad_to_deg(_arm_rotation(player.model).angle_to(before_swing)) < 5.0:
+		failures.append("the attack did not play a swing animation")
+	await _frames(32)
 	if dummy.health >= dummy.max_health:
 		failures.append("attack did not damage the dummy (health %s)" % dummy.health)
 	if player.stamina >= player.max_stamina:
@@ -139,6 +155,17 @@ func _run() -> void:
 		for f in failures:
 			printerr("FAIL: " + f)
 	quit(0 if failures.is_empty() else 1)
+
+
+func _arm_rotation(model: Node3D) -> Quaternion:
+	var skeleton: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0]
+	return skeleton.get_bone_pose_rotation(skeleton.find_bone("upperarm.r"))
+
+
+func _arm_from_rest(model: Node3D) -> float:
+	var skeleton: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0]
+	var bone := skeleton.find_bone("upperarm.r")
+	return rad_to_deg(skeleton.get_bone_pose_rotation(bone).angle_to(skeleton.get_bone_rest(bone).basis.get_rotation_quaternion()))
 
 
 func _frames(count: int) -> void:

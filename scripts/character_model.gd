@@ -139,6 +139,8 @@ func _build_tree() -> void:
 	_player.get_parent().add_child(_tree)
 	_tree.anim_player = _tree.get_path_to(_player)
 	_tree.active = true
+	# A Transition built in code starts on no input and outputs nothing until asked.
+	_tree.set("parameters/state/transition_request", "alive")
 
 
 func _clip(animation_name: String) -> AnimationNodeAnimation:
