@@ -34,30 +34,40 @@ const CREW := {
 			"lunge": 2.0, "cost": 20.0, "animation": "Block_Attack"},
 		"tree": "brenner",
 		"start_gear": {"weapon": &"sword", "armour": &"jack"},
+		# The crew screens (cycle 4 frames 1-2): the dossier's line and chips, the briefing's note
+		# on how they fight, and skill points they join with.
+		"role": "Sergeant of the palace guard, disgraced",
+		"chips": ["Sword and shield"],
+		"fights": "Sword and shield. Blows land on the shield; raised just as one lands, it turns it aside.",
+		"start_points": 0, "pronoun": "he",
 	},
 	"nell": {
 		"name": "Nell Quarry", "short": "Nell", "portrait": "nell",
 		"model": "res://assets/characters/Rogue.glb", "gear": ["Knife", "Knife_Offhand"],
 		"hidden": ["Rogue_Cape"], "tint": Color(0.74, 0.66, 0.58, 1),
-		"max_health": 80.0, "max_stamina": 100.0, "speed_mult": 1.08,
+		"max_health": 90.0, "max_stamina": 100.0, "speed_mult": 1.08,
 		"has_shield": false, "attack_cost": 9.0, "dodge_cost": 18.0,
 		"dodge_charges": 2, "dodge_refill": 0.8,
 		"behind_mult": 1.5,
-		"catch_window": 0.18, "catch_recovery": 0.45,
+		"catch_window": 0.2, "catch_recovery": 0.45,
 		# Four quick cuts with both knives; the fourth is the heavy one.
 		"combo": [
-			{"windup": 0.07, "active": 0.08, "recovery": 0.22, "damage": 8.0, "lunge": 3.0, "animation": "Dualwield_Melee_Attack_Slice", "next": 1},
-			{"windup": 0.06, "active": 0.08, "recovery": 0.22, "damage": 8.0, "lunge": 3.0, "animation": "Dualwield_Melee_Attack_Stab", "next": 2},
-			{"windup": 0.06, "active": 0.08, "recovery": 0.24, "damage": 9.0, "lunge": 3.5, "animation": "Dualwield_Melee_Attack_Slice", "next": 3},
-			{"windup": 0.16, "active": 0.12, "recovery": 0.45, "damage": 16.0, "lunge": 5.0, "animation": "Dualwield_Melee_Attack_Chop", "heavy": true, "finisher": true},
+			{"windup": 0.07, "active": 0.08, "recovery": 0.22, "damage": 10.0, "lunge": 3.0, "animation": "Dualwield_Melee_Attack_Slice", "next": 1},
+			{"windup": 0.06, "active": 0.08, "recovery": 0.22, "damage": 10.0, "lunge": 3.0, "animation": "Dualwield_Melee_Attack_Stab", "next": 2},
+			{"windup": 0.06, "active": 0.08, "recovery": 0.24, "damage": 11.0, "lunge": 3.5, "animation": "Dualwield_Melee_Attack_Slice", "next": 3},
+			{"windup": 0.16, "active": 0.12, "recovery": 0.45, "damage": 20.0, "lunge": 5.0, "animation": "Dualwield_Melee_Attack_Chop", "heavy": true, "finisher": true},
 		],
-		"thrust": {"windup": 0.07, "active": 0.12, "recovery": 0.36, "damage": 14.0, "lunge": 9.5, "cost": 12.0,
+		"thrust": {"windup": 0.07, "active": 0.12, "recovery": 0.36, "damage": 16.0, "lunge": 9.5, "cost": 12.0,
 			"animation": "Dualwield_Melee_Attack_Stab", "carry": true, "brake": 40.0, "next": 2},
 		# The kick: hardly a wound, but it knocks the wind out of them and puts a metre between you.
 		"f_move": {"windup": 0.10, "active": 0.10, "recovery": 0.30, "damage": 3.0, "poise": 30.0, "push": 7.0,
 			"lunge": 1.5, "cost": 15.0, "animation": "Unarmed_Melee_Attack_Kick", "blunt": true},
 		"tree": "nell",
 		"start_gear": {"weapon": &"knives", "armour": &"jack", "trinket": &"charm"},
+		"role": "Dock thief, out of the pens",
+		"chips": ["Paired knives", "Double roll", "No shield"],
+		"fights": "Paired knives. Rolls twice. No shield: right mouse catches a blade instead.",
+		"start_points": 3, "pronoun": "she",
 	},
 }
 
