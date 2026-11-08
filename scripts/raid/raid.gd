@@ -114,7 +114,8 @@ func _on_nav_baked() -> void:
 	var map := region.get_navigation_map()
 	var start := player.global_position
 	for i in 300:
-		if NavigationServer3D.map_get_closest_point_owner(map, start) == region.get_rid():
+		# (A map that has never synced can't be asked anything yet.)
+		if NavigationServer3D.map_get_iteration_id(map) > 0 and NavigationServer3D.map_get_closest_point_owner(map, start) == region.get_rid():
 			break
 		await get_tree().physics_frame
 	nav_ready = true
