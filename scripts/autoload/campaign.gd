@@ -200,8 +200,8 @@ func crew_bonus(crew_id: String) -> Dictionary:
 		"catch_window": base.get("catch_window", 0.0) + skills.get("catch_window", 0.0),
 		# Low Town's Named pieces: Sorn's apron, Vane's thimble, Dask's tallow stub.
 		"burn_taken_mult": 1.0 - gear.get("burn_resist", 0.0),
-		"belt_slots": int(gear.get("belt_slots", 0.0) + skills.get("belt_slots", 0.0)),
-		"dressing_heal": gear.get("dressing_heal", 0.0),
+		"belt_slots": int(base.get("belt_slots", 0) + gear.get("belt_slots", 0.0) + skills.get("belt_slots", 0.0)),
+		"dressing_heal": gear.get("dressing_heal", 0.0) + skills.get("dressing_heal", 0.0),
 	}, true)
 	return bonus
 

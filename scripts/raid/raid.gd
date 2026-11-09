@@ -93,6 +93,10 @@ func _ready() -> void:
 		pens_job.setup(self, pens_section, built.pens, _prison_job(StringName(options.get("objective", "pens"))))
 		pens_job.done.connect(_on_pens_freed)
 	if Raid.active:
+		# Ravel brews before he goes: his pots and flasks go into the stores for the belt.
+		var brews: Dictionary = CrewData.get_crew(Raid.crew_id).get("brews", {})
+		for kit: StringName in brews:
+			Items.kit[kit] = int(Items.kit.get(kit, 0)) + int(brews[kit])
 		player.set_crew(Raid.crew_id)
 		var bonus := Campaign.crew_bonus(Raid.crew_id)
 		player.apply_loadout(bonus)
@@ -333,6 +337,10 @@ func _on_cache_opened(cache: Node3D) -> void:
 	Sfx.play("coins", cache.global_position)
 	if Raid.active:
 		toasts.show_coin(found, "from the strongbox")
+		# Ravel's file: a Low Town strongbox, once his quest is under way.
+		if Story.is_step(&"physician", 0) and DistrictData.get_district(district).get("tier", 1) == 2:
+			Story.set_flag("ravel_file")
+			hud.show_message("A Commission file in the strongbox: Master Ravel, physician. Alive, with an address.", 5.0)
 		# Once Nell has said where she wasn't, a harbour strongbox has the watch's log.
 		if Story.has_evidence(&"nell_account") and not Story.has_evidence(&"postern") and DistrictData.get_district(district).get("tier", 1) == 1:
 			Story.add_evidence("postern")

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bhem2fx5ms45k"
+path="res://.godot/imported/ravel.dialogue-ba6888d180f1bbe02b2b6d3bfc3c3ce7.tres"
+
+[deps]
+
+source_file="res://dialogue/ravel.dialogue"
+dest_files=["res://.godot/imported/ravel.dialogue-ba6888d180f1bbe02b2b6d3bfc3c3ce7.tres"]
+
+[params]
+
+defaults=true

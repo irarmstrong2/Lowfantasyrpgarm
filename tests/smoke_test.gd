@@ -364,6 +364,11 @@ func _oddo(player: CharacterBody3D, failures: Array[String]) -> void:
 	var shape: BoxShape3D = (player.hitbox.get_child(0) as CollisionShape3D).shape
 	if player.has_shield or player.combo.size() != 3 or not player.combo[2].get("heavy", false) or shape.size.z <= player.HIT_DEPTH * 1.2:
 		failures.append("Oddo: no shield, three strikes ending heavy, long reach (depth %.2f)" % shape.size.z)
+	# Ravel: no shield, two more belt slots, and his brews.
+	player.set_crew("ravel")
+	var campaign: Node = player.get_node("/root/Campaign")
+	if player.has_shield or int(campaign.crew_bonus("ravel").belt_slots) < 2 or CrewData.get_crew("ravel").get("brews", {}).is_empty():
+		failures.append("Ravel: no shield, two more belt slots and his brews")
 	player.set_crew("brenner")
 	if not is_equal_approx(shape.size.z, player.HIT_DEPTH):
 		failures.append("Brenner's reach is a sword's again (%.2f)" % shape.size.z)

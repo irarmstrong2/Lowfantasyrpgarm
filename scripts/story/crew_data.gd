@@ -101,6 +101,38 @@ const CREW := {
 		"fights": "A polearm. Long reach and wide sweeps, slow to recover. No shield: right mouse turns a blade with the haft.",
 		"start_points": 2, "pronoun": "he",
 	},
+	# Master Ravel, the palace physician: a bone saw up close, and his own fire pots and flasks.
+	# (The Mage model's wand stands in for the saw until Codex dresses him.)
+	"ravel": {
+		"name": "Master Ravel", "short": "Ravel", "portrait": "",
+		"model": "res://assets/characters/Mage.glb", "gear": ["1H_Wand"],
+		"hidden": ["Mage_Hat"], "tint": Color(0.68, 0.66, 0.6, 1),
+		"max_health": 85.0, "max_stamina": 100.0, "speed_mult": 1.0,
+		"has_shield": false, "attack_cost": 11.0, "dodge_cost": 20.0,
+		"dodge_charges": 1, "dodge_refill": 0.0,
+		"behind_mult": 1.25,
+		"catch_window": 0.14, "catch_recovery": 0.5,
+		# Two more belt slots, and what he brews before every raid (ItemData.KIT ids).
+		"belt_slots": 2,
+		"brews": {&"fire_pot": 1, &"flask": 1},
+		# Saw cuts: quick, shallow, then a heavy chop.
+		"combo": [
+			{"windup": 0.09, "active": 0.1, "recovery": 0.26, "damage": 11.0, "lunge": 3.0, "animation": "1H_Melee_Attack_Slice_Diagonal", "next": 1},
+			{"windup": 0.08, "active": 0.1, "recovery": 0.28, "damage": 11.0, "lunge": 3.0, "animation": "1H_Melee_Attack_Slice_Horizontal", "next": 2},
+			{"windup": 0.2, "active": 0.12, "recovery": 0.5, "damage": 22.0, "lunge": 4.0, "animation": "1H_Melee_Attack_Chop", "heavy": true, "finisher": true},
+		],
+		"thrust": {"windup": 0.08, "active": 0.12, "recovery": 0.38, "damage": 15.0, "lunge": 8.0, "cost": 12.0,
+			"animation": "1H_Melee_Attack_Stab", "carry": true, "brake": 36.0, "next": 1},
+		# A handful of caustic powder in the face: no wound, but it takes the fight out of them.
+		"f_move": {"windup": 0.12, "active": 0.12, "recovery": 0.35, "damage": 2.0, "poise": 28.0, "push": 3.0,
+			"lunge": 0.5, "cost": 15.0, "animation": "Throw", "blunt": true},
+		"tree": "ravel",
+		"start_gear": {"weapon": &"sword", "armour": &"jack"},
+		"role": "Palace physician, in hiding",
+		"chips": ["Bone saw", "Two more belt slots", "Brews a pot and a flask"],
+		"fights": "A bone saw and a belt full of bottles. He brews a fire pot and a flask before every raid. No shield: right mouse catches a blade.",
+		"start_points": 2, "pronoun": "he",
+	},
 }
 
 

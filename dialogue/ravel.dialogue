@@ -1,0 +1,28 @@
+~ start
+if Story.is_step("physician", 1)
+	=> arrival
+else
+	=> chat
+
+~ arrival
+Ravel: Sergeant. Master Ravel, physician, late of the palace infirmary. You've read my file, I gather. Everyone has.
+do Story.meet("ravel")
+Ravel: I tended the wounded on the Night of the Gate. That's what it says. That's what I say.
+Brenner: The apothecary says you know your flasks.
+Ravel: I know what burns and what heals, and that they're often the same bottle. I can make you both.
+- Then make them for us.
+	Ravel: For a corner by the fire and nobody asking where I go at night. Agreed.
+- Who are you hiding, Ravel? [#remembered]
+	do Story.remember("ravel", "You asked him who he's hiding.", true)
+	Ravel: I tend the wounded, sergeant. Some of them need tending for a long time. Let that be enough.
+do Story.remember("ravel", "Says he tended the wounded on the Night of the Gate. Goes somewhere at night.")
+do Story.talked_to("ravel")
+Ravel: I'll keep a shelf of bottles by the stores. Mind which ones you drink.
+=> END
+
+~ chat
+if Campaign.tier_open(4)
+	Ravel: When the Keep falls there'll be a great deal of blood. I've laid in bandages. And other things.
+else
+	Ravel: Fire pots on the left shelf, flasks on the right. Nobody mixes them up twice.
+=> END

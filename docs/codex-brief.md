@@ -37,3 +37,4 @@ New enemies built on placeholder KayKit parts; give each a look that reads at th
 - `scenes/enemies/clerk.tscn`: a Commission clerk with a ledger and a whistle, not a fighter (placeholder: Mage, spellbook, no hat or cape).
 - `scenes/enemies/skirmisher.tscn`: a hooded Varn skirmisher with a long knife who circles behind you (placeholder: Rogue_Hooded, knife, blue-grey tint).
 - Oddo Lenk (`scripts/story/crew_data.gd` "oddo", and his Old Baths figure in `scripts/old_baths.gd`): a conscript of the wall with a polearm (placeholder: Barbarian with the two-handed axe, no hat). He needs a bill (axe head, hook, spike on a long haft) and a portrait in `assets/ui/portraits/oddo.jpg`.
+- Master Ravel (`scripts/story/crew_data.gd` "ravel", and his Old Baths figure in `scripts/old_baths.gd`): the palace physician with a bone saw and a belt of bottles (placeholder: Mage with the wand, no hat). He needs a saw and a portrait in `assets/ui/portraits/ravel.jpg`.

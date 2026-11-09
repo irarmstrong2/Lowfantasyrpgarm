@@ -413,6 +413,10 @@ func _right() -> Control:
 	right.add_child(UiTheme.text("The night of the gate", 18, UiTheme.DIM, "sc", false))
 	if member_id == "nell":
 		return _nell_night(right)
+	if member_id == "ravel":
+		right.add_child(_quote_box("What he says", "\"I tended the wounded.\"", UiTheme.OCHRE, false))
+		right.add_child(_quote_box("What the record says", "Physician to the palace. Presumed dead. Not dead.", UiTheme.DIM, true))
+		return right
 	if member_id == "oddo":
 		right.add_child(_quote_box("What he says", "\"I fought on the wall till it fell.\"", UiTheme.OCHRE, false))
 		right.add_child(_quote_box("What the record says", "Third company, the sea wall. Nothing else, yet.", UiTheme.DIM, true))

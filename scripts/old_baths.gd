@@ -12,7 +12,7 @@ const STATION := preload("res://scripts/hub_station.gd")
 const MODEL := preload("res://scripts/character_model.gd")
 const DIALOGUES := {&"pell": "res://dialogue/pell.dialogue", &"smith": "res://dialogue/smith.dialogue",
 	&"nell": "res://dialogue/nell.dialogue", &"remember": "res://dialogue/remember.dialogue",
-	&"arlan": "res://dialogue/arlan.dialogue", &"oddo": "res://dialogue/oddo.dialogue", &"coss": "res://dialogue/coss.dialogue", &"wick": "res://dialogue/wick.dialogue",
+	&"arlan": "res://dialogue/arlan.dialogue", &"oddo": "res://dialogue/oddo.dialogue", &"ravel": "res://dialogue/ravel.dialogue", &"coss": "res://dialogue/coss.dialogue", &"wick": "res://dialogue/wick.dialogue",
 	&"trial": "res://dialogue/trial.dialogue"}
 const UI := "res://scripts/ui/"
 
@@ -270,6 +270,19 @@ func _build_stations() -> void:
 		oddo.add_child(oddo_body)
 		_box(oddo_body, Vector3(0.9, 1.8, 0.9), Vector3(0, 0.9, 0))
 
+	if Campaign.flags.has("ravel_file"):
+		var ravel := _station(&"ravel", "Talk to Ravel", Vector3(-4.6, 0, 6.2))
+		var doc: Node3D = MODEL.new()
+		doc.model = load("res://assets/characters/Mage.glb")
+		doc.gear = PackedStringArray(["Spellbook_open"])
+		doc.hidden_parts = PackedStringArray(["Mage_Hat"])
+		doc.tint = Color(0.68, 0.66, 0.6)
+		doc.transform = Transform3D(Basis(Vector3.UP, PI * 0.8).scaled(Vector3.ONE * 0.75), Vector3.ZERO)
+		ravel.add_child(doc)
+		var ravel_body := StaticBody3D.new()
+		ravel.add_child(ravel_body)
+		_box(ravel_body, Vector3(0.9, 1.8, 0.9), Vector3(0, 0.9, 0))
+
 	# "Sit and remember" at the east fire, once a memory's evidence is pinned up (frame 10).
 	var fire := _station(&"remember", "Sit and remember", Vector3(5.6, 0, 3.4))
 	_prop(fire, "res://assets/dungeon/stool.gltf.glb", Transform3D(Basis(Vector3.UP, 0.4), Vector3.ZERO))
@@ -301,7 +314,7 @@ func _on_station_used(_station: Node3D, id: StringName) -> void:
 				var smith: UiScreen = load(UI + "smith_screen.gd").new()
 				add_child(smith)
 				smith.open()
-		&"pell", &"nell", &"remember", &"arlan", &"oddo":
+		&"pell", &"nell", &"remember", &"arlan", &"oddo", &"ravel":
 			talk(id)
 		&"stores":
 			open_stores()

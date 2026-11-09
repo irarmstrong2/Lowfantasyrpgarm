@@ -129,6 +129,17 @@ const QUESTS := {
 			{"text": "Name who answers for the Night of the Gate", "when": {"flag": "trial_held"}},
 		],
 	},
+	&"physician": {
+		"title": "The Physician", "line": "side", "giver": "pell",
+		"starts": {"tier_open": 2},
+		"text": "The apothecary on Tanners' Row says the palace physician, Master Ravel, never died on the Night of the Gate. The Commission has a file on him somewhere in Low Town, with an address in it.",
+		"steps": [
+			{"text": "Find Master Ravel's file in a Low Town strongbox", "when": {"flag": "ravel_file"}},
+			{"text": "Talk to Master Ravel at the Old Baths", "when": {"talked": "ravel"}},
+		],
+		"reward": {"crew": "ravel"},
+		"reward_text": "Master Ravel joins the crew",
+	},
 	&"conscripts": {
 		"title": "The Conscripts", "line": "side", "giver": "pell",
 		"starts": {"tier_open": 2},
@@ -284,6 +295,8 @@ const PEOPLE := {
 		"about": "Picked pockets on the Quays before the Varn came, and after. Freed from the salt-shed pens. Still asking after her brother Tam."},
 	&"dorrow": {"name": "Ilse Dorrow", "role": "Commissioner. Known by reputation.", "portrait": "",
 		"about": "Head of the Varn Commission of Inquiry. Patient, polite, never without a handkerchief. Hangs someone every Thursday."},
+	&"ravel": {"name": "Master Ravel", "role": "palace physician, in hiding", "portrait": "",
+		"about": "Physician of the palace infirmary. Said to have tended the wounded on the Night of the Gate. Goes somewhere at night and doesn't say where."},
 	&"oddo": {"name": "Oddo Lenk", "role": "conscript of the wall", "portrait": "",
 		"about": "Third company, the sea wall. Kept by the Varn for their levy in Tanners' Row. Says he fought on the wall till it fell."},
 	&"arlan": {"name": "Pim Arlan", "role": "palace guard, taken alive", "portrait": "",
