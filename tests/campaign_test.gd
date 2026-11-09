@@ -18,6 +18,9 @@ func _run() -> void:
 	raid_state = root.get_node("Raid")
 	campaign.save_path = "user://test_save.json"
 	campaign.new_campaign()
+	# High spirits keep reprisals (and their random seed) out of these opening checks; they have
+	# their own section, _reprisals().
+	campaign.morale = 10
 	_expect(campaign.tier_open(1) and not campaign.tier_open(2), "only the Waterside starts open")
 	_expect(campaign.district_state(&"quays") == "held", "the Quays start held")
 	_expect(campaign.district_state(&"shambles") == "locked", "Low Town starts locked")
@@ -107,6 +110,8 @@ func _run() -> void:
 	await _dialogue()
 	await _hub()
 	await _raid_loadout()
+	var reprisals_done = await _reprisals()
+	_expect(reprisals_done == true, "the reprisal checks ran to the end")
 	# A script error would cut the checks short without failing one, so they report reaching the end.
 	var finished = await _difficulty()
 	_expect(finished == true, "the difficulty checks ran to the end")
@@ -296,6 +301,215 @@ func _difficulty() -> bool:
 	_expect(campaign.load_game() and campaign.difficulty == &"sergeant" and is_equal_approx(_windup_mult(), 1.0),
 		"a save from before difficulties plays on Sergeant (%s)" % campaign.difficulty)
 	return true
+
+
+## Reprisals (docs/design.md "Reprisals"): the weekly chance and its seeded roll, the Notice and
+## two-week rules, a contested district's Hold and suspended service, the Gazette's box and the
+## report's lines, driving the Varn out, the City page and briefing, and saves before and after.
+func _reprisals() -> bool:
+	var data := load("res://scripts/story/faction_data.gd")
+	var districts := load("res://scripts/raid/district_data.gd")
+	# 10% + 3% a point of Notice − 4% a point of the people's spirits, never below 0, and
+	# nothing at all below Notice 3.
+	for case: Array in [[3, 3, 0.07], [6, 4, 0.12], [10, 0, 0.40], [5, 1, 0.21], [3, 10, 0.0], [2, 0, 0.0], [0, 0, 0.0]]:
+		var chance: float = data.reprisal_chance(case[0], case[1])
+		_expect(is_equal_approx(chance, case[2]), "the reprisal chance at Notice %d and the people %d is %.2f (%.3f)" % [case[0], case[1], case[2], chance])
+
+	campaign.new_campaign()
+	_expect(campaign.rng_seed > 0 and campaign.contested.is_empty() and campaign.influence_of(&"council") == 0, "a new campaign starts with a seed and nothing contested")
+	for id: StringName in [&"quays", &"saltmarket", &"tanners_row"]:
+		campaign.hold[id] = 0
+	campaign.services.append_array([&"smith", &"fence", &"apothecary"] as Array[StringName])
+	campaign.notice = 10
+	campaign.morale = 0
+	campaign.week = 12
+	campaign.rng_seed = 4242
+
+	# The roll is the campaign's seed mixed with the week: the same every time, and the same as
+	# rolling it by hand.
+	var first: Array[StringName] = campaign.roll_reprisals()
+	_expect(first == campaign.roll_reprisals(), "the same seed and week roll the same reprisals")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([4242, 12])
+	var by_hand: Array[StringName] = []
+	for id: StringName in districts.DISTRICTS:
+		if rng.randf() < 0.40 and campaign.is_free(id):
+			by_hand.append(id)
+	_expect(first == by_hand, "the roll is each free district's draw from the seeded week (%s, by hand %s)" % [first, by_hand])
+	var hits := 0
+	var differs := false
+	for w in range(20, 80):
+		campaign.week = w
+		var rolled: Array[StringName] = campaign.roll_reprisals()
+		hits += rolled.size()
+		differs = differs or rolled != first
+	_expect(differs and hits > 30 and hits < 110, "each week rolls afresh, about 40%% of the time at Notice 10 (%d hits in 180 rolls)" % hits)
+	campaign.notice = 2
+	var quiet := true
+	for w in range(20, 80):
+		campaign.week = w
+		quiet = quiet and campaign.roll_reprisals().is_empty()
+	_expect(quiet, "nothing rolls below Notice 3")
+
+	# Two weeks' grace after a district is freed.
+	campaign.notice = 10
+	var safe := true
+	var hit_after := false
+	for w in range(20, 80):
+		campaign.week = w
+		campaign.freed_week[&"quays"] = w - 1
+		safe = safe and not campaign.roll_reprisals().has(&"quays")
+		campaign.freed_week[&"quays"] = w - 2
+		hit_after = hit_after or campaign.roll_reprisals().has(&"quays")
+	_expect(safe, "a district freed last week is safe")
+	_expect(hit_after, "two weeks on, it can be hit")
+	campaign.freed_week.clear()
+
+	# A reprisal: Hold 1, contested, its service suspended, the people lose heart.
+	campaign.week = 9
+	campaign.morale = 4
+	campaign.reprisal(&"quays")
+	_expect(campaign.hold[&"quays"] == 1 and campaign.district_state(&"quays") == "contested" and not campaign.is_free(&"quays"), "a reprisal puts the Quays back to Hold 1, contested")
+	_expect(not campaign.has_service(&"smith") and campaign.has_service(&"fence") and campaign.services.has(&"smith"), "it suspends the smith, and only the smith")
+	campaign.coin = 500
+	_expect(not campaign.smith_upgrade("brenner") and campaign.coin == 500, "the smith can't work while the Quays are contested")
+	_expect(campaign.morale == 3, "a reprisal costs the people 1 (%d)" % campaign.morale)
+	_expect(campaign.tier_open(2), "a reprisal doesn't close Low Town again")
+	_expect(campaign.contested_since(&"quays") == 9, "the City page knows the week the Varn came back")
+
+	# The City page in pick mode: the contested Quays first, Drive them out, the legend.
+	var journal: CanvasLayer = load("res://scripts/ui/journal.gd").new()
+	root.add_child(journal)
+	journal.open("City", true)
+	var picked := []
+	journal.district_picked.connect(func(id: StringName) -> void: picked.append(id))
+	await _frames(2)
+	var labels: String = _all_words(journal)
+	_expect("The Varn came back for the Quays' warehouses in week 9. The smith's forge is cold until you drive them out." in labels, "the City page says what was lost (%s)" % labels)
+	_expect("Contested: the Varn came back" in labels and "the people's spirits run low" in labels, "the City page's legend and warning read right")
+	var drive: Array = journal.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return "Drive them out" in _words(b))
+	_expect(drive.size() == 1, "a contested district offers to drive them out")
+	if drive.size() == 1:
+		drive[0].emit_signal("pressed")
+	await _frames(2)
+	_expect(picked == [&"quays"], "Drive them out opens the usual briefing for the Quays")
+	if is_instance_valid(journal):
+		journal.close()
+	var briefing: CanvasLayer = load("res://scripts/ui/raid_briefing.gd").new()
+	root.add_child(briefing)
+	briefing.open(&"quays")
+	await _frames(2)
+	_expect("Win here and the smith's forge is lit again." in _all_words(briefing), "the briefing says what driving them out wins back")
+	briefing.close()
+	await _frames(2)
+
+	# A real week's end that rolls a reprisal on Saltmarket: the Gazette's box, the bread line,
+	# and the quiet week's news.
+	campaign.morale = 2
+	var seed := _seed_hitting([&"saltmarket"], 10, 6)
+	_expect(seed > 0, "a seed turns up that takes back Saltmarket in week 10")
+	campaign.rng_seed = seed
+	campaign.week = 9
+	campaign.notice = 7  # lying low takes it to 6
+	var report: Dictionary = campaign.lie_low()
+	_expect(campaign.is_contested(&"saltmarket") and campaign.contested_since(&"saltmarket") == 10 and campaign.morale == 1, "the week's end takes back Saltmarket and costs the people 1")
+	_expect(report.gazette.get("reprisal", {}).get("title", "") == "Reprisal in Saltmarket"
+		and "A Varn company has retaken the Saltmarket salt sheds ‘to restore order’." in report.gazette.reprisal.text, "the Gazette boxes the reprisal (%s)" % [report.gazette.get("reprisal")])
+	_expect(report.gazette.rumours.size() == 3 and report.gazette.rumours.has(data.contested_rumour(&"saltmarket")) and report.gazette.rumours.has(data.contested_rumour(&"quays")), "the bread line talks about both contested districts (%s)" % [report.gazette.rumours])
+	_expect(report.lines.has("The Varn came back for the salt sheds. The fence won't buy a thing until you drive them out. The people: −1."), "the quiet week's news reports it (%s)" % [report.lines])
+	var paper: CanvasLayer = load("res://scripts/ui/gazette.gd").new()
+	root.add_child(paper)
+	paper.open(report.gazette)
+	await _frames(2)
+	_expect("Reprisal in Saltmarket" in _all_words(paper), "the Gazette shows the boxed notice")
+	paper.close()
+	await _frames(2)
+
+	# Driving them out: an ordinary raid, won. Hold 0, the fence back, the people +1, no second
+	# unlock, and the grace starts again.
+	raid_state.begin(&"saltmarket", "brenner", 301)
+	campaign.crew.brenner.wounded = 0
+	campaign.notice = 0  # so no new reprisal muddles the week's end
+	var morale_before: int = campaign.morale
+	report = campaign.finish_raid(true, 20, 0, false)
+	_expect(report.get("driven_out", false) and campaign.hold[&"saltmarket"] == 0 and not campaign.is_contested(&"saltmarket") and campaign.has_service(&"fence"), "winning drives the Varn out and brings the fence back")
+	_expect(campaign.morale == morale_before + 1, "driving them out lifts the people (%d → %d)" % [morale_before, campaign.morale])
+	_expect(campaign.services.count(&"fence") == 1, "there's no second unlock")
+	_expect(campaign.freed_week.get(&"saltmarket", 0) == report.week_from, "its grace from reprisals starts again")
+	var page: CanvasLayer = load("res://scripts/ui/raid_report.gd").new()
+	root.add_child(page)
+	page.open(report)
+	await _frames(2)
+	_expect("The Varn are driven out of Saltmarket. The fence is buying again." in _all_words(page), "the report says they're driven out")
+	page.close()
+	await _frames(2)
+
+	# A lost raid on the contested Quays leaves them there.
+	raid_state.begin(&"quays", "brenner", 302)
+	campaign.notice = 0
+	report = campaign.finish_raid(false, 0, 0, false)
+	_expect(report.get("contested", false) and campaign.hold[&"quays"] == 1 and campaign.is_contested(&"quays"), "a lost raid leaves the Quays contested")
+	page = load("res://scripts/ui/raid_report.gd").new()
+	root.add_child(page)
+	page.open(report)
+	await _frames(2)
+	_expect("The Varn still hold the Quays' warehouses." in _all_words(page), "the report says the Varn still hold them")
+	page.close()
+	await _frames(2)
+
+	# Saves keep all of it; a version 3 save loads with none of it and a fresh seed.
+	campaign.influence[&"council"] = 2
+	campaign.deals[&"stipend"] = 5
+	campaign.envoys[&"coss"] = -1
+	var standing := var_to_str([campaign.contested, campaign.freed_week, campaign.influence, campaign.deals, campaign.envoys, campaign.rng_seed])
+	campaign.save_game()
+	campaign.new_campaign()
+	_expect(campaign.load_game() and var_to_str([campaign.contested, campaign.freed_week, campaign.influence, campaign.deals, campaign.envoys, campaign.rng_seed]) == standing,
+		"reprisals and factions round-trip through the save")
+	var save_path: String = campaign.save_path
+	campaign.save_path = "user://test_save_v3.json"
+	var old := FileAccess.open(campaign.save_path, FileAccess.WRITE)
+	old.store_string(JSON.stringify({"version": 3, "week": 7, "coin": 60, "notice": 4, "morale": 3,
+		"hold": {"quays": 0, "saltmarket": 0, "tanners_row": 2}, "services": ["smith", "fence"], "flags": {},
+		"crew": {"brenner": {"name": "Hask Brenner", "level": 2, "xp": 10, "wounded": 0, "skills": [], "flashbacks": 0}},
+		"last_report": {}, "story": {}, "difficulty": "sergeant", "items": {}}))
+	old.close()
+	_expect(campaign.load_game(), "a version 3 save still loads")
+	_expect(campaign.week == 7 and campaign.hold[&"quays"] == 0 and campaign.has_service(&"fence"), "the version 3 campaign comes through")
+	_expect(campaign.contested.is_empty() and campaign.influence_of(&"council") == 0 and campaign.influence_of(&"tallow") == 0
+		and campaign.deals.is_empty() and campaign.envoys.is_empty() and campaign.rng_seed > 0, "it starts with nothing contested, influence 0 and a seed")
+	campaign.save_game()
+	var upgraded: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(campaign.save_path))
+	_expect(int(upgraded.version) == 4 and upgraded.has("contested") and upgraded.has("influence") and int(upgraded.rng_seed) == campaign.rng_seed, "it saves again as version 4")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
+	campaign.save_path = save_path
+	return true
+
+
+## A reprisal seed for the tests: one whose roll in `week` takes back exactly `hits`, at Varn
+## Notice `notice` and the campaign's morale. 0 if none turns up.
+func _seed_hitting(hits: Array, week: int, notice: int) -> int:
+	var week_was: int = campaign.week
+	var notice_was: int = campaign.notice
+	campaign.week = week
+	campaign.notice = notice
+	var found := 0
+	for candidate in range(1, 5000):
+		campaign.rng_seed = candidate
+		if campaign.roll_reprisals() == Array(hits, TYPE_STRING_NAME, &"", null):
+			found = candidate
+			break
+	campaign.week = week_was
+	campaign.notice = notice_was
+	return found
+
+
+## Every label's words under a node, for checking what a screen says.
+func _all_words(node: Node) -> String:
+	var words := ""
+	for label in node.find_children("*", "Label", true, false):
+		words += label.text + " | "
+	return words
 
 
 ## The enemies' wind-up scale, looked up at run time: naming EnemyBase in this script would

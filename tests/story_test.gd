@@ -150,6 +150,10 @@ func _run() -> void:
 	story.start_after_prologue()
 	_expect(story.is_done(&"thursday") and story.is_step(&"roof", 0) and story.has_evidence("case_file"), "skipping the prologue starts at the Old Baths")
 
+	# A script error would cut the checks short without failing one, so they report reaching the end.
+	var envoys_done = await _envoys()
+	_expect(envoys_done == true, "the envoy checks ran to the end")
+
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
 	if failures.is_empty():
 		print("STORY TEST PASSED")
@@ -182,6 +186,179 @@ func _check_data() -> void:
 		for step: Dictionary in data.QUESTS[id].steps:
 			if step.has("job"):
 				_expect(districts.DISTRICTS.has(StringName(step.job.district)), "quest %s's job is in a real district" % id)
+
+
+## The factions' envoys (docs/design.md "Factions"), their conversations run through Dialogue
+## Manager: Coss the week after the second district falls free, thinking on it, the stipend at
+## the week's end and its rise at +2; Wick once Tanners' Row is free, his three answers, the cut
+## and the barrow; influence held to −3..+3; and the dialogue window's effect lines.
+func _envoys() -> bool:
+	var data := load("res://scripts/story/faction_data.gd")
+	var raid_state: Node = root.get_node("Raid")
+	var items: Node = root.get_node("Items")
+	campaign.new_campaign()
+	story.start_after_prologue()
+	story.talked_to("pell")
+	campaign.hold[&"quays"] = 0
+	campaign.lie_low()
+	_expect(not campaign.envoys.has(&"coss"), "one free district brings nobody")
+	campaign.hold[&"saltmarket"] = 0
+	campaign.lie_low()
+	_expect(campaign.envoys.get(&"coss", 0) == campaign.week + 1 and not campaign.envoy_here(&"coss") and not story.quests.has(&"council_word"),
+		"Coss is due the week after the second district falls free (%s, week %d)" % [campaign.envoys, campaign.week])
+	var report: Dictionary = campaign.lie_low()
+	_expect(campaign.envoy_here(&"coss") and story.is_active(&"council_word") and story.tracked == &"council_word", "Coss waits at the Old Baths, and the tracker points to him")
+	_expect(story.business_with("coss") == "new", "Coss is marked as having business")
+	_expect(report.lines.has(data.ENVOYS[&"coss"].arrives), "the week's news says the Council has sent a man (%s)" % [report.lines])
+	_expect(not campaign.envoy_here(&"wick"), "Wick waits for Tanners' Row")
+
+	# The offer, its choices and their effect lines.
+	var manager := root.get_node("DialogueManager")
+	var offer = await manager.get_next_dialogue_line(load("res://dialogue/coss.dialogue"), "offer")
+	var tags: Array = offer.responses.map(func(r) -> String: return r.get_tag_value("effect"))
+	_expect(offer.character == "Coss" and tags == ["coss_stipend", "coss_later", "coss_warehouses"] and offer.responses[2].has_tag("remembered"),
+		"Coss offers three choices with their effects, and remembers the third (%s)" % [tags])
+	_expect(data.effect_line("coss_stipend", 40) == "+40 coin a week · The Council: +1 · The people: −1", "the stipend's effect line (%s)" % data.effect_line("coss_stipend", 40))
+	_expect(data.effect_line("coss_later") == "Nothing changes yet. He'll be back next week.", "thinking on it changes nothing")
+	_expect(data.effect_line("coss_warehouses") == "The Council: −1 · The people: +1", "the warehouses line (%s)" % data.effect_line("coss_warehouses"))
+	_expect(data.effect_line("wick_insult") == "The Tallow Men: −2 · They'll hold a grudge", "the insult's line (%s)" % data.effect_line("wick_insult"))
+
+	# "I'll think on it": nothing changes, he goes, and he's back next week.
+	var morale_before: int = campaign.morale
+	var said: Array = await _talk("coss", [1])
+	_expect(said.size() > 5 and said[0].character == "Coss", "Coss's conversation runs (%d lines)" % said.size())
+	_expect(campaign.influence_of(&"council") == 0 and campaign.morale == morale_before and not campaign.envoy_here(&"coss")
+		and campaign.envoys[&"coss"] == campaign.week + 1, "thinking on it changes nothing, and he goes until next week")
+	_expect(story.is_active(&"council_word") and story.met.has(&"coss"), "his errand stays open, and you've met him")
+	campaign.lie_low()
+	_expect(campaign.envoy_here(&"coss") and story.business_with("coss") == "new", "Coss comes back the next week")
+
+	# The stipend: the Council +1, the people −1, and forty a week from the week's end.
+	morale_before = campaign.morale
+	said = await _talk("coss", [0])
+	_expect(said.any(func(line) -> bool: return "I said I'd call again" in line.text), "his second visit opens differently")
+	_expect(campaign.influence_of(&"council") == 1 and campaign.morale == morale_before - 1 and campaign.has_deal(&"stipend"), "the stipend: the Council +1, the people −1")
+	_expect(story.is_done(&"council_word") and not campaign.envoy_here(&"coss") and story.tracked != &"council_word", "hearing him out finishes his errand, and he goes")
+	var coin_before: int = campaign.coin
+	report = campaign.lie_low()
+	_expect(campaign.coin == coin_before + 40, "the stipend arrives at the week's end (%d → %d)" % [coin_before, campaign.coin])
+	_expect(report.lines.has("40 coin from Master Coss, by the usual boy."), "the week's news counts it")
+	for i in 3:
+		campaign.lie_low()
+	_expect(campaign.influence_of(&"council") == 2 and campaign.stipend() == 60, "four weeks on, the Council warms to +2 and the stipend rises to 60 (%d)" % campaign.influence_of(&"council"))
+	coin_before = campaign.coin
+	campaign.lie_low()
+	_expect(campaign.coin == coin_before + 60, "sixty a week from then on")
+
+	# Influence stays within −3..+3.
+	campaign.shift_influence("council", 9)
+	_expect(campaign.influence_of(&"council") == 3, "influence stops at +3")
+	campaign.shift_influence("council", -20)
+	_expect(campaign.influence_of(&"council") == -3, "and at −3")
+	campaign.shift_influence("council", 5)
+
+	# Wick, once Tanners' Row is free. First the insult.
+	campaign.hold[&"tanners_row"] = 0
+	report = campaign.lie_low()
+	_expect(campaign.envoy_here(&"wick") and story.is_active(&"tallow_word") and story.business_with("wick") == "new", "Wick turns up once Tanners' Row is free")
+	said = await _talk("wick", [2])
+	_expect(said[0].character == "Wick", "Wick's conversation runs")
+	_expect(campaign.influence_of(&"tallow") == -2 and campaign.flags.has("tallow_grudge") and not campaign.envoy_here(&"wick") and not campaign.has_deal(&"tallow"),
+		"the insult: the Tallow Men −2, a grudge, and he goes")
+	var notes: Array = story.notes.get(&"wick", [])
+	_expect(notes.any(func(note: Dictionary) -> bool: return note.remembered), "Wick will remember it")
+	# Then, from the same offer, refusing.
+	_wick_again()
+	said = await _talk("wick", [1])
+	_expect(campaign.influence_of(&"tallow") == -1 and not campaign.flags.has("tallow_grudge") and not campaign.envoy_here(&"wick"), "refusing: the Tallow Men −1")
+	# And the deal: a tenth of raid coin, and his barrow.
+	_wick_again()
+	said = await _talk("wick", [0])
+	_expect(campaign.influence_of(&"tallow") == 1 and campaign.has_deal(&"tallow") and story.is_done(&"tallow_word"), "the deal: the Tallow Men +1")
+	campaign.notice = 0
+	raid_state.begin(&"quays", "brenner", 55)
+	coin_before = campaign.coin
+	report = campaign.finish_raid(true, 37, 0, false)
+	_expect(campaign.coin == coin_before + 33 + campaign.stipend() and report.tallow_cut == 4 and "4 to the Tallow Men" in report.coin_note,
+		"Mother Grist takes 4 of 37, rounded her way (%s)" % report.coin_note)
+	campaign.coin = 100
+	var pots: int = items.kit.get(&"fire_pot", 0)
+	_expect(campaign.kit_price() == 20 and campaign.buy_kit(&"fire_pot") and campaign.coin == 80 and items.kit[&"fire_pot"] == pots + 1, "Wick sells a fire pot for 20")
+	campaign.coin = 10
+	_expect(not campaign.buy_kit(&"flask"), "not without the coin")
+	# At +2: cheaper kit, and a fire pot after every raid.
+	campaign.shift_influence("tallow", 1)
+	_expect(campaign.kit_price() == 15, "a friend's price at +2")
+	pots = items.kit.get(&"fire_pot", 0)
+	raid_state.begin(&"quays", "brenner", 56)
+	report = campaign.finish_raid(false, 0, 0, false)
+	_expect(items.kit[&"fire_pot"] == pots + 1 and report.news.any(func(item: Array) -> bool: return item[0] == "The Tallow Men"), "a fire pot after each raid, with Mother Grist's compliments")
+
+	# The dialogue window grows for effect lines, and leaves Pell's choices as they were.
+	var window: CanvasLayer = load("res://scripts/ui/dialogue_window.gd").new()
+	root.add_child(window)
+	window.start(load("res://dialogue/coss.dialogue"), "offer")
+	await _frames(3)
+	window.advance()
+	await _frames(3)
+	var effect_words := ""
+	for label in window.find_children("*", "Label", true, false):
+		effect_words += label.text + " | "
+	_expect(window._frame.position.y < 530.0 and "+%d coin a week" % campaign.stipend() in effect_words and "Coss will remember this" in effect_words and "Master Ilian Coss" in effect_words,
+		"Coss's choices carry their effects in a taller window (top %.0f: %s)" % [window._frame.position.y, effect_words])
+	window.advance(1)
+	await _frames(4)
+	_expect(window._choices.is_empty() and is_equal_approx(window._frame.position.y, 530.0) and is_equal_approx(window._frame.size.y, 320.0),
+		"after the choice the window comes back to its usual size (top %.0f, height %.0f)" % [window._frame.position.y, window._frame.size.y])
+	window.close()
+	await _frames(2)
+	window = load("res://scripts/ui/dialogue_window.gd").new()
+	root.add_child(window)
+	window.start(load("res://dialogue/pell.dialogue"), "arrival")
+	await _frames(3)
+	for i in 8:
+		if not window._choices.is_empty():
+			break
+		window.advance()
+		await _frames(2)
+	_expect(not window._choices.is_empty() and is_equal_approx(window._frame.position.y, 530.0) and is_equal_approx(window._frame.size.y, 320.0),
+		"Pell's choices keep the window as it was (top %.0f, %d choices)" % [window._frame.position.y, window._choices.size()])
+	window.close()
+	await _frames(2)
+	return true
+
+
+## Puts Wick back at the Old Baths with his offer open, to try another answer.
+func _wick_again() -> void:
+	campaign.envoys[&"wick"] = campaign.week
+	campaign.influence[&"tallow"] = 0
+	campaign.flags.erase("tallow_grudge")
+	campaign.deals.erase(&"tallow")
+	story.quests.erase(&"tallow_word")
+	story.start_quest(&"tallow_word")
+
+
+## Runs a conversation through Dialogue Manager as the window would, taking the given choice at
+## each set of choices (the first, once the list runs out). Returns every line said.
+func _talk(file: String, picks: Array) -> Array:
+	var manager := root.get_node("DialogueManager")
+	var resource := load("res://dialogue/%s.dialogue" % file)
+	var said := []
+	var line = await manager.get_next_dialogue_line(resource, "start")
+	while line != null and said.size() < 60:
+		said.append(line)
+		var allowed: Array = line.responses.filter(func(r) -> bool: return r.is_allowed)
+		if allowed.is_empty():
+			line = await manager.get_next_dialogue_line(resource, line.next_id)
+		else:
+			var pick: int = picks.pop_front() if not picks.is_empty() else 0
+			line = await manager.get_next_dialogue_line(resource, allowed[pick].next_id)
+	return said
+
+
+func _frames(count: int) -> void:
+	for i in count:
+		await process_frame
 
 
 func _expect(condition: bool, what: String) -> void:
