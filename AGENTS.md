@@ -1,0 +1,43 @@
+# Working in Corvasse alongside Claude
+
+Two agents (Codex and Claude Code) may edit this folder at the same time, on `main`. These
+rules keep them from overwriting each other.
+
+## Before and while editing
+- Run `git status` and `git log --oneline -5` before you start, and again before each commit.
+  Files you didn't change may be changing under you: that's the other agent.
+- Re-read a file right before editing it. Never write a whole file from an old copy; make small,
+  targeted replacements.
+- Don't revert, reformat or "clean up" changes you didn't make. If something of the other
+  agent's is broken, fix the smallest thing or leave a note in your summary.
+- New files are safest. Shared hot spots, where small edits matter most: `scripts/raid/raid.gd`,
+  `scripts/autoload/campaign.gd`, `scripts/autoload/story.gd`, `scripts/story/story_data.gd`,
+  `project.godot`, `README.md`, `docs/design.md`.
+
+## Committing
+- Commit early and often, staging only your own files (`git add <paths>`, never `git add -A`).
+- Don't push, rebase, amend, reset or stash: the user decides when to push.
+- Before committing, make sure `project.godot`'s `locale/translations_pot_files` lists only
+  `res://dialogue/*.dialogue` files (the editor sometimes adds stray entries).
+
+## Tests (Godot 4.7.2, headless)
+```
+GODOT="C:/Users/irarm/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"
+"$GODOT" --headless --path . --import                       # after adding a class_name or .dialogue file
+"$GODOT" --headless --path . -s res://tests/<name>_test.gd  # scripts music items smoke roster raid story
+                                                            # campaign prologue flashback flashback_honest slots quays
+```
+- Run the suites your change touches once, writing output to a log file. Never pipe Godot
+  through `head`, because it kills the run.
+- `Parameter "material" is null` and `material_get_instance_shader_parameters` lines are
+  harmless headless noise.
+- Tests that save must set `campaign.save_path` (or use the slots test's `saves_dir`).
+- Something updated in `_process` needs `await process_frame` in tests, not `physics_frame`.
+  After a navmesh bake, several physics frames can run for each idle frame.
+
+## Project rules
+- Tone: First Law-inspired grimdark low fantasy, with fresh names and lore. Nothing Lovecraftian.
+- Art is coded onto what exists (shaders, particles, lighting), not new models or rebuilt scenes.
+- New screens are mocked up and approved by the user before they're built.
+- Plain words in the UI ("The people", not "Morale").
+- Keep docs in step: `README.md` and `docs/design.md` describe what's built.
