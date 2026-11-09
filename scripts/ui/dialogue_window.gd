@@ -2,16 +2,26 @@ extends UiScreen
 ## The dialogue window (frame 4 of docs/mockups): portrait, name plate, typed text and
 ## numbered choices. start(resource, cue) runs a conversation through Dialogue Manager and
 ## the window frees itself when it ends. Choices tagged [#remembered] say so.
+## Choices tagged [#effect=id] carry a line of what they change under them (frame 6 of
+## docs/mockups/cycle4.html: FactionData.CHOICES), and the window grows a little to fit.
 
 signal finished
 
+## A speaker's portrait and role, and the name on the plate when it isn't the speaker's own.
 const SPEAKERS := {
 	"Pell": {"portrait": "pell", "role": "baker, the Low Town bread line"},
 	"Brenner": {"portrait": "brenner", "role": "Sergeant Hask Brenner"},
 	"Smith": {"portrait": "smith", "role": "the Quays forge"},
 	"Nell": {"portrait": "nell", "role": "dock thief, out of the pens"},
 	"Guard": {"portrait": "", "role": "Varn gaoler"},
+	"Coss": {"portrait": "", "role": "secretary to Alderwoman Orlo, of the Old Council", "name": "Master Ilian Coss"},
+	"Wick": {"portrait": "", "role": "runner for Mother Grist, the Tallow Men"},
 }
+## Where the window sits, and where it grows to when choices carry effect lines.
+const FRAME_AT := Vector2(110, 530)
+const FRAME_SIZE := Vector2(1380, 320)
+const GROWN_AT := Vector2(110, 462)
+const GROWN_SIZE := Vector2(1380, 390)
 ## Letters typed per second.
 const TYPE_SPEED := 48.0
 
@@ -31,6 +41,8 @@ var _role: Label
 var _text: RichTextLabel
 var _choice_box: VBoxContainer
 var _hint: Control
+var _frame: Control
+var _grown := false
 
 
 func _init() -> void:
@@ -66,6 +78,8 @@ func _build() -> void:
 	var frame := UiTheme.panel(28)
 	place(frame, Vector2(110, 530), Vector2(1380, 320))
 	root.add_child(frame)
+	_frame = frame
+	frame.resized.connect(_keep_bottom)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 34)
 	frame.add_child(row)
@@ -119,8 +133,9 @@ func _show(line: RefCounted) -> void:
 		for child in _portrait_slot.get_children():
 			child.queue_free()
 		_portrait_slot.add_child(UiTheme.portrait(known.portrait, 250))
-		_name.text = who
+		_name.text = known.get("name", who)
 		_role.text = known.role
+	_grow(_has_effects(line))
 	for child in _choice_box.get_children():
 		child.queue_free()
 	_choices.clear()
@@ -163,6 +178,7 @@ func _typed() -> void:
 		if response.has_tag("remembered"):
 			row.add_child(UiTheme.text("%s will remember this" % _speaker, 18, UiTheme.OCHRE, "italic", false))
 		button.add_child(row)
+		_add_effect(button, row, response)
 		button.pressed.connect(_choose.bind(i))
 		_choice_box.add_child(button)
 
@@ -211,3 +227,58 @@ func _unhandled_input(event: InputEvent) -> void:
 			_typed()
 		elif _choices.is_empty():
 			_next(_line.next_id)
+
+
+# --- Effect lines (frame 6 of docs/mockups/cycle4.html) ----------------------------------------
+
+func _has_effects(line: RefCounted) -> bool:
+	return line.responses.any(func(response) -> bool: return response.is_allowed and response.has_tag("effect"))
+
+
+## Grows the window upward for choices with effect lines, and back for ones without.
+func _grow(on: bool) -> void:
+	if _grown and not on:
+		# Out of a grown line: its choices go now, not at the frame's end, so the window can
+		# come back down to its usual size.
+		for child in _choice_box.get_children():
+			_choice_box.remove_child(child)
+			child.queue_free()
+	_grown = on
+	place(_frame, GROWN_AT if on else FRAME_AT, GROWN_SIZE if on else FRAME_SIZE)
+
+
+## Grown, the window keeps its foot where it was and grows up past its usual top if it must.
+func _keep_bottom() -> void:
+	if _grown:
+		_frame.position.y = minf(GROWN_AT.y, GROWN_AT.y + GROWN_SIZE.y - _frame.size.y)
+
+
+## A choice tagged [#effect=id]: the choice's words over a small line of what it changes,
+## "+40 coin a week · The Council: +1 · The people: −1", with the changes coloured.
+func _add_effect(button: Button, row: HBoxContainer, response) -> void:
+	if not response.has_tag("effect"):
+		return
+	var parts := FactionData.effect_parts(response.get_tag_value("effect"), Campaign.stipend())
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override("separation", 0)
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var first := HBoxContainer.new()
+	first.add_theme_constant_override("separation", 14)
+	first.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child in row.get_children().slice(1):
+		row.remove_child(child)
+		first.add_child(child)
+	words.add_child(first)
+	var effect := HBoxContainer.new()
+	effect.add_theme_constant_override("separation", 7)
+	effect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for i in parts.size():
+		if i > 0:
+			effect.add_child(UiTheme.text("·", 17, UiTheme.DIM, "sc", false))
+		effect.add_child(UiTheme.text(parts[i].text, 17, UiTheme.DIM, "sc", false))
+		if parts[i].has("value"):
+			effect.add_child(UiTheme.text(parts[i].value, 17, FactionMarks.UP if parts[i].up else FactionMarks.DOWN, "sc", false))
+	words.add_child(effect)
+	row.add_child(words)
+	row.get_child(0).size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	button.custom_minimum_size.y = 60

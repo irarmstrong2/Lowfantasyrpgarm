@@ -87,6 +87,7 @@ func open(id: StringName) -> void:
 		chip.add_child(UiTheme.text(label, 18, UiTheme.PARCHMENT, "sc", false))
 		chips.add_child(chip)
 	left.add_child(chips)
+	_contested_note(left, id)
 	# A quest's job here instead of the stores (frame 6: the pens).
 	var pens: bool = Story.job_in(id).get("objective", "") == "pens"
 	if pens:
@@ -168,6 +169,15 @@ func open(id: StringName) -> void:
 	_send = UiTheme.key_button("Enter", "Send %s" % who, _go, true)
 	_send.disabled = _crew_id == ""
 	buttons.add_child(_send)
+
+
+## A district the Varn came back for (docs/design.md "Reprisals"): what winning here gets back.
+func _contested_note(left: VBoxContainer, id: StringName) -> void:
+	if not Campaign.is_contested(id):
+		return
+	left.add_child(UiTheme.text("Drive them out", 19, UiTheme.OCHRE, "sc", false))
+	var service: StringName = DistrictData.get_district(id).get("service", &"")
+	left.add_child(UiTheme.text(FactionData.briefing_line(id, Campaign.contested_since(id), service), 21))
 
 
 ## Quests this raid would move on: [line, title, what].
