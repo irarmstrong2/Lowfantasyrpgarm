@@ -125,6 +125,7 @@ func _ready() -> void:
 		section.entered.connect(_on_section_entered)
 		section.cleared.connect(_on_section_cleared)
 		section.officer_health = data.get("officer_health", 1.0)
+		section.officer_words = BarkData.OFFICERS.get(district, "")
 		if section.kind == "officer":
 			for gate in section.gates:
 				gate.hold("barred")
@@ -135,9 +136,30 @@ func _ready() -> void:
 	_update_raid_line()
 	_add_screens()
 	_start_sound()
+	_arrival_line.call_deferred()
 
 
 ## The raid's music and weather: wind always, the harbour on the Quays, rain on some seeds.
+## The crew member says something about the place, once the opening words have gone.
+func _arrival_line() -> void:
+	var lines: Array = BarkData.ARRIVALS.get(district, [])
+	if lines.is_empty():
+		return
+	await get_tree().create_timer(6.0, false).timeout
+	if is_instance_valid(player) and player.is_alive():
+		Fx.bark(player.global_position + Vector3.UP * 2.2, lines.pick_random())
+
+
+## A letter home on a fallen officer, about half the time (BarkData.LETTERS).
+func _officer_letter() -> void:
+	if randf() < 0.5:
+		var name: String = DistrictData.get_district(district).get("officer", "the officer")
+		# After the "get out" message has had its time.
+		await get_tree().create_timer(8.5, false).timeout
+		if is_inside_tree():
+			hud.show_message(BarkData.LETTERS.pick_random() % name, 7.0)
+
+
 func _start_sound() -> void:
 	Music.play(&"raid")
 	var loops := [&"wind"]
@@ -414,6 +436,7 @@ func _on_enemy_defeated(enemy: EnemyBase) -> void:
 		Story.enemy_killed(enemy.scene_file_path.get_file().get_basename())
 		if enemy.scene_file_path.ends_with("officer.tscn"):
 			_officer_drops()
+			_officer_letter()
 		elif enemy.scene_file_path.ends_with("shock_trooper.tscn"):
 			_trooper_drops()
 	if enemy.scene_file_path.ends_with("officer.tscn") and operation.is_empty():

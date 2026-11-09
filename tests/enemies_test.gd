@@ -14,6 +14,7 @@ func _run() -> void:
 	await _butcher()
 	await _clerk()
 	await _skirmisher()
+	_flavour()
 	if failures.is_empty():
 		print("ENEMIES TEST PASSED")
 	else:
@@ -121,6 +122,20 @@ func _skirmisher() -> void:
 	player.queue_free()
 	man.queue_free()
 	await _frames(2)
+
+
+## Every enemy type has its shouts, every district its officer's line and arrival lines, and
+## every letter names its officer.
+func _flavour() -> void:
+	var barks := load("res://scripts/story/bark_data.gd")
+	var sections := load("res://scripts/raid/raid_section.gd")
+	var districts := load("res://scripts/raid/district_data.gd")
+	for id: StringName in sections.ENEMIES:
+		if id != &"officer":
+			_expect(["spot", "hurt", "ally_down"].all(func(kind: String) -> bool: return barks.line(id, kind) != ""), "%s has its shouts" % id)
+	for id: StringName in districts.DISTRICTS:
+		_expect(barks.OFFICERS.has(id) and barks.ARRIVALS.get(id, []).size() >= 2, "%s has its officer's line and arrival lines" % id)
+	_expect(barks.LETTERS.all(func(l: String) -> bool: return l.count("%s") == 1), "every letter names its officer once")
 
 
 func _expect(condition: bool, what: String) -> void:

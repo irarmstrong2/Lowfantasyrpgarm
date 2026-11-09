@@ -49,6 +49,10 @@ Pell: There'll be bread on the line tomorrow. People will know who to thank, and
 if Campaign.flags.get("last_hanged_week", -1) == Campaign.week
 	Pell: They hanged {{Campaign.flags.last_hanged}} on Thursday. I knew the family. I'll be baking for the wake.
 	Pell: Every week the Varn hunt you harder, they hang someone closer to us. You know that, don't you?
+elif Campaign.tier_open(4)
+	Pell: The Citadel. Half the bread line wants to march up there with you. I've told them to wait for the bread.
+elif Campaign.tier_open(3)
+	Pell: The Terraces are sending down their cooks to buy my bread now. Quietly. Times change.
 elif Campaign.notice >= 4
 	Pell: Mind, the customs house is asking questions about the Waterside. Dorrow's started sending her clerks out with the patrols.
 elif Story.is_active("free_quays") and Campaign.quays_operation().objective == "dispatches"

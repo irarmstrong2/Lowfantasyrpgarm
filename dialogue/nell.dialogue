@@ -29,7 +29,11 @@ Nell: I'll stay a while, if the bread here is real. Somebody ought to know how t
 => END
 
 ~ chat
-if Story.is_active("pells_flour")
+if Campaign.tier_open(4)
+	Nell: The Treasury's up there. Tam always said he'd see the inside of it one day. Not like this.
+elif Campaign.tier_open(3)
+	Nell: The Terraces. I used to pick pockets up there on feast days. They never once looked down.
+elif Story.is_active("pells_flour")
 	Nell: Pell says the flour's in Saltmarket. I know a way into those warehouses that isn't the front door.
 elif Campaign.notice >= 4
 	Nell: The patrols on the Steps have doubled. Somebody's been counting heads, and it's not the bread line.

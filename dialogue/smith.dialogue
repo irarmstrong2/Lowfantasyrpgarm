@@ -23,5 +23,11 @@ Smith: Give me a day. You'll carry a better blade than the man who swung this.
 => END
 
 ~ chat
+if Campaign.tier_open(4)
+	Smith: The Citadel. My father helped forge the Keep's gates. Never thought I'd want them broken.
+elif Campaign.tier_open(3)
+	Smith: Terrace steel's better than ours. Bring me some and I'll show you why it breaks the same.
+elif Campaign.tier_open(2)
+	Smith: Low Town blades are cheap and sharp. Like the people who carry them.
 Smith: Coin for steel, steel for coin. The forge doesn't care who wins.
 => END

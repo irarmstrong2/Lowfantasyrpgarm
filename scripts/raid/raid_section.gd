@@ -36,6 +36,8 @@ var enemies: Array[EnemyBase] = []
 var state := State.DORMANT
 ## The district's officer health (Low Town's are a little tougher); the raid sets it.
 var officer_health := 1.0
+## What the officer says as you come into the yard (BarkData.OFFICERS); the raid sets it.
+var officer_words := ""
 ## Quays operation: the captain fights only in the final liberation raid.
 var encounter := ""
 
@@ -72,6 +74,12 @@ func _on_body_entered(body: Node3D) -> void:
 	for i in enemy_ids.size():
 		var id := enemy_ids[i]
 		_spawn(id, officer_spawn if id == &"officer" else spawns[i % spawns.size()])
+	# Someone shouts as the ambush springs; in the yard, the officer has words for you.
+	var officer := enemies.filter(func(e: EnemyBase) -> bool: return e.scene_file_path.ends_with("officer.tscn"))
+	if not officer.is_empty() and officer_words != "":
+		officer[0].bark("", officer_words)
+	elif not enemies.is_empty():
+		enemies.pick_random().bark("spot")
 	if encounter in ["strand", "haldt"]:
 		for enemy in enemies:
 			if enemy.get("commands_enabled") == true:
@@ -114,6 +122,9 @@ func _spawn(id: StringName, at: Vector3) -> void:
 func _on_enemy_defeated(enemy: EnemyBase) -> void:
 	_alive -= 1
 	enemy_defeated.emit(enemy)
+	var living := enemies.filter(func(e: EnemyBase) -> bool: return is_instance_valid(e) and e.is_alive())
+	if not living.is_empty() and randf() < 0.5:
+		living.pick_random().bark("ally_down")
 	if _alive > 0:
 		return
 	state = State.CLEARED

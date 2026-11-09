@@ -40,6 +40,10 @@ static var windup_mult := 1.0
 ## Coin dropped on death (random in range).
 @export var coin_drop := Vector2i.ZERO
 
+## Shared across enemies: the last time any of them barked (msec), and the gap between.
+static var _last_bark := -100000
+const BARK_GAP_MS := 2500
+
 var health := 0.0
 var poise := 0.0
 var state := State.ACTIVE
@@ -188,9 +192,24 @@ func start_attack(target: Node3D) -> void:
 
 # --- Combat --------------------------------------------------------------------
 
+## A line from BarkData for this kind of enemy ("spot", "hurt", "ally_down"), or `text`
+## itself; one shout at a time across all enemies, so a fight doesn't become a chorus.
+func bark(kind: String, text := "") -> void:
+	var now := Time.get_ticks_msec()
+	if state == State.DEAD or now - _last_bark < BARK_GAP_MS:
+		return
+	var words := text if text != "" else BarkData.line(StringName(scene_file_path.get_file().get_basename()), kind)
+	if words == "":
+		return
+	_last_bark = now
+	Fx.bark(global_position + Vector3.UP * 2.2, words)
+
+
 func take_damage(amount: float, from_position: Vector3) -> void:
 	if state == State.DEAD:
 		return
+	if health - amount > 0.0 and randf() < 0.2:
+		bark("hurt")
 	health -= amount
 	poise -= amount
 	_poise_wait = poise_regen_delay
