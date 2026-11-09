@@ -123,6 +123,8 @@ func _run() -> void:
 	_expect(finished == true, "Nell's checks ran to the end")
 	finished = await _low_town()
 	_expect(finished == true, "the Low Town checks ran to the end")
+	finished = _breaking()
+	_expect(finished == true, "the breaking checks ran to the end")
 	finished = _upper_city()
 	_expect(finished == true, "the Terraces and Citadel checks ran to the end")
 
@@ -582,6 +584,21 @@ func _low_town() -> bool:
 ## Reprisals (docs/design.md "Reprisals"): the weekly chance and its seeded roll, the Notice and
 ## two-week rules, a contested district's Hold and suspended service, the Gazette's box and the
 ## report's lines, driving the Varn out, the City page and briefing, and saves before and after.
+## The people break: warned first, then the campaign is lost, and the save keeps its ending.
+func _breaking() -> bool:
+	campaign.new_campaign()
+	campaign.morale = 2
+	campaign.notice = 10
+	var report: Dictionary = campaign.lie_low()
+	_expect(report.has("breaking") and not campaign.flags.has("ending"), "low spirits under heavy notice warn first (%s)" % report.get("breaking", ""))
+	campaign.morale = 0
+	campaign.notice = 10
+	report = campaign.lie_low()
+	_expect(campaign.flags.get("ending", "") == "broken" and not campaign.flags.has("trial_held"), "no spirit left under heavy notice breaks the uprising")
+	_expect(campaign.load_game() and campaign.flags.get("ending", "") == "broken", "the save keeps its ending")
+	return true
+
+
 ## Tiers 3 and 4: each opens on two free districts below it, the Keep waits for the Outer Ward
 ## and the Treasury, the main quests follow, and the new services pay at the week's end.
 func _upper_city() -> bool:

@@ -12,6 +12,9 @@ const HUB_SCENE := "res://scenes/old_baths.tscn"
 const RAID_SCENE := "res://scenes/raid/raid.tscn"
 const GAZETTE := "res://scripts/ui/gazette.gd"
 const START_HOLD := 3
+## The uprising breaks when the people's spirits reach 0 while Varn notice is this high; it's
+## warned of a week ahead, when spirits are low and Notice is near it.
+const BREAK_NOTICE := 8
 const WOUND_RAIDS := 2
 const SMITH_COSTS := [40, 90, 160]
 ## The recruiter's drill (Candle Lane): raids give this much more experience.
@@ -338,7 +341,8 @@ func _add_xp(member: Dictionary, xp: int) -> bool:
 ## Saved, so the save opens on its ending card.
 func end_campaign(ending) -> void:
 	flags["ending"] = String(ending)
-	Story.set_flag("trial_held")
+	if String(ending) != "broken":
+		Story.set_flag("trial_held")
 	save_game()
 	changed.emit()
 
@@ -443,10 +447,27 @@ func _end_week(report: Dictionary) -> Dictionary:
 	report.gazette = load(GAZETTE).compose(week, hanging, HANGINGS[hanging], notice, district_name,
 		Story.active_quests(), Story.met.has(&"pell"), _gazette_area(report))
 	_week_news(report)
+	_breaking(report)
 	last_report = report
 	save_game()
 	changed.emit()
 	return report
+
+
+## The week's end: the uprising breaks (no spirit left and the Varn hunting hard), or the
+## report warns that it's close.
+func _breaking(report: Dictionary) -> void:
+	var words := ""
+	if morale <= 0 and notice >= BREAK_NOTICE:
+		flags["ending"] = "broken"
+		words = "Nobody came to the Old Baths this week. The uprising is broken."
+	elif morale <= 2 and notice >= BREAK_NOTICE - 1:
+		words = "The people are close to breaking. Lift their spirits, or lie low until the Varn look elsewhere."
+	if words == "":
+		return
+	report.breaking = words
+	if report.has("lines"):
+		report.lines.append(words)
 
 
 ## The part of the city the Gazette's curfews and patrols fall on: where the raid was, or on a
