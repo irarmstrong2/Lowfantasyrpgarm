@@ -13,7 +13,7 @@ const DISTRICTS := {
 		"card": "res://assets/ui/districts/quays.jpg",
 		"sections": [&"harbour_street", &"harbour_quay", &"harbour_warehouse"],
 		# Enemy pool: id -> weight
-		"pool": {&"footman": 4, &"crossbowman": 2, &"gang_tough": 1},
+		"pool": {&"footman": 4, &"crossbowman": 2, &"gang_tough": 1, &"clerk": 1},
 	},
 	&"saltmarket": {
 		"name": "Saltmarket", "tier": 1, "service": &"fence",
@@ -97,7 +97,7 @@ const DISTRICTS := {
 		"rumour": "Every Varn soldier in the city is paid from the Bourse on the first of the month. Miss one payday and see how loyal they are.",
 		"card": "res://assets/ui/districts/quays.jpg",
 		"sections": [&"harbour_warehouse", &"market_square", &"dispatches"],
-		"pool": {&"footman": 3, &"crossbowman": 4, &"shock_trooper": 1, &"grenadier": 1},
+		"pool": {&"footman": 3, &"crossbowman": 4, &"shock_trooper": 1, &"grenadier": 1, &"clerk": 1},
 		"officer_health": 1.1,
 	},
 	&"lindenhall": {
@@ -133,7 +133,7 @@ const DISTRICTS := {
 		"rumour": "Vant still can't account for what went missing on the Night of the Gate. Dorrow has asked him about it every Thursday for a year.",
 		"card": "res://assets/ui/districts/candle_lane.jpg",
 		"sections": [&"harbour_warehouse", &"dispatches", &"checkpoint"],
-		"pool": {&"footman": 3, &"crossbowman": 3, &"shock_trooper": 1, &"grenadier": 2},
+		"pool": {&"footman": 3, &"crossbowman": 3, &"shock_trooper": 1, &"grenadier": 2, &"clerk": 1},
 		"officer_health": 1.25,
 	},
 	&"keep": {

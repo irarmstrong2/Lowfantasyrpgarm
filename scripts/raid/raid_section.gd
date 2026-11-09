@@ -17,6 +17,7 @@ const ENEMIES := {
 	&"grenadier": preload("res://scenes/enemies/grenadier.tscn"),
 	&"shieldman": preload("res://scenes/enemies/shieldman.tscn"),
 	&"butcher": preload("res://scenes/enemies/butcher.tscn"),
+	&"clerk": preload("res://scenes/enemies/clerk.tscn"),
 }
 
 var kind := "combat"
@@ -90,7 +91,12 @@ func spawn_wave(ids: Array[StringName], points: Array[Vector3]) -> void:
 
 
 func _spawn(id: StringName, at: Vector3) -> void:
+	# One Commission clerk to an ambush; any more come as footmen.
+	if id == &"clerk" and enemies.any(func(other: EnemyBase) -> bool: return is_instance_valid(other) and other.has_signal("whistled")):
+		id = &"footman"
 	var enemy: EnemyBase = ENEMIES[id].instantiate()
+	if "section" in enemy:
+		enemy.section = self
 	enemy.respawn_time = 0.0
 	if id == &"officer":
 		enemy.max_health *= officer_health

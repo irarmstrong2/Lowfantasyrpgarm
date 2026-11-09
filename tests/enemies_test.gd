@@ -12,6 +12,7 @@ func _initialize() -> void:
 func _run() -> void:
 	await _shieldman()
 	await _butcher()
+	await _clerk()
 	if failures.is_empty():
 		print("ENEMIES TEST PASSED")
 	else:
@@ -70,6 +71,24 @@ func _butcher() -> void:
 	_expect(butcher.state == butcher.State.ACTIVE and butcher._cuts_left == 0, "a stagger breaks the chain")
 	dummy.queue_free()
 	butcher.queue_free()
+	await _frames(2)
+
+
+## He keeps away, and whistles once if he's still standing six seconds after seeing you.
+func _clerk() -> void:
+	var clerk = await _spawn("res://scenes/enemies/clerk.tscn")
+	var player := Node3D.new()
+	player.add_to_group("player")
+	root.add_child(player)
+	player.global_position = Vector3(0, 0, -3)
+	var heard := []
+	clerk.whistled.connect(func(_e) -> void: heard.append(true))
+	for i in 60 * 7:
+		await physics_frame
+	_expect(heard.size() == 1 and clerk.has_whistled, "he whistles once after six seconds (%d)" % heard.size())
+	_expect(clerk.global_position.distance_to(player.global_position) > 3.2, "he backs away from you")
+	player.queue_free()
+	clerk.queue_free()
 	await _frames(2)
 
 

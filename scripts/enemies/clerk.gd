@@ -1,0 +1,74 @@
+extends EnemyBase
+## A Commission clerk with the patrol: no blade worth the name, a ledger and a whistle. He
+## keeps his distance, and if he's still standing WHISTLE_TIME after he sees you, two footmen
+## come running. Kill him first. (raid_section.gd hands him his section, for the footmen.)
+
+signal whistled(enemy: EnemyBase)
+
+const WHISTLE_TIME := 6.0
+const SEES := 12.0
+const KEEPS_AWAY := 5.0
+const LINES := ["Guards! Guards!", "Your name, sir? For the record.", "This will be noted.", "Someone fetch the sergeant!"]
+
+## The section he's in (RaidSection), which sends in the footmen when he whistles.
+var section: Node3D
+var whistle_left := WHISTLE_TIME
+var has_whistled := false
+var _seen := false
+
+
+func _init() -> void:
+	melee_actions = {
+		&"shove": {"windup": 0.5, "strike": 0.1, "recovery": 0.6, "damage": 5.0, "lunge": 2.0,
+			"animation": "1H_Melee_Attack_Stab", "reach": 1.2, "width": 1.2},
+	}
+
+
+func _ready() -> void:
+	super()
+	# He doesn't fight; he keeps away and counts.
+	bt_player.active = false
+
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if state != State.ACTIVE:
+		return
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if player == null:
+		return
+	var away := global_position.distance_to(player.global_position)
+	if not _seen and away < SEES:
+		_seen = true
+		Fx.bark(global_position + Vector3.UP * 2.2, LINES.pick_random())
+	if not _seen or has_whistled:
+		if _seen:
+			_keep_away(player, away)
+		return
+	_keep_away(player, away)
+	whistle_left -= delta
+	if whistle_left <= 0.0:
+		_whistle()
+
+
+func _keep_away(player: Node3D, away: float) -> void:
+	if away < KEEPS_AWAY:
+		move_away_from(player.global_position)
+	else:
+		face_point(player.global_position)
+
+
+func _whistle() -> void:
+	has_whistled = true
+	model.play_action("Cheer", 1.0)
+	Fx.bark(global_position + Vector3.UP * 2.2, "*whistle*")
+	Sfx.play("door", global_position)
+	whistled.emit(self)
+	if is_instance_valid(section) and section.has_method("spawn_wave"):
+		var footmen: Array[StringName] = [&"footman", &"footman"]
+		section.spawn_wave(footmen, section.spawns)
+
+
+func _recover() -> void:
+	super()
+	bt_player.active = false
