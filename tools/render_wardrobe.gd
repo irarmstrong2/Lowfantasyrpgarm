@@ -191,6 +191,7 @@ func _progression() -> void:
 	floor.mesh = plane
 	stage.add_child(floor)
 	var items: Node = root.get_node("Items")
+	var figures: Array[Node3D] = []
 	for tier in 4:
 		# The four test figures share Items; set up each look without broadcasting a change.
 		items.wearing("brenner").armour = ItemData.gear(&"jack", tier)
@@ -204,6 +205,7 @@ func _progression() -> void:
 		figure.position = Vector3((tier - 1.5) * 2.35, 0, 0)
 		figure.rotation_degrees.y = -12.0
 		stage.add_child(figure)
+		figures.append(figure)
 		var label := Label3D.new()
 		label.text = ItemData.TIERS[tier]
 		label.font = UiTheme.FONT
@@ -225,6 +227,19 @@ func _progression() -> void:
 	for i in 30:
 		await process_frame
 	await _shot("after-brenner-progression")
+	for figure in figures:
+		figure.rotation_degrees.y = 168.0
+	caption.text = "Brenner · equipped progression from behind"
+	for i in 15:
+		await process_frame
+	await _shot("after-brenner-progression-back")
+	for figure in figures:
+		figure.rotation_degrees.y = -12.0
+		figure.play_action("1H_Melee_Attack_Chop", 0.9)
+	caption.text = "Brenner · equipment in motion"
+	for i in 18:
+		await process_frame
+	await _shot("after-brenner-progression-action")
 
 
 func _raid(pass_name: String) -> void:
@@ -256,7 +271,7 @@ func _raid(pass_name: String) -> void:
 	await _shot(pass_name + "-quays-scene")
 	if pass_name == "after":
 		var items: Node = root.get_node("Items")
-		for tier in [2, 3]:
+		for tier in [1, 2, 3]:
 			items.wearing("brenner").armour = ItemData.gear(&"jack", tier)
 			items.wearing("brenner").weapon = ItemData.gear(&"sword", tier)
 			items.changed.emit()

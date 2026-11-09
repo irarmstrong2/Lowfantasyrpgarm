@@ -21,7 +21,7 @@ On **the Night of the Gate**, one year before the game, three separate betrayals
 
 ## Present day: the uprising
 - **Prologue: "Thursday".** Brenner is in the customs house cells, due to hang on Thursday. A riot over bread rations in the square gives him a chance. He breaks out through the Commission's archive, fighting guards in a tutorial run, and grabs one case file on the way: his own. He comes up in **the Old Baths**, a burned-out bathhouse on the line between the Waterside and Low Town. A handful of desperate people are already hiding there.
-- **The uprising.** Brenner isn't a leader, but he's a sergeant, which is close enough. Raids build the uprising, district by district, uphill, the reverse of the night the city fell.
+- **The uprising.** Brenner was already a leader: imprisonment stripped him of honour and dignity, not the experience or presence to command. He leads the uprising district by district, uphill, the reverse of the night the city fell.
 - **The weekly hanging.** Every raid is one week. Every week the Commission hangs someone, and the news arrives in the hub. Some of the people hanged are people you know, and some you could have saved.
 - **Case files.** Raids recover the Commission's case files. Each one unlocks a **flashback**: a hand-built level replaying the Night of the Gate from one crew member's point of view, as they *remember* it. Their memories are flattering. Later case files contradict them.
 

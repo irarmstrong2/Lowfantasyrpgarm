@@ -5,6 +5,7 @@ const SHADER := preload("res://shaders/character_wardrobe.gdshader")
 static var enabled := true
 static var _materials := {}
 static var _heads := {}
+static var _armour_meshes := {}
 
 const LOOKS := {
 	# cloth, steel, leather, trim, linen, skin, hair
@@ -14,8 +15,12 @@ const LOOKS := {
 const KEYS := [&"cloth", &"steel", &"leather", &"trim", &"linen", &"skin", &"hair"]
 const BRENNER_CLOTH := ["847c6d", "716452", "58645a", "52685d"]
 const BRENNER_STEEL := ["514b41", "615e53", "70786b", "81897d"]
-const REBEL_CLOTH := "855047"
+const BRENNER_CAPE := ["66594d", "66594d", "76594e", "855047"]
 const REBEL_SASH := "93584c"
+const SHOULDER_BULK := [0.25, 0.90, 1.10, 1.35]
+const SHIELD_SCALE := [1.0, 1.16, 1.14, 1.28]
+const CAPE_SCALE := [Vector3.ONE, Vector3(0.82, 0.58, 1.0), Vector3(1.02, 0.82, 1.0), Vector3(1.20, 1.12, 1.0)]
+const SWORD_SCALE := [1.0, 1.05, 1.10, 1.16]
 
 static func identify(wrapper: Node3D) -> StringName:
 	if wrapper.costume != &"":
@@ -58,6 +63,52 @@ static func visual_tier(entry: Dictionary) -> int:
 		return 1
 	return clampi(int(entry.get("tier", 0)), 0, 3)
 
+
+## Widen the kit's existing upper-arm armour in its bind pose. Vertices keep their original
+## bone weights, so the same skeleton and animations still move it; no new model is loaded.
+static func shape_shoulder(mesh: MeshInstance3D, skeleton: Skeleton3D, tier: int) -> void:
+	if skeleton == null or mesh.name not in ["Knight_ArmLeft", "Knight_ArmRight"]:
+		return
+	if not mesh.has_meta("wardrobe_original_mesh"):
+		mesh.set_meta("wardrobe_original_mesh", mesh.mesh)
+	var original := mesh.get_meta("wardrobe_original_mesh") as ArrayMesh
+	if original == null:
+		return
+	tier = clampi(tier, 0, 3)
+	var left := mesh.name == "Knight_ArmLeft"
+	var bone := skeleton.find_bone("upperarm.l" if left else "upperarm.r")
+	if bone < 0:
+		return
+	var key := [original, bone, tier, left]
+	if not _armour_meshes.has(key):
+		var copy := ArrayMesh.new()
+		var amount: float = SHOULDER_BULK[tier]
+		# Issue kit is mismatched, as if he has fitted what he could scavenge.
+		if left and tier == 1:
+			amount = 0.60
+		for surface in original.get_surface_count():
+			var arrays := original.surface_get_arrays(surface)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+			var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+			if not vertices.is_empty() and not bones.is_empty() and bones.size() == weights.size() and bones.size() % vertices.size() == 0:
+				var influences := bones.size() / vertices.size()
+				for i in vertices.size():
+					var weight := 0.0
+					for j in influences:
+						if bones[i * influences + j] == bone:
+							weight += weights[i * influences + j]
+					var vertex := vertices[i]
+					vertex.y += (vertex.y - 1.10) * amount * weight
+					vertex.z += vertex.z * amount * weight
+					vertices[i] = vertex
+				arrays[Mesh.ARRAY_VERTEX] = vertices
+			copy.add_surface_from_arrays(original.surface_get_primitive_type(surface), arrays, [], {}, original.surface_get_format(surface) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
+			copy.surface_set_material(surface, original.surface_get_material(surface))
+		_armour_meshes[key] = copy
+	mesh.mesh = _armour_meshes[key]
+
+
 static func material(source: Material, mesh: MeshInstance3D, model_path: String, look: StringName, armour_tier := 0, weapon_tier := 0) -> Material:
 	if not enabled or not LOOKS.has(look) or not source is BaseMaterial3D:
 		return null
@@ -88,7 +139,7 @@ static func material(source: Material, mesh: MeshInstance3D, model_path: String,
 		for i in KEYS.size():
 			result.set_shader_parameter(KEYS[i], Color.html(LOOKS[look][i]))
 		if look == &"brenner":
-			result.set_shader_parameter("cloth", Color.html(REBEL_CLOTH if part == 2 else BRENNER_CLOTH[armour_tier]))
+			result.set_shader_parameter("cloth", Color.html(BRENNER_CAPE[armour_tier] if part == 2 else BRENNER_CLOTH[armour_tier]))
 			result.set_shader_parameter("steel", Color.html(BRENNER_STEEL[weapon_tier if part == 3 else armour_tier]))
 			result.set_shader_parameter("scar_enabled", part == 1)
 			result.set_shader_parameter("sash_enabled", part == 0 and armour_tier >= 2)

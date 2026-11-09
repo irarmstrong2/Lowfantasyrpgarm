@@ -80,14 +80,13 @@ func _build() -> void:
 		var items := get_node_or_null("/root/Items")
 		if items and not items.is_connected("changed", _refresh_wardrobe):
 			items.connect("changed", _refresh_wardrobe)
+		_shape_brenner_shoulders()
 	for mesh: MeshInstance3D in instance.find_children("*", "MeshInstance3D", true, false):
 		var slot := String(mesh.get_parent().name)
 		if slot.begins_with("handslot"):
 			mesh.visible = mesh.name in gear
 		if mesh.name in hidden_parts:
 			mesh.visible = false
-		elif _wardrobe_look == &"brenner" and mesh.name == "Knight_Cape":
-			mesh.visible = _wardrobe_tiers.x >= 3
 		WARDROBE.paint_head(mesh, _wardrobe_look)
 		mesh.material_overlay = _overlay
 		for i in mesh.get_surface_override_material_count():
@@ -107,6 +106,7 @@ func _build() -> void:
 				copy.rim_tint = 0.35
 				materials[source] = copy
 			mesh.set_surface_override_material(i, materials[source])
+	_configure_brenner_gear()
 	_player = instance.find_child("AnimationPlayer", true, false)
 	var skeleton := instance.find_child("Skeleton3D", true, false)
 	if skeleton:
@@ -123,21 +123,52 @@ func _equipped_tiers() -> Vector2i:
 	return Vector2i(WARDROBE.visual_tier(worn.get("armour", {})), WARDROBE.visual_tier(worn.get("weapon", {})))
 
 
+func _shape_brenner_shoulders() -> void:
+	var skeleton := _instance.find_child("Skeleton3D", true, false) as Skeleton3D
+	for name in ["Knight_ArmLeft", "Knight_ArmRight"]:
+		var arm := _instance.find_child(name, true, false) as MeshInstance3D
+		if arm:
+			WARDROBE.shape_shoulder(arm, skeleton, _wardrobe_tiers.x)
+
+
+## Reuse the Knight's sword, shields and cape. These are appearances, not extra gear slots.
+func _configure_brenner_gear() -> void:
+	if _wardrobe_look != &"brenner" or not is_instance_valid(_instance):
+		return
+	var sword := _instance.find_child("1H_Sword", true, false) as MeshInstance3D
+	if sword:
+		var sword_scale: float = WARDROBE.SWORD_SCALE[_wardrobe_tiers.y]
+		sword.scale = Vector3(sword_scale, sword_scale, 1.0)
+	var round := _instance.find_child("Round_Shield", true, false) as MeshInstance3D
+	var badge := _instance.find_child("Badge_Shield", true, false) as MeshInstance3D
+	if round and badge and "Round_Shield" in gear:
+		var shield_scale: float = WARDROBE.SHIELD_SCALE[_wardrobe_tiers.x]
+		round.scale = Vector3.ONE * shield_scale
+		badge.scale = Vector3.ONE * shield_scale
+		round.visible = _wardrobe_tiers.x < 2 and "Round_Shield" not in hidden_parts
+		badge.visible = _wardrobe_tiers.x >= 2 and "Badge_Shield" not in hidden_parts
+	var cape := _instance.find_child("Knight_Cape", true, false) as MeshInstance3D
+	if cape and "Knight_Cape" not in hidden_parts:
+		cape.visible = _wardrobe_tiers.x >= 1
+		cape.scale = WARDROBE.CAPE_SCALE[_wardrobe_tiers.x]
+
+
 func _refresh_wardrobe() -> void:
 	if _wardrobe_look != &"brenner" or not WARDROBE.enabled or not is_instance_valid(_instance):
 		return
 	var tiers := _equipped_tiers()
 	if tiers == _wardrobe_tiers:
 		return
+	var armour_changed := tiers.x != _wardrobe_tiers.x
 	_wardrobe_tiers = tiers
+	if armour_changed:
+		_shape_brenner_shoulders()
 	for entry: Dictionary in _wardrobe_surfaces:
 		var mesh: MeshInstance3D = entry.mesh
 		if is_instance_valid(mesh):
 			var dressed: Material = WARDROBE.material(entry.source, mesh, model.resource_path, _wardrobe_look, tiers.x, tiers.y)
 			mesh.set_surface_override_material(entry.surface, dressed)
-	var cape := _instance.find_child("Knight_Cape", true, false) as MeshInstance3D
-	if cape and "Knight_Cape" not in hidden_parts:
-		cape.visible = tiers.x >= 3
+	_configure_brenner_gear()
 
 
 func _process(delta: float) -> void:

@@ -19,39 +19,63 @@ func _run() -> void:
 	var body := model.find_child("Knight_Body", true, false) as MeshInstance3D
 	var sword := model.find_child("1H_Sword", true, false) as MeshInstance3D
 	var cape := model.find_child("Knight_Cape", true, false) as MeshInstance3D
+	var shoulder := model.find_child("Knight_ArmLeft", true, false) as MeshInstance3D
+	var round := model.find_child("Round_Shield", true, false) as MeshInstance3D
+	var badge := model.find_child("Badge_Shield", true, false) as MeshInstance3D
 	var rig: Node = model._instance
 	_expect(model._wardrobe_look == &"brenner" and model._wardrobe_tiers == Vector2i.ZERO,
 		"Brenner starts in the prisoner look")
 	var colours: Array[Color] = [body.get_active_material(0).get_shader_parameter("cloth")]
+	var shoulder_heights: Array[float] = [shoulder.mesh.get_aabb().size.y]
+	var shield_heights: Array[float] = [round.mesh.get_aabb().size.y * round.scale.y]
+	var previous_mantle_length := 0.0
+	_expect(round.visible and not badge.visible and not cape.visible, "Brenner starts with the round shield and no mantle")
 	for tier in range(1, 4):
 		items.reforge("brenner", "armour")
 		var material := body.get_active_material(0) as ShaderMaterial
 		colours.append(material.get_shader_parameter("cloth"))
+		shoulder_heights.append(shoulder.mesh.get_aabb().size.y)
+		var shield := badge if tier >= 2 else round
+		shield_heights.append(shield.mesh.get_aabb().size.y * shield.scale.y)
 		_expect(model._wardrobe_tiers == Vector2i(tier, 0), "armour upgrade %d appears immediately" % tier)
-		_expect(cape.visible == (tier == 3), "the rebel mantle follows the armour tier %d" % tier)
+		_expect(round.visible == (tier < 2) and badge.visible == (tier >= 2), "the shield appearance follows armour tier %d" % tier)
+		_expect(cape.visible, "the recovered mantle appears with armour tier %d" % tier)
+		if tier > 1:
+			_expect(cape.scale.y > previous_mantle_length, "armour tier %d has a longer mantle" % tier)
+		previous_mantle_length = cape.scale.y
 		_expect(material.get_shader_parameter("sash_enabled") == (tier >= 2), "the rebel strip follows armour tier %d" % tier)
 		_expect(model._instance == rig, "upgrading equipment keeps the animated rig")
 	for i in range(1, colours.size()):
 		_expect(not colours[i].is_equal_approx(colours[i - 1]), "armour tiers %d and %d have distinct colours" % [i - 1, i])
+		_expect(shoulder_heights[i] > shoulder_heights[i - 1], "armour tier %d has a heavier shoulder silhouette" % i)
+		_expect(shield_heights[i] > shield_heights[i - 1], "armour tier %d has a larger shield silhouette" % i)
 
 	var armour_colour: Color = body.get_active_material(0).get_shader_parameter("cloth")
+	var armour_mesh := shoulder.mesh
 	var sword_colour: Color = sword.get_active_material(0).get_shader_parameter("steel")
-	items.reforge("brenner", "weapon")
+	var blade_scale := sword.scale.y
+	for tier in range(1, 4):
+		items.reforge("brenner", "weapon")
+		_expect(sword.scale.y > blade_scale, "sword tier %d has a heavier blade silhouette" % tier)
+		blade_scale = sword.scale.y
 	_expect(not sword.get_active_material(0).get_shader_parameter("steel").is_equal_approx(sword_colour), "a sword upgrade changes the sword")
-	_expect(body.get_active_material(0).get_shader_parameter("cloth").is_equal_approx(armour_colour) and cape.visible,
+	_expect(body.get_active_material(0).get_shader_parameter("cloth").is_equal_approx(armour_colour) and cape.visible and shoulder.mesh == armour_mesh,
 		"a sword upgrade leaves the armour appearance alone")
 	var upgraded_sword: Color = sword.get_active_material(0).get_shader_parameter("steel")
+	var upgraded_blade_scale := sword.scale
 	items.spare.append(ItemData.gear(&"ferrens_bracer"))
 	items.wear("brenner", 0)
-	_expect(model._wardrobe_tiers == Vector2i(1, 1) and not cape.visible,
+	_expect(model._wardrobe_tiers == Vector2i(1, 3) and cape.visible and round.visible and not badge.visible,
 		"a Named armour sidegrade is not treated as a fifth or Masterwork tier")
-	_expect(sword.get_active_material(0).get_shader_parameter("steel").is_equal_approx(upgraded_sword),
+	_expect(is_equal_approx(shoulder.mesh.get_aabb().size.y, shoulder_heights[1]),
+		"changing back to lighter armour restores its silhouette without compounding")
+	_expect(sword.get_active_material(0).get_shader_parameter("steel").is_equal_approx(upgraded_sword) and sword.scale == upgraded_blade_scale,
 		"swapping armour leaves the sword appearance alone")
 
 	player.set_crew("nell")
 	_expect(model._wardrobe_look == &"", "Nell keeps her own existing appearance")
 	player.set_crew("brenner")
-	_expect(model._wardrobe_look == &"brenner" and model._wardrobe_tiers == Vector2i(1, 1),
+	_expect(model._wardrobe_look == &"brenner" and model._wardrobe_tiers == Vector2i(1, 3),
 		"switching back restores Brenner's equipped look")
 	player.queue_free()
 	await process_frame
