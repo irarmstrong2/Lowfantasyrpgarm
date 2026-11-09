@@ -72,7 +72,7 @@ Only Strand drops his duty roster and Named piece. Failed raids repeat the curre
 
 ## Gear (kept for good)
 - **Slots:** weapon, armour, trinket.
-- **Tiers:** Rusted → Issue → Forged → Masterwork → Named. Named pieces are unique, with a story line each.
+- **Tiers:** Rusted → Issue → Forged → Masterwork. Named pieces are unique sidegrades, with a story line each.
 - **Stats:** damage, max health, poise, stamina, dodge cost. Each tier up adds roughly **+12%** to its main stat. Named pieces trade numbers for one special trait.
 
 ## Factions (kept for good)
@@ -111,6 +111,7 @@ Only Strand drops his duty roster and Named piece. Failed raids repeat the curre
 - **Palette:** soot-black, wet stone, bruised blue night, with fire as the only warm colour. Blood is dark, not bright.
 - **Lighting:** cold moonlight, hot fires, heavy fog. Interiors are lit only by fires and candles.
 - **Models:** low-poly CC0 kits, darkened and desaturated with material overrides. The Varn wear **ochre and grey**, Corvasse wears **faded teal**, and the gangs wear mismatched leather.
+- **Brenner:** the same model starts in prison-worn browns. Armour changes through salvaged kit to a rebel strip and a worn red mantle; the sword changes independently with its own tier. Named armour uses an Issue-level look. His keep-stair memories keep the old guard appearance.
 - **UI:** muted parchment and iron. A serif display font (OFL).
 
 ## This cycle builds (first tier playable)

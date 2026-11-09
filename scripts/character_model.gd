@@ -11,6 +11,7 @@ const LOOPING := ["Idle", "Walking_A", "Running_A", "Walking_Backwards", "Runnin
 ## Clips whose root bone travels. The gameplay scripts move the body themselves, so the travel is
 ## taken out; otherwise the model drifts off its collision shape and snaps back as the clip ends.
 const TRAVELLING := ["Dodge_Forward", "Dodge_Backward", "Dodge_Left", "Dodge_Right"]
+const WARDROBE := preload("res://scripts/fx/character_wardrobe.gd")
 ## Bones the guard layer takes over; the hips and legs keep walking underneath.
 const UPPER_BODY := ["spine", "chest", "head", "upperarm.l", "lowerarm.l", "wrist.l", "hand.l", "handslot.l",
 	"upperarm.r", "lowerarm.r", "wrist.r", "hand.r", "handslot.r"]
@@ -22,6 +23,8 @@ const UPPER_BODY := ["spine", "chest", "head", "upperarm.l", "lowerarm.l", "wris
 @export var hidden_parts: PackedStringArray = []
 ## Multiplied into every material's albedo: the faction colour.
 @export var tint := Color(1, 1, 1)
+## Optional identity for art previews; the player and soldiers are recognized automatically.
+@export var costume: StringName = &""
 ## Ground speed that maps to the full run animation.
 @export var run_speed := 5.5
 @export var idle_animation := "Idle"
@@ -38,6 +41,9 @@ var _overlay_tween: Tween
 var _guard := 0.0
 var _guard_target := 0.0
 var _instance: Node
+var _wardrobe_look: StringName = &""
+var _wardrobe_surfaces: Array[Dictionary] = []
+var _wardrobe_tiers := Vector2i(-1, -1) # armour, weapon
 
 
 func _ready() -> void:
@@ -67,15 +73,30 @@ func _build() -> void:
 	_overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_overlay.albedo_color = Color(1, 0.15, 0.05, 0)
 	var materials := {}
+	_wardrobe_look = WARDROBE.identify(self) if WARDROBE.enabled else &""
+	_wardrobe_surfaces.clear()
+	_wardrobe_tiers = _equipped_tiers() if _wardrobe_look == &"brenner" else Vector2i.ZERO
+	if _wardrobe_look == &"brenner":
+		var items := get_node_or_null("/root/Items")
+		if items and not items.is_connected("changed", _refresh_wardrobe):
+			items.connect("changed", _refresh_wardrobe)
 	for mesh: MeshInstance3D in instance.find_children("*", "MeshInstance3D", true, false):
 		var slot := String(mesh.get_parent().name)
 		if slot.begins_with("handslot"):
 			mesh.visible = mesh.name in gear
 		if mesh.name in hidden_parts:
 			mesh.visible = false
+		elif _wardrobe_look == &"brenner" and mesh.name == "Knight_Cape":
+			mesh.visible = _wardrobe_tiers.x >= 3
+		WARDROBE.paint_head(mesh, _wardrobe_look)
 		mesh.material_overlay = _overlay
 		for i in mesh.get_surface_override_material_count():
 			var source := mesh.get_active_material(i)
+			var dressed: Material = WARDROBE.material(source, mesh, model.resource_path, _wardrobe_look, _wardrobe_tiers.x, _wardrobe_tiers.y)
+			if dressed:
+				_wardrobe_surfaces.append({"mesh": mesh, "surface": i, "source": source})
+				mesh.set_surface_override_material(i, dressed)
+				continue
 			if not materials.has(source):
 				var copy: BaseMaterial3D = source.duplicate()
 				copy.albedo_color = copy.albedo_color * tint
@@ -91,6 +112,32 @@ func _build() -> void:
 	if skeleton:
 		_skeleton_path = String(instance.get_path_to(skeleton))
 	_build_tree()
+
+
+## Changes only the appearance when the equipped pieces change; never rebuild the rig mid-action.
+func _equipped_tiers() -> Vector2i:
+	var items := get_node_or_null("/root/Items")
+	if items == null:
+		return Vector2i.ZERO
+	var worn: Dictionary = items.wearing("brenner")
+	return Vector2i(WARDROBE.visual_tier(worn.get("armour", {})), WARDROBE.visual_tier(worn.get("weapon", {})))
+
+
+func _refresh_wardrobe() -> void:
+	if _wardrobe_look != &"brenner" or not WARDROBE.enabled or not is_instance_valid(_instance):
+		return
+	var tiers := _equipped_tiers()
+	if tiers == _wardrobe_tiers:
+		return
+	_wardrobe_tiers = tiers
+	for entry: Dictionary in _wardrobe_surfaces:
+		var mesh: MeshInstance3D = entry.mesh
+		if is_instance_valid(mesh):
+			var dressed: Material = WARDROBE.material(entry.source, mesh, model.resource_path, _wardrobe_look, tiers.x, tiers.y)
+			mesh.set_surface_override_material(entry.surface, dressed)
+	var cape := _instance.find_child("Knight_Cape", true, false) as MeshInstance3D
+	if cape and "Knight_Cape" not in hidden_parts:
+		cape.visible = tiers.x >= 3
 
 
 func _process(delta: float) -> void:

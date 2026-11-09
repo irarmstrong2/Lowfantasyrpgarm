@@ -48,7 +48,7 @@ Esc → Settings rebinds every action above except Esc and the conversation keys
    - **Lose:** the crew member is wounded for 2 raids, and the run's loot is lost.
    - **Either way:** a week passes, Varn Notice rises, and the Commission hangs someone.
 5. **Items:**
-   - **Gear:** weapon, armour and trinket, in tiers from Rusted to Masterwork; the smith reforges worn pieces a tier for coin. Officers always drop a piece, and their **Named** piece the first time each one falls (Strand's tally-stick, Ferren's bracer, Varga's lucky penny). Shock troopers sometimes drop one.
+   - **Gear:** weapon, armour and trinket, in tiers from Rusted to Masterwork; the smith reforges worn pieces a tier for coin. Brenner's sword and armour each change appearance with the piece equipped, from prison-worn gear to a rebel mantle. Officers always drop a piece, and their **Named** piece the first time each one falls (Strand's tally-stick, Ferren's bracer, Varga's lucky penny). Shock troopers sometimes drop one.
    - **Kit:** the briefing fills three belt slots with fire pots and flasks from the stores; field dressings come every raid as before.
    - **Valuables** come from strongboxes and officers. They ride in the pack, which is lost if the raid fails, and sell to Pell's man at half their worth or, once Saltmarket is free, to the fence at full worth (he also sells one piece of gear a week).
    - **Keepsakes** are story items with a close-up you can turn; evidence pins to the case board.
@@ -91,6 +91,7 @@ Run each from this folder with Godot's console executable:
 godot --headless --path . -s res://tests/scripts_test.gd    # every script and new scene compiles (quick first check)
 godot --headless --path . -s res://tests/music_test.gd      # each mood has a track, ambush drums come and go, ambience fades
 godot --headless --path . -s res://tests/items_test.gd      # gear, the belt, the raid pack, selling, the fence, saves, skills
+godot --headless --path . -s res://tests/wardrobe_test.gd   # Brenner's equipped looks, Varn uniforms and flashback appearance
 godot --headless --path . -s res://tests/smoke_test.gd      # momentum, combat, effects, lock-on strafe and rolls, shield, sprint, first enemy
 godot --headless --path . -s res://tests/roster_test.gd     # crossbow aim and lock, trooper wall stun, tough flees, officer
 godot --headless --path . -s res://tests/raid_test.gd       # seeded layouts over 600 seeds, navmesh reachability, raid flow, the pens job
