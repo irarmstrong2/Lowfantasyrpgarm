@@ -3,8 +3,9 @@ extends SceneTree
 ## Opens a window (rendering needs one). Uses its own save file, then deletes it.
 ## Run: godot --path . --resolution 1600x900 -s res://tests/render_screens.gd -- --out=DIR
 ## Add --only=story for just the pens, the keep stair and Nell (shots 26 on), --only=crew for
-## Nell in the crew (cycle 4 frames 1-3: the briefing's crew choice, her dossier, her HUD), or
-## --only=slots for the title's save slots (cycle 4 frame 9).
+## Nell in the crew (cycle 4 frames 1-3: the briefing's crew choice, her dossier, her HUD),
+## --only=slots for the title's save slots (cycle 4 frame 9), or --only=factions for
+## reprisals and the envoys (shots 40 on).
 
 var out := "user://screens"
 var only := ""
@@ -40,6 +41,8 @@ func _run() -> void:
 		return
 	if only == "crew":
 		await _crew_shots()
+	if only == "factions":
+		await _faction_shots()
 		_finish()
 		return
 
@@ -248,6 +251,7 @@ func _run() -> void:
 	await _shot("25_credits")
 
 	await _story_shots()
+	await _faction_shots()
 	_finish()
 
 
@@ -504,6 +508,146 @@ func _slot_shots() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.saves_dir))
 	campaign.slot = 0
 	campaign.save_path = "user://render_save.json"
+
+
+## Cycle 4's reprisals and factions (frames 4-6 of docs/mockups/cycle4.html): a week's end that
+## takes back the Quays (its news, the Gazette's box, the City page), Coss and Wick at the Old
+## Baths, Coss's choices with their effect lines, the standing bars, the contested briefing, the
+## report that drives the Varn out, and Wick's barrow.
+func _faction_shots() -> void:
+	var items: Node = root.get_node("Items")
+	var raid_state: Node = root.get_node("Raid")
+	campaign.new_campaign()
+	story.start_after_prologue()
+	story.talked_to("pell")
+	story.tips_seen.append_array([&"journal", &"telegraph", &"interact"] as Array[StringName])
+	for id: StringName in [&"quays", &"saltmarket", &"tanners_row"]:
+		campaign.hold[id] = 0
+	campaign.services.append_array([&"smith", &"fence", &"apothecary"] as Array[StringName])
+	for id: StringName in [&"duty_roster", &"treasury_statement"]:
+		items.take_keepsake(id)
+	# Week 8 into week 9 takes back the Quays, and only the Quays.
+	campaign.week = 8
+	campaign.morale = 4
+	campaign.coin = 140
+	campaign.rng_seed = _seed_for([&"quays"], 9, 6)
+	campaign.notice = 7
+	var report: Dictionary = campaign.lie_low()
+	await _go("res://scenes/old_baths.tscn")
+	await _seconds(1.2)
+	var hub: Node3D = current_scene
+	await _shot("41_report_reprisal")
+	for child in hub.get_children():
+		if child is UiScreen:
+			child.close()
+	await _seconds(0.4)
+	var gazette: CanvasLayer = load("res://scripts/ui/gazette.gd").new()
+	hub.add_child(gazette)
+	gazette.open(report.gazette)
+	await _seconds(0.6)
+	await _shot("42_gazette_reprisal")
+	gazette.close()
+	await _seconds(0.2)
+	var map: CanvasLayer = hub.open_map()
+	await _seconds(0.6)
+	await _shot("40_city_contested")
+	map.close()
+	await _seconds(0.2)
+
+	# A quiet week later, the Council's man has come too.
+	campaign.notice = 1
+	campaign.lie_low()
+	await _go("res://scenes/old_baths.tscn")
+	await _seconds(1.0)
+	hub = current_scene
+	for child in hub.get_children():
+		if child is UiScreen:
+			child.close()
+	hub.player.global_position = Vector3(3.0, 0.1, 1.6)
+	hub.player.reset_physics_interpolation()
+	await _seconds(1.2)
+	await _shot("43_hub_envoys")
+	hub.player.global_position = Vector3(-0.6, 0.1, 5.9)
+	hub.player.reset_physics_interpolation()
+	await _seconds(0.8)
+	hub.talk(&"coss")
+	var window: UiScreen = await _dialogue(hub)
+	for i in 30:
+		if not window._choices.is_empty():
+			break
+		window.advance()
+		await _seconds(0.15)
+	await _seconds(0.6)
+	await _shot("44_envoy_coss")
+	while is_instance_valid(window) and not window.is_queued_for_deletion():
+		window.advance(0)
+		await _seconds(0.1)
+	await _seconds(0.4)
+	hub.talk(&"wick")
+	window = await _dialogue(hub)
+	while is_instance_valid(window) and not window.is_queued_for_deletion():
+		window.advance(2)
+		await _seconds(0.1)
+	await _seconds(0.4)
+
+	# The People page with both factions met (frame 6's inset: the people 4, Notice 6).
+	campaign.morale = 4
+	campaign.notice = 6
+	var pages: CanvasLayer = load("res://scripts/ui/journal.gd").new()
+	hub.add_child(pages)
+	pages.open("People")
+	pages._select("People", &"coss")
+	await _seconds(0.6)
+	await _shot("45_people_standing")
+	pages.close()
+	await _seconds(0.2)
+
+	# Drive them out: the briefing, then the report.
+	var briefing: CanvasLayer = hub.open_briefing(&"quays")
+	await _seconds(0.8)
+	await _shot("46_briefing_contested")
+	briefing.close()
+	await _seconds(0.2)
+	raid_state.begin(&"quays", "brenner", 4242)
+	raid_state.coin_boxes = 20
+	raid_state.coin_bodies = 17
+	campaign.notice = 1
+	report = campaign.finish_raid(true, 37, 1, false)
+	hub.show_report(report)
+	await _seconds(0.8)
+	await _shot("47_report_driven_out")
+	for child in hub.get_children():
+		if child is UiScreen:
+			child.close()
+	await _seconds(0.2)
+
+	# Wick's barrow, had Mother Grist got her deal (and a friend's price).
+	campaign.deals[&"tallow"] = campaign.week
+	campaign.influence[&"tallow"] = 2
+	items.kit = {&"fire_pot": 2, &"flask": 1}
+	var barrow: CanvasLayer = hub.open_barrow()
+	await _seconds(0.8)
+	await _shot("48_wick_barrow")
+	barrow.close()
+	await _seconds(0.2)
+
+
+## A reprisal seed whose roll in `week` takes back exactly `hits` at Notice `notice`.
+func _seed_for(hits: Array, week: int, notice: int) -> int:
+	var week_was: int = campaign.week
+	var notice_was: int = campaign.notice
+	campaign.week = week
+	campaign.notice = notice
+	var found := 1
+	for candidate in range(1, 5000):
+		campaign.rng_seed = candidate
+		var rolled: Array[StringName] = campaign.roll_reprisals()
+		if rolled == Array(hits, TYPE_STRING_NAME, &"", null):
+			found = candidate
+			break
+	campaign.week = week_was
+	campaign.notice = notice_was
+	return found
 
 
 func _go(path: String) -> void:

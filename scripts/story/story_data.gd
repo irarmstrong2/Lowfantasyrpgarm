@@ -101,6 +101,22 @@ const QUESTS := {
 		"reward": {"morale": 1},
 		"reward_text": "Pim Arlan stays at the Old Baths · The people +1",
 	},
+	# The factions' envoys (docs/design.md "Factions"): Campaign starts these when each man
+	# arrives at the Old Baths, and his conversation finishes them (unless you think on it).
+	&"council_word": {
+		"title": "A Word from the Terraces", "line": "main", "giver": "",
+		"text": "Word on the bread line: the Old Council has sent a man down from the Terraces to the Old Baths. Clean boots, a secretary's satchel, and he asked for you by name.",
+		"steps": [
+			{"text": "Hear out the Council's man at the Old Baths", "when": {"talked": "coss"}},
+		],
+	},
+	&"tallow_word": {
+		"title": "Mother Grist's Regards", "line": "side", "giver": "",
+		"text": "A lad who smells of hot fat is asking for you at the Old Baths. He says Mother Grist sends her regards, which in Low Town can mean a kindness or a warning, and usually means both.",
+		"steps": [
+			{"text": "See what Mother Grist's runner wants", "when": {"talked": "wick"}},
+		],
+	},
 }
 
 ## The case board. "found" cards come from play; the rest show as dashed gaps with a hint.
@@ -175,6 +191,10 @@ const PEOPLE := {
 		"about": "Head of the Varn Commission of Inquiry. Patient, polite, never without a handkerchief. Hangs someone every Thursday."},
 	&"arlan": {"name": "Pim Arlan", "role": "palace guard, taken alive", "portrait": "",
 		"about": "Nineteen, palace guard. Left to hold the keep stair on the Night of the Gate and taken alive at the fourth bell. A year in the Shambles' cold cellars."},
+	&"coss": {"name": "Master Ilian Coss", "role": "secretary to Alderwoman Orlo", "portrait": "",
+		"about": "Secretary to Alderwoman Sabine Orlo of the Old Council. A soft voice, clean boots, and a satchel nobody has ever thought to search."},
+	&"wick": {"name": "Wick", "role": "runner for Mother Grist", "portrait": "",
+		"about": "Runs for Mother Grist and the Tallow Men. Smells of hot fat and smoke, smiles a great deal, and knows where every sewer in Low Town comes up."},
 }
 
 ## First-time tips. "needs" names an input action that must exist for the tip to show.

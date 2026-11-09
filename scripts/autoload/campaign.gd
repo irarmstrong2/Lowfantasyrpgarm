@@ -6,7 +6,8 @@ extends Node
 signal changed
 
 ## 2 added the story; version 1 saves still load (as if the prologue had been played).
-const SAVE_VERSION := 3
+## 4 added reprisals and factions; older saves load with none of either and a fresh seed.
+const SAVE_VERSION := 4
 const HUB_SCENE := "res://scenes/old_baths.tscn"
 const RAID_SCENE := "res://scenes/raid/raid.tscn"
 const GAZETTE := "res://scripts/ui/gazette.gd"
@@ -80,6 +81,17 @@ var flags := {}
 ## The last raid's report (or a quiet week's news), shown when the hub opens. Cleared once
 ## shown. scripts/ui/raid_report.gd reads it.
 var last_report := {}
+## Reprisals and factions (docs/design.md; the numbers and words are in FactionData):
+## districts the Varn came back for (id -> the week they did), the week each district was last
+## freed, influence with the Old Council and the Tallow Men (−3..+3), deals that stand (id ->
+## the week they began), envoys (id -> the week they're at the Old Baths, −1 once answered), and
+## the seed the weekly reprisal roll mixes with the week.
+var contested := {}
+var freed_week := {}
+var influence := {}
+var deals := {}
+var envoys := {}
+var rng_seed := 1
 
 
 func _ready() -> void:
@@ -111,6 +123,7 @@ func new_campaign(new_difficulty: StringName = DEFAULT_DIFFICULTY) -> void:
 	}
 	flags.clear()
 	last_report = {}
+	_reset_standing()
 	Story.reset()
 	Items.reset()
 	changed.emit()
@@ -125,12 +138,16 @@ func is_free(district: StringName) -> bool:
 func tier_open(tier: int) -> bool:
 	if tier <= 1:
 		return true
-	var free := DistrictData.in_tier(tier - 1).filter(is_free).size()
+	# A reprisal doesn't close a tier again: contested districts still count.
+	var free := DistrictData.in_tier(tier - 1).filter(func(id: StringName) -> bool: return is_free(id) or is_contested(id)).size()
 	return free >= 2
 
 
 ## "free", "held" (can be raided) or "locked" (tier not open, or no raid data yet).
+## "contested": freed, then taken back by a reprisal (Hold 1, its service suspended).
 func district_state(district: StringName) -> String:
+	if is_contested(district):
+		return "contested"
 	if is_free(district):
 		return "free"
 	var data := DistrictData.get_district(district)
@@ -212,9 +229,9 @@ func valuable_price_bonus() -> float:
 	return total
 
 
-## Accepts a String too, for dialogue conditions.
+## Accepts a String too, for dialogue conditions. False while a reprisal suspends it.
 func has_service(service) -> bool:
-	return StringName(service) in services
+	return StringName(service) in services and not suspended(StringName(service))
 
 
 ## What the smith charges to reforge a worn piece a tier up; -1 when he can't.
@@ -264,6 +281,7 @@ func finish_raid(won: bool, coins: int, elites: int, go_to_hub := true) -> Dicti
 		hold[district] = maxi(hold[district] - 1, 0)
 		report.coin = coins
 		report.coin_note = _coin_note(coins)
+		_won_in(district, report)
 		# Only on the raid that flips it: a free district raided again for a quest's job
 		# (the pens) doesn't count twice.
 		if hold[district] == 0 and int(report.hold_before) > 0:
@@ -375,6 +393,7 @@ func _end_week(report: Dictionary) -> Dictionary:
 	var district_name: String = DistrictData.get_district(report.district).name if report.has("district") else ""
 	report.gazette = load(GAZETTE).compose(week, hanging, HANGINGS[hanging], notice, district_name,
 		Story.active_quests(), Story.met.has(&"pell"), _gazette_area(report))
+	_week_news(report)
 	last_report = report
 	save_game()
 	changed.emit()
@@ -412,6 +431,7 @@ func save_game() -> void:
 		"hold": hold, "services": services, "crew": crew, "flags": flags, "last_report": last_report,
 		"story": Story.to_dict(), "difficulty": String(difficulty), "items": Items.to_dict(),
 		"play_seconds": play_seconds, "slot": slot,
+		"contested": contested, "freed_week": freed_week, "influence": influence, "deals": deals, "envoys": envoys, "rng_seed": rng_seed,
 	}
 	if not DirAccess.dir_exists_absolute(path.get_base_dir()):
 		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
@@ -600,6 +620,7 @@ func load_game() -> bool:
 	# Saves from before Nell could join: the pens done means she's in the crew.
 	if Story.is_done(&"pens"):
 		add_crew("nell")
+	_load_standing(data, version)
 	changed.emit()
 	return true
 
@@ -617,3 +638,254 @@ static func _whole_numbers(value: Variant) -> Variant:
 			if value == floorf(value):
 				return int(value)
 	return value
+
+
+# --- Reprisals and factions ----------------------------------------------------------------
+# docs/design.md "Reprisals" and "Factions". The numbers and the words are in FactionData.
+
+func is_contested(district: StringName) -> bool:
+	return contested.has(district)
+
+
+## The week the Varn came back for a contested district (0 when it isn't contested).
+func contested_since(district: StringName) -> int:
+	return int(contested.get(district, 0))
+
+
+## True while a reprisal holds the district that brought this service.
+func suspended(service: StringName) -> bool:
+	for id: StringName in contested:
+		if DistrictData.get_district(id).get("service", &"") == service:
+			return true
+	return false
+
+
+## A reprisal: the district is back to Hold 1 and contested from this week, its service is
+## suspended until a raid drives the Varn out, and the people lose heart.
+func reprisal(district: StringName) -> void:
+	hold[district] = 1
+	contested[district] = week
+	morale = maxi(morale - 1, 0)
+	changed.emit()
+
+
+## The districts the Varn come back for this week. Each free district past its grace rolls once
+## against FactionData.reprisal_chance(), from the campaign's seed mixed with the week, so the
+## same save rolls the same way.
+func roll_reprisals() -> Array[StringName]:
+	var hit: Array[StringName] = []
+	var chance := FactionData.reprisal_chance(notice, morale)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([rng_seed, week])
+	for id: StringName in DistrictData.DISTRICTS:
+		var roll := rng.randf()
+		var in_grace := week - int(freed_week.get(id, -1000)) < FactionData.REPRISAL_GRACE_WEEKS
+		if is_free(id) and not in_grace and roll < chance:
+			hit.append(id)
+	return hit
+
+
+func influence_of(faction) -> int:
+	return int(influence.get(StringName(faction), 0))
+
+
+## Moves standing with a faction, kept within −3..+3.
+func shift_influence(faction, by: int) -> void:
+	faction = StringName(faction)
+	influence[faction] = clampi(influence_of(faction) + by, FactionData.INFLUENCE_MIN, FactionData.INFLUENCE_MAX)
+	changed.emit()
+
+
+func has_deal(deal) -> bool:
+	return deals.has(StringName(deal))
+
+
+## The Council's coin a week while its stipend stands (more once it thinks well of you).
+func stipend() -> int:
+	return FactionData.STIPEND_AT_OFFER if influence_of(&"council") >= FactionData.OFFER_AT else FactionData.STIPEND
+
+
+## What Wick charges for a fire pot or a flask.
+func kit_price() -> int:
+	return FactionData.KIT_PRICE_AT_OFFER if influence_of(&"tallow") >= FactionData.OFFER_AT else FactionData.KIT_PRICE
+
+
+## True while an envoy waits at the Old Baths for an answer. Accepts a String, for dialogue.
+func envoy_here(envoy) -> bool:
+	var due := int(envoys.get(StringName(envoy), 0))
+	return due > 0 and week >= due
+
+
+## For dialogue conditions: whether you've spoken with this person before.
+func has_met(person) -> bool:
+	return Story.met.has(StringName(person))
+
+
+## A choice in an envoy's conversation (FactionData.CHOICES), from the dialogue: influence and
+## the people's spirits move, a deal begins, a flag is set, and the envoy goes, or comes back
+## next week if you said you'd think on it.
+func choose(choice) -> void:
+	var data: Dictionary = FactionData.CHOICES[StringName(choice)]
+	Story.meet(data.envoy)
+	for faction: StringName in FactionData.FACTIONS:
+		if data.has(String(faction)):
+			shift_influence(faction, data[String(faction)])
+	morale = clampi(morale + int(data.get("morale", 0)), 0, 10)
+	if data.has("deal"):
+		deals[data.deal] = week
+	if data.has("flag"):
+		flags[data.flag] = true
+	envoys[data.envoy] = week + 1 if data.get("later", false) else -1
+	changed.emit()
+
+
+## Wick's barrow: a fire pot or a flask into the stores. False when he isn't selling, or the
+## coin isn't there.
+func buy_kit(id: StringName) -> bool:
+	var price := kit_price()
+	if not has_deal(&"tallow") or not id in ItemData.KIT or coin < price:
+		return false
+	coin -= price
+	Items.kit[id] = int(Items.kit.get(id, 0)) + 1
+	Items.changed.emit()
+	save_game()
+	changed.emit()
+	return true
+
+
+## After a won raid: the Tallow Men's tenth of the coin, and a district at Hold 0 is free from
+## this week (its grace from reprisals starts again); a contested one is won back.
+func _won_in(district: StringName, report: Dictionary) -> void:
+	if has_deal(&"tallow") and int(report.coin) > 0:
+		var cut := ceili(int(report.coin) / float(FactionData.TALLOW_SHARE))
+		coin -= cut
+		report.tallow_cut = cut
+		report.coin_note += "  ·  %d to the Tallow Men" % cut
+	if hold[district] == 0 and int(report.hold_before) > 0:
+		freed_week[district] = week
+		if contested.erase(district):
+			report.driven_out = true
+
+
+## The week's turn, once the Gazette is written: whether the raided district is still
+## contested, this week's reprisals, the deals' coin and gifts, and envoys arriving. What
+## happened goes on the report (rows on a raid's page, lines on a quiet week's) and the Gazette.
+func _week_news(report: Dictionary) -> void:
+	if report.has("district") and is_contested(report.district):
+		report.contested = true
+	var news: Array = []
+	var hit := roll_reprisals()
+	for id in hit:
+		reprisal(id)
+		news.append(["Reprisal", FactionData.reprisal_line(id, DistrictData.get_district(id).get("service", &"")), "The people: −1"])
+	if not hit.is_empty():
+		report.gazette.reprisal = FactionData.gazette_notice(hit)
+	# The bread line talks about every district the Varn hold again.
+	var rumours: Array = report.gazette.rumours
+	for id: StringName in contested:
+		rumours.push_front(FactionData.contested_rumour(id))
+	report.gazette.rumours = rumours.slice(0, 3)
+	news.append_array(_deals_week(report))
+	news.append_array(_envoys_week(report))
+	if news.is_empty():
+		return
+	report.news = news
+	if not report.has("district"):
+		for item: Array in news:
+			report.lines.append(item[1] + (" " + item[2] + "." if item.size() > 2 else ""))
+
+
+## The standing deals' week: the Council's coin, a faction warming after four steady weeks, and
+## the Tallow Men's fire pot after each raid once they think well of you.
+func _deals_week(report: Dictionary) -> Array:
+	var news := []
+	if has_deal(&"stipend"):
+		var paid := stipend()
+		coin += paid
+		news.append(["The Council", "%d coin from Master Coss, by the usual boy." % paid])
+		if _steady(&"stipend", &"council"):
+			var warmer := "The Alderwoman's letters are warmer."
+			if influence_of(&"council") >= FactionData.OFFER_AT:
+				warmer = "The Alderwoman likes a man who stays bought: %d a week from now on." % stipend()
+			news.append(["The Council", "Four weeks bought and paid for. " + warmer])
+	if has_deal(&"tallow"):
+		if _steady(&"tallow", &"tallow"):
+			var warmer := "Mother Grist likes a man who pays."
+			if influence_of(&"tallow") >= FactionData.OFFER_AT:
+				warmer += " Wick's prices come down to %d, and there's a fire pot in it after every raid." % kit_price()
+			news.append(["The Tallow Men", warmer])
+		if report.has("district") and influence_of(&"tallow") >= FactionData.OFFER_AT:
+			Items.kit[&"fire_pot"] = int(Items.kit.get(&"fire_pot", 0)) + 1
+			news.append(["The Tallow Men", "Wick left a fire pot in the stores, with Mother Grist's compliments."])
+	return news
+
+
+## True once, when a deal has stood STEADY_WEEKS: its faction warms by one.
+func _steady(deal: StringName, faction: StringName) -> bool:
+	var flag := "steady_" + String(deal)
+	if flags.has(flag) or week - int(deals[deal]) < FactionData.STEADY_WEEKS:
+		return false
+	flags[flag] = true
+	shift_influence(faction, 1)
+	return true
+
+
+## Envoys find their way to the Old Baths: the Council's man the week after the second district
+## falls free, and Mother Grist's runner as soon as Tanners' Row or a Low Town district is free.
+## Each arrival starts the quest that points to him; the Council's is tracked.
+func _envoys_week(report: Dictionary) -> Array:
+	var news := []
+	var freed := DistrictData.DISTRICTS.keys().filter(func(id: StringName) -> bool: return is_free(id) or is_contested(id)).size()
+	if not envoys.has(&"coss") and freed >= 2:
+		envoys[&"coss"] = week + 1
+	if not envoys.has(&"wick") and (is_free(&"tanners_row") or DistrictData.in_tier(2).any(is_free)):
+		envoys[&"wick"] = week
+	for envoy: StringName in FactionData.ENVOYS:
+		var quest: StringName = FactionData.ENVOYS[envoy].quest
+		if not envoy_here(envoy) or Story.quests.has(quest):
+			continue
+		Story.start_quest(quest)
+		if envoy == &"coss":
+			Story.track(quest)
+		var data: Dictionary = StoryData.QUESTS[quest]
+		if report.has("quests"):
+			report.quests.append([data.line, data.title, "new. " + Story.current_step(quest).text])
+		else:
+			news.append([data.title, FactionData.ENVOYS[envoy].arrives])
+	return news
+
+
+## Fresh standing for a new campaign: nothing contested, no deals and no envoys yet, influence
+## 0, and a new seed for the reprisal roll.
+func _reset_standing() -> void:
+	contested = {}
+	freed_week = {}
+	influence = {}
+	for faction: StringName in FactionData.FACTIONS:
+		influence[faction] = 0
+	deals = {}
+	envoys = {}
+	rng_seed = randi_range(1, 2_000_000_000)
+
+
+## Reprisals and factions from a save (version 4 on). Older saves start them fresh.
+func _load_standing(data: Dictionary, version: int) -> void:
+	_reset_standing()
+	if version < 4:
+		return
+	contested = _weeks(data.get("contested", {}))
+	freed_week = _weeks(data.get("freed_week", {}))
+	deals = _weeks(data.get("deals", {}))
+	envoys = _weeks(data.get("envoys", {}))
+	for faction: String in data.get("influence", {}):
+		influence[StringName(faction)] = clampi(int(data.influence[faction]), FactionData.INFLUENCE_MIN, FactionData.INFLUENCE_MAX)
+	rng_seed = int(data.get("rng_seed", rng_seed))
+
+
+## A saved map of names to weeks, keyed by StringName with whole weeks.
+static func _weeks(value: Variant) -> Dictionary:
+	var out := {}
+	if value is Dictionary:
+		for key in value:
+			out[StringName(key)] = int(value[key])
+	return out

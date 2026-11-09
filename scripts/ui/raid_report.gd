@@ -86,6 +86,7 @@ func _raid_page(column: VBoxContainer) -> void:
 		hold_note = "%s to free %s and bring the %s." % ["One more raid" if report.hold_after == 1 else "%d more raids" % report.hold_after, DistrictData.in_text(data.name), DistrictData.service_name(data.service)]
 	else:
 		hold_note = "The Varn hold is unchanged."
+	hold_note = _contested_note(data, hold_note)
 	hold.add_child(UiTheme.text(hold_note, 20, UiTheme.DIM, "italic", false))
 	_row(grid, "Varn hold", hold)
 
@@ -131,6 +132,7 @@ func _raid_page(column: VBoxContainer) -> void:
 		note += "  The printer took one off."
 	notice.add_child(UiTheme.text(note, 20, UiTheme.DIM, "italic", false))
 	_row(grid, "Varn notice", notice)
+	_news_rows(grid)
 
 
 ## Gear first, then valuables, each with its picture; a Named piece gets a line of its own.
@@ -205,6 +207,30 @@ func _notice_note(notice: int, area := "the Waterside") -> String:
 	if notice >= 3:
 		return "The Commission is asking questions about %s." % area
 	return "The Varn are looking elsewhere."
+
+
+## A raid on a contested district (docs/design.md "Reprisals"): won, the Varn are driven out and
+## the service is back; lost, they still hold what they came back for.
+func _contested_note(data: Dictionary, note: String) -> String:
+	if report.get("driven_out", false):
+		return FactionData.driven_out_line(report.district, data.get("service", &""))
+	if report.get("contested", false):
+		return FactionData.still_held_line(report.district)
+	return note
+
+
+## The rest of the week, a row each (Campaign's report.news): reprisals, the Council's coin, the
+## Tallow Men. A third entry is a small note under the line, in the colour of a loss.
+func _news_rows(grid: GridContainer) -> void:
+	for item: Array in report.get("news", []):
+		var lines := VBoxContainer.new()
+		lines.add_theme_constant_override("separation", 2)
+		var words := UiTheme.text(item[1], 21, UiTheme.PARCHMENT)
+		words.custom_minimum_size.x = 690
+		lines.add_child(words)
+		if item.size() > 2:
+			lines.add_child(UiTheme.text(item[2], 17, FactionMarks.DOWN, "sc", false))
+		_row(grid, item[0], lines)
 
 
 func _gazette() -> void:

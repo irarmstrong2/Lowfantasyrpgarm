@@ -100,6 +100,7 @@ func open(issue: Dictionary) -> void:
 	lead.add_child(_thin_rule())
 	lead.add_child(_headline("Proclamation", 28, ink))
 	lead.add_child(_column_text(issue.proclamation, ink))
+	_reprisal_box(lead, issue)
 
 	var side := VBoxContainer.new()
 	side.add_theme_constant_override("separation", 12)
@@ -151,3 +152,48 @@ func _thin_rule() -> ColorRect:
 	line.color = Color(0.42, 0.34, 0.22)
 	line.custom_minimum_size.y = 1
 	return line
+
+
+## The week's reprisal, boxed under the proclamation in the Commission's voice (frame 5 of
+## docs/mockups/cycle4.html); the issue carries it when Campaign adds one.
+func _reprisal_box(column: VBoxContainer, issue: Dictionary) -> void:
+	if not issue.has("reprisal"):
+		return
+	var ink := Color(0.165, 0.13, 0.094)
+	var outer := PanelContainer.new()
+	var outer_rule := StyleBoxFlat.new()
+	outer_rule.bg_color = Color(0, 0, 0, 0)
+	outer_rule.border_color = ink
+	outer_rule.set_border_width_all(1)
+	outer_rule.set_content_margin_all(3)
+	outer.add_theme_stylebox_override("panel", outer_rule)
+	var inner := PanelContainer.new()
+	var inner_rule := StyleBoxFlat.new()
+	inner_rule.bg_color = Color(0, 0, 0, 0)
+	inner_rule.border_color = ink
+	inner_rule.set_border_width_all(1)
+	inner_rule.content_margin_left = 21
+	inner_rule.content_margin_right = 21
+	inner_rule.content_margin_top = 13
+	inner_rule.content_margin_bottom = 15
+	inner.add_theme_stylebox_override("panel", inner_rule)
+	outer.add_child(inner)
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override("separation", 8)
+	inner.add_child(words)
+	var title := UiTheme.text(issue.reprisal.title, 27, ink, "sc", false)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	words.add_child(title)
+	var rule := MarginContainer.new()
+	rule.add_theme_constant_override("margin_left", 70)
+	rule.add_theme_constant_override("margin_right", 70)
+	var line := ColorRect.new()
+	line.color = Color(ink, 0.55)
+	line.custom_minimum_size.y = 1
+	rule.add_child(line)
+	words.add_child(rule)
+	var text := UiTheme.text(issue.reprisal.text, 20, ink)
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	text.custom_minimum_size.x = 440
+	words.add_child(text)
+	column.add_child(outer)

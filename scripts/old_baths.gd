@@ -12,7 +12,7 @@ const STATION := preload("res://scripts/hub_station.gd")
 const MODEL := preload("res://scripts/character_model.gd")
 const DIALOGUES := {&"pell": "res://dialogue/pell.dialogue", &"smith": "res://dialogue/smith.dialogue",
 	&"nell": "res://dialogue/nell.dialogue", &"remember": "res://dialogue/remember.dialogue",
-	&"arlan": "res://dialogue/arlan.dialogue"}
+	&"arlan": "res://dialogue/arlan.dialogue", &"coss": "res://dialogue/coss.dialogue", &"wick": "res://dialogue/wick.dialogue"}
 const UI := "res://scripts/ui/"
 
 var stations := {}
@@ -29,6 +29,7 @@ func _ready() -> void:
 	Music.ambience([&"drips", &"wind"])
 	_build_room()
 	_build_stations()
+	_build_envoys()
 	# Mid-room, so the far wall's stations and their labels sit well inside the view.
 	player.global_position = Vector3(1.0, 0.1, 1.5)
 	player.reset_physics_interpolation()
@@ -285,6 +286,69 @@ func open_stores() -> UiScreen:
 	var screen: UiScreen = load(UI + "stores_screen.gd").new()
 	add_child(screen)
 	screen.open(false)
+	return screen
+
+
+# --- The factions' envoys (docs/design.md "Factions") ------------------------------------------
+
+## Master Coss waits by the low wall past the map table for his answer, well away from the
+## bedding; Wick stands along the same wall with his barrow, and stays there once Mother Grist
+## has her deal. Built every visit and shown only while each man is here.
+func _build_envoys() -> void:
+	var coss := _station(&"coss", "Talk to Master Coss", Vector3(-1.6, 0, 7.4))
+	_person(coss, "res://assets/characters/Mage.glb", [], Color(0.42, 0.5, 0.45), Vector3.ZERO, 2.95)
+	_envoy_light(coss, Color(1, 0.8, 0.55))
+	var wick := _station(&"wick", "Talk to Wick", Vector3(3.4, 0, 6.9))
+	_person(wick, "res://assets/characters/Rogue.glb", [], Color(0.5, 0.45, 0.4), Vector3.ZERO, PI * 0.9)
+	_prop(wick, "res://assets/dungeon/box_small.gltf.glb", Transform3D(Basis(Vector3.UP, 0.3), Vector3(1.0, 0, 0.3)))
+	_prop(wick, "res://assets/dungeon/candle_triple.gltf.glb", Transform3D(Basis.IDENTITY, Vector3(1.05, 0.62, 0.25)))
+	_prop(wick, "res://assets/dungeon/bottle_A_brown.gltf.glb", Transform3D(Basis.IDENTITY, Vector3(0.8, 0.62, 0.45)))
+	_prop(wick, "res://assets/dungeon/barrel_small.gltf.glb", Transform3D(Basis.IDENTITY, Vector3(1.8, 0, 0.1)))
+	var barrow := StaticBody3D.new()
+	wick.add_child(barrow)
+	_box(barrow, Vector3(1.6, 0.8, 0.9), Vector3(1.35, 0.4, 0.2))
+	_envoy_light(wick, Color(1, 0.72, 0.4))
+	for id: StringName in [&"coss", &"wick"]:
+		stations[id].used.connect(_on_envoy_used.bind(id))
+	_update_envoys()
+	Campaign.changed.connect(_update_envoys)
+
+
+func _envoy_light(station: Node3D, colour: Color) -> void:
+	var light := OmniLight3D.new()
+	light.light_color = colour
+	light.light_energy = 0.9
+	light.omni_range = 3.5
+	light.position = Vector3(0.6, 1.7, 0.6)
+	station.add_child(light)
+
+
+## Shows each envoy only while he's here (Wick for good once he has his deal), with his
+## collision off while he's away.
+func _update_envoys() -> void:
+	for id: StringName in [&"coss", &"wick"]:
+		var here := Campaign.envoy_here(id) or (id == &"wick" and Campaign.has_deal(&"tallow"))
+		var station: Node3D = stations[id]
+		station.visible = here
+		for shape: CollisionShape3D in station.find_children("*", "CollisionShape3D", true, false):
+			shape.set_deferred("disabled", not here)
+	stations[&"wick"].prompt = "Buy from Wick" if Campaign.has_deal(&"tallow") else "Talk to Wick"
+
+
+func _on_envoy_used(_station: Node3D, id: StringName) -> void:
+	if UiScreen.any_open():
+		return
+	if id == &"wick" and Campaign.has_deal(&"tallow"):
+		open_barrow()
+	else:
+		talk(id)
+
+
+## Wick's barrow: the Tallow Men's pots and flasks.
+func open_barrow() -> UiScreen:
+	var screen: UiScreen = load(UI + "tallow_barrow.gd").new()
+	add_child(screen)
+	screen.open()
 	return screen
 
 

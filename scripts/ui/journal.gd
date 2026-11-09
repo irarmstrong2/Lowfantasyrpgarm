@@ -512,10 +512,7 @@ func _build_people() -> void:
 	page.add_child(grid)
 	_standing(grid, "The people", Campaign.morale, UiTheme.TEAL)
 	_standing(grid, "Varn notice", Campaign.notice, Color(0.66, 0.2, 0.12))
-	for faction in ["The Old Council", "The Tallow Men"]:
-		grid.add_child(UiTheme.text(faction, 22, UiTheme.DIM, "body", false))
-		grid.add_child(UiTheme.text("Not yet met", 22, UiTheme.DIM, "italic", false))
-		grid.add_child(Control.new())
+	_faction_standings(grid)
 
 
 func _standing(grid: GridContainer, name: String, value: int, colour: Color) -> void:
@@ -526,6 +523,33 @@ func _standing(grid: GridContainer, name: String, value: int, colour: Color) -> 
 	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	grid.add_child(bar)
 	grid.add_child(UiTheme.text("%d / 10" % value, 22, UiTheme.DIM, "body", false))
+
+
+## The Old Council and the Tallow Men (frame 6's inset in docs/mockups/cycle4.html): "Not yet
+## met" until you've spoken with their envoy, then a bar from −3 to +3 out from the middle.
+func _faction_standings(grid: GridContainer) -> void:
+	var any_met := false
+	for faction: StringName in FactionData.FACTIONS:
+		var data: Dictionary = FactionData.FACTIONS[faction]
+		var value := Campaign.influence_of(faction)
+		if not Story.met.has(data.envoy) and value == 0:
+			grid.add_child(UiTheme.text(data.name, 22, UiTheme.DIM, "body", false))
+			grid.add_child(UiTheme.text("Not yet met", 22, UiTheme.DIM, "italic", false))
+			grid.add_child(Control.new())
+			continue
+		any_met = true
+		var label := UiTheme.text(data.name, 22, UiTheme.PARCHMENT, "body", false)
+		label.custom_minimum_size.x = 230
+		grid.add_child(label)
+		var bar := FactionMarks.Balance.new(value)
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		grid.add_child(bar)
+		var colour: Color = FactionMarks.UP if value > 0 else (FactionMarks.DOWN if value < 0 else UiTheme.DIM)
+		grid.add_child(UiTheme.text(FactionData.signed(value), 22, colour, "body", false))
+	if any_met:
+		grid.add_child(Control.new())
+		grid.add_child(FactionMarks.scale_row(420))
+		grid.add_child(Control.new())
 
 
 # --- City (frame 8) ----------------------------------------------------------------------
@@ -575,6 +599,9 @@ class CityMap extends Control:
 				var font_size := 22
 				while font_size > 13 and font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > room:
 					font_size -= 1
+				if state == "contested":
+					FactionMarks.contested_district(self, quad, name, room, font_size, Campaign.hold[id], id == selected)
+					continue
 				draw_string(font, Vector2(mid.x - room / 2, mid.y - 4), name, HORIZONTAL_ALIGNMENT_CENTER, room, font_size,
 					UiTheme.PARCHMENT if state != "locked" else Color(0.43, 0.4, 0.35))
 				if state != "locked":
@@ -631,7 +658,9 @@ func _build_city() -> void:
 	var state := Campaign.district_state(chosen)
 	page.add_child(UiTheme.text(data.name, 40, UiTheme.PARCHMENT, "sc"))
 	page.add_child(UiTheme.text(DistrictData.TIER_NAMES[data.tier], 20, UiTheme.DIM, "italic"))
-	if state != "locked":
+	if state == "contested":
+		page.add_child(FactionMarks.contested_hold(Campaign.hold[chosen]))
+	elif state != "locked":
 		var hold_row := HBoxContainer.new()
 		hold_row.add_theme_constant_override("separation", 12)
 		hold_row.add_child(UiTheme.text("Free" if state == "free" else "Varn hold", 22, UiTheme.TEAL if state == "free" else UiTheme.PARCHMENT, "body", false))
@@ -654,6 +683,8 @@ func _build_city() -> void:
 				lines = "Not yet scouted. The uprising hasn't reached this far."
 			else:
 				lines = "Closed until two districts in %s are free." % DistrictData.TIER_NAMES[data.tier - 1]
+	if state == "contested":
+		lines = FactionData.contested_text(chosen, Campaign.contested_since(chosen), data.get("service", &""))
 	var detail := UiTheme.text(lines, 22)
 	detail.custom_minimum_size.x = 340
 	page.add_child(detail)
@@ -678,6 +709,7 @@ func _build_city() -> void:
 		page.add_child(UiTheme.key_button("", "Plan a raid here", func() -> void:
 			district_picked.emit(chosen)
 			close(), true))
+	_contested_page(page, chosen, state)
 	page.add_child(UiTheme.rule())
 	var legend := VBoxContainer.new()
 	legend.add_theme_constant_override("separation", 10)
@@ -688,9 +720,32 @@ func _build_city() -> void:
 		row.add_child(UiTheme.text(entry[2], 19, UiTheme.TEAL if entry[1] else UiTheme.DIM, "body", false))
 		legend.add_child(row)
 	page.add_child(legend)
+	if not Campaign.contested.is_empty():
+		legend.add_child(FactionMarks.legend_row(FactionData.LEGEND))
 
 
+## A contested district's page (frame 4 of docs/mockups/cycle4.html): "Drive them out", which
+## opens the usual briefing, and how to see reprisals coming.
+func _contested_page(page: VBoxContainer, chosen: StringName, state: String) -> void:
+	if state != "contested":
+		return
+	if picking:
+		var drive := UiTheme.key_button("Enter", "Drive them out", func() -> void:
+			district_picked.emit(chosen)
+			close(), true)
+		drive.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		page.add_child(drive)
+		drive.grab_focus.call_deferred()
+	var warning := UiTheme.text(FactionData.WARNING, 18, UiTheme.DIM, "italic")
+	warning.custom_minimum_size.x = 340
+	page.add_child(warning)
+
+
+## The district the City page opens on: one the Varn came back for, else the first held.
 func _first_held() -> StringName:
+	for id: StringName in DistrictData.DISTRICTS:
+		if Campaign.district_state(id) == "contested":
+			return id
 	for id: StringName in DistrictData.DISTRICTS:
 		if Campaign.district_state(id) == "held":
 			return id

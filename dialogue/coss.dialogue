@@ -1,0 +1,36 @@
+~ start
+if Campaign.has_met("coss")
+	=> again
+Coss: Sergeant Brenner. Ilian Coss, secretary to Alderwoman Orlo, of the Old Council. Please, don't get up.
+Brenner: I wasn't going to.
+Coss: No. The Alderwoman said you wouldn't.
+Coss: The Council has followed your progress with interest. Two districts in as many months. The Varn are furious, which is the Council's favourite kind of Varn.
+Brenner: Last I heard, the Council was dining with the Commission.
+Coss: The Council dines with whoever is serving, sergeant. That is rather what a council is for.
+=> offer
+
+~ again
+Coss: Sergeant. I said I'd call again, and the Council keeps its appointments. It's one of the few things it still owns outright.
+=> offer
+
+~ offer
+Coss: The Council can find forty a week for a man of your talents, sergeant. All it asks is that your raids keep clear of the Terraces' warehouses.
+- Forty a week. Her warehouses can sleep easy. [#effect=coss_stipend]
+	do Campaign.choose("coss_stipend")
+	do Story.remember("coss", "Came down from the Terraces and asked for you by name.")
+	do Story.remember("coss", "You took the Council's forty a week.")
+	do Story.talked_to("coss")
+	Coss: Splendid. A boy will bring it at the first bell each week. Don't count it in front of him. He takes it personally.
+- I'll think on it. [#effect=coss_later]
+	do Campaign.choose("coss_later")
+	do Story.remember("coss", "Came down from the Terraces and asked for you by name.")
+	do Story.remember("coss", "You told him you'd think on it.")
+	Coss: Of course. Take a week. The offer will keep. I can't promise the same for the Alderwoman's patience, but the offer will keep.
+- Tell the Alderwoman the Varn eat from her warehouses too. [#remembered, #effect=coss_warehouses]
+	do Campaign.choose("coss_warehouses")
+	do Story.remember("coss", "Came down from the Terraces and asked for you by name.")
+	do Story.remember("coss", "You told him the Varn eat from her warehouses too.", true)
+	do Story.talked_to("coss")
+	Coss: I'll tell her you said so. She'll find it very amusing. Later, she'll find it very interesting.
+Coss: Good evening, sergeant. I'll see myself out. I generally do.
+=> END

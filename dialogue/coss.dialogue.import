@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://c1hppmramy18f"
+path="res://.godot/imported/coss.dialogue-a836dd54311ca08bb08376f72709a509.tres"
+
+[deps]
+
+source_file="res://dialogue/coss.dialogue"
+dest_files=["res://.godot/imported/coss.dialogue-a836dd54311ca08bb08376f72709a509.tres"]
+
+[params]
+
+defaults=true
