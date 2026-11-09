@@ -26,3 +26,6 @@ Once part 1 settles the character set, give each a look that reads at the raid c
 - **Suites:** run once each: `smoke`, `raid`, `prologue`, `flashback`, `roster` (commands in AGENTS.md).
 - **Renders:** a before-and-after pair at the raid camera for Brenner beside a footman, one at the Old Baths, and one of each new enemy.
 - **Credits:** add the new assets to CREDITS.
+
+## 3. District cards for the Terraces and the Citadel
+Six new districts borrow lower districts' card pictures for now (`card` in `scripts/raid/district_data.gd`): Goldsmiths' Walk, the Bourse, Lindenhall Gardens, the Outer Ward, the Treasury and the Keep. Paint each one its own card in the same style as `assets/ui/districts/*.jpg`, then point `card` at it.

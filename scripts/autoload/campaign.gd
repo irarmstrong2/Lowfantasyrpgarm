@@ -153,6 +153,9 @@ func district_state(district: StringName) -> String:
 	var data := DistrictData.get_district(district)
 	if not tier_open(data.tier) or not data.has("sections"):
 		return "locked"
+	# The Keep waits for the Outer Ward and the Treasury.
+	if data.get("needs", []).any(func(other: StringName) -> bool: return not is_free(other)):
+		return "locked"
 	return "held"
 
 
@@ -391,6 +394,28 @@ func smith_upgrade(crew_id: String, slot := "weapon") -> bool:
 	return true
 
 
+## The Terraces' and the Citadel's services at the week's end (DistrictData.SERVICES).
+func _upper_services(report: Dictionary) -> void:
+	var said: Array[String] = []
+	if has_service(&"moneylender"):
+		coin += 20
+		said.append("20 coin from the moneylender on Goldsmiths' Walk.")
+	if has_service(&"treasury"):
+		coin += 50
+		said.append("50 coin from the Treasury vaults.")
+	if has_service(&"agitators") and week % 2 == 0 and morale < 7:
+		morale += 1
+		said.append("The Bourse agitators have the people singing. The people +1.")
+	if has_service(&"physician"):
+		for id: String in crew:
+			crew[id].wounded = maxi(crew[id].wounded - 1, 0)
+	if has_service(&"armoury"):
+		Items.kit[&"fire_pot"] = int(Items.kit.get(&"fire_pot", 0)) + 1
+		said.append("A fire pot from the Outer Ward armoury.")
+	if report.has("lines"):
+		report.lines.append_array(said)
+
+
 func _end_week(report: Dictionary) -> Dictionary:
 	for id: String in crew:
 		crew[id].wounded = maxi(crew[id].wounded - 1, 0)
@@ -402,6 +427,7 @@ func _end_week(report: Dictionary) -> Dictionary:
 			report.notice_after = notice
 		if report.has("lines"):
 			report.lines.append("The printer's broadsheets keep the Commission busy chasing its own tail.")
+	_upper_services(report)
 	var hanging := (week - 1) % HANGINGS.size()
 	week += 1
 	var district_name: String = DistrictData.get_district(report.district).name if report.has("district") else ""

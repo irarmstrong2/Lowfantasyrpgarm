@@ -1,7 +1,6 @@
 class_name DistrictData
 extends RefCounted
-## The twelve districts of Corvasse (see docs/story.md). Tiers 1 and 2 have full raid data;
-## higher tiers are listed for the city map and get their raid data when they're built.
+## The twelve districts of Corvasse (see docs/story.md), all four tiers raidable.
 
 const DISTRICTS := {
 	&"quays": {
@@ -75,12 +74,82 @@ const DISTRICTS := {
 		"pool": {&"gang_tough": 4, &"footman": 2, &"grenadier": 1, &"crossbowman": 1, &"shock_trooper": 1},
 		"officer_health": 1.1,
 	},
-	&"goldsmiths_walk": {"name": "Goldsmiths' Walk", "tier": 3},
-	&"bourse": {"name": "The Bourse", "tier": 3},
-	&"lindenhall": {"name": "Lindenhall Gardens", "tier": 3},
-	&"outer_ward": {"name": "The Outer Ward", "tier": 4},
-	&"treasury": {"name": "The Treasury", "tier": 4},
-	&"keep": {"name": "The Keep", "tier": 4},
+	# The Terraces and the Citadel are built from the existing section templates. Their cards
+	# borrow lower districts' pictures until Codex paints their own (docs/codex-brief.md).
+	&"goldsmiths_walk": {
+		"name": "Goldsmiths' Walk", "tier": 3, "service": &"moneylender",
+		"officer": "Commissary Teodor Halm",
+		"officer_line": "Weighs every ring twice and every man once.",
+		"flavor": "Where the goldsmiths keep their shutters down and their prices up, Varn or no Varn.",
+		"tip": "Shock troopers guard the strongrooms here. Make them charge, then make them miss.",
+		"rumour": "Halm melts down what the Commission seizes and sends the bars home. Some of the bars are lighter than they should be.",
+		"card": "res://assets/ui/districts/saltmarket.jpg",
+		"sections": [&"market_square", &"harbour_street", &"chapel_lane"],
+		"pool": {&"footman": 3, &"crossbowman": 2, &"shock_trooper": 2, &"grenadier": 1},
+		"officer_health": 1.2,
+	},
+	&"bourse": {
+		"name": "The Bourse", "tier": 3, "service": &"agitators",
+		"officer": "Paymaster Ines Corbel",
+		"officer_line": "Pays the garrison on time, every time, out of other people's money.",
+		"flavor": "Where the Council traded in grain and debt, and the Varn now trade in both.",
+		"tip": "Crossbowmen hold the counting-house galleries. Fight under them, not across from them.",
+		"rumour": "Every Varn soldier in the city is paid from the Bourse on the first of the month. Miss one payday and see how loyal they are.",
+		"card": "res://assets/ui/districts/quays.jpg",
+		"sections": [&"harbour_warehouse", &"market_square", &"dispatches"],
+		"pool": {&"footman": 3, &"crossbowman": 4, &"shock_trooper": 1, &"grenadier": 1},
+		"officer_health": 1.2,
+	},
+	&"lindenhall": {
+		"name": "Lindenhall Gardens", "tier": 3, "service": &"physician",
+		"officer": "Colonel Reyk Aster",
+		"officer_line": "Billeted in the Alderwoman's summer house, and very polite about it.",
+		"flavor": "Where the Council took the air, and the Varn officers now take it for them.",
+		"tip": "Grenadiers lob from the terraces above. Keep moving and the pots land behind you.",
+		"rumour": "Aster dines with the Council's widows every Sunday. He's the only Varn officer they invite, and he knows exactly why.",
+		"card": "res://assets/ui/districts/weavers_steps.jpg",
+		"sections": [&"market_square", &"chapel_lane", &"tannery_yard"],
+		"pool": {&"footman": 2, &"crossbowman": 2, &"grenadier": 2, &"shock_trooper": 1, &"gang_tough": 1},
+		"officer_health": 1.25,
+	},
+	&"outer_ward": {
+		"name": "The Outer Ward", "tier": 4, "service": &"armoury",
+		"officer": "Major Edda Kask",
+		"officer_line": "Holds the wall the way she holds a grudge: patiently.",
+		"flavor": "The Citadel's first wall, where the Varn learned how the city fell, and made sure it couldn't fall to them the same way.",
+		"tip": "The garrison here fights in pairs. Break one off from the other before you commit.",
+		"rumour": "Kask has walked the Outer Ward every night since the uprising began. She sleeps in her armour, if she sleeps.",
+		"card": "res://assets/ui/districts/tanners_row.jpg",
+		"sections": [&"checkpoint", &"harbour_street", &"lowtown_alley"],
+		"pool": {&"footman": 4, &"crossbowman": 3, &"shock_trooper": 2, &"grenadier": 1},
+		"officer_health": 1.35,
+	},
+	&"treasury": {
+		"name": "The Treasury", "tier": 4, "service": &"treasury",
+		"officer": "Warden Pelle Vant",
+		"officer_line": "Has counted the vaults every night since he found them half empty.",
+		"flavor": "Where the duke kept the city's gold, and where somebody's coat was filled on the Night of the Gate.",
+		"tip": "The vaults are narrow. Let them come to you through the doors one at a time.",
+		"rumour": "Vant still can't account for what went missing on the Night of the Gate. Dorrow has asked him about it every Thursday for a year.",
+		"card": "res://assets/ui/districts/candle_lane.jpg",
+		"sections": [&"harbour_warehouse", &"dispatches", &"checkpoint"],
+		"pool": {&"footman": 3, &"crossbowman": 3, &"shock_trooper": 2, &"grenadier": 2},
+		"officer_health": 1.35,
+	},
+	&"keep": {
+		"name": "The Keep", "tier": 4, "service": &"keep",
+		# The last district: it opens once the Outer Ward and the Treasury are free.
+		"needs": [&"outer_ward", &"treasury"],
+		"officer": "Marshal Corwen Haldt",
+		"officer_line": "Thinks Dorrow is too clever by half, and that the sword is clever enough.",
+		"flavor": "The duke's keep, and the stair where the city fell. The Varn took it in a night. You'll have to take it back the same way.",
+		"tip": "Haldt's guard fight to the last. Thin them before you face him, or face them all at once.",
+		"rumour": "Haldt has sent to the Confederacy for more men. If they come before the Keep falls, they won't need to.",
+		"card": "res://assets/ui/districts/shambles.jpg",
+		"sections": [&"checkpoint", &"harbour_warehouse", &"market_square"],
+		"pool": {&"footman": 4, &"crossbowman": 3, &"shock_trooper": 3, &"grenadier": 2},
+		"officer_health": 1.6,
+	},
 }
 
 const TIER_NAMES := {1: "The Waterside", 2: "Low Town", 3: "The Terraces", 4: "The Citadel"}
@@ -107,6 +176,12 @@ const SERVICES := {
 	&"informants": {"name": "informants", "plural": true, "does": "the next raid's side rooms show on your map."},
 	&"printer": {"name": "printer", "does": "his broadsheets take one off Varn notice at the end of every week."},
 	&"recruiter": {"name": "recruiter", "does": "he drills whoever's standing still, and raids give a fifth more experience."},
+	&"moneylender": {"name": "moneylender", "does": "he advances the uprising 20 coin at the end of every week."},
+	&"agitators": {"name": "agitators", "plural": true, "does": "every second week they lift the people's spirits by one, up to 7."},
+	&"physician": {"name": "physician", "does": "the wounded mend twice as fast between raids."},
+	&"armoury": {"name": "armoury", "does": "a fire pot goes into the stores at the end of every week."},
+	&"treasury": {"name": "treasury", "does": "50 coin a week from the city's own vaults."},
+	&"keep": {"name": "Keep", "does": "the city holds its trial in the Citadel hall."},
 }
 
 

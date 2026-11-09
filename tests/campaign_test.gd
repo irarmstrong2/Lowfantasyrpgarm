@@ -123,6 +123,8 @@ func _run() -> void:
 	_expect(finished == true, "Nell's checks ran to the end")
 	finished = await _low_town()
 	_expect(finished == true, "the Low Town checks ran to the end")
+	finished = _upper_city()
+	_expect(finished == true, "the Terraces and Citadel checks ran to the end")
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
 	if failures.is_empty():
@@ -580,6 +582,38 @@ func _low_town() -> bool:
 ## Reprisals (docs/design.md "Reprisals"): the weekly chance and its seeded roll, the Notice and
 ## two-week rules, a contested district's Hold and suspended service, the Gazette's box and the
 ## report's lines, driving the Varn out, the City page and briefing, and saves before and after.
+## Tiers 3 and 4: each opens on two free districts below it, the Keep waits for the Outer Ward
+## and the Treasury, the main quests follow, and the new services pay at the week's end.
+func _upper_city() -> bool:
+	var story: Node = root.get_node("Story")
+	campaign.new_campaign()
+	story.start_after_prologue()
+	for id: StringName in DistrictData.in_tier(3) + DistrictData.in_tier(4):
+		var data: Dictionary = DistrictData.get_district(id)
+		_expect(campaign.district_state(id) == "locked" and data.has("sections") and load(data.card) is Texture2D
+			and DistrictData.SERVICES.has(data.service), "%s is built, and shut at the start" % id)
+	for id: StringName in [&"quays", &"tanners_row", &"shambles", &"candle_lane"]:
+		campaign.hold[id] = 0
+	campaign.lie_low()
+	_expect(campaign.district_state(&"bourse") == "held" and story.is_active(&"terraces"), "two free Low Town districts open the Terraces and their quest")
+	for id: StringName in [&"goldsmiths_walk", &"bourse"]:
+		campaign.hold[id] = 0
+	campaign.lie_low()
+	_expect(story.is_done(&"terraces") and story.is_active(&"citadel"), "freeing the Bourse finishes the Terraces; the Citadel opens")
+	_expect(campaign.district_state(&"outer_ward") == "held" and campaign.district_state(&"keep") == "locked", "the Keep waits for the Outer Ward and the Treasury")
+	for id: StringName in [&"outer_ward", &"treasury"]:
+		campaign.hold[id] = 0
+		campaign.services.append(DistrictData.get_district(id).service)
+	campaign.services.append(&"moneylender")
+	_expect(campaign.district_state(&"keep") == "held", "then the Keep can be raided")
+	var coin_before: int = campaign.coin
+	var pots: int = root.get_node("Items").kit.get(&"fire_pot", 0)
+	campaign.lie_low()
+	_expect(campaign.coin >= coin_before + 70 and root.get_node("Items").kit.get(&"fire_pot", 0) == pots + 1,
+		"the moneylender, the Treasury and the armoury pay at the week's end (%d → %d)" % [coin_before, campaign.coin])
+	return true
+
+
 func _reprisals() -> bool:
 	var data := load("res://scripts/story/faction_data.gd")
 	var districts := load("res://scripts/raid/district_data.gd")

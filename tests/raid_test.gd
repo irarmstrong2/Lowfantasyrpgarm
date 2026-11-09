@@ -101,7 +101,7 @@ func _check_layouts() -> void:
 	if var_to_str(a) == var_to_str(RaidGenerator.generate(1235, &"quays")):
 		failures.append("different seeds gave the same layout")
 
-	for district: StringName in [&"quays", &"saltmarket", &"tanners_row", &"shambles", &"weavers_steps", &"candle_lane"]:
+	for district: StringName in DistrictData.DISTRICTS:
 		for seed in range(1, 201):
 			var layout := RaidGenerator.generate(seed, district)
 			var cells: Array = layout.cells

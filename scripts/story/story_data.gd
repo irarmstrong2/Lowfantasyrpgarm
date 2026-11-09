@@ -101,6 +101,26 @@ const QUESTS := {
 		"reward": {"morale": 1},
 		"reward_text": "Pim Arlan stays at the Old Baths · The people +1",
 	},
+	&"terraces": {
+		"title": "The Terraces", "line": "main", "giver": "",
+		"starts": {"tier_open": 3},
+		"text": "Low Town is ours, near enough. Above it are the Terraces: merchant houses, Council money and the Varn officers' billets. Every Varn soldier in the city is paid from the Bourse.",
+		"steps": [
+			{"text": "Free the Bourse, where the Varn pay their garrison", "when": {"free": "bourse"}},
+		],
+		"reward": {"morale": 1},
+		"reward_text": "The garrison's pay stops · The people +1",
+	},
+	&"citadel": {
+		"title": "The Citadel", "line": "main", "giver": "",
+		"starts": {"tier_open": 4},
+		"text": "Only the Citadel is left: the Outer Ward, the Treasury, and the Keep where the city fell. Marshal Haldt holds the Keep, and he's sent to the Confederacy for more men.",
+		"steps": [
+			{"text": "Break the Outer Ward", "when": {"free": "outer_ward"}},
+			{"text": "Take the Treasury", "when": {"free": "treasury"}},
+			{"text": "Take the Keep from Marshal Haldt", "when": {"free": "keep"}},
+		],
+	},
 	# The factions' envoys (docs/design.md "Factions"): Campaign starts these when each man
 	# arrives at the Old Baths, and his conversation finishes them (unless you think on it).
 	&"council_word": {
