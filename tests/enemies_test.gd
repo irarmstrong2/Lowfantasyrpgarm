@@ -11,6 +11,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await _shieldman()
+	await _butcher()
 	if failures.is_empty():
 		print("ENEMIES TEST PASSED")
 	else:
@@ -45,6 +46,30 @@ func _shieldman() -> void:
 		man.take_damage(15.0, Vector3(0, 0, -2))
 	_expect(man.state == man.State.STAGGER, "enough blows on the shield break his guard")
 	man.queue_free()
+	await _frames(2)
+
+
+## His first cut is followed by two quicker ones, then he's open; staggering him breaks the chain.
+func _butcher() -> void:
+	var butcher = await _spawn("res://scenes/enemies/butcher.tscn")
+	var dummy := Node3D.new()
+	root.add_child(dummy)
+	dummy.global_position = Vector3(0, 0, -1.2)
+	var seen: Array[String] = []
+	butcher.start_action(&"cut", dummy)
+	for i in 240:
+		await physics_frame
+		var now := String(butcher._action_name) if butcher.state == butcher.State.ACTION else ""
+		if now != "" and (seen.is_empty() or seen[-1] != now):
+			seen.append(now)
+	_expect(seen == ["cut", "cut_quick", "cut_last"], "three cuts in a row (%s)" % [seen])
+	butcher.start_action(&"cut", dummy)
+	butcher.stagger(Vector3.ZERO, 0.2)
+	for i in 60:
+		await physics_frame
+	_expect(butcher.state == butcher.State.ACTIVE and butcher._cuts_left == 0, "a stagger breaks the chain")
+	dummy.queue_free()
+	butcher.queue_free()
 	await _frames(2)
 
 

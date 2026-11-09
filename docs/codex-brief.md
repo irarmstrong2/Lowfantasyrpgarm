@@ -33,3 +33,4 @@ Six new districts borrow lower districts' card pictures for now (`card` in `scri
 ## 4. Dress the new enemies
 New enemies built on placeholder KayKit parts; give each a look that reads at the raid camera:
 - `scenes/enemies/shieldman.tscn`: a Varn shieldman with a tower shield (placeholder: Knight, Spike_Shield, grey tint).
+- `scenes/enemies/butcher.tscn`: a Shambles butcher with two cleavers (placeholder: Barbarian, two 1H axes, no hat).

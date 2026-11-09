@@ -35,7 +35,7 @@ const DISTRICTS := {
 		"rumour": "Varga keeps his door barred and his men close. He's more afraid of Dorrow than of you.",
 		"card": "res://assets/ui/districts/tanners_row.jpg",
 		"sections": [&"lowtown_alley", &"tannery_yard"],
-		"pool": {&"gang_tough": 3, &"footman": 3, &"shock_trooper": 1, &"crossbowman": 1},
+		"pool": {&"gang_tough": 3, &"footman": 3, &"shock_trooper": 1, &"crossbowman": 1, &"butcher": 1},
 	},
 	# Low Town's officers are a little tougher: "officer_health" scales the officer's health.
 	&"shambles": {
@@ -47,7 +47,7 @@ const DISTRICTS := {
 		"rumour": "Every side of beef that goes up to the garrison crosses Sorn's scales first. He weighs it, and the men who carry it, and he's never once been short.",
 		"card": "res://assets/ui/districts/shambles.jpg",
 		"sections": [&"shambles_yard", &"slaughter_hall", &"lowtown_alley"],
-		"pool": {&"footman": 3, &"crossbowman": 4, &"grenadier": 1, &"shock_trooper": 1},
+		"pool": {&"footman": 3, &"crossbowman": 4, &"grenadier": 1, &"shock_trooper": 1, &"butcher": 1},
 		"officer_health": 1.0,
 	},
 	&"weavers_steps": {
@@ -71,7 +71,7 @@ const DISTRICTS := {
 		"rumour": "Dask buys her tallow from Mother Grist at Varn prices. Mother Grist hasn't complained, which ought to worry somebody.",
 		"card": "res://assets/ui/districts/candle_lane.jpg",
 		"sections": [&"candle_works", &"chapel_lane", &"lowtown_alley"],
-		"pool": {&"gang_tough": 4, &"footman": 2, &"grenadier": 1, &"crossbowman": 1, &"shock_trooper": 1},
+		"pool": {&"gang_tough": 4, &"footman": 2, &"grenadier": 1, &"crossbowman": 1, &"shock_trooper": 1, &"butcher": 1},
 		"officer_health": 1.05,
 	},
 	# The Terraces and the Citadel are built from the existing section templates. Their cards
