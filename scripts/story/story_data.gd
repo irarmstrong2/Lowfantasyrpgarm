@@ -239,6 +239,28 @@ const ENDINGS := {
 		"verdict": "Corvasse stays Varn."},
 }
 
+## People you know whom the Commission hangs once Varn notice is high (Campaign._known_hanging):
+## each once, the first whose "needs" holds ("met" a person, a quest "done", or a "flag").
+## Their Gazette headline and story replace the week's stranger; "news" goes on the report.
+const KNOWN_HANGINGS := {
+	&"hedda": {"name": "Hedda", "needs": {"done": "pells_flour"},
+		"headline": "A bread-line girl hanged for theft",
+		"story": "Hedda, who ran the handcarts up the Steps, hanged on Thursday. The placard said 'flour thief'. She was fourteen.",
+		"news": "They hanged Hedda from Pell's handcarts on Thursday."},
+	&"col": {"name": "Col", "needs": {"met": "smith"},
+		"headline": "A smith's boy hanged for arming rebels",
+		"story": "Col, apprentice to a Quays smith, hanged for 'supplying arms to the rebellion'. He was taken with a horseshoe in his pocket.",
+		"news": "They hanged Col, the smith's apprentice, on Thursday."},
+	&"barret": {"name": "old Barret", "needs": {"flag": "pens_freed"},
+		"headline": "An escaped prisoner retaken and hanged",
+		"story": "A prisoner freed from the salt-shed pens by the rebels was retaken on the Quays and hanged the same afternoon. The Commission thanks the informer.",
+		"news": "Old Barret from the pens was taken again and hanged on Thursday."},
+	&"jory": {"name": "Jory", "needs": {"met": "coss"},
+		"headline": "A Terraces errand boy hanged",
+		"story": "Jory, an errand boy from the Terraces, hanged for carrying coin to the rebellion. The Old Council has not commented.",
+		"news": "They hanged Jory, the boy who carried the Council's coin, on Thursday."},
+}
+
 const PEOPLE := {
 	&"brenner": {"name": "Hask Brenner", "role": "you", "portrait": "brenner",
 		"about": "Sergeant of the palace guard, disgraced. Due to hang on Thursday for opening the Harbour Gate."},

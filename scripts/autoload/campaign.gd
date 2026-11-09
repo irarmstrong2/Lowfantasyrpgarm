@@ -15,6 +15,10 @@ const START_HOLD := 3
 ## The uprising breaks when the people's spirits reach 0 while Varn notice is this high; it's
 ## warned of a week ahead, when spirits are low and Notice is near it.
 const BREAK_NOTICE := 8
+## From this Notice every ambush has one more Varn in it (raid_options).
+const HEAVY_NOTICE := 6
+## From this Notice the Commission hangs people you know (StoryData.KNOWN_HANGINGS).
+const KNOWN_HANG_NOTICE := 7
 const WOUND_RAIDS := 2
 const SMITH_COSTS := [40, 90, 160]
 ## The recruiter's drill (Candle Lane): raids give this much more experience.
@@ -203,8 +207,28 @@ func crew_bonus(crew_id: String) -> Dictionary:
 
 
 ## Options for RaidGenerator.generate() from the difficulty (Veteran's extra enemy per ambush).
-func raid_options() -> Dictionary:
-	return {"extra_per_ambush": DIFFICULTIES[difficulty].extra_per_ambush}
+## Escalation adds to it: one more in every ambush once Varn notice is high, and one more in
+## the Citadel.
+func raid_options(district: StringName = &"") -> Dictionary:
+	return {"extra_per_ambush": DIFFICULTIES[difficulty].extra_per_ambush + garrison_extra(district)}
+
+
+## Extra enemies per ambush from escalation (Notice, and the Citadel).
+func garrison_extra(district: StringName = &"") -> int:
+	var extra := 1 if notice >= HEAVY_NOTICE else 0
+	if district != &"" and DistrictData.get_district(district).tier >= 4:
+		extra += 1
+	return extra
+
+
+## Why the garrison is heavier, for the briefing ("" when it isn't).
+func garrison_reason(district: StringName) -> String:
+	var why: Array[String] = []
+	if notice >= HEAVY_NOTICE:
+		why.append("the Varn are hunting you")
+	if DistrictData.get_district(district).tier >= 4:
+		why.append("the Citadel is their last stand")
+	return ", and ".join(why) + ("." if not why.is_empty() else "")
 
 
 ## Field dressings a crew member carries into a raid (Varga's penny adds one).
@@ -446,6 +470,7 @@ func _end_week(report: Dictionary) -> Dictionary:
 	var district_name: String = DistrictData.get_district(report.district).name if report.has("district") else ""
 	report.gazette = load(GAZETTE).compose(week, hanging, HANGINGS[hanging], notice, district_name,
 		Story.active_quests(), Story.met.has(&"pell"), _gazette_area(report))
+	_hang_someone_known(report)
 	_week_news(report)
 	_breaking(report)
 	last_report = report
@@ -468,6 +493,33 @@ func _breaking(report: Dictionary) -> void:
 	report.breaking = words
 	if report.has("lines"):
 		report.lines.append(words)
+
+
+## At high Notice the week's hanging is someone you know: their Gazette story, the people −1,
+## and Pell has a word for it that week.
+func _hang_someone_known(report: Dictionary) -> void:
+	if notice < KNOWN_HANG_NOTICE:
+		return
+	for id: StringName in StoryData.KNOWN_HANGINGS:
+		var victim: Dictionary = StoryData.KNOWN_HANGINGS[id]
+		if flags.has("hanged_" + String(id)) or not _known_needs(victim.needs):
+			continue
+		flags["hanged_" + String(id)] = true
+		flags["last_hanged"] = victim.name
+		flags["last_hanged_week"] = week
+		morale = maxi(morale - 1, 0)
+		report.hanged = id
+		report.gazette.headline = victim.headline
+		report.gazette.story = victim.story
+		return
+
+
+func _known_needs(needs: Dictionary) -> bool:
+	if needs.has("met"):
+		return Story.met.has(StringName(needs.met))
+	if needs.has("done"):
+		return Story.is_done(StringName(needs.done))
+	return flags.has(needs.get("flag", ""))
 
 
 ## The part of the city the Gazette's curfews and patrols fall on: where the raid was, or on a
@@ -853,6 +905,8 @@ func _week_news(report: Dictionary) -> void:
 	if report.has("district") and is_contested(report.district):
 		report.contested = true
 	var news: Array = []
+	if report.has("hanged"):
+		news.append(["Thursday", StoryData.KNOWN_HANGINGS[report.hanged].news, "The people: −1"])
 	var hit := roll_reprisals()
 	for id in hit:
 		reprisal(id)

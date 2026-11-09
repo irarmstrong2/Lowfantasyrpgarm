@@ -46,7 +46,10 @@ Pell: There'll be bread on the line tomorrow. People will know who to thank, and
 => END
 
 ~ chat
-if Campaign.notice >= 4
+if Campaign.flags.get("last_hanged_week", -1) == Campaign.week
+	Pell: They hanged {{Campaign.flags.last_hanged}} on Thursday. I knew the family. I'll be baking for the wake.
+	Pell: Every week the Varn hunt you harder, they hang someone closer to us. You know that, don't you?
+elif Campaign.notice >= 4
 	Pell: Mind, the customs house is asking questions about the Waterside. Dorrow's started sending her clerks out with the patrols.
 elif Story.is_active("free_quays") and Campaign.quays_operation().objective == "dispatches"
 	Pell: Strand's moved his accounts into the counting house. His clerks carry the patrol orders round the warehouses in a chest.

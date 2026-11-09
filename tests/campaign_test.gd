@@ -125,6 +125,8 @@ func _run() -> void:
 	_expect(finished == true, "the Low Town checks ran to the end")
 	finished = _breaking()
 	_expect(finished == true, "the breaking checks ran to the end")
+	finished = _known_hangings()
+	_expect(finished == true, "the known hangings checks ran to the end")
 	finished = _upper_city()
 	_expect(finished == true, "the Terraces and Citadel checks ran to the end")
 
@@ -601,6 +603,26 @@ func _breaking() -> bool:
 	return true
 
 
+## At high Notice the Commission hangs someone you know: once each, the people −1.
+func _known_hangings() -> bool:
+	var story: Node = root.get_node("Story")
+	campaign.new_campaign()
+	story.start_after_prologue()
+	story.meet("smith")
+	campaign.morale = 5
+	campaign.notice = campaign.KNOWN_HANG_NOTICE - 1
+	var report: Dictionary = campaign.lie_low()
+	_expect(not report.has("hanged"), "below the threshold, strangers hang")
+	campaign.notice = campaign.KNOWN_HANG_NOTICE + 1
+	report = campaign.lie_low()
+	_expect(report.get("hanged", &"") == &"col" and campaign.morale == 4 and "Col" in report.gazette.story
+		and report.lines.any(func(l: String) -> bool: return "Col" in l), "at high Notice the smith's apprentice hangs (%s)" % report.get("hanged", ""))
+	campaign.notice = campaign.KNOWN_HANG_NOTICE + 1
+	report = campaign.lie_low()
+	_expect(not report.has("hanged"), "nobody hangs twice")
+	return true
+
+
 ## Tiers 3 and 4: each opens on two free districts below it, the Keep waits for the Outer Ward
 ## and the Treasury, the main quests follow, and the new services pay at the week's end.
 func _upper_city() -> bool:
@@ -630,6 +652,15 @@ func _upper_city() -> bool:
 	campaign.lie_low()
 	_expect(campaign.coin >= coin_before + 70 and root.get_node("Items").kit.get(&"fire_pot", 0) == pots + 1,
 		"the moneylender, the Treasury and the armoury pay at the week's end (%d → %d)" % [coin_before, campaign.coin])
+
+	# Escalation: one more Varn per ambush at high Notice, and one more in the Citadel.
+	campaign.difficulty = &"sergeant"
+	campaign.notice = 2
+	_expect(campaign.raid_options(&"quays").extra_per_ambush == 0 and campaign.garrison_reason(&"quays") == "", "a quiet Waterside raid has its usual garrison")
+	_expect(campaign.raid_options(&"keep").extra_per_ambush == 1, "the Citadel adds one per ambush")
+	campaign.notice = campaign.HEAVY_NOTICE
+	_expect(campaign.raid_options(&"keep").extra_per_ambush == 2 and campaign.garrison_reason(&"keep").begins_with("the Varn are hunting you"),
+		"high Notice adds another, and the briefing says why (%s)" % campaign.garrison_reason(&"keep"))
 	return true
 
 
