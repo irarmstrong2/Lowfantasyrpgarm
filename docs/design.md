@@ -22,7 +22,9 @@ One raid takes 15 to 25 minutes. A full campaign is roughly 40 to 60 raids, plus
 | The Quays | **Smith** | Upgrade gear a tier (costs Coin); repair |
 | Saltmarket | **Fence** | Sell loot for Coin; buy one random piece of gear per week |
 | Tanners' Row | **Apothecary** | Wounded crew recover 1 raid sooner; sells flasks you start a raid with |
-| Tier 2+ | Recruiter, Informants, Chapel, Printer, … | More crew slots; see the next raid's objective and officer in advance; Morale; propaganda (less Notice), … |
+| Tier 2 | Informants, Printer, Recruiter | Side rooms on the raid map; Notice −1 a week; a fifth more experience |
+| Tier 3 | Moneylender, Agitators, Physician | +20 coin a week; the people +1 every second week (to 7); the wounded mend twice as fast |
+| Tier 4 | Armoury, Treasury, the Keep | A fire pot a week; +50 coin a week; the Keep's is the trial |
 
 ## A raid
 ### The Quays: a three-raid operation
@@ -103,9 +105,13 @@ Only Strand drops his duty roster and Named piece. Failed raids repeat the curre
 |---|---|---|
 | **Varn footman** | Basic melee (sword and shield); telegraphed thrust | Health 70, poise 30, damage 18, wind-up 0.7 s |
 | **Crossbowman** | Keeps 7 to 10 m away; a red **aim line** shows where the bolt will go; long reload after each shot | Health 45, poise 15, bolt damage 25, aiming 1.0 s, reload 2.5 s |
-| **Shock trooper** | Heavy armour; his charge lane shows on the ground, then he **shoulder-charges**; hitting a wall stuns him for 2 s | Health 140, poise 60, charge damage 26 (bash 15), telegraph 1.0 s |
+| **Shock trooper** | Heavy armour; his charge lane shows on the ground, then he **shoulder-charges**; hitting a wall stuns him for 2 s | Health 140, poise 60, charge damage 21 (bash 13), telegraph 1.0 s |
 | **Gang tough** | Fast, weak brawler; below 30% health he runs, sometimes drops Coin | Health 35, poise 10, damage 10 |
-| **Garrison officer** | Elite; a sweep (wide, short) and a lunge (narrow, long); calls out each attack | Health 300, poise 80, sweep 23 and lunge 27; one footman guards the yard with him |
+| **Garrison officer** | Elite; a sweep (wide, short) and a lunge (narrow, long); calls out each attack | Health 300 (× the district's officer health, 1.0 to 1.4), poise 80, sweep 20 and lunge 23; one footman guards the yard with him |
+| **Shieldman** | Blows from the front land on his shield and wear his guard; he bashes back. From behind, or once his guard breaks, he's open | Health 80, poise 40, bash 12, thrust 16 |
+| **Butcher** | A telegraphed cut, two quick ones, then he's open; a stagger breaks the chain | Health 45, poise 12, 8 a cut |
+| **Commission clerk** | Keeps away; six seconds after he sees you he whistles once and two footmen come; one to an ambush | Health 30, poise 8 |
+| **Skirmisher** | Circles to your back before he stabs, then does it again | Health 40, poise 12, stab 14 |
 
 ## Art direction
 - **Palette:** soot-black, wet stone, bruised blue night, with fire as the only warm colour. Blood is dark, not bright.
@@ -158,4 +164,15 @@ Only Strand drops his duty roster and Named piece. Failed raids repeat the curre
 
 **Nell's memory, the postern:** once her account is pinned, the next harbour strongbox holds the watch log ("a dock girl seen running from it"). The two cards are stamped "She was there", and Hear Nell tell it plays the memory as Nell: two waves of Varn scouts at the unbarred postern, then through it to find Tam's boat. Closing card: "That's how she tells it." 150 experience the first time.
 
-**Next cycle:** Oddo Lenk's rescue, more enemy variety, and teaching the bot the Quays operation.
+## Fifth cycle: the whole city
+- **Tiers 3 and 4:** Goldsmiths' Walk, the Bourse and Lindenhall Gardens, then the Outer Ward, the Treasury and the Keep, built from the existing section templates, each with a named officer and a service (see above). The Keep opens once the Outer Ward and the Treasury are free. Main quests: The Terraces (free the Bourse), The Citadel (Outer Ward, Treasury, Keep).
+- **The Keep's last raid:** Marshal Haldt with a shock trooper, a footman and a crossbowman, giving orders like Strand.
+- **The trial:** freeing the Keep opens it at the Old Baths. The Council or Brenner can always be named; Nell once she's crew; the Varn once the honest keep stair is told; the heir once Ravel joins. Each verdict ends the campaign on its card and returns to the title.
+- **Losing:** the people's spirits at 0 with Notice 8 or more breaks the uprising ("Corvasse stays Varn"); spirits at 2 or less with Notice 7 or more warns first.
+- **Escalation:** one more Varn per ambush from Notice 6, and one more in the Citadel; the briefing says why.
+- **Hangings with stakes:** from Notice 7 the Commission hangs someone you know instead of a stranger (Hedda, Col, old Barret, Jory, by who you've met), once each: the Gazette, the week's report, the people −1, and a word from Pell.
+- **Four new enemies:** the shieldman, butcher, Commission clerk and skirmisher (table above), on placeholder models until Codex dresses them.
+- **Flavour:** every enemy type shouts (ambush, hurt, a comrade down), each officer has words as you enter the yard, the crew remarks on each district, fallen officers sometimes carry letters home, and Pell, the smith and Nell talk about each new tier.
+- **Balance:** the bot plays each tier at a player's level there (`--level`); officers and shock troopers hit softer, and the upper city has fewer shock troopers.
+
+**Next cycle:** Oddo Lenk and Master Ravel join the crew, Nell's honest memory of the postern, the Council selling you out, and Continue opening on your current quest.
