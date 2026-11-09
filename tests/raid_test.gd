@@ -21,6 +21,7 @@ func _run() -> void:
 	for district: StringName in [&"shambles", &"weavers_steps", &"candle_lane"]:
 		await _check_lowtown_raid(district)
 	await _check_cold_cellar_raid()
+	await _check_quays_operation()
 	if failures.is_empty():
 		print("RAID TEST PASSED")
 	else:
@@ -140,6 +141,9 @@ func _check_built_raid() -> void:
 	if raid.depots.size() != 3 or raid.exit == null:
 		failures.append("objective (%d depots) or exit missing" % raid.depots.size())
 		return
+	var first: Dictionary = root.get_node("Story").tracker_entries()[0]
+	_expect_true(first.id == &"raid" and first.step == "Fire the Varn stores" and first.progress == "0 / 3" and raid.current_goal()[1] == "Varn stores",
+		"the tracker leads with the raid's job, and the marker points to a store (%s)" % [first])
 
 	# Every section reachable from the start on the navmesh.
 	var player: CharacterBody3D = raid.player
@@ -424,6 +428,56 @@ func _check_cold_cellar_raid() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
 
 
+## The Quays as a three-raid operation: the second raid's dispatch chest, told step by step on
+## the tracker's raid line, with the marker moving from the counting house to the chest, the
+## yard and the way out; and Strand's squad in the third.
+func _check_quays_operation() -> void:
+	var campaign: Node = root.get_node("Campaign")
+	var story: Node = root.get_node("Story")
+	var raid_state: Node = root.get_node("Raid")
+	campaign.new_campaign()
+	story.start_after_prologue()
+	campaign.hold[&"quays"] = 2
+	_expect_true(campaign.raid_data(&"quays").title == "2 / 3 · Take his measure", "Hold 2 is the operation's second raid")
+	raid_state.begin(&"quays", "brenner", 5151)
+	var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
+	raid.show_card = false
+	raid.finished.connect(func(_won: bool) -> void: pass)
+	root.add_child(raid)
+	for i in 600:
+		await physics_frame
+		if raid.nav_ready:
+			break
+	await _frames(3)
+	var job: Node = raid.dispatch_job
+	if job == null:
+		failures.append("the Quays' second raid has no dispatch chest")
+		raid.queue_free()
+		await _idle(2)
+		return
+	var line := func() -> Dictionary: return story.tracker_entries()[0]
+	_expect_true(line.call().title == "2 / 3 · Take his measure" and line.call().step == "Clear the counting house" and raid.current_goal()[1] == "Counting house",
+		"first the counting house (%s)" % [line.call()])
+	job.chest.visible = true
+	await _idle(2)
+	_expect_true(line.call().step.begins_with("Press ") and raid.current_goal()[1] == "Dispatch chest", "then the chest (%s)" % [line.call()])
+	job._take(job.chest)
+	await _idle(2)
+	_expect_true(line.call().step == "Hold the dispatches" and line.call().progress.ends_with("left") and raid.current_goal().is_empty(), "then the hold (%s)" % [line.call()])
+	job.complete = true
+	await _idle(2)
+	_expect_true(line.call().step == "Clear the cellar rearguard" and raid.current_goal()[1] == "The yard", "then the rearguard's yard (%s)" % [line.call()])
+	raid.exit.active = true
+	await _idle(2)
+	_expect_true(line.call().step == "Get out through the cellar grate" and raid.current_goal()[1] == "Cellar exit", "then the way out")
+	raid.queue_free()
+	await _frames(3)
+	_expect_true(story.tracker_entries().all(func(e: Dictionary) -> bool: return e.id != &"raid"), "the raid's line goes with the raid")
+	campaign.hold[&"quays"] = 1
+	var last: Dictionary = campaign.raid_data(&"quays")
+	_expect_true(last.encounter == "strand" and last.officer == "Captain Ebbe Strand", "Hold 1 brings Strand himself")
+
+
 func _expect_true(condition: bool, what: String) -> void:
 	if not condition:
 		failures.append(what)
@@ -439,6 +493,12 @@ func _teleport(player: CharacterBody3D, at: Vector3) -> void:
 	player.global_position = at + Vector3(0, 0.2, 0)
 	player.reset_physics_interpolation()
 	await _frames(4)
+
+
+## Idle frames, for what a scene updates in _process (physics can run several to one).
+func _idle(count: int) -> void:
+	for i in count:
+		await process_frame
 
 
 func _frames(count: int) -> void:

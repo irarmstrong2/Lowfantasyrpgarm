@@ -69,7 +69,9 @@ const PROPS := {
 static func generate(seed: int, district: StringName, raid_options := {}) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
-	var data := DistrictData.get_district(district)
+	var data := DistrictData.get_district(district).duplicate(true)
+	if raid_options.has("sections"):
+		data.sections = raid_options.sections
 	var objective := StringName(raid_options.get("objective", "depot"))
 	for attempt in 50:
 		var length := rng.randi_range(5, 7)
@@ -99,6 +101,8 @@ static func generate(seed: int, district: StringName, raid_options := {}) -> Dic
 			elif i == length - 1:
 				kind = "officer"
 				template = &"yard"
+				if raid_options.get("encounter", "") == "strand":
+					template = &"quays_customs_yard"
 			elif i == objective_at:
 				kind = "objective"
 				template = objective
@@ -109,6 +113,9 @@ static func generate(seed: int, district: StringName, raid_options := {}) -> Dic
 				links.append(path[i + 1] - path[i])
 			cells.append({"pos": path[i], "kind": kind, "template": template, "links": links,
 				"enemies": _encounter(kind, data, rng)})
+			if kind == "officer" and raid_options.has("encounter"):
+				cells[-1].encounter = raid_options.encounter
+				cells[-1].enemies = ([&"officer", &"footman", &"crossbowman"] if raid_options.encounter == "strand" else [&"footman", &"crossbowman", &"footman"]) as Array[StringName]
 
 		# Side sections branch off the middle of the path: a quiet room, then a cache.
 		var middle := range(1, length - 1)
@@ -211,6 +218,7 @@ static func build(layout: Dictionary, raid: Node3D, templates := {}) -> Dictiona
 		section.enemy_ids.assign(cell.enemies)
 		section.links.assign(cell.links)
 		section.wave.assign(cell.get("wave", []))
+		section.encounter = cell.get("encounter", "")
 		raid.add_child(section)
 		sections_by_pos[cell.pos] = section
 		result.sections.append(section)

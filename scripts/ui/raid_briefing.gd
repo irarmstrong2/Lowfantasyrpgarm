@@ -27,7 +27,7 @@ func open(id: StringName) -> void:
 	district = id
 	var ready := Campaign.available_crew()
 	_crew_id = ready[0] if not ready.is_empty() else ""
-	var data := DistrictData.get_district(id)
+	var data := Campaign.raid_data(id)
 	var root := make_root()
 	var frame := UiTheme.panel(0)
 	var style := StyleBoxFlat.new()
@@ -124,6 +124,8 @@ func open(id: StringName) -> void:
 		job.text = prison.job % [UiTheme.OCHRE.to_html(false), officer, officer]
 	else:
 		job.text = "Fire the Varn stores: three stacks in the warehouse section. Then find %s in the officer's yard. The cellar exit opens when the officer falls." % officer
+	if id == &"quays":
+		job.text = "[color=#%s]%s[/color]\n%s" % [UiTheme.OCHRE.to_html(false), data.title, data.brief]
 	right.add_child(job)
 	var rumour := PanelContainer.new()
 	var rumour_style := StyleBoxFlat.new()

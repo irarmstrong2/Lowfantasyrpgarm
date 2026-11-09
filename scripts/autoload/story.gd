@@ -29,6 +29,9 @@ var _raid_before := {}
 ## What the tracker says for a quest while a raid job is under way, in place of its step:
 ## id -> [text, progress] (the pens: "Break the locks on the pens", "1 / 3").
 var _live_steps := {}
+## The raid's own line, first in the tracker while a raid is on: what to do next there
+## (fire the stores, find the officer, get out). Empty outside a raid.
+var _raid_line := {}
 
 
 func _ready() -> void:
@@ -107,6 +110,8 @@ func finished_quests() -> Array[StringName]:
 ## What the on-screen tracker shows: the tracked quest (or the main one) plus one errand.
 func tracker_entries() -> Array[Dictionary]:
 	var entries: Array[Dictionary] = []
+	if not _raid_line.is_empty():
+		entries.append(_raid_line)
 	var main: StringName = tracked
 	if not is_active(main):
 		var mains := active_quests("main")
@@ -144,6 +149,12 @@ func job_in(district: StringName) -> Dictionary:
 
 
 ## While a raid job is under way: what the tracker shows for its quest. Cleared when the raid ends.
+## The raid's line in the tracker, under the district's name; no text clears it.
+func set_raid_line(title: String, text: String, progress := "") -> void:
+	_raid_line = {} if text == "" else {"id": &"raid", "title": title, "line": "raid", "step": text, "progress": progress}
+	changed.emit()
+
+
 func set_live_step(id: StringName, text: String, progress := "") -> void:
 	if text == "":
 		_live_steps.erase(id)
@@ -435,6 +446,7 @@ func _end_raid_tracking() -> void:
 	_raid_kills = {}
 	_raid_before = {}
 	_live_steps = {}
+	_raid_line = {}
 
 
 # --- Saving -------------------------------------------------------------------

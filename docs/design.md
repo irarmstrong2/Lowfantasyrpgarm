@@ -25,6 +25,22 @@ One raid takes 15 to 25 minutes. A full campaign is roughly 40 to 60 raids, plus
 | Tier 2+ | Recruiter, Informants, Chapel, Printer, … | More crew slots; see the next raid's objective and officer in advance; Morale; propaganda (less Notice), … |
 
 ## A raid
+### The Quays: a three-raid operation
+
+The first liberation of the Quays follows Hold, advancing only on a successful extraction:
+
+| Hold | Operation | Objective and final encounter |
+|---|---|---|
+| 3 | Empty the larders | Burn three supply stacks; clear a three-soldier cellar rearguard. Strand stays away. |
+| 2 | Take his measure | Clear the counting house, take the dispatch chest, then survive 15 seconds **and** kill its finite three-soldier counterattack. Clear the cellar rearguard to escape. |
+| 1 | Break the count | Clear the customs checkpoint; defeat Strand, a footman and a crossbowman in a customs yard with cover and open lanes. |
+
+Strand retains his sweep and lunge. Every 8 seconds, when ready to act with guards still alive, he can call an order instead: a 1.6-second tell (scaled by difficulty), then an ordered thrust from nearby idle footmen and a shot from idle crossbowmen, with their normal attack telegraphs. His 1.2-second recovery leaves an opening. A shield shove during the order deals quadruple poise damage, breaking his 80 poise and cancelling the command. Interrupted guards resume their own behavior; dead guards are never replaced. Without guards, Strand fights alone. The entire squad must die before the exit opens.
+
+Only Strand drops his duty roster and Named piece. Failed raids repeat the current operation. A successful final extraction records his death; subsequent Quays raids and reprisals use replacement troops and a checkpoint, rather than resurrecting him. Briefings, loading cards, raid goals and map labels follow the current operation. Burned warehouse sections replace intact stores in stages two and three.
+
+### General raid structure
+
 - **Layout:** a generated chain of **6 to 9 sections** (streets, yards, interiors) in the district's style. It branches by one or two side sections, which hold caches or **quiet rooms**.
 - **Objective section:** about 60% of the way through. One of: *free prisoners* (break the pens, then protect them for 20 s), *burn the depot* (light 3 points), *seize dispatches* (kill the courier before he escapes), or *silence the bell-ringer* (stop the alarm). Built so far: burning the depot (the default) and freeing prisoners, which a quest step asks for as a raid **job** (A Name in the Pens, in Saltmarket).
 - **Officer's yard:** the last section. The district's garrison officer fights here with escorts. Killing him wins the raid, and the exit opens.

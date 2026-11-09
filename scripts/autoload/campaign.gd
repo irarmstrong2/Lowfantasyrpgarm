@@ -260,8 +260,20 @@ func add_crew(crew_id: String) -> void:
 	changed.emit()
 
 
-## Applies a raid's result, advances the week, saves, and returns to the hub. Returns the
-## report: Hold, coin, experience, wounds, quest updates, Notice and the week's Gazette.
+## The Quays operation follows Hold until Strand falls on a successful extraction.
+func quays_operation() -> Dictionary:
+	return load("res://scripts/raid/quays_operation.gd").at_hold(int(hold.get(&"quays", 3)), bool(flags.get("strand_defeated", false)))
+
+
+## Briefings and loading cards share the actual operation's orders.
+func raid_data(district: StringName) -> Dictionary:
+	var data := DistrictData.get_district(district).duplicate(true)
+	if district == &"quays":
+		data.merge(quays_operation(), true)
+	return data
+
+
+## Applies the raid result, advances the week, saves and optionally returns to the hub.
 func finish_raid(won: bool, coins: int, elites: int, go_to_hub := true) -> Dictionary:
 	var district: StringName = Raid.district
 	var member: Dictionary = crew[Raid.crew_id]
@@ -278,6 +290,8 @@ func finish_raid(won: bool, coins: int, elites: int, go_to_hub := true) -> Dicti
 
 	if won:
 		coin += coins
+		if district == &"quays" and hold[district] == 1:
+			flags["strand_defeated"] = true
 		hold[district] = maxi(hold[district] - 1, 0)
 		report.coin = coins
 		report.coin_note = _coin_note(coins)

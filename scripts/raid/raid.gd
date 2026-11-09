@@ -31,6 +31,11 @@ var depots: Array = []
 ## A job that frees prisoners (the pens, the cold cellar) when a quest asks for it here instead
 ## of the stores.
 var pens_job: Node
+var operation: Dictionary = {}
+var dispatch_job: Node
+var checkpoint_cleared := false
+## The tracker's raid line as last set, so it's only rewritten when it changes.
+var _raid_line: Array = []
 var quiet_corners: Array = []
 var caches: Array = []
 var exit: Node3D
@@ -51,9 +56,15 @@ func _ready() -> void:
 	if raid_seed == 0:
 		raid_seed = randi_range(1, 2_000_000_000)
 	var options := Campaign.raid_options()
+	if Raid.active and district == &"quays" and objective == &"":
+		operation = Campaign.quays_operation()
+		options.objective = operation.objective
+		options.encounter = operation.encounter
+		if operation.has("sections"):
+			options.sections = operation.sections
 	if objective != &"":
 		options.objective = objective
-	elif Raid.active:
+	elif Raid.active and operation.is_empty():
 		options.objective = Story.job_in(district).get("objective", "depot")
 	layout = RaidGenerator.generate(raid_seed, district, options)
 	var built := RaidGenerator.build(layout, self)
@@ -62,6 +73,12 @@ func _ready() -> void:
 	exit = built.exit
 	quiet_corners = built.quiet
 	caches = built.caches
+	if StringName(options.get("objective", "")) == &"dispatches":
+		var counting_house: Node3D = sections.filter(func(s: Node3D) -> bool: return s.kind == "objective")[0]
+		dispatch_job = load("res://scripts/raid/dispatch_job.gd").new()
+		add_child(dispatch_job)
+		dispatch_job.setup(counting_house, counting_house.special_spot)
+		dispatch_job.done.connect(_on_dispatches_secured)
 	if not built.pens.is_empty():
 		pens_job = load(PENS_JOB).new()
 		add_child(pens_job)
@@ -105,7 +122,10 @@ func _ready() -> void:
 			for gate in section.gates:
 				gate.hold("barred")
 	var job: String = pens_job.job.order if pens_job else "Fire the Varn stores"
-	hud.show_message.call_deferred("%s.  %s, then find %s." % [data.name, job, data.officer], 5.0)
+	if not operation.is_empty():
+		job = operation.order
+	hud.show_message.call_deferred("%s. %s." % [data.name, job], 7.0)
+	_update_raid_line()
 	_add_screens()
 	_start_sound()
 
@@ -134,10 +154,10 @@ func _on_section_entered(section: Node3D) -> void:
 func _add_screens() -> void:
 	toasts = load("res://scripts/ui/item_toasts.gd").new()
 	add_child(toasts)
-	# The cellar grate, marked once the officer falls.
-	var way_out: CanvasLayer = load("res://scripts/ui/exit_marker.gd").new()
-	way_out.target = exit
-	add_child(way_out)
+	# Where to go next: the nearest unfired store, the yard, then the cellar grate.
+	var way_on: CanvasLayer = load("res://scripts/ui/exit_marker.gd").new()
+	way_on.goal = current_goal
+	add_child(way_on)
 	var watcher: Node = load("res://scripts/ui/tip_watcher.gd").new()
 	watcher.player = player
 	add_child(watcher)
@@ -152,10 +172,82 @@ func _add_screens() -> void:
 		card.open(self, district, raid_seed)
 
 
+## The tracker's raid line: the job until it's done, then the officer (or the Quays
+## operation's rearguard or Strand's squad), then the way out. While a prison job is under way
+## its quest's own line says what to do instead. Kept up each frame, rewritten when it changes.
+func _update_raid_line() -> void:
+	var data := DistrictData.get_district(district)
+	var title: String = data.name if operation.is_empty() else operation.title
+	var text := ""
+	var progress := ""
+	if exit.active:
+		text = "Get out through the cellar grate"
+	elif objective_done():
+		if operation.is_empty():
+			text = "Find %s in the yard" % data.officer
+		else:
+			text = "Defeat Strand and his guards" if operation.encounter == "strand" else "Clear the cellar rearguard"
+	elif dispatch_job:
+		if dispatch_job.taken:
+			text = "Hold the dispatches"
+			progress = "%d s, %d left" % [ceili(dispatch_job.remaining), dispatch_job.section.living_count()]
+		elif dispatch_job.chest.visible:
+			text = "Press %s at the dispatch chest" % Settings.key_text("interact")
+		else:
+			text = "Clear the counting house"
+	elif not operation.is_empty() and operation.objective == &"checkpoint":
+		text = "Break the customs checkpoint"
+	elif not pens_job:
+		text = "Fire the Varn stores"
+		progress = "%d / %d" % [depots.filter(func(depot: Node3D) -> bool: return depot.lit).size(), depots.size()]
+	var line := [title, text, progress]
+	if line != _raid_line:
+		_raid_line = line
+		Story.set_raid_line(title, text, progress)
+
+
+## Where the marker points now, as [node, words]: the nearest unfired store, the officer's yard
+## until you're in it, or the cellar grate. Empty while the pens' own marks show the way.
+func current_goal() -> Array:
+	if exit.active:
+		return [exit, "Cellar exit"]
+	if not objective_done():
+		if pens_job:
+			return []
+		var nearest: Node3D = null
+		for depot: Node3D in depots:
+			if not depot.lit and (nearest == null or player.global_position.distance_to(depot.global_position) < player.global_position.distance_to(nearest.global_position)):
+				nearest = depot
+		if nearest:
+			return [nearest, "Varn stores"]
+		if dispatch_job and not dispatch_job.taken:
+			return [dispatch_job.chest, "Dispatch chest"] if dispatch_job.chest.visible else [dispatch_job.section, "Counting house"]
+		for section: Node3D in sections:
+			if section.kind == "objective" and section.enemies.is_empty() and not dispatch_job:
+				return [section, "Checkpoint"]
+		return []
+	for section: Node3D in sections:
+		if section.kind == "officer" and section.enemies.is_empty():
+			return [section, "Strand's yard" if operation.get("encounter", "") == "strand" else "The yard"]
+	return []
+
+
+func _exit_tree() -> void:
+	Story.set_raid_line("", "")
+
+
 func objective_done() -> bool:
+	if dispatch_job:
+		return dispatch_job.complete
+	if not operation.is_empty() and operation.objective == &"checkpoint":
+		return checkpoint_cleared
 	if pens_job:
 		return pens_job.freed
 	return depots.all(func(depot: Node3D) -> bool: return depot.lit)
+
+
+func _process(_delta: float) -> void:
+	_update_raid_line()
 
 
 func _on_depot_burned(_depot: Node3D) -> void:
@@ -164,14 +256,30 @@ func _on_depot_burned(_depot: Node3D) -> void:
 		Story.store_fired()
 	if lit < depots.size():
 		hud.show_message("The stores catch.  (%d of %d)" % [lit, depots.size()], 2.5)
+		_update_raid_line()
 		return
 	_open_yard()
+	_update_raid_line()
 	hud.show_message("The stores are burning.  The yard gate is open.", 4.0)
 
 
 func _on_pens_freed() -> void:
 	_open_yard()
+	_update_raid_line()
 	hud.show_message("%s  The yard gate is open." % pens_job.job.through, 4.0)
+
+
+func _on_dispatches_secured() -> void:
+	_open_yard()
+	hud.show_message("The patrol orders are ours. Clear the cellar rearguard.", 5.0)
+
+
+func objective_label() -> String:
+	if dispatch_job:
+		return "Dispatch chest"
+	if not operation.is_empty() and operation.objective == &"checkpoint":
+		return "Customs checkpoint"
+	return pens_job.job.map if pens_job else "The stores"
 
 
 func _open_yard() -> void:
@@ -297,8 +405,9 @@ func _on_enemy_defeated(enemy: EnemyBase) -> void:
 			_officer_drops()
 		elif enemy.scene_file_path.ends_with("shock_trooper.tscn"):
 			_trooper_drops()
-	if enemy.scene_file_path.ends_with("officer.tscn"):
+	if enemy.scene_file_path.ends_with("officer.tscn") and operation.is_empty():
 		exit.active = true
+		_update_raid_line()
 		Music.play(&"raid")
 		hud.show_message("%s is down.  Get out through the cellar grate (marked)." % DistrictData.get_district(district).officer, 8.0)
 
@@ -306,6 +415,16 @@ func _on_enemy_defeated(enemy: EnemyBase) -> void:
 ## A breather after each ambush: a little health back.
 func _on_section_cleared(section: Node3D) -> void:
 	Music.combat(false)
+	if not operation.is_empty():
+		if section.kind == "objective" and operation.objective == &"checkpoint":
+			checkpoint_cleared = true
+			_open_yard()
+			hud.show_message("The checkpoint is broken. %s" % ("Strand waits in the customs yard. Shove him when he calls an order." if operation.encounter == "strand" else "Clear the cellar rearguard."), 7.0)
+		if section.kind == "officer" and objective_done():
+			exit.active = true
+			hud.show_message("The yard is clear. Escape through the marked cellar grate.", 6.0)
+			if operation.encounter == "rearguard" and Raid.active:
+				Items.pick_up(ItemData.gear(&"sword", randi_range(0, 1)))
 	if section.enemy_ids.is_empty() or not player.is_alive():
 		return
 	player.heal(BREATHER_HEAL)

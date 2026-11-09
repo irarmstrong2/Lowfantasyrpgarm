@@ -18,7 +18,7 @@ func open(raid_node: Node3D, district: StringName, raid_seed: int) -> void:
 	raid = raid_node
 	layer = 30
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	var data := DistrictData.get_district(district)
+	var data := Campaign.raid_data(district)
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(root)
@@ -51,6 +51,8 @@ func open(raid_node: Node3D, district: StringName, raid_seed: int) -> void:
 	words.add_child(UiTheme.text(DistrictData.TIER_NAMES[data.tier], 24, UiTheme.DIM, "sc", false))
 	words.add_child(UiTheme.text(data.name, 96, UiTheme.PARCHMENT, "sc", false))
 	words.add_child(UiTheme.text(data.flavor, 33, UiTheme.PARCHMENT, "italic"))
+	if district == &"quays":
+		words.add_child(UiTheme.text(data.title, 28, UiTheme.OCHRE, "sc", false))
 	words.add_child(UiTheme.text("Held by %s: %s" % [data.officer, data.officer_line.to_lower()], 25, UiTheme.DIM))
 
 	var foot := VBoxContainer.new()

@@ -31,6 +31,8 @@ A year ago the harbour city of Corvasse fell to the Varn in a single night, and 
 Esc → Settings rebinds every action above except Esc and the conversation keys, and has volume, fullscreen, screen shake, damage numbers, and amber attack telegraphs for colour-blind players. The title screen has the same settings.
 
 ## The loop
+**The Quays operation:** its three victories now have different jobs. At Hold 3, burn the three supply stacks and clear the cellar rearguard. At Hold 2, seize Strand's dispatch chest in the counting house, hold for fifteen seconds and defeat the three-soldier counterattack, then clear the rearguard. At Hold 1, break the customs checkpoint and fight Strand with his footman and crossbowman in the customs yard. His telegraphed orders coordinate his idle guards; a shield shove interrupts an order, and he is exposed while calling it and recovering. Kill his guards and he loses that command. The whole squad must fall before extraction. Strand's duty roster and Named gear come from this final fight; successful extraction frees the Quays and later reprisals use replacement troops. Losses repeat the same stage. Later raids pass the burned-out stores.
+
 0. **The opening:** five narrated cards, then "Thursday", the breakout from the customs house cells. Each room teaches one thing: moving (the cell), striking and reading a blow (the guardroom), locking on and the crossbow's line (the archive, where Brenner takes his own case file), then a free fight with dressings, sprint and the shield (the yard). Blows land softer here, and dying restarts the room you were in.
 1. **The Old Baths (hub):** the map table, the crew board (the crew dossier), Pell, and services unlocked by freeing districts. The smith comes first. A gold diamond over someone means they have work for you; a teal tick means a quest to hand in. The tracker in the top right follows the tracked quest and one errand.
 2. **The map table:** opens the journal's City page. Pick a Varn-held district to read its briefing: the officer, the objective, the enemies to expect, a rumour, and the quests the raid would advance. Send a crew member who isn't wounded. If nobody is fit to go, the briefing offers to lie low for a week.
@@ -92,6 +94,7 @@ godot --headless --path . -s res://tests/items_test.gd      # gear, the belt, th
 godot --headless --path . -s res://tests/smoke_test.gd      # momentum, combat, effects, lock-on strafe and rolls, shield, sprint, first enemy
 godot --headless --path . -s res://tests/roster_test.gd     # crossbow aim and lock, trooper wall stun, tough flees, officer
 godot --headless --path . -s res://tests/raid_test.gd       # seeded layouts over 600 seeds, navmesh reachability, raid flow, the pens job
+godot --headless --path . -s res://tests/quays_test.gd      # three Quays stages, retries, counterattack, Strand's orders and rewards, liberation and reprisals
 godot --headless --path . -s res://tests/story_test.gd      # the quest chain, live raid counts, raid jobs, rewards, markers, flashbacks, saving
 godot --headless --path . -s res://tests/campaign_test.gd   # Hold and flips, wounds, smith, reports and Gazette, saves old and new, hub, briefing, district card
 godot --headless --path . -s res://tests/prologue_test.gd   # the breakout room by room, its checkpoint, into the Old Baths and Pell's welcome

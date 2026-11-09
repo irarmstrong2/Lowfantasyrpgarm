@@ -1,11 +1,14 @@
 extends CanvasLayer
-## Marks the way out once it opens (a raid's cellar grate when the officer falls, the breakout's
-## yard gate): a teal gem with a label over it, or an arrow at the screen's edge pointing to it
+## Marks where to go next: in a raid the nearest store to fire, the officer's yard, then the
+## cellar grate once the officer falls; in the breakout, the yard gate. A teal gem with a label over it, or an arrow at the screen's edge pointing to it
 ## while it's off screen. Without it the exit was easy to miss and the raid felt stuck.
 
 ## The exit node: anything with `active` (scripts/raid/raid_exit.gd).
 var target: Node3D
 var words := "Cellar exit"
+## Or, in place of a fixed target, where to point now as [node, words], empty for nowhere (the
+## raid's current goal: a store to fire, the yard, the way out).
+var goal: Callable
 
 var _gem: Gem
 var _label: Label
@@ -51,10 +54,18 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
-	_gem.visible = camera != null and is_instance_valid(target) and target.get("active") == true
+	var point: Node3D = target
+	var shown: bool = is_instance_valid(target) and target.get("active") == true
+	if goal.is_valid():
+		var now: Array = goal.call()
+		shown = not now.is_empty()
+		if shown:
+			point = now[0]
+			_label.text = now[1]
+	_gem.visible = camera != null and shown
 	if not _gem.visible:
 		return
-	var at := target.global_position + Vector3.UP * 1.6
+	var at := point.global_position + Vector3.UP * 1.6
 	var screen := camera.unproject_position(at)
 	# Clear of the banner and tracker above, the vitals and key hints below.
 	var view := Rect2(Vector2(60, 150), Vector2(1600 - 120, 520))

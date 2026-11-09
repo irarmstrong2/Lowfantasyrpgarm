@@ -17,6 +17,18 @@ extends RefCounted
 ##  W  loaded cart            Z  stone stairs, rising west (up to a house on that side)
 
 const TEMPLATES := {
+	&"quays_burned_store": {"floor": "dungeon/floor_wood_large", "rows": [
+		"rC....rr", "..s..s..", ".r....r.", "........",
+		"........", ".r....r.", "..s..sf.", "rr....Cr"]},
+	&"quays_customs_yard": {"floor": "town/road", "rows": [
+		"CC....CC", "..s..s..", ".h.O..h.", "........",
+		"........", ".hs..sh.", "..f..x..", "cc....cc"]},
+	&"dispatches": {"floor": "dungeon/floor_wood_large", "rows": [
+		"CC....CC", "..s..s..", ".t....t.", "...x....",
+		"........", ".c....c.", "..s..sf.", "CC....CC"]},
+	&"checkpoint": {"floor": "town/road", "rows": [
+		"CC....CC", "..s..s..", ".B....B.", "........",
+		"........", ".B....B.", "..s..sf.", "cc....cc"]},
 	# --- Harbour (the Quays, Saltmarket) -----------------------------------------
 	&"harbour_street": {"floor": "town/road", "rows": [
 		"cc.....b",

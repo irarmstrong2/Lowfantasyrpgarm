@@ -32,6 +32,8 @@ var enemies: Array[EnemyBase] = []
 var state := State.DORMANT
 ## The district's officer health (Low Town's are a little tougher); the raid sets it.
 var officer_health := 1.0
+## Quays operation: the captain fights only in the final liberation raid.
+var encounter := ""
 
 var _alive := 0
 
@@ -66,6 +68,10 @@ func _on_body_entered(body: Node3D) -> void:
 	for i in enemy_ids.size():
 		var id := enemy_ids[i]
 		_spawn(id, officer_spawn if id == &"officer" else spawns[i % spawns.size()])
+	if encounter == "strand":
+		for enemy in enemies:
+			if enemy.get("commands_enabled") == true:
+				enemy.escort.assign(enemies.filter(func(other: EnemyBase) -> bool: return other != enemy))
 
 
 ## A second fight in a section already entered (the pens' wave): the gates shut again until
@@ -86,6 +92,8 @@ func _spawn(id: StringName, at: Vector3) -> void:
 	enemy.respawn_time = 0.0
 	if id == &"officer":
 		enemy.max_health *= officer_health
+		if encounter == "strand":
+			enemy.commands_enabled = true
 	get_parent().get_node("Enemies").add_child(enemy)
 	enemy.global_position = at + Vector3(randf_range(-0.5, 0.5), 0.0, randf_range(-0.5, 0.5))
 	enemy.reset_physics_interpolation()
@@ -104,3 +112,7 @@ func _on_enemy_defeated(enemy: EnemyBase) -> void:
 		gate.release(name)
 	Sfx.play("door", global_position)
 	cleared.emit(self)
+
+
+func living_count() -> int:
+	return _alive
