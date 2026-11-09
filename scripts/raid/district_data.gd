@@ -48,7 +48,7 @@ const DISTRICTS := {
 		"card": "res://assets/ui/districts/shambles.jpg",
 		"sections": [&"shambles_yard", &"slaughter_hall", &"lowtown_alley"],
 		"pool": {&"footman": 3, &"crossbowman": 4, &"grenadier": 1, &"shock_trooper": 1, &"butcher": 1},
-		"officer_health": 1.0,
+		"officer_health": 1.03,
 	},
 	&"weavers_steps": {
 		"name": "Weavers' Steps", "tier": 2, "service": &"printer",
@@ -85,7 +85,7 @@ const DISTRICTS := {
 		"rumour": "Halm melts down what the Commission seizes and sends the bars home. Some of the bars are lighter than they should be.",
 		"card": "res://assets/ui/districts/saltmarket.jpg",
 		"sections": [&"market_square", &"harbour_street", &"chapel_lane"],
-		"pool": {&"footman": 3, &"crossbowman": 2, &"shock_trooper": 1, &"grenadier": 1},
+		"pool": {&"footman": 3, &"crossbowman": 2, &"shock_trooper": 1, &"grenadier": 1, &"skirmisher": 1},
 		"officer_health": 1.1,
 	},
 	&"bourse": {
@@ -109,7 +109,7 @@ const DISTRICTS := {
 		"rumour": "Aster dines with the Council's widows every Sunday. He's the only Varn officer they invite, and he knows exactly why.",
 		"card": "res://assets/ui/districts/weavers_steps.jpg",
 		"sections": [&"market_square", &"chapel_lane", &"tannery_yard"],
-		"pool": {&"footman": 2, &"crossbowman": 2, &"grenadier": 2, &"shock_trooper": 1, &"gang_tough": 1},
+		"pool": {&"footman": 2, &"crossbowman": 2, &"grenadier": 2, &"shock_trooper": 1, &"gang_tough": 1, &"skirmisher": 1},
 		"officer_health": 1.15,
 	},
 	&"outer_ward": {
@@ -147,7 +147,7 @@ const DISTRICTS := {
 		"rumour": "Haldt has sent to the Confederacy for more men. If they come before the Keep falls, they won't need to.",
 		"card": "res://assets/ui/districts/shambles.jpg",
 		"sections": [&"checkpoint", &"harbour_warehouse", &"market_square"],
-		"pool": {&"footman": 4, &"crossbowman": 3, &"shock_trooper": 2, &"grenadier": 2},
+		"pool": {&"footman": 4, &"crossbowman": 3, &"shock_trooper": 2, &"grenadier": 2, &"skirmisher": 1},
 		"officer_health": 1.4,
 	},
 }

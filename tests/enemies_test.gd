@@ -13,6 +13,7 @@ func _run() -> void:
 	await _shieldman()
 	await _butcher()
 	await _clerk()
+	await _skirmisher()
 	if failures.is_empty():
 		print("ENEMIES TEST PASSED")
 	else:
@@ -89,6 +90,36 @@ func _clerk() -> void:
 	_expect(clerk.global_position.distance_to(player.global_position) > 3.2, "he backs away from you")
 	player.queue_free()
 	clerk.queue_free()
+	await _frames(2)
+
+
+## He circles to your back before he strikes.
+func _skirmisher() -> void:
+	var ground := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = Vector3(40, 1, 40)
+	ground.add_child(shape)
+	root.add_child(ground)
+	ground.global_position = Vector3(0, -0.5, 0)
+	var man = await _spawn("res://scenes/enemies/skirmisher.tscn")
+	var player := Node3D.new()
+	player.add_to_group("player")
+	root.add_child(player)
+	player.global_position = Vector3(0, 0, -4)  # facing -z, his back toward +z... and toward him
+	var struck := false
+	for i in 60 * 4:
+		await physics_frame
+		if man.state == man.State.ACTION:
+			struck = true
+			break
+	var back := player.global_basis.z
+	var flat: Vector3 = man.global_position - player.global_position
+	flat.y = 0.0  # no floor in this test: he falls while he circles
+	var side: float = flat.normalized().dot(back)
+	_expect(struck and side > 0.3, "he strikes from behind you (%.2f at %s, player %s)" % [side, man.global_position, player.global_position])
+	player.queue_free()
+	man.queue_free()
 	await _frames(2)
 
 

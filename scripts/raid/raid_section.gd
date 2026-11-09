@@ -18,6 +18,7 @@ const ENEMIES := {
 	&"shieldman": preload("res://scenes/enemies/shieldman.tscn"),
 	&"butcher": preload("res://scenes/enemies/butcher.tscn"),
 	&"clerk": preload("res://scenes/enemies/clerk.tscn"),
+	&"skirmisher": preload("res://scenes/enemies/skirmisher.tscn"),
 }
 
 var kind := "combat"
