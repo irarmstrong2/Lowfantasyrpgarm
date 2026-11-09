@@ -155,6 +155,9 @@ func _run() -> void:
 	story.start_after_prologue()
 	_expect(story.is_done(&"thursday") and story.is_step(&"roof", 0) and story.has_evidence("case_file"), "skipping the prologue starts at the Old Baths")
 
+	var path_done = await _quays_path()
+	_expect(path_done == true, "the Quays path checks ran to the end")
+
 	# A script error would cut the checks short without failing one, so they report reaching the end.
 	var envoys_done = await _envoys()
 	_expect(envoys_done == true, "the envoy checks ran to the end")
@@ -455,6 +458,39 @@ func _wick_again() -> void:
 
 ## Runs a conversation through Dialogue Manager as the window would, taking the given choice at
 ## each set of choices (the first, once the list runs out). Returns every line said.
+## The first twenty minutes: Pell, the Quays' three raids with the tracker naming each and Pell
+## saying what's next, then the smith.
+func _quays_path() -> bool:
+	var raid_state: Node = root.get_node("Raid")
+	campaign.new_campaign()
+	story.start_after_prologue()
+	for i in 2:
+		if not story.is_step(&"bread_and_stores", 1):
+			await _talk("pell", [0])
+	_expect(story.is_step(&"bread_and_stores", 1), "Pell sends you to the Quays' stores")
+	raid_state.begin(&"quays", "brenner", 71)
+	story.begin_raid_tracking(&"quays")
+	for i in 3:
+		story.store_fired()
+	campaign.finish_raid(true, 20, 0, false)
+	await _talk("pell", [0])
+	var line := func() -> Dictionary:
+		return story._entry(&"free_quays") if story.is_active(&"free_quays") else {"quests": story.quests.keys(), "bread": story.quests.get(&"bread_and_stores", {})}
+	_expect(story.is_active(&"free_quays") and line.call().step == "Raid the Quays: Take his measure" and line.call().progress == "1 / 3",
+		"after the stores, the tracker names the next raid (%s)" % [line.call()])
+	var said: Array = await _talk("pell", [0])
+	_expect(said.any(func(l) -> bool: return "counting house" in l.text), "Pell points you at the dispatches")
+	raid_state.begin(&"quays", "brenner", 72)
+	campaign.finish_raid(true, 20, 0, false)
+	_expect(line.call().step == "Raid the Quays: Break the count" and line.call().progress == "2 / 3", "then the last raid (%s)" % [line.call()])
+	said = await _talk("pell", [0])
+	_expect(said.any(func(l) -> bool: return "Strand himself" in l.text), "Pell points you at Strand")
+	raid_state.begin(&"quays", "brenner", 73)
+	campaign.finish_raid(true, 20, 0, false)
+	_expect(campaign.is_free(&"quays") and story.is_step(&"free_quays", 1), "the third win frees the Quays, and the smith is next")
+	return true
+
+
 func _talk(file: String, picks: Array) -> Array:
 	var manager := root.get_node("DialogueManager")
 	var resource := load("res://dialogue/%s.dialogue" % file)

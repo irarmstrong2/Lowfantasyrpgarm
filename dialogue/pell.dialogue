@@ -48,6 +48,12 @@ Pell: There'll be bread on the line tomorrow. People will know who to thank, and
 ~ chat
 if Campaign.notice >= 4
 	Pell: Mind, the customs house is asking questions about the Waterside. Dorrow's started sending her clerks out with the patrols.
+elif Story.is_active("free_quays") and Campaign.quays_operation().objective == "dispatches"
+	Pell: Strand's moved his accounts into the counting house. His clerks carry the patrol orders round the warehouses in a chest.
+	Pell: Take that chest and he's blind on his own quay. His men will come for it, mind.
+elif Story.is_active("free_quays") and Campaign.quays_operation().encounter == "strand"
+	Pell: You've got his patrol orders. There's one checkpoint left between the harbour and Strand himself.
+	Pell: Break it and he has to come out and fight. He counts out loud when he gives an order. Shut him up.
 elif Story.is_active("free_quays")
 	Pell: The Quays are wavering. One more push and the Varn will be counting fish instead of flour.
 elif Story.is_active("pells_flour")

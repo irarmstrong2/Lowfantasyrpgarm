@@ -85,6 +85,10 @@ func current_step(id: StringName) -> Dictionary:
 ## [have, need] for a counted step, live during raids; [0, 0] when the step isn't counted.
 func step_progress(id: StringName) -> Vector2i:
 	var step := current_step(id)
+	# Freeing a district: raids won toward it.
+	if step.get("when", {}).has("free"):
+		var hold: int = Campaign.hold.get(StringName(step.when.free), 0)
+		return Vector2i(Campaign.START_HOLD - hold, Campaign.START_HOLD)
 	if not step.has("count"):
 		return Vector2i.ZERO
 	var have: int = quests[id].count + _live_count(step.when)
@@ -130,7 +134,11 @@ func _entry(id: StringName) -> Dictionary:
 	if _live_steps.has(id):
 		return {"id": id, "title": data.title, "line": data.line, "step": _live_steps[id][0], "progress": _live_steps[id][1]}
 	var progress := step_progress(id)
-	return {"id": id, "title": data.title, "line": data.line, "step": current_step(id).get("text", ""),
+	var text: String = current_step(id).get("text", "")
+	# The Quays fall over three raids: name the next one.
+	if current_step(id).get("when", {}).get("free", "") == "quays" and not Campaign.is_free(&"quays"):
+		text = "Raid the Quays: " + String(Campaign.quays_operation().title).get_slice(" · ", 1)
+	return {"id": id, "title": data.title, "line": data.line, "step": text,
 		"progress": "%d / %d" % [progress.x, progress.y] if progress.y > 0 else ""}
 
 
