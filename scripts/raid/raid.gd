@@ -78,11 +78,10 @@ func _ready() -> void:
 	player.global_position = built.start
 	player.reset_physics_interpolation()
 	$PlayerRig/PlayerCam.teleport_position.call_deferred()
-	# Raid after raid, the background syncs of the map and the region could stall for good,
-	# leaving a raid with no navmesh at all (every path empty); synced in step, they don't.
-	NavigationServer3D.map_set_use_async_iterations(region.get_navigation_map(), false)
-	NavigationServer3D.region_set_use_async_iterations(region.get_rid(), false)
-	region.bake_finished.connect(_on_nav_baked)
+	# Regions build in step (project setting navigation/world/region_use_async_iterations=false):
+	# Godot 4.7 can drop a bake that lands during a region's first threaded build, leaving the
+	# raid with no navmesh at all.
+	region.bake_finished.connect(func() -> void: nav_ready = true)
 	region.bake_navigation_mesh(true)
 
 	hud.reload_on_death = false
@@ -108,21 +107,6 @@ func _ready() -> void:
 	hud.show_message.call_deferred("%s.  %s, then find %s." % [data.name, job, data.officer], 5.0)
 	_add_screens()
 	_start_sound()
-
-
-## The navmesh is baked, but the navigation map takes it on a later sync (built on a worker
-## thread): until then every path comes back empty, or runs over the last raid's floor, and
-## anyone pathing walks straight into the nearest wall. Ready once the floor under the start
-## is this raid's own (five seconds at most).
-func _on_nav_baked() -> void:
-	var map := region.get_navigation_map()
-	var start := player.global_position
-	for i in 300:
-		# (A map that has never synced can't be asked anything yet.)
-		if NavigationServer3D.map_get_iteration_id(map) > 0 and NavigationServer3D.map_get_closest_point_owner(map, start) == region.get_rid():
-			break
-		await get_tree().physics_frame
-	nav_ready = true
 
 
 ## The raid's music and weather: wind always, the harbour on the Quays, rain on some seeds.

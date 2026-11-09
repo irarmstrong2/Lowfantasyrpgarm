@@ -315,6 +315,7 @@ func _check_lowtown_raid(district: StringName) -> void:
 		if raid.nav_ready:
 			break
 	await _frames(3)
+	await _nav_settled(raid)
 	if not raid.nav_ready or raid.depots.size() != 3 or raid.exit == null:
 		failures.append("%s: the raid didn't build (nav %s, %d depots)" % [district, raid.nav_ready, raid.depots.size()])
 		raid.queue_free()
@@ -373,6 +374,7 @@ func _check_cold_cellar_raid() -> void:
 		if raid.nav_ready:
 			break
 	await _frames(3)
+	await _nav_settled(raid)
 	var job: Node = raid.pens_job
 	if job == null or job.pens.size() != 1 or not raid.depots.is_empty():
 		failures.append("the cold cellar raid built no job with one cell (%s)" % [job])
@@ -441,4 +443,15 @@ func _teleport(player: CharacterBody3D, at: Vector3) -> void:
 
 func _frames(count: int) -> void:
 	for i in count:
+		await physics_frame
+
+
+## The map takes a raid's baked floor a few frames after the bake (it syncs on a worker thread,
+## later on a busy machine): wait for it, two seconds at most, before asking the way.
+func _nav_settled(raid: Node3D) -> void:
+	var map: RID = raid.region.get_navigation_map()
+	for i in 120:
+		if NavigationServer3D.map_get_iteration_id(map) > 0 \
+				and NavigationServer3D.map_get_closest_point_owner(map, raid.player.global_position) == raid.region.get_rid():
+			return
 		await physics_frame

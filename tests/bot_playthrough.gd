@@ -24,7 +24,7 @@ extends SceneTree
 ## A grenadier's pot is read like a blow: the bot steps out of its ring, or rolls out as it lands.
 ## Traces: BOT_DEBUG=1 (every 2 s), BOT_GUARD=1 (each shield press, roll and hit, with what the bot
 ## made of the attacks around it), BOT_FRAMES=T (every frame a seen blow is near, for 40 s from
-## game time T), BOT_STUCK=1 (the navmesh as each raid starts, and moments without progress).
+## game time T), BOT_STUCK=1 (moments without progress).
 
 const TIME_LIMIT := 420.0  # game seconds per raid
 const STUCK_TIME := 6.0
@@ -186,12 +186,6 @@ func _play(district: StringName, seed: int, damage_scale: float, difficulty: Str
 	await physics_frame
 	_last_progress_pos = player.global_position
 	_last_progress_time = 0.0
-	if OS.get_environment("BOT_STUCK") != "":
-		var far: Node3D = raid.sections[-1]
-		var check := NavigationServer3D.map_get_path(map, player.global_position, far.global_position, true)
-		print("  nav: %d polygons, %d regions on the map, floor at the start is this raid's: %s, path to the last section %d points" % [
-			raid.region.navigation_mesh.get_polygon_count(), NavigationServer3D.map_get_regions(map).size(),
-			NavigationServer3D.map_get_closest_point_owner(map, player.global_position) == raid.region.get_rid(), check.size()])
 
 	var note := ""
 	while outcome == "":
@@ -343,10 +337,8 @@ func _tick(delta: float) -> String:
 		return "stuck at %s while %s" % [_v(player.global_position), goal.label]
 	elif OS.get_environment("BOT_STUCK") != "" and time - _last_progress_time > 2.0 and int(time * 60) % 30 == 0:
 		var path := NavigationServer3D.map_get_path(map, player.global_position, goal.at, true)
-		print("  t=%.1f no progress: at %s goal %s state %d vel %s path %s | map: %d regions, %d agents, iteration %d, floor here is this raid's %s" % [
-			time, _v(player.global_position), _v(goal.at), player.state, Vector2(player.velocity.x, player.velocity.z).snapped(Vector2.ONE * 0.01),
-			Array(path).slice(0, 4).map(_v), NavigationServer3D.map_get_regions(map).size(), NavigationServer3D.map_get_agents(map).size(),
-			NavigationServer3D.map_get_iteration_id(map), NavigationServer3D.map_get_closest_point_owner(map, player.global_position) == raid.region.get_rid()])
+		print("  t=%.1f no progress: at %s goal %s state %d vel %s path %s" % [time, _v(player.global_position), _v(goal.at), player.state,
+			Vector2(player.velocity.x, player.velocity.z).snapped(Vector2.ONE * 0.01), Array(path).slice(0, 4).map(_v)])
 	return ""
 
 
