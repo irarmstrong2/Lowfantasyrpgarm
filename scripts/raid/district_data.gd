@@ -48,7 +48,7 @@ const DISTRICTS := {
 		"card": "res://assets/ui/districts/shambles.jpg",
 		"sections": [&"shambles_yard", &"slaughter_hall", &"lowtown_alley"],
 		"pool": {&"footman": 3, &"crossbowman": 4, &"grenadier": 1, &"shock_trooper": 1},
-		"officer_health": 1.05,
+		"officer_health": 1.0,
 	},
 	&"weavers_steps": {
 		"name": "Weavers' Steps", "tier": 2, "service": &"printer",
@@ -60,7 +60,7 @@ const DISTRICTS := {
 		"card": "res://assets/ui/districts/weavers_steps.jpg",
 		"sections": [&"weavers_stairs", &"dye_works", &"lowtown_alley"],
 		"pool": {&"footman": 2, &"crossbowman": 3, &"grenadier": 1, &"gang_tough": 2},
-		"officer_health": 1.1,
+		"officer_health": 1.05,
 	},
 	&"candle_lane": {
 		"name": "Candle Lane", "tier": 2, "service": &"recruiter",
@@ -72,7 +72,7 @@ const DISTRICTS := {
 		"card": "res://assets/ui/districts/candle_lane.jpg",
 		"sections": [&"candle_works", &"chapel_lane", &"lowtown_alley"],
 		"pool": {&"gang_tough": 4, &"footman": 2, &"grenadier": 1, &"crossbowman": 1, &"shock_trooper": 1},
-		"officer_health": 1.1,
+		"officer_health": 1.05,
 	},
 	# The Terraces and the Citadel are built from the existing section templates. Their cards
 	# borrow lower districts' pictures until Codex paints their own (docs/codex-brief.md).
@@ -85,8 +85,8 @@ const DISTRICTS := {
 		"rumour": "Halm melts down what the Commission seizes and sends the bars home. Some of the bars are lighter than they should be.",
 		"card": "res://assets/ui/districts/saltmarket.jpg",
 		"sections": [&"market_square", &"harbour_street", &"chapel_lane"],
-		"pool": {&"footman": 3, &"crossbowman": 2, &"shock_trooper": 2, &"grenadier": 1},
-		"officer_health": 1.2,
+		"pool": {&"footman": 3, &"crossbowman": 2, &"shock_trooper": 1, &"grenadier": 1},
+		"officer_health": 1.1,
 	},
 	&"bourse": {
 		"name": "The Bourse", "tier": 3, "service": &"agitators",
@@ -98,7 +98,7 @@ const DISTRICTS := {
 		"card": "res://assets/ui/districts/quays.jpg",
 		"sections": [&"harbour_warehouse", &"market_square", &"dispatches"],
 		"pool": {&"footman": 3, &"crossbowman": 4, &"shock_trooper": 1, &"grenadier": 1},
-		"officer_health": 1.2,
+		"officer_health": 1.1,
 	},
 	&"lindenhall": {
 		"name": "Lindenhall Gardens", "tier": 3, "service": &"physician",
@@ -110,7 +110,7 @@ const DISTRICTS := {
 		"card": "res://assets/ui/districts/weavers_steps.jpg",
 		"sections": [&"market_square", &"chapel_lane", &"tannery_yard"],
 		"pool": {&"footman": 2, &"crossbowman": 2, &"grenadier": 2, &"shock_trooper": 1, &"gang_tough": 1},
-		"officer_health": 1.25,
+		"officer_health": 1.15,
 	},
 	&"outer_ward": {
 		"name": "The Outer Ward", "tier": 4, "service": &"armoury",
@@ -121,8 +121,8 @@ const DISTRICTS := {
 		"rumour": "Kask has walked the Outer Ward every night since the uprising began. She sleeps in her armour, if she sleeps.",
 		"card": "res://assets/ui/districts/tanners_row.jpg",
 		"sections": [&"checkpoint", &"harbour_street", &"lowtown_alley"],
-		"pool": {&"footman": 4, &"crossbowman": 3, &"shock_trooper": 2, &"grenadier": 1},
-		"officer_health": 1.35,
+		"pool": {&"footman": 4, &"crossbowman": 3, &"shock_trooper": 1, &"grenadier": 1},
+		"officer_health": 1.25,
 	},
 	&"treasury": {
 		"name": "The Treasury", "tier": 4, "service": &"treasury",
@@ -133,8 +133,8 @@ const DISTRICTS := {
 		"rumour": "Vant still can't account for what went missing on the Night of the Gate. Dorrow has asked him about it every Thursday for a year.",
 		"card": "res://assets/ui/districts/candle_lane.jpg",
 		"sections": [&"harbour_warehouse", &"dispatches", &"checkpoint"],
-		"pool": {&"footman": 3, &"crossbowman": 3, &"shock_trooper": 2, &"grenadier": 2},
-		"officer_health": 1.35,
+		"pool": {&"footman": 3, &"crossbowman": 3, &"shock_trooper": 1, &"grenadier": 2},
+		"officer_health": 1.25,
 	},
 	&"keep": {
 		"name": "The Keep", "tier": 4, "service": &"keep",
@@ -147,8 +147,8 @@ const DISTRICTS := {
 		"rumour": "Haldt has sent to the Confederacy for more men. If they come before the Keep falls, they won't need to.",
 		"card": "res://assets/ui/districts/shambles.jpg",
 		"sections": [&"checkpoint", &"harbour_warehouse", &"market_square"],
-		"pool": {&"footman": 4, &"crossbowman": 3, &"shock_trooper": 3, &"grenadier": 2},
-		"officer_health": 1.6,
+		"pool": {&"footman": 4, &"crossbowman": 3, &"shock_trooper": 2, &"grenadier": 2},
+		"officer_health": 1.4,
 	},
 }
 

@@ -96,6 +96,10 @@ func open(id: StringName) -> void:
 		chip.add_child(UiTheme.text(label, 18, UiTheme.PARCHMENT, "sc", false))
 		chips.add_child(chip)
 	left.add_child(chips)
+	# Escalation (Campaign.garrison_extra): say why there are more of them.
+	var heavier: String = Campaign.garrison_reason(id)
+	if heavier != "":
+		left.add_child(UiTheme.text("Heavier garrisons: " + heavier, 20, UiTheme.OCHRE))
 	_contested_note(left, id)
 	# A quest's job here instead of the stores (frame 6: the pens; the cold cellar in the Shambles).
 	var prison: Dictionary = load(PENS_JOB).JOBS.get(StringName(Story.job_in(id).get("objective", "")), {})

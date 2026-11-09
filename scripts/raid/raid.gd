@@ -57,7 +57,7 @@ func _ready() -> void:
 		raid_seed = Raid.raid_seed
 	if raid_seed == 0:
 		raid_seed = randi_range(1, 2_000_000_000)
-	var options := Campaign.raid_options()
+	var options := Campaign.raid_options(district)
 	if Raid.active and district == &"quays" and objective == &"":
 		operation = Campaign.quays_operation()
 		options.objective = operation.objective

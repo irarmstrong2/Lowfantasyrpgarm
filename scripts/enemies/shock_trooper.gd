@@ -5,7 +5,7 @@ extends EnemyBase
 @export var charge_telegraph := 1.0
 @export var charge_speed := 14.0
 @export var charge_distance := 9.0
-@export var charge_damage := 26.0
+@export var charge_damage := 21.0
 @export var wall_stun_time := 2.0
 
 ## True after a charge ended against a wall (cleared when the next charge starts).
@@ -21,7 +21,7 @@ var _lane_material: StandardMaterial3D
 
 func _init() -> void:
 	melee_actions = {
-		&"bash": {"windup": 0.5, "strike": 0.15, "recovery": 0.6, "damage": 15.0, "lunge": 4.0,
+		&"bash": {"windup": 0.5, "strike": 0.15, "recovery": 0.6, "damage": 13.0, "lunge": 4.0,
 			"animation": "Block_Attack", "reach": 1.5, "width": 1.7},
 	}
 
