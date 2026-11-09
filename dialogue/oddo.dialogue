@@ -1,0 +1,31 @@
+~ start
+if Story.is_step("conscripts", 1)
+	=> arrival
+else
+	=> chat
+
+~ arrival
+Oddo: You're the sergeant. Brenner. I stood the sea wall under your lot, the night it fell.
+do Story.meet("oddo")
+Oddo: Oddo Lenk. Conscript, third company. The Varn kept us for the levy. Said we'd fight for them by spring.
+Brenner: Would you have?
+Oddo: I'd have held a pike for anyone who fed me. I'm not proud. I'm alive.
+Oddo: They ask about the wall a lot, the Varn. I tell them I fought on it till it fell.
+- Did you? [#remembered]
+	do Story.remember("oddo", "You asked if he really fought on the wall till it fell.", true)
+	Oddo: ... I fought on it. Till it fell. That's what I said.
+- Then fight with us.
+	Oddo: That's why I'm standing here, sergeant, and not running.
+do Story.remember("oddo", "Says he fought on the sea wall till it fell. Didn't like being asked twice.")
+do Story.talked_to("oddo")
+Oddo: Give me a long haft and a bit of floor. I'll keep them off you.
+=> END
+
+~ chat
+if Campaign.tier_open(4)
+	Oddo: The Citadel walls. I know how walls fall now. Someone opens them.
+elif Campaign.notice >= 5
+	Oddo: The levy wagons are out again. Every lad over fifteen. You'd better win soon.
+else
+	Oddo: Bread's better here than in the conscripts' yard. Don't tell Pell I said so; she'll want more for it.
+=> END

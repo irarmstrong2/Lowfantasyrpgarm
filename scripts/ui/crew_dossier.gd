@@ -413,7 +413,11 @@ func _right() -> Control:
 	right.add_child(UiTheme.text("The night of the gate", 18, UiTheme.DIM, "sc", false))
 	if member_id == "nell":
 		return _nell_night(right)
-	var says := "\"I held the stair as long as a man could.\"" if Story.has_evidence("brenner_account") else "He hasn't said, yet."
+	if member_id == "oddo":
+		right.add_child(_quote_box("What he says", "\"I fought on the wall till it fell.\"", UiTheme.OCHRE, false))
+		right.add_child(_quote_box("What the record says", "Third company, the sea wall. Nothing else, yet.", UiTheme.DIM, true))
+		return right
+	var says :="\"I held the stair as long as a man could.\"" if Story.has_evidence("brenner_account") else "He hasn't said, yet."
 	right.add_child(_quote_box("What he says", says, UiTheme.OCHRE, false))
 	var record := "Sealed. The rest of his file is still in the customs house."
 	if Story.has_evidence("keep_stair"):

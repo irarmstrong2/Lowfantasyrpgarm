@@ -172,6 +172,7 @@ func _run() -> void:
 
 	await _sprint(player, failures)
 	await _nell(main, player, failures)
+	_oddo(player, failures)
 
 	if failures.is_empty():
 		print("SMOKE TEST PASSED (dummy health %s, player health %s, navmesh polys %d)" % [
@@ -356,6 +357,18 @@ func _sprint(player: CharacterBody3D, failures: Array[String]) -> void:
 ## numbers, the four-cut chain, a cut from behind, the double roll, the catch (a parry, one
 ## pressed too early, and a bolt knocked away) and the kick. First, Brenner's entry in CrewData
 ## must match the player's own moves and numbers, so sending him through set_crew changes nothing.
+## Oddo: no shield, a three-step chain ending in the heavy spin, and his polearm reaches further;
+## back on Brenner the reach is a sword's again.
+func _oddo(player: CharacterBody3D, failures: Array[String]) -> void:
+	player.set_crew("oddo")
+	var shape: BoxShape3D = (player.hitbox.get_child(0) as CollisionShape3D).shape
+	if player.has_shield or player.combo.size() != 3 or not player.combo[2].get("heavy", false) or shape.size.z <= player.HIT_DEPTH * 1.2:
+		failures.append("Oddo: no shield, three strikes ending heavy, long reach (depth %.2f)" % shape.size.z)
+	player.set_crew("brenner")
+	if not is_equal_approx(shape.size.z, player.HIT_DEPTH):
+		failures.append("Brenner's reach is a sword's again (%.2f)" % shape.size.z)
+
+
 func _nell(main: Node, player: CharacterBody3D, failures: Array[String]) -> void:
 	var brenner: Dictionary = CrewData.get_crew("brenner")
 	var same: bool = brenner.combo == player.COMBO and brenner.thrust == player.SPRINT_THRUST and brenner.f_move == player.SHOVE \

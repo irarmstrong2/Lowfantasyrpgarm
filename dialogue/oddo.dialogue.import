@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://ju7i32odq5iu"
+path="res://.godot/imported/oddo.dialogue-b833c303f0b007d53e67ece1f50cb0a4.tres"
+
+[deps]
+
+source_file="res://dialogue/oddo.dialogue"
+dest_files=["res://.godot/imported/oddo.dialogue-b833c303f0b007d53e67ece1f50cb0a4.tres"]
+
+[params]
+
+defaults=true

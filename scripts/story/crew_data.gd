@@ -69,6 +69,38 @@ const CREW := {
 		"fights": "Paired knives. Rolls twice. No shield: right mouse catches a blade instead.",
 		"start_points": 3, "pronoun": "she",
 	},
+	# Oddo Lenk, a conscript of the wall: a polearm (the Barbarian model's two-handed axe stands
+	# in for his bill until Codex dresses him). Long reach, slow to recover, sweeps.
+	"oddo": {
+		"name": "Oddo Lenk", "short": "Oddo", "portrait": "",
+		"model": "res://assets/characters/Barbarian.glb", "gear": ["2H_Axe"],
+		"hidden": ["Barbarian_Hat"], "tint": Color(0.7, 0.68, 0.62, 1),
+		"max_health": 115.0, "max_stamina": 100.0, "speed_mult": 0.94,
+		"has_shield": false, "attack_cost": 16.0, "dodge_cost": 24.0,
+		"dodge_charges": 1, "dodge_refill": 0.0,
+		"behind_mult": 1.0,
+		# He turns a blade aside with the haft: a short catch.
+		"catch_window": 0.12, "catch_recovery": 0.55,
+		# How far his strikes reach, against a sword's (the hitbox is stretched this much).
+		"reach": 1.45,
+		# A wide cut, a jab with the point, then the heavy spin.
+		"combo": [
+			{"windup": 0.16, "active": 0.12, "recovery": 0.4, "damage": 15.0, "lunge": 2.0, "animation": "2H_Melee_Attack_Slice", "next": 1},
+			{"windup": 0.14, "active": 0.12, "recovery": 0.42, "damage": 15.0, "lunge": 3.0, "animation": "2H_Melee_Attack_Stab", "next": 2},
+			{"windup": 0.26, "active": 0.16, "recovery": 0.7, "damage": 28.0, "lunge": 2.0, "animation": "2H_Melee_Attack_Spin", "heavy": true, "finisher": true},
+		],
+		"thrust": {"windup": 0.12, "active": 0.14, "recovery": 0.5, "damage": 20.0, "lunge": 7.0, "cost": 16.0,
+			"animation": "2H_Melee_Attack_Stab", "carry": true, "brake": 30.0, "next": 1},
+		# The haft sweep: low and wide, it takes their feet and their guard.
+		"f_move": {"windup": 0.14, "active": 0.14, "recovery": 0.4, "damage": 6.0, "poise": 25.0, "push": 5.0,
+			"lunge": 1.0, "cost": 16.0, "animation": "2H_Melee_Attack_Spinning", "blunt": true},
+		"tree": "oddo",
+		"start_gear": {"weapon": &"polearm", "armour": &"jack"},
+		"role": "Conscript of the wall, out of Tanners' Row",
+		"chips": ["Polearm", "Long reach", "No shield"],
+		"fights": "A polearm. Long reach and wide sweeps, slow to recover. No shield: right mouse turns a blade with the haft.",
+		"start_points": 2, "pronoun": "he",
+	},
 }
 
 

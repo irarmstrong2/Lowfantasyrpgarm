@@ -129,6 +129,18 @@ const QUESTS := {
 			{"text": "Name who answers for the Night of the Gate", "when": {"flag": "trial_held"}},
 		],
 	},
+	&"conscripts": {
+		"title": "The Conscripts", "line": "side", "giver": "pell",
+		"starts": {"tier_open": 2},
+		"text": "The Varn keep the city's men in pens under the tannery racks in Tanners' Row, for the levy. One of them stood the sea wall the night it fell, and won't stop telling the guards so.",
+		"steps": [
+			{"text": "Free the conscripts in Tanners' Row", "when": {"flag": "oddo_freed"},
+				"job": {"district": "tanners_row", "objective": "conscripts"}},
+			{"text": "Talk to the conscript who stood the wall", "when": {"talked": "oddo"}},
+		],
+		"reward": {"morale": 1, "crew": "oddo"},
+		"reward_text": "Oddo Lenk joins the crew · The people +1",
+	},
 	# The factions' envoys (docs/design.md "Factions"): Campaign starts these when each man
 	# arrives at the Old Baths, and his conversation finishes them (unless you think on it).
 	&"council_word": {
@@ -272,6 +284,8 @@ const PEOPLE := {
 		"about": "Picked pockets on the Quays before the Varn came, and after. Freed from the salt-shed pens. Still asking after her brother Tam."},
 	&"dorrow": {"name": "Ilse Dorrow", "role": "Commissioner. Known by reputation.", "portrait": "",
 		"about": "Head of the Varn Commission of Inquiry. Patient, polite, never without a handkerchief. Hangs someone every Thursday."},
+	&"oddo": {"name": "Oddo Lenk", "role": "conscript of the wall", "portrait": "",
+		"about": "Third company, the sea wall. Kept by the Varn for their levy in Tanners' Row. Says he fought on the wall till it fell."},
 	&"arlan": {"name": "Pim Arlan", "role": "palace guard, taken alive", "portrait": "",
 		"about": "Nineteen, palace guard. Left to hold the keep stair on the Night of the Gate and taken alive at the fourth bell. A year in the Shambles' cold cellars."},
 	&"coss": {"name": "Master Ilian Coss", "role": "secretary to Alderwoman Orlo", "portrait": "",

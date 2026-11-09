@@ -98,6 +98,13 @@ const ITEMS := {
 		"text": "A pair of short knives for close work. Every tier, a little less likely to snap off in somebody.",
 		"damage_per_tier": 0.09, "worth": [10, 30, 60, 120]},
 
+	# --- Gear: Oddo's weapon line --------------------------------------------------------
+	&"polearm": {"kind": "gear", "slot": "weapon",
+		"names": ["Rusted bill", "Issue bill", "Forged bill", "Masterwork bill"],
+		"model": "res://assets/weapons/sword_2handed.gltf",
+		"text": "A wall-guard's bill: an axe head, a hook and a spike on a long haft. Keeps them at arm's length, and then some.",
+		"damage_per_tier": 0.08, "worth": [12, 34, 66, 130]},
+
 	# --- Gear: Named pieces, one per tier-2 officer (Low Town) ----------------------------
 	&"sorns_apron": {"kind": "gear", "slot": "armour", "named": true,
 		"name": "Sorn's apron", "model": "code:apron", "officer": &"shambles",

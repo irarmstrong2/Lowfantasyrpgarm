@@ -12,7 +12,7 @@ const STATION := preload("res://scripts/hub_station.gd")
 const MODEL := preload("res://scripts/character_model.gd")
 const DIALOGUES := {&"pell": "res://dialogue/pell.dialogue", &"smith": "res://dialogue/smith.dialogue",
 	&"nell": "res://dialogue/nell.dialogue", &"remember": "res://dialogue/remember.dialogue",
-	&"arlan": "res://dialogue/arlan.dialogue", &"coss": "res://dialogue/coss.dialogue", &"wick": "res://dialogue/wick.dialogue",
+	&"arlan": "res://dialogue/arlan.dialogue", &"oddo": "res://dialogue/oddo.dialogue", &"coss": "res://dialogue/coss.dialogue", &"wick": "res://dialogue/wick.dialogue",
 	&"trial": "res://dialogue/trial.dialogue"}
 const UI := "res://scripts/ui/"
 
@@ -257,6 +257,19 @@ func _build_stations() -> void:
 		arlan.add_child(arlan_body)
 		_box(arlan_body, Vector3(1.0, 1.0, 0.9), Vector3(0, 0.5, 0))
 
+	if Campaign.flags.has("oddo_freed"):
+		var oddo := _station(&"oddo", "Talk to Oddo", Vector3(-6.8, 0, 1.6))
+		var odd: Node3D = MODEL.new()
+		odd.model = load("res://assets/characters/Barbarian.glb")
+		odd.gear = PackedStringArray(["2H_Axe"])
+		odd.hidden_parts = PackedStringArray(["Barbarian_Hat"])
+		odd.tint = Color(0.7, 0.68, 0.62)
+		odd.transform = Transform3D(Basis(Vector3.UP, PI * 0.6).scaled(Vector3.ONE * 0.75), Vector3.ZERO)
+		oddo.add_child(odd)
+		var oddo_body := StaticBody3D.new()
+		oddo.add_child(oddo_body)
+		_box(oddo_body, Vector3(0.9, 1.8, 0.9), Vector3(0, 0.9, 0))
+
 	# "Sit and remember" at the east fire, once a memory's evidence is pinned up (frame 10).
 	var fire := _station(&"remember", "Sit and remember", Vector3(5.6, 0, 3.4))
 	_prop(fire, "res://assets/dungeon/stool.gltf.glb", Transform3D(Basis(Vector3.UP, 0.4), Vector3.ZERO))
@@ -288,7 +301,7 @@ func _on_station_used(_station: Node3D, id: StringName) -> void:
 				var smith: UiScreen = load(UI + "smith_screen.gd").new()
 				add_child(smith)
 				smith.open()
-		&"pell", &"nell", &"remember", &"arlan":
+		&"pell", &"nell", &"remember", &"arlan", &"oddo":
 			talk(id)
 		&"stores":
 			open_stores()

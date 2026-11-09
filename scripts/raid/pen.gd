@@ -20,6 +20,7 @@ const PRISONERS := [
 ## Pim Arlan, palace guard: a year in the cold cellars has left the livery grey.
 const NAMED := {
 	&"arlan": ["res://assets/characters/Knight.glb", ["Knight_Helmet", "Knight_Cape"], Color(0.66, 0.64, 0.62)],
+	&"oddo": ["res://assets/characters/Barbarian.glb", ["Barbarian_Hat", "Barbarian_Cape"], Color(0.68, 0.64, 0.58)],
 }
 ## A month in a cage: they make for the gate at a limping trot, and need most of the hold.
 const RUN_SPEED := 1.6

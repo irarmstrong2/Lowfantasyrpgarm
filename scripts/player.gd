@@ -190,6 +190,8 @@ var _base_speed := -1.0
 @onready var body: Node3D = $Body
 @onready var model: Node3D = $Body/Model
 @onready var hitbox: Area3D = $Body/Hitbox
+## The sword's hitbox depth (player.tscn's HitShape); reach stretches it forward.
+const HIT_DEPTH := 1.6
 @onready var lock_marker: Node3D = $LockMarker
 
 
@@ -335,6 +337,13 @@ func set_crew(id: String) -> void:
 	if _guard_up:
 		_set_guard(false)
 	has_shield = data.has_shield
+	# A longer weapon reaches further: stretch the hitbox forward (Oddo's polearm).
+	var reach: float = data.get("reach", 1.0)
+	var hit_shape := hitbox.get_child(0) as CollisionShape3D
+	if hit_shape and hit_shape.shape is BoxShape3D:
+		(hit_shape.shape as BoxShape3D).size.z = HIT_DEPTH * reach
+		# Grow forward only: the near edge stays where the sword's is.
+		hit_shape.position.z = -HIT_DEPTH * (reach - 1.0) * 0.5
 	var scene: PackedScene = load(data.model)
 	var gear := PackedStringArray(data.gear)
 	if model.model != scene or model.gear != gear:

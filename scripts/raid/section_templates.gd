@@ -209,6 +209,17 @@ const TEMPLATES := {
 	# The Shambles' cold cellar (The Lad on the Stair): one cell on the north wall among the
 	# stores. As in the pens, the prisoner walks out through the middle, so rows 3-4 and
 	# columns 3-4 stay clear.
+	# Tanners' Row's conscript pens (The Conscripts): three cages under the drying racks. As in
+	# the pens, the prisoners walk out through the middle, so rows 3-4 and columns 3-4 stay clear.
+	&"conscripts": {"floor": "dungeon/floor_dirt_large", "rows": [
+		"PPP..kbb",
+		"........",
+		"..s...s.",
+		"........",
+		"........",
+		".k...s.b",
+		"b...f..k",
+		"bb....bb"]},
 	&"cold_cellar": {"floor": "dungeon/floor_tile_large_rocks", "rows": [
 		"#S...PS#",
 		"b......b",

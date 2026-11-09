@@ -85,6 +85,45 @@ const TREES := {
 				"text": "Every strongbox you open holds a valuable."},
 		]},
 	],
+	"oddo": [
+		{"id": "polearm", "name": "Polearm", "line": "the long haft", "nodes": [
+			{"id": &"oddo_long_haft", "name": "Long haft", "effect": {"+damage": 0.1},
+				"text": "Your strikes do a tenth more damage."},
+			{"id": &"oddo_balanced", "name": "Balanced", "effect": {"+swing_discount": 3.0},
+				"text": "Each swing costs 3 less stamina."},
+			{"id": &"oddo_hook", "name": "Hook and pull", "effect": {"+shove_poise": 15.0},
+				"text": "The haft sweep breaks a guard faster: 15 more poise."},
+			{"id": &"oddo_bill_edge", "name": "Bill edge", "effect": {"bleed": 2.0},
+				"text": "The hooked edge makes them bleed: 2 a second for three seconds."},
+			{"id": &"oddo_reaper", "name": "Reaper", "effect": {"flurry": true},
+				"text": "The spin at the end of the chain strikes twice."},
+		]},
+		{"id": "wall", "name": "The wall", "line": "what he stood for", "nodes": [
+			{"id": &"oddo_wind", "name": "Long wind", "effect": {"+max_stamina": 15.0},
+				"text": "15 more stamina."},
+			# 5 under CrewData's dodge_cost of 24.
+			{"id": &"oddo_footwork", "name": "Footwork", "effect": {"dodge_cost": 19.0},
+				"text": "A roll costs 5 less stamina."},
+			{"id": &"oddo_steady", "name": "Planted feet", "effect": {"hurt_time": 0.15},
+				"text": "A hit staggers you for less time."},
+			{"id": &"oddo_turn_aside", "name": "Turn aside", "effect": {"+catch_window": 0.05},
+				"text": "A little longer to turn a blade with the haft."},
+			{"id": &"oddo_second_wind", "name": "Old soldier's luck", "effect": {"second_wind": true},
+				"text": "Once a raid, falling to a sliver of health gives you some back."},
+		]},
+		{"id": "soldier", "name": "Soldier", "line": "what the army taught", "nodes": [
+			{"id": &"oddo_scavenger", "name": "Scavenger", "effect": {"+strongbox_coin": 0.2},
+				"text": "Strongboxes give a fifth more coin."},
+			{"id": &"oddo_kit_bag", "name": "Kit bag", "effect": {"+belt_slots": 1},
+				"text": "One more slot on the belt for a fire pot or a flask."},
+			{"id": &"oddo_quartermaster", "name": "Quartermaster's eye", "effect": {"+valuable_price": 0.15},
+				"text": "Valuables sell for 15% more."},
+			{"id": &"oddo_salvage", "name": "Salvage", "effect": {"trooper_drops": 2.0},
+				"text": "Shock troopers drop twice the loot."},
+			{"id": &"oddo_old_rank", "name": "Old rank", "effect": {"+officer_tier": 1},
+				"text": "Officers' gear comes a tier better."},
+		]},
+	],
 }
 
 
