@@ -16,6 +16,11 @@ func _run() -> void:
 	_check_pens_layouts()
 	await _check_built_raid()
 	await _check_pens_raid()
+	_check_lowtown_templates()
+	_check_cold_cellar_layouts()
+	for district: StringName in [&"shambles", &"weavers_steps", &"candle_lane"]:
+		await _check_lowtown_raid(district)
+	await _check_cold_cellar_raid()
 	if failures.is_empty():
 		print("RAID TEST PASSED")
 	else:
@@ -32,8 +37,59 @@ func _check_templates() -> void:
 			continue
 		for i in [3, 4]:
 			for tile: String in [rows[0][i], rows[7][i], rows[i][0], rows[i][7]]:
-				if RaidGenerator.PROPS.has(tile) and RaidGenerator.PROPS[tile][1] != Vector3.ZERO:
+				if _solid(tile):
 					failures.append("template %s blocks an edge opening with '%s'" % [id, tile])
+
+
+## A tile nobody walks through: a prop with a collider, a brazier, a cage or the stores.
+func _solid(tile: String) -> bool:
+	return tile in ["f", "P", "o"] or (RaidGenerator.PROPS.has(tile) and RaidGenerator.PROPS[tile][1] != Vector3.ZERO)
+
+
+## Low Town's districts: every section they name exists, and each of their fight templates has
+## enemy spawns, a fire for light, and no floor cut off from the openings.
+func _check_lowtown_templates() -> void:
+	for district: StringName in [&"shambles", &"weavers_steps", &"candle_lane"]:
+		var data := DistrictData.get_district(district)
+		for key in ["name", "tier", "service", "officer", "officer_line", "flavor", "tip", "rumour", "card", "sections", "pool"]:
+			if not data.has(key):
+				failures.append("%s has no %s" % [district, key])
+		_expect_true(data.get("officer_health", 1.0) > 1.0, "%s's officer is a little tougher than the Waterside's" % district)
+		_expect_true(data.pool.has(&"grenadier"), "%s's garrison has grenadiers" % district)
+		for enemy: StringName in data.pool:
+			_expect_true(load("res://scripts/raid/raid_section.gd").ENEMIES.has(enemy), "%s's %s is a real enemy" % [district, enemy])
+		for id: StringName in data.sections:
+			if not SectionTemplates.TEMPLATES.has(id):
+				failures.append("%s names a missing template %s" % [district, id])
+				continue
+			var rows: Array = SectionTemplates.TEMPLATES[id].rows
+			var spawns := 0
+			var fires := 0
+			for row: String in rows:
+				spawns += row.count("s")
+				fires += row.count("f")
+			_expect_true(spawns >= 2 and fires >= 1, "template %s has spawns (%d) and a fire (%d)" % [id, spawns, fires])
+			# Every open tile joins up with the openings.
+			var seen := {}
+			var todo: Array[Vector2i] = [Vector2i(3, 0)]
+			while not todo.is_empty():
+				var at: Vector2i = todo.pop_back()
+				if seen.has(at) or at.x < 0 or at.y < 0 or at.x > 7 or at.y > 7 or _solid(rows[at.y][at.x]):
+					continue
+				seen[at] = true
+				todo.append_array([at + Vector2i.LEFT, at + Vector2i.RIGHT, at + Vector2i.UP, at + Vector2i.DOWN])
+			var open := 0
+			for y in 8:
+				for x in 8:
+					open += 0 if _solid(rows[y][x]) else 1
+			_expect_true(open == seen.size(), "template %s has floor cut off from the openings (%d of %d reached)" % [id, seen.size(), open])
+	for id: StringName in [&"pens", &"cold_cellar"]:
+		_expect_true(RaidGenerator.frees_prisoners(id), "%s frees prisoners" % id)
+	_expect_true(not RaidGenerator.frees_prisoners(&"depot"), "the stores free nobody")
+	var cages := 0
+	for row: String in SectionTemplates.TEMPLATES[&"cold_cellar"].rows:
+		cages += row.count("P")
+	_expect_true(cages == 1, "the cold cellar has one cell (%d)" % cages)
 
 
 func _check_layouts() -> void:
@@ -44,7 +100,7 @@ func _check_layouts() -> void:
 	if var_to_str(a) == var_to_str(RaidGenerator.generate(1235, &"quays")):
 		failures.append("different seeds gave the same layout")
 
-	for district: StringName in [&"quays", &"saltmarket", &"tanners_row"]:
+	for district: StringName in [&"quays", &"saltmarket", &"tanners_row", &"shambles", &"weavers_steps", &"candle_lane"]:
 		for seed in range(1, 201):
 			var layout := RaidGenerator.generate(seed, district)
 			var cells: Array = layout.cells
@@ -228,6 +284,146 @@ func _check_pens_raid() -> void:
 	await _frames(2)
 
 
+## The cold cellar job (The Lad on the Stair) swaps the Shambles' objective for its one cell and
+## adds the wave; the map stays the same.
+func _check_cold_cellar_layouts() -> void:
+	for seed in range(1, 41):
+		var plain := RaidGenerator.generate(seed, &"shambles")
+		var cellar := RaidGenerator.generate(seed, &"shambles", {"objective": "cold_cellar"})
+		var objective: Array = cellar.cells.filter(func(c: Dictionary) -> bool: return c.kind == "objective")
+		if objective.size() != 1 or objective[0].template != &"cold_cellar" or objective[0].get("wave", []).size() != RaidGenerator.PENS_WAVE:
+			failures.append("shambles/%d: the cold cellar job didn't set up the cellar and its wave" % seed)
+			return
+		var same: bool = plain.cells.size() == cellar.cells.size()
+		for i in mini(plain.cells.size(), cellar.cells.size()):
+			same = same and plain.cells[i].pos == cellar.cells[i].pos and plain.cells[i].enemies == cellar.cells[i].enemies
+		if not same:
+			failures.append("shambles/%d: the cold cellar job changed the map" % seed)
+			return
+
+
+## A Low Town raid builds, every section can be walked to, its fights hold Low Town's enemies,
+## and its officer comes out with the district's extra health.
+func _check_lowtown_raid(district: StringName) -> void:
+	var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
+	raid.raid_seed = 31 + district.length()
+	raid.district = district
+	raid.finished.connect(func(_won: bool) -> void: pass)
+	root.add_child(raid)
+	for i in 600:
+		await physics_frame
+		if raid.nav_ready:
+			break
+	await _frames(3)
+	await _nav_settled(raid)
+	if not raid.nav_ready or raid.depots.size() != 3 or raid.exit == null:
+		failures.append("%s: the raid didn't build (nav %s, %d depots)" % [district, raid.nav_ready, raid.depots.size()])
+		raid.queue_free()
+		await _frames(2)
+		return
+	var player: CharacterBody3D = raid.player
+	var map: RID = raid.region.get_navigation_map()
+	var start := NavigationServer3D.map_get_closest_point(map, player.global_position)
+	for section in raid.sections:
+		var goal: Vector3 = section.spawns[0] if not section.spawns.is_empty() else section.global_position
+		if section.spawns.is_empty() and section.special_spot != Vector3.ZERO:
+			goal = section.special_spot
+		goal = NavigationServer3D.map_get_closest_point(map, goal)
+		var path := NavigationServer3D.map_get_path(map, start, goal, true)
+		if path.is_empty() or path[-1].distance_to(goal) > 0.5:
+			failures.append("%s: section %s unreachable" % [district, section.name])
+	var data := DistrictData.get_district(district)
+	var templates: Array = raid.layout.cells.filter(func(c: Dictionary) -> bool: return c.kind == "combat").map(func(c: Dictionary) -> StringName: return c.template)
+	_expect_true(templates.all(func(t: StringName) -> bool: return t in data.sections), "%s's fights use its own templates (%s)" % [district, templates])
+	# The officer: walk into the yard (its gate is only barred to the way in) and he comes out tougher.
+	player.damage_taken_mult = 0.0
+	var yard = raid.sections.filter(func(s: Node3D) -> bool: return s.kind == "officer")[0]
+	await _teleport(player, yard.global_position)
+	var officers: Array = yard.enemies.filter(func(e: Node3D) -> bool: return e.scene_file_path.ends_with("officer.tscn"))
+	_expect_true(officers.size() == 1 and is_equal_approx(officers[0].max_health, 300.0 * data.officer_health) and is_equal_approx(officers[0].health, officers[0].max_health),
+		"%s's officer has %.0f%% health (%s)" % [district, data.officer_health * 100.0, officers.map(func(o: Node3D) -> float: return o.max_health)])
+	raid.queue_free()
+	await _frames(2)
+
+
+## The Lad on the Stair's job as a campaign raid would run it: the quest's step gives the
+## Shambles the cold cellar, with Pim Arlan in its one cell. One lock starts the hold; when it's
+## over he's through, the quest's flag is set and the yard opens.
+func _check_cold_cellar_raid() -> void:
+	var campaign: Node = root.get_node("Campaign")
+	var story: Node = root.get_node("Story")
+	var raid_state: Node = root.get_node("Raid")
+	campaign.save_path = "user://test_raid_save.json"
+	campaign.new_campaign()
+	story.start_after_prologue()
+	story.talked_to("pell")
+	for id: StringName in [&"quays", &"saltmarket"]:
+		campaign.hold[id] = 0
+	story.set_flag("anything")
+	_expect_true(story.is_step(&"lad_on_stair", 0), "Low Town opening starts The Lad on the Stair")
+	story.talked_to("pell", "lad_on_stair")
+	story.track(&"lad_on_stair")
+	_expect_true(story.job_in(&"shambles").get("objective", "") == "cold_cellar", "the quest gives the Shambles the cold cellar (%s)" % [story.job_in(&"shambles")])
+	raid_state.begin(&"shambles", "brenner", 4343)
+	var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
+	raid.show_card = false
+	raid.finished.connect(func(_won: bool) -> void: pass)
+	root.add_child(raid)
+	for i in 600:
+		await physics_frame
+		if raid.nav_ready:
+			break
+	await _frames(3)
+	await _nav_settled(raid)
+	var job: Node = raid.pens_job
+	if job == null or job.pens.size() != 1 or not raid.depots.is_empty():
+		failures.append("the cold cellar raid built no job with one cell (%s)" % [job])
+		raid_state.end()
+		raid.queue_free()
+		await _frames(2)
+		return
+	var pen: Node3D = job.pens[0]
+	_expect_true(pen.who == &"arlan" and pen.prisoner.model == load("res://assets/characters/Knight.glb") and "Knight_Helmet" in pen.prisoner.hidden_parts,
+		"Pim Arlan sits in the cell, a knight without his helmet (%s)" % pen.who)
+	_expect_true(job.quest == &"lad_on_stair" and job.job.flag == "arlan_freed", "the job answers The Lad on the Stair (%s, %s)" % [job.quest, job.job.flag])
+	var player: CharacterBody3D = raid.player
+	player.damage_taken_mult = 0.0
+	var map: RID = raid.region.get_navigation_map()
+	var start := NavigationServer3D.map_get_closest_point(map, player.global_position)
+	var lock: Vector3 = pen.lock_position()
+	var near := NavigationServer3D.map_get_closest_point(map, lock)
+	var path := NavigationServer3D.map_get_path(map, start, near, true)
+	_expect_true(near.distance_to(Vector3(lock.x, near.y, lock.z)) <= 1.6 and not path.is_empty() and path[-1].distance_to(near) <= 0.5, "the cell's lock can be reached on foot")
+	var yard = raid.sections.filter(func(s: Node3D) -> bool: return s.kind == "officer")[0]
+	_expect_closed(yard, true, "the yard is barred before he's out")
+	var cellar: Node3D = job.section
+	await _teleport(player, cellar.global_position)
+	var line: Array = story.tracker_entries().filter(func(e: Dictionary) -> bool: return e.id == &"lad_on_stair")
+	_expect_true(line.size() == 1 and line[0].step == "Break the lock on his cell" and line[0].progress == "", "the tracker asks for one lock, with no count (%s)" % [line])
+	for enemy: CharacterBody3D in cellar.enemies.duplicate():
+		enemy.take_damage(9999.0, player.global_position)
+	await _frames(2)
+	pen._lock.interact(player)
+	await _frames(2)
+	_expect_true(pen.open and job.holding, "the one lock starts the hold")
+	line = story.tracker_entries().filter(func(e: Dictionary) -> bool: return e.id == &"lad_on_stair")
+	_expect_true(line.size() == 1 and line[0].step == "Hold until he's through", "the tracker says to hold until he's through (%s)" % [line])
+	await _frames(4)
+	_expect_true(pen.running, "Arlan sets off for the far gate")
+	job.time_left = 0.05
+	for i in 60:
+		await physics_frame
+		if job.freed:
+			break
+	_expect_true(job.freed and raid.objective_done() and campaign.flags.has("arlan_freed"), "the hold ends, he's free, and the quest's flag is set")
+	_expect_true(story.is_step(&"lad_on_stair", 2), "the quest moves on to talking to him at the Old Baths")
+	_expect_closed(yard, false, "the yard opens once he's through")
+	raid_state.end()
+	raid.queue_free()
+	await _frames(2)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
+
+
 func _expect_true(condition: bool, what: String) -> void:
 	if not condition:
 		failures.append(what)
@@ -247,4 +443,15 @@ func _teleport(player: CharacterBody3D, at: Vector3) -> void:
 
 func _frames(count: int) -> void:
 	for i in count:
+		await physics_frame
+
+
+## The map takes a raid's baked floor a few frames after the bake (it syncs on a worker thread,
+## later on a busy machine): wait for it, two seconds at most, before asking the way.
+func _nav_settled(raid: Node3D) -> void:
+	var map: RID = raid.region.get_navigation_map()
+	for i in 120:
+		if NavigationServer3D.map_get_iteration_id(map) > 0 \
+				and NavigationServer3D.map_get_closest_point_owner(map, raid.player.global_position) == raid.region.get_rid():
+			return
 		await physics_frame

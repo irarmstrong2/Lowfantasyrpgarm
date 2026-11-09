@@ -36,7 +36,7 @@ func _ready() -> void:
 	var title := VBoxContainer.new()
 	title.position = Vector2(60, 46)
 	title.add_child(UiTheme.text(DistrictData.get_district(raid.district).name if raid.get("district") else "The customs house", 44, UiTheme.PARCHMENT, "sc", false))
-	title.add_child(UiTheme.text("What you've seen of it", 22, UiTheme.DIM, "italic", false))
+	title.add_child(UiTheme.text("What you've seen of it, and what the informants told you" if _informed() else "What you've seen of it", 22, UiTheme.DIM, "italic", false))
 	_root.add_child(title)
 	_view = MapView.new()
 	_view.map = self
@@ -50,7 +50,7 @@ func _ready() -> void:
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 12)
 	legend.add_child(rows)
-	for entry: Array in [["you", "You"], ["combat", "Ambush, cleared"], ["objective", "The pens" if raid.get("pens_job") else "The stores"], ["officer", "Officer's yard"], ["quiet", "Quiet corner"], ["cache", "Strongbox"], ["glimpsed", "Glimpsed, not entered"]]:
+	for entry: Array in [["you", "You"], ["combat", "Ambush, cleared"], ["objective", raid.pens_job.job.map if raid.get("pens_job") else "The stores"], ["officer", "Officer's yard"], ["quiet", "Quiet corner"], ["cache", "Strongbox"], ["glimpsed", "Glimpsed, not entered"]]:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		var icon := Control.new()
@@ -105,12 +105,7 @@ func draw_map(view: Control) -> void:
 	var scale := minf(1.0, minf(view.size.x / span.x, view.size.y / span.y))
 	var px := CELL_PX * scale
 	var origin := (view.size - span * scale) * 0.5 - Vector2(lo) * px
-	var glimpsed := {}
-	for cell: Dictionary in cells:
-		if _visited.has(cell.pos):
-			for link: Vector2i in cell.links:
-				if not _visited.has(cell.pos + link):
-					glimpsed[cell.pos + link] = true
+	var glimpsed := glimpsed_cells()
 	for cell: Dictionary in cells:
 		var seen: bool = _visited.has(cell.pos)
 		if not seen and not glimpsed.has(cell.pos):
@@ -137,6 +132,24 @@ func draw_map(view: Control) -> void:
 	var here := origin + Vector2(player.global_position.x, player.global_position.z) / RaidGenerator.CELL * px + Vector2(px, px) * 0.5
 	view.draw_circle(here, 10, Color(0.89, 0.84, 0.71))
 	view.draw_arc(here, 10, 0, TAU, 24, Color(0, 0, 0), 3.0)
+
+
+## Sections seen through a doorway but not entered (pos -> true). With the informants working
+## in the Old Baths (the Shambles' service), the quiet rooms and strongboxes are known from the start.
+func glimpsed_cells() -> Dictionary:
+	var glimpsed := {}
+	for cell: Dictionary in raid.layout.cells:
+		if _visited.has(cell.pos):
+			for link: Vector2i in cell.links:
+				if not _visited.has(cell.pos + link):
+					glimpsed[cell.pos + link] = true
+		elif _informed() and cell.kind in ["quiet", "cache"]:
+			glimpsed[cell.pos] = true
+	return glimpsed
+
+
+func _informed() -> bool:
+	return Campaign.has_service(&"informants")
 
 
 func _icon(view: Control, kind: String, at: Vector2, k: float, faint: bool, cleared: bool) -> void:

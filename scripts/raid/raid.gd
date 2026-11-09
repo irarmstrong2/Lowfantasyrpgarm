@@ -9,6 +9,7 @@ signal finished(won: bool)
 
 const BREATHER_HEAL := 15.0
 const CARD := "res://scripts/ui/district_card.gd"
+const PENS_JOB := "res://scripts/raid/pens_job.gd"
 ## Valuables a strongbox may hold, and how often one does.
 const BOX_VALUABLES: Array[StringName] = [&"varn_silver", &"salt_permit", &"silver_chalice", &"paymasters_purse"]
 const BOX_VALUABLE_CHANCE := 0.4
@@ -20,13 +21,15 @@ const TROOPER_DROP := 0.12
 @export var raid_seed := 0
 ## The district card while the raid loads (campaign raids only).
 @export var show_card := true
-## The objective section's template ("depot", "pens"). Empty: a quest's job here, else the stores.
+## The objective section's template ("depot", "pens", "cold_cellar"). Empty: a quest's job here,
+## else the stores.
 @export var objective: StringName = &""
 
 var layout: Dictionary
 var sections: Array = []
 var depots: Array = []
-## The pens job (A Name in the Pens) when a quest asks for it here instead of the stores.
+## A job that frees prisoners (the pens, the cold cellar) when a quest asks for it here instead
+## of the stores.
 var pens_job: Node
 var quiet_corners: Array = []
 var caches: Array = []
@@ -60,15 +63,17 @@ func _ready() -> void:
 	quiet_corners = built.quiet
 	caches = built.caches
 	if not built.pens.is_empty():
-		pens_job = load("res://scripts/raid/pens_job.gd").new()
+		pens_job = load(PENS_JOB).new()
 		add_child(pens_job)
 		var pens_section: Node3D = sections.filter(func(section: Node3D) -> bool: return section.kind == "objective")[0]
-		pens_job.setup(self, pens_section, built.pens)
+		pens_job.setup(self, pens_section, built.pens, _prison_job(StringName(options.get("objective", "pens"))))
 		pens_job.done.connect(_on_pens_freed)
 	if Raid.active:
 		player.set_crew(Raid.crew_id)
-		player.apply_loadout(Campaign.crew_bonus(Raid.crew_id))
+		var bonus := Campaign.crew_bonus(Raid.crew_id)
+		player.apply_loadout(bonus)
 		player.set_dressings(Campaign.dressings_for_raid(Raid.crew_id))
+		apply_traits(bonus)
 		Story.begin_raid_tracking(district)
 
 	player.global_position = built.start
@@ -90,15 +95,16 @@ func _ready() -> void:
 		corner.used.connect(_on_quiet_corner_used)
 	for cache in caches:
 		cache.used.connect(_on_cache_opened)
+	var data := DistrictData.get_district(district)
 	for section in sections:
 		section.enemy_defeated.connect(_on_enemy_defeated)
 		section.entered.connect(_on_section_entered)
 		section.cleared.connect(_on_section_cleared)
+		section.officer_health = data.get("officer_health", 1.0)
 		if section.kind == "officer":
 			for gate in section.gates:
 				gate.hold("barred")
-	var data := DistrictData.get_district(district)
-	var job := "Free the prisoners in the salt sheds" if pens_job else "Fire the Varn stores"
+	var job: String = pens_job.job.order if pens_job else "Fire the Varn stores"
 	hud.show_message.call_deferred("%s.  %s, then find %s." % [data.name, job, data.officer], 5.0)
 	_add_screens()
 	_start_sound()
@@ -161,7 +167,7 @@ func _on_depot_burned(_depot: Node3D) -> void:
 
 func _on_pens_freed() -> void:
 	_open_yard()
-	hud.show_message("They're through.  The yard gate is open.", 4.0)
+	hud.show_message("%s  The yard gate is open." % pens_job.job.through, 4.0)
 
 
 func _open_yard() -> void:
@@ -196,6 +202,29 @@ func _on_cache_opened(cache: Node3D) -> void:
 ## The crew member's raid stats (gear, skills), or nothing outside a campaign raid.
 func _crew_bonus() -> Dictionary:
 	return Campaign.crew_bonus(Raid.crew_id) if Raid.active else {}
+
+
+## Named traits the player script doesn't read itself (Campaign.crew_bonus): Dask's tallow stub
+## makes each field dressing heal more; Sorn's apron halves burning ground (grenade.gd reads
+## the "burn_taken" meta).
+func apply_traits(bonus: Dictionary) -> void:
+	var base: float = player.get_meta(&"base_bind_heal", player.bind_heal)
+	player.set_meta(&"base_bind_heal", base)
+	player.bind_heal = base + float(bonus.get("dressing_heal", 0.0))
+	player.set_meta(&"burn_taken", float(bonus.get("burn_taken_mult", 1.0)))
+
+
+## The prison job for this raid's objective (pens_job.gd JOBS), with the quest that asked for it
+## here, the prisoners it names and the flag its step waits on.
+func _prison_job(objective_id: StringName) -> Dictionary:
+	var jobs: Dictionary = load(PENS_JOB).JOBS
+	var job: Dictionary = jobs.get(objective_id, jobs.pens).duplicate()
+	var asked := Story.job_in(district) if Raid.active else {}
+	if StringName(asked.get("objective", "")) == objective_id:
+		job.quest = asked.quest
+		job.prisoners = asked.get("prisoners", job.prisoners)
+		job.flag = Story.current_step(asked.quest).get("when", {}).get("flag", job.flag)
+	return job
 
 
 ## What an officer drops: their Named piece the first time they fall, otherwise a piece of

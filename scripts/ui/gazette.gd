@@ -14,20 +14,22 @@ const HEADLINES := [
 ]
 
 
-## An issue for `week`, given the week's hanging, Varn Notice, and the last raided district.
-static func compose(week: int, hanging: int, hanging_line: String, notice: int, district_name: String, quests: Array, pell_known: bool) -> Dictionary:
+## An issue for `week`, given the week's hanging, Varn Notice, the last raided district, and the
+## part of the city its curfews and patrols fall on ("the Waterside", "Low Town").
+static func compose(week: int, hanging: int, hanging_line: String, notice: int, district_name: String, quests: Array, pell_known: bool, area := "the Waterside") -> Dictionary:
 	var proclamation := ""
 	var lines: Array = StoryData.PROCLAMATIONS
+	var words := {"place": DistrictData.in_text(district_name) if district_name != "" else area, "area": area}
 	if notice <= 1:
 		proclamation = lines[0]
 	elif notice <= 3:
-		proclamation = lines[1] % (district_name if district_name != "" else "the Waterside")
+		proclamation = lines[1].format(words)
 	elif notice <= 5:
-		proclamation = lines[2] % (district_name if district_name != "" else "the Waterside")
+		proclamation = lines[2].format(words)
 	elif notice <= 7:
 		proclamation = lines[3]
 	else:
-		proclamation = lines[4]
+		proclamation = lines[4].format(words)
 	var rumours: Array[String] = []
 	for id in quests:
 		if StoryData.RUMOURS.has(id) and rumours.size() < 2:

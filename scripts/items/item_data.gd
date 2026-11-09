@@ -97,6 +97,20 @@ const ITEMS := {
 		"model": "res://assets/weapons/dagger.gltf",
 		"text": "A pair of short knives for close work. Every tier, a little less likely to snap off in somebody.",
 		"damage_per_tier": 0.09, "worth": [10, 30, 60, 120]},
+
+	# --- Gear: Named pieces, one per tier-2 officer (Low Town) ----------------------------
+	&"sorns_apron": {"kind": "gear", "slot": "armour", "named": true,
+		"name": "Sorn's apron", "model": "code:apron", "officer": &"shambles",
+		"text": "A slaughterman's leather apron, worn over mail. Captain Sorn never once had to wash his coat.",
+		"trait": "Burning ground hurts half as much", "burn_resist": 0.5, "health": 30, "worth": 90},
+	&"vanes_thimble": {"kind": "gear", "slot": "trinket", "named": true,
+		"name": "Vane's thimble", "model": "code:thimble", "officer": &"weavers_steps",
+		"text": "Silver, dented, worn smooth by thirty years of counting. Major Vane kept it on a chain and tapped the table with it when the numbers were wrong.",
+		"trait": "One more slot on the belt", "belt_slots": 1, "worth": 70},
+	&"dasks_tallow_stub": {"kind": "gear", "slot": "trinket", "named": true,
+		"name": "Dask's tallow stub", "model": "res://assets/dungeon/candle_melted.gltf.glb", "officer": &"candle_lane",
+		"text": "The end of a cheap candle, kept in a captain's pocket. Dask never let anything burn down to waste.",
+		"trait": "Field dressings heal 10 more", "dressing_heal": 10, "worth": 50},
 }
 
 
@@ -162,7 +176,8 @@ static func worth(entry) -> int:
 
 
 ## What a worn piece adds: {"damage": 0.18} (a fraction), {"health": 10}, {"stamina": 8},
-## plus a Named piece's own keys (strongbox_coin, free_bolt_blocks, dressings).
+## plus a Named piece's own keys (strongbox_coin, free_bolt_blocks, dressings, burn_resist,
+## belt_slots, dressing_heal).
 static func stats(entry) -> Dictionary:
 	if entry == null or not (entry is Dictionary) or entry.is_empty():
 		return {}
@@ -175,7 +190,7 @@ static func stats(entry) -> Dictionary:
 		out.health = data.health_per_tier * tier
 	if data.has("stamina_per_tier"):
 		out.stamina = data.stamina_per_tier * tier
-	for key in ["health", "strongbox_coin", "free_bolt_blocks", "dressings"]:
+	for key in ["health", "strongbox_coin", "free_bolt_blocks", "dressings", "burn_resist", "belt_slots", "dressing_heal"]:
 		if data.has(key):
 			out[key] = data[key]
 	return out

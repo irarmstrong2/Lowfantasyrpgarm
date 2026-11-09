@@ -130,12 +130,16 @@ func _entry(id: StringName) -> Dictionary:
 
 
 ## The raid job a current quest step asks for in this district, e.g. {"quest": &"pens",
-## "objective": "pens"}; empty when the district's raids keep their usual job (the stores).
+## "objective": "pens"}, with the "prisoners" it names if any; empty when the district's raids
+## keep their usual job (the stores).
 func job_in(district: StringName) -> Dictionary:
 	for id: StringName in active_quests():
 		var job: Dictionary = current_step(id).get("job", {})
 		if job.get("district", "") == String(district):
-			return {"quest": id, "objective": job.objective}
+			var found := {"quest": id, "objective": job.objective}
+			if job.has("prisoners"):
+				found.prisoners = job.prisoners
+			return found
 	return {}
 
 
@@ -209,16 +213,21 @@ func track(id: StringName) -> void:
 	changed.emit()
 
 
-## Call from dialogue: advances any current step that asks you to talk to this person.
-func talked_to(person: String) -> void:
+## Call from dialogue: advances any current step that asks you to talk to this person. With
+## `quest`, only that quest's: a conversation about one thing leaves their other business waiting.
+func talked_to(person: String, quest := "") -> void:
 	meet(person)
 	var advanced := {}
 	for id: StringName in quests.keys():
+		if quest != "" and id != StringName(quest):
+			continue
 		if is_active(id) and current_step(id).get("when", {}).get("talked", "") == person:
 			advanced[id] = true
 			_advance(id)
 	# A quest handed over in this same conversation can tick its own "talk to" step once.
 	for id: StringName in quests.keys():
+		if quest != "" and id != StringName(quest):
+			continue
 		if not advanced.has(id) and is_active(id) and current_step(id).get("when", {}).get("talked", "") == person \
 				and quests[id].step == 0 and StoryData.QUESTS[id].giver == person:
 			_advance(id)
@@ -371,6 +380,7 @@ func _complete(id: StringName) -> void:
 
 ## Steps whose conditions are about the world's state: flags, freed districts.
 func _evaluate() -> void:
+	_start_due()
 	var again := true
 	while again:
 		again = false
@@ -387,6 +397,15 @@ func _evaluate() -> void:
 				_advance(id)
 				again = true
 	_evaluate_counts()
+
+
+## Quests that start on their own once the city opens up: "starts": {"tier_open": 2} starts
+## when Low Town opens (The Lad on the Stair).
+func _start_due() -> void:
+	for id: StringName in StoryData.QUESTS:
+		var starts: Dictionary = StoryData.QUESTS[id].get("starts", {})
+		if starts.has("tier_open") and not quests.has(id) and Campaign.tier_open(int(starts.tier_open)):
+			start_quest(id)
 
 
 func _evaluate_counts() -> void:
@@ -443,4 +462,6 @@ func from_dict(data: Dictionary) -> void:
 		notes[StringName(person)] = list
 	for id: String in data.get("tips_seen", []):
 		tips_seen.append(StringName(id))
+	# Saves from before a quest that starts on its own (Low Town already open): it starts now.
+	_start_due()
 	changed.emit()

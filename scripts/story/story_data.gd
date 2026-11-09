@@ -12,7 +12,9 @@ extends RefCounted
 ##   {"raid_won": district}  a raid in that district was won
 ##
 ## A step can also give a district's raids a different job: "job": {"district", "objective"}
-## (e.g. the pens instead of the stores). See Story.job_in().
+## (e.g. the pens instead of the stores), naming who sits in the cages with "prisoners" if it
+## frees someone in particular. See Story.job_in() and scripts/raid/pens_job.gd.
+## A quest with "starts": {"tier_open": 2} starts on its own once that tier of the city opens.
 
 const QUESTS := {
 	&"thursday": {
@@ -86,6 +88,19 @@ const QUESTS := {
 		"reward": {"weapon_tier": 1},
 		"reward_text": "A free reforge for whoever brings the steel",
 	},
+	&"lad_on_stair": {
+		"title": "The Lad on the Stair", "line": "main", "giver": "pell",
+		"starts": {"tier_open": 2},
+		"text": "Word has come down from the Shambles with the offal carts: the Commission keeps a palace guardsman alive in the cold cellars under Sorn's killing floor. Taken on the keep stair, the night the city fell. Nobody keeps a man a year for nothing.",
+		"steps": [
+			{"text": "Hear what Pell has heard from the Shambles", "when": {"talked": "pell"}},
+			{"text": "Free the guardsman from the Shambles' cold cellars", "when": {"flag": "arlan_freed"},
+				"job": {"district": "shambles", "objective": "cold_cellar", "prisoners": ["arlan"]}},
+			{"text": "Talk to the guardsman at the Old Baths", "when": {"talked": "arlan"}},
+		],
+		"reward": {"morale": 1},
+		"reward_text": "Pim Arlan stays at the Old Baths · The people +1",
+	},
 }
 
 ## The case board. "found" cards come from play; the rest show as dashed gaps with a hint.
@@ -118,11 +133,15 @@ const EVIDENCE := {
 		"text": "\"Second bell. A sergeant of the palace guard, filling his coat with coin.\"",
 		"at": Vector2(708, 252), "tilt": -1.5, "width": 360,
 		"board_note": "A sergeant of the palace guard in the treasury at the second bell, filling his coat. Brenner says he was on the stair. Once he's told it his way, Remember it as it was on the case board or by the Old Baths fire."},
+	&"arlan_account": {"title": "Arlan's account", "source": "What he told you at the Old Baths",
+		"text": "\"The sergeant told me to hold the stair. He never came back.\"",
+		"at": Vector2(746, 36), "tilt": 1.5},
 }
 ## Pairs of evidence that can't both be true: [a, b, stamp, the flashback that settles it], and
 ## optionally where the stamp goes from the middle of the two cards' spots (else (-20, 150)).
 const CONTRADICTIONS := [[&"keep_stair", &"brenner_account", "Doesn't add up", &"keep_stair", Vector2(-153, 159)],
-	[&"brenner_account", &"treasury_statement", "Can't both be true", &"keep_stair_honest", Vector2(221, 165)]]
+	[&"brenner_account", &"treasury_statement", "Can't both be true", &"keep_stair_honest", Vector2(221, 165)],
+	[&"brenner_account", &"arlan_account", "He wasn't there"]]
 
 ## Hand-built memories of the Night of the Gate. One opens once all of its "needs" are pinned to
 ## the case board (and every memory in "needs_told" has been told); remembering it the first
@@ -155,7 +174,7 @@ const PEOPLE := {
 	&"dorrow": {"name": "Ilse Dorrow", "role": "Commissioner. Known by reputation.", "portrait": "",
 		"about": "Head of the Varn Commission of Inquiry. Patient, polite, never without a handkerchief. Hangs someone every Thursday."},
 	&"arlan": {"name": "Pim Arlan", "role": "palace guard, taken alive", "portrait": "",
-		"about": "Nineteen, of the palace guard. Left to hold the keep stair on the Night of the Gate. He threw down his sword and was taken alive."},
+		"about": "Nineteen, palace guard. Left to hold the keep stair on the Night of the Gate and taken alive at the fourth bell. A year in the Shambles' cold cellars."},
 }
 
 ## First-time tips. "needs" names an input action that must exist for the tip to show.
@@ -175,15 +194,18 @@ const TIPS := {
 	&"block": {"title": "The shield", "text": "Hold right mouse to raise the shield: a blow costs stamina instead of blood. Raise it just as the blow lands to turn it aside.", "needs": "block"},
 	&"journal": {"title": "The journal", "text": "J opens the journal: your quests, the case board, the people you've met and the city.", "needs": "journal"},
 	&"map": {"title": "Finding your way", "text": "Tab shows what you've seen of the district: cleared ambushes, the stores and the officer's yard.", "needs": "raid_map"},
+	&"grenadier": {"title": "The grenadier's pot", "text": "A ring on the ground shows where the pot will land. Its middle fills as the pot drops. Be somewhere else when it's full."},
+	&"cellar": {"title": "The cold cellar", "text": "E breaks the lock on the cell. Then hold the cellar until he's through the far gate."},
 }
 
 ## Lines for the weekly Gazette: proclamations by Varn Notice, and rumours on the bread line.
+## {place} is the last raided district, {area} the part of the city it's in (gazette.gd).
 const PROCLAMATIONS := [
 	"The Commission thanks the people of Corvasse for their continued patience.",
-	"Following disturbances in %s, the curfew in the Waterside now begins at the seventh bell. Persons abroad after it will be questioned.",
-	"Householders in %s are reminded that sheltering fugitives is a hanging matter.",
+	"Following disturbances in {place}, the curfew in {area} now begins at the seventh bell. Persons abroad after it will be questioned.",
+	"Householders in {place} are reminded that sheltering fugitives is a hanging matter.",
 	"A reward of forty silver is offered for information on the escaped prisoner Brenner.",
-	"Patrols in the Waterside are doubled until further notice. Doors will be opened on request, or otherwise.",
+	"Patrols in {area} are doubled until further notice. Doors will be opened on request, or otherwise.",
 ]
 const RUMOURS := {
 	&"bread_and_stores": "The quartermaster at the Quays sleeps in the warehouse now, with his accounts.",
@@ -195,4 +217,5 @@ const RUMOURS := {
 	&"_any2": "Someone is paying good silver for word of Sergeant Brenner.",
 	&"_any3": "Mother Grist sent flowers to the customs house again. Nobody knows what for.",
 	&"_any4": "A palace guardsman was taken alive the night the gate opened. Nobody's seen him since.",
+	&"lad_on_stair": "Somebody in the Shambles carries one tray of bread down to the cold cellars every morning. Meat doesn't eat bread.",
 }

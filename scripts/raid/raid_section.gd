@@ -14,6 +14,7 @@ const ENEMIES := {
 	&"shock_trooper": preload("res://scenes/enemies/shock_trooper.tscn"),
 	&"gang_tough": preload("res://scenes/enemies/gang_tough.tscn"),
 	&"officer": preload("res://scenes/enemies/officer.tscn"),
+	&"grenadier": preload("res://scenes/enemies/grenadier.tscn"),
 }
 
 var kind := "combat"
@@ -29,6 +30,8 @@ var special_spot := Vector3.ZERO
 var gates: Array[Node3D] = []
 var enemies: Array[EnemyBase] = []
 var state := State.DORMANT
+## The district's officer health (Low Town's are a little tougher); the raid sets it.
+var officer_health := 1.0
 
 var _alive := 0
 
@@ -81,6 +84,8 @@ func spawn_wave(ids: Array[StringName], points: Array[Vector3]) -> void:
 func _spawn(id: StringName, at: Vector3) -> void:
 	var enemy: EnemyBase = ENEMIES[id].instantiate()
 	enemy.respawn_time = 0.0
+	if id == &"officer":
+		enemy.max_health *= officer_health
 	get_parent().get_node("Enemies").add_child(enemy)
 	enemy.global_position = at + Vector3(randf_range(-0.5, 0.5), 0.0, randf_range(-0.5, 0.5))
 	enemy.reset_physics_interpolation()

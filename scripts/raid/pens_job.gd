@@ -1,7 +1,8 @@
 extends Node
-## The pens job (A Name in the Pens, frame 7): break the three locks in the salt sheds, then
-## hold for HOLD seconds while the prisoners make for the far gate and a wave comes in from the
-## yard side. When the time is up they're through: `done` fires and the officer's yard unbars.
+## A job that frees prisoners: the pens (A Name in the Pens, frame 7) or the Shambles' cold
+## cellar (The Lad on the Stair). Break the locks on the cages, then hold for HOLD seconds while
+## the prisoners make for the far gate and a wave comes in from the yard side. When the time is
+## up they're through: `done` fires and the officer's yard unbars.
 ## Shows lock markers, the hold bar and the far gate's edge arrow, and gives the quest
 ## tracker live lines ("Break the locks on the pens 1 / 3", "Hold until they're through 12 s").
 
@@ -12,11 +13,40 @@ const HOLD := 20.0
 const SECOND_PULSE := 8.0
 ## Seconds between one prisoner setting off and the next.
 const STAGGER := 0.7
-const QUEST := &"pens"
+
+## The jobs, by the objective's template (one cage 'P' per prisoner): the quest they answer and
+## the flag that marks them done, which tip explains them, who sits in the cages (pen.gd dresses
+## them; none named keeps the salt sheds' three), and every line they put on screen. The
+## briefing (scripts/ui/raid_briefing.gd) and the raid map read the words too.
+const JOBS := {
+	&"pens": {"quest": &"pens", "flag": "pens_freed", "tip": &"pens", "prisoners": [],
+		"order": "Free the prisoners in the salt sheds", "map": "The pens",
+		"locks": "Break the locks on the pens", "hold": "Hold until they're through",
+		"hold_title": "Hold the sheds", "hold_start": "Hold the sheds until they're through.",
+		"seconds": "seconds until they're through", "through": "They're through.",
+		"who": "Prisoners", "heading": "%d heading for the gate",
+		"brief_title": "The pens",
+		"brief": "Three cages in the salt sheds. The Varn marched the Quays' prisoners up here when the Quays fell.",
+		"job": "[color=#%s]Free the prisoners.[/color] Break the three locks on the pens, then hold the sheds for twenty seconds while they run for the far gate. %s's yard opens after, and the cellar exit once %s is down.",
+		"rumour": "One of them keeps asking after a brother called Tam. Bring her out.", "source": "The smith"},
+	&"cold_cellar": {"quest": &"lad_on_stair", "flag": "arlan_freed", "tip": &"cellar", "prisoners": [&"arlan"],
+		"order": "Free the guardsman in the cold cellars", "map": "The cold cellar",
+		"locks": "Break the lock on his cell", "hold": "Hold until he's through",
+		"hold_title": "Hold the cellar", "hold_start": "Hold the cellar until he's through.",
+		"seconds": "seconds until he's through", "through": "He's through.",
+		"who": "The guardsman", "heading": "heading for the gate",
+		"brief_title": "The cold cellars",
+		"brief": "One cell among the meat hooks under Sorn's killing floor, where the Commission keeps what it wants kept.",
+		"job": "[color=#%s]Free the guardsman.[/color] Break the lock on his cell, then hold the cellar for twenty seconds while he makes for the far gate. %s's yard opens after, and the cellar exit once %s is down.",
+		"rumour": "A palace guardsman, they say, taken on the keep stair. A year in the cold and still breathing. Somebody wants him that way.", "source": "Pell"},
+}
 
 var raid: Node3D
 var section: Node3D
 var pens: Array = []
+## This raid's job: its JOBS entry, with the quest, prisoners and flag of whoever asked for it.
+var job: Dictionary = JOBS.pens
+var quest: StringName = &"pens"
 var broken := 0
 var holding := false
 var freed := false
@@ -72,18 +102,25 @@ class Mark extends Control:
 				draw_polyline(PackedVector2Array([centre + Vector2(1, -6), centre + Vector2(7, 0), centre + Vector2(1, 6)]), ink, 2.5)
 
 
-func setup(for_raid: Node3D, pens_section: Node3D, cages: Array) -> void:
+## `for_job` is a JOBS entry (the pens if empty); its "prisoners" dress the cages in order.
+func setup(for_raid: Node3D, pens_section: Node3D, cages: Array, for_job := {}) -> void:
 	raid = for_raid
 	section = pens_section
 	pens = cages
-	for pen: Node3D in pens:
+	job = for_job if not for_job.is_empty() else JOBS.pens
+	quest = job.quest
+	var named: Array = job.get("prisoners", [])
+	for i in pens.size():
+		var pen: Node3D = pens[i]
 		pen.broken.connect(_on_broken)
+		if i < named.size() and StringName(named[i]) != &"":
+			pen.dress(StringName(named[i]))
 	section.entered.connect(_on_entered)
 	_build_overlay()
 
 
 func _on_entered(_section: Node3D) -> void:
-	Story.show_tip(&"pens")
+	Story.show_tip(job.tip)
 	_update_tracker()
 
 
@@ -99,7 +136,7 @@ func _on_broken(_pen: Node3D) -> void:
 func _start_hold() -> void:
 	holding = true
 	time_left = HOLD
-	raid.hud.show_message("Hold the sheds until they're through.", 3.0)
+	raid.hud.show_message(job.hold_start, 3.0)
 	_bar_box.visible = true
 	Music.combat(true)
 	section.spawn_wave(_wave_part(0), _wave_points())
@@ -169,8 +206,8 @@ func _finish() -> void:
 	holding = false
 	_bar_box.visible = false
 	if Raid.active:
-		Story.set_flag("pens_freed")
-	Story.set_live_step(QUEST, "")
+		Story.set_flag(job.flag)
+	Story.set_live_step(quest, "")
 	done.emit()
 
 
@@ -178,9 +215,10 @@ func _update_tracker() -> void:
 	if freed:
 		return
 	if holding:
-		Story.set_live_step(QUEST, "Hold until they're through", "%d s" % ceili(time_left))
+		Story.set_live_step(quest, job.hold, "%d s" % ceili(time_left))
 	else:
-		Story.set_live_step(QUEST, "Break the locks on the pens", "%d / %d" % [broken, pens.size()])
+		# One lock needs no count.
+		Story.set_live_step(quest, job.locks, "%d / %d" % [broken, pens.size()] if pens.size() > 1 else "")
 
 
 # --- On screen -----------------------------------------------------------------
@@ -191,7 +229,7 @@ func _build_overlay() -> void:
 	add_child(_overlay)
 	for pen: Node3D in pens:
 		_lock_marks.append(_mark("lock", "Lock"))
-	_prisoner_mark = _mark("prisoners", "Prisoners", "%d heading for the gate" % pens.size())
+	_prisoner_mark = _mark("prisoners", job.who, _heading(pens.size()))
 	_gate_mark = _mark("gate", "The far gate")
 
 	# The hold bar across the top (frame 7b).
@@ -202,7 +240,7 @@ func _build_overlay() -> void:
 	_bar_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bar_box.visible = false
 	_overlay.add_child(_bar_box)
-	var title := _outlined(UiTheme.text("Hold the sheds", 28, UiTheme.PARCHMENT, "sc", false))
+	var title := _outlined(UiTheme.text(job.hold_title, 28, UiTheme.PARCHMENT, "sc", false))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_bar_box.add_child(title)
 	_bar = UiTheme.bar(1.0, Color(0.31, 0.55, 0.51), 540, 14)
@@ -212,7 +250,7 @@ func _build_overlay() -> void:
 	line.add_theme_constant_override("separation", 8)
 	_seconds = _outlined(UiTheme.text(str(int(HOLD)), 24, UiTheme.PARCHMENT, "sc", false))
 	line.add_child(_seconds)
-	line.add_child(_outlined(UiTheme.text("seconds until they're through", 20, UiTheme.DIM, "sc", false)))
+	line.add_child(_outlined(UiTheme.text(job.seconds, 20, UiTheme.DIM, "sc", false)))
 	_bar_box.add_child(line)
 
 
@@ -260,7 +298,7 @@ func _place_marks() -> void:
 		for pen: Node3D in running:
 			middle += pen.prisoner.global_position
 		middle /= running.size()
-		(_prisoner_mark.get_child(0).get_child(1) as Label).text = "%d heading for the gate" % running.size()
+		(_prisoner_mark.get_child(0).get_child(1) as Label).text = _heading(running.size())
 		_put(_prisoner_mark, camera, middle + Vector3.UP * 2.2, true)
 	else:
 		_prisoner_mark.visible = false
@@ -283,6 +321,12 @@ func _place_marks() -> void:
 			_gate_mark.position = clamped - Vector2(_gate_mark.size.x * 0.5, 18)
 		else:
 			_gate_mark.position = screen - Vector2(_gate_mark.size.x * 0.5, 18)
+
+
+## "3 heading for the gate"; a lone prisoner's line has no count.
+func _heading(count: int) -> String:
+	var line: String = job.heading
+	return line % count if "%d" in line else line
 
 
 func _put(mark: Control, camera: Camera3D, at: Vector3, show: bool) -> void:

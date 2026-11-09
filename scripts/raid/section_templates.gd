@@ -9,6 +9,12 @@ extends RefCounted
 ##  r  rubble (decor)   s  enemy spawn            O  officer spawn        o  supply depot
 ##  x  the section's special spot: player start, raid exit, quiet-room altar or cache chest
 ##  P  a prisoner's cage (the pens job): walls on three sides and a barred gate facing south
+##  Low Town:
+##  T  work table / block     B  low rail (3 m, east-west)   S  shelved wall (3 m, east-west)
+##  g  green stall            u  trunk                        X  stacked boxes
+##  n  small barrels          j  broken long table            q  vat on a trestle
+##  a  carved pillar          e  bench                        H  timber house (3 m)
+##  W  loaded cart            Z  stone stairs, rising west (up to a house on that side)
 
 const TEMPLATES := {
 	# --- Harbour (the Quays, Saltmarket) -----------------------------------------
@@ -124,4 +130,80 @@ const TEMPLATES := {
 		"c......c",
 		"cc.f..bc",
 		"C......C"]},
+	# --- Low Town (the Shambles, Weavers' Steps, Candle Lane) ---------------------------
+	# The camera looks from the south-east, so the tall pieces (houses, shelved walls, stalls)
+	# stand on the north and west sides and the rows nearest the camera stay low.
+	# A slaughter-yard: the butchers' houses, two pens of rails, a carcass cart, blocks.
+	&"shambles_yard": {"floor": "dungeon/floor_dirt_large_rocky", "rows": [
+		"##H..H##",
+		"#..s.fT#",
+		".BB..BB.",
+		".s......",
+		"........",
+		".BB..BB.",
+		".Wf..s.n",
+		"kb.....b"]},
+	# The killing floor: shelved walls, butchers' blocks between the roof pillars, blood barrels.
+	&"slaughter_hall": {"floor": "dungeon/floor_tile_large", "rows": [
+		"SS....SS",
+		"kfs..s.k",
+		".Tp..pT.",
+		"........",
+		"...s....",
+		".Tp..pT.",
+		".....f..",
+		"bn....nb"]},
+	# The Steps: a narrow climb between lodging houses, stone stairs up to their doors, a rail
+	# at each landing, a cloth stall.
+	&"weavers_stairs": {"floor": "dungeon/floor_tile_large_rocks", "rows": [
+		"##H..H##",
+		"#Z..s.f#",
+		"#BB..BB#",
+		".s......",
+		"......g.",
+		"#BB..BB#",
+		"#Zf..s.#",
+		"hh....hh"]},
+	# A dye works: shelves of dyes, cloth drying under the awnings, rows of vats.
+	&"dye_works": {"floor": "dungeon/floor_wood_large", "rows": [
+		"S.g..m.S",
+		"..f.....",
+		".kk..kk.",
+		"..s.....",
+		".....s..",
+		".kk..kk.",
+		"s...f...",
+		"u.T..T.n"]},
+	# The Tallow Men's chandlery: racks of candles, fat rendering over the fires, tables, tubs.
+	&"candle_works": {"floor": "dungeon/floor_wood_large_dark", "rows": [
+		"SSS..SSS",
+		"..s...T.",
+		".qf..fq.",
+		"........",
+		"...s....",
+		".n....n.",
+		".T..s.f.",
+		"bb....bb"]},
+	# A lane past a cheap chapel: its columned front, benches for the queue, a candle stall.
+	&"chapel_lane": {"floor": "dungeon/floor_dirt_large", "rows": [
+		"#a#..#a#",
+		"..e..e..",
+		".....sf.",
+		".s....g.",
+		"........",
+		".jf.....",
+		"s.....b.",
+		"hh....hh"]},
+	# The Shambles' cold cellar (The Lad on the Stair): one cell on the north wall among the
+	# stores. As in the pens, the prisoner walks out through the middle, so rows 3-4 and
+	# columns 3-4 stay clear.
+	&"cold_cellar": {"floor": "dungeon/floor_tile_large_rocks", "rows": [
+		"#S...PS#",
+		"b......b",
+		"..p..s..",
+		".s......",
+		"........",
+		"..p..p..",
+		"C.f..s.C",
+		"CC....bb"]},
 }
