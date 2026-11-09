@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dhn27rd7dx4gw"
+path="res://.godot/imported/wick.dialogue-b334d59197d5f59fcfe2f14666e7e50b.tres"
+
+[deps]
+
+source_file="res://dialogue/wick.dialogue"
+dest_files=["res://.godot/imported/wick.dialogue-b334d59197d5f59fcfe2f14666e7e50b.tres"]
+
+[params]
+
+defaults=true

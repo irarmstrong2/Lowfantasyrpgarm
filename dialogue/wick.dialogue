@@ -1,0 +1,27 @@
+~ start
+Wick: Sergeant! Sergeant Brenner, as I live and breathe. Mostly breathe. It's the smoke.
+Wick: Wick. I run for Mother Grist. Every candle in Low Town, she sold it its wick. That's the joke. She did, though.
+Wick: She says you've been busy. All those fires, and not one of them bought from her. She noticed.
+Brenner: What does she want?
+Wick: To help! The Tallow Men know every cellar and sewer from the Steps to the sea. Our lads can find you a back way in and a quiet way out.
+Wick: For a tenth of what you carry out of a raid. And I keep a barrow here, pots and flasks, at prices that are fair to everyone. Mostly to us.
+- Mother Grist can have her tenth. [#effect=wick_deal]
+	do Campaign.choose("wick_deal")
+	do Story.remember("wick", "Runs for Mother Grist. Opened with a joke about candles.")
+	do Story.remember("wick", "You gave Mother Grist a tenth of every raid.")
+	do Story.talked_to("wick")
+	Wick: Lovely! I'll set up by the wall. Don't let anybody sit on the pots.
+- The uprising doesn't pay for protection. [#effect=wick_refuse]
+	do Campaign.choose("wick_refuse")
+	do Story.remember("wick", "Runs for Mother Grist. Opened with a joke about candles.")
+	do Story.remember("wick", "You told him the uprising doesn't pay for protection.")
+	do Story.talked_to("wick")
+	Wick: Nobody pays for protection, sergeant. They pay for the other thing. I'll tell her you said no. I'll tell her nicely.
+- Tell Mother Grist to melt herself down for candles. [#remembered, #effect=wick_insult]
+	do Campaign.choose("wick_insult")
+	do Story.remember("wick", "Runs for Mother Grist. Opened with a joke about candles.")
+	do Story.remember("wick", "You told Mother Grist to melt herself down for candles.", true)
+	do Story.talked_to("wick")
+	Wick: Ha! Oh, she'll like that. She'll like that so much.
+	Wick: She keeps a list, sergeant. Good paper, very neat hand. I'll make sure she spells you right.
+=> END

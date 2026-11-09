@@ -11,7 +11,10 @@ One raid takes 15 to 25 minutes. A full campaign is roughly 40 to 60 raids, plus
 - **12 districts in 4 tiers** (see story.md).
 - **Hold:** each district starts at **Hold 3**. A successful raid takes off 1. At **Hold 0** the district **flips**: it becomes free and unlocks its hub service.
 - **Tier unlock:** a tier opens once **2 of the 3** districts below it are free.
-- **Reprisals** (built next cycle): at the end of each week, every free district has a chance of a reprisal. The chance is **10% + 3% × Varn Notice − 4% × Morale**, minimum 0. A reprisal sets that district to **Hold 1**: contested, with its service suspended until a "defend" raid pushes it back to 0.
+- **Reprisals** (built in cycle 4; the numbers and words are in `scripts/story/faction_data.gd`):
+  - **The roll:** at the end of each week (after a raid or a quiet week), every free district has a chance of a reprisal: **10% + 3% × Varn Notice − 4% × Morale** (Morale is "The people" on screen), minimum 0. Nothing rolls below **Notice 3**, and a district freed or won back in the last **2 weeks** is safe. The roll comes from a seed saved with the campaign, mixed with the week, so a save rolls the same way twice.
+  - **A reprisal:** the district goes back to **Hold 1**, **contested** (striped ochre over teal on the City page). Its service is **suspended** until the Varn are driven out: no smith, the fence turns back into Pell's man, and the apothecary's third dressing goes. The people lose **1**. The week's Gazette boxes it under the proclamation, the report says what was lost, and the bread line talks about it while it lasts.
+  - **Driving them out:** an ordinary raid on the contested district ("Drive them out" on the City page opens the usual briefing). Winning restores **Hold 0** and the service, and the people gain **1**; there's no second unlock. A contested district still counts toward opening the tier above.
 
 ## Services unlocked by flipping districts
 | District | Service | What it does |
@@ -62,6 +65,18 @@ One raid takes 15 to 25 minutes. A full campaign is roughly 40 to 60 raids, plus
   - Higher Notice means more and better garrison troops, and more reprisals.
 - **Morale**, 0 to 10: goes up when districts flip, prisoners are freed and bread lines are protected. Goes down with hangings you didn't stop and contested districts.
 - **Influence** with the Council and the Tallow Men, −3 to +3, set by choices in hub conversations and some objectives. It unlocks their offers (Coin, black-market goods) and decides whom they back at the trial.
+  - **How it's built (cycle 4):** influence starts at 0. Each faction sends an envoy to the Old Baths, and the tracker points to him. Each choice in his conversation shows what it changes under it. The People page shows each faction as a bar out from the middle once you've met its envoy.
+  - **The Old Council's man, Master Ilian Coss** (secretary to Alderwoman Orlo), comes the week after the second district falls free:
+    - *Take the stipend:* **+40 coin a week** while the deal stands; the Council **+1**, the people **−1**.
+    - *"I'll think on it":* nothing changes, and he comes back next week.
+    - *"Tell the Alderwoman the Varn eat from her warehouses too":* the Council **−1**, the people **+1**, and he remembers it.
+  - **The Tallow Men's runner, Wick**, comes once Tanners' Row or any Low Town district is free:
+    - *Accept:* the Tallow Men **+1**. They take **a tenth of each won raid's coin** (rounded up), and Wick keeps a barrow at the Old Baths that sells fire pots and flasks at **20** each.
+    - *Refuse:* the Tallow Men **−1**.
+    - *Insult him:* the Tallow Men **−2**, and the `tallow_grudge` flag for a consequence later.
+  - **Warming up:** a deal that has stood **4 weeks** (the stipend taken, or the tenth paid) warms its faction by **+1**, once. For now that's the only way to reach +2.
+  - **Offers at +2:** the Council's stipend rises to **60** a week. The Tallow Men sell kit at **15** and leave a free fire pot in the stores after every raid.
+  - Nothing ends a deal yet. Raids on the Terraces (tier 3, not built) are the natural end of the stipend.
 
 ## Tier 1 enemies (The Waterside)
 | Enemy | Role | Key numbers (start) |
