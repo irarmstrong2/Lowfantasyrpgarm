@@ -46,6 +46,10 @@ func _ready() -> void:
 	_start = built.start
 	exit.prompt = "Out into the alleys"
 	exit.used.connect(_leave)
+	var way_out: CanvasLayer = load("res://scripts/ui/exit_marker.gd").new()
+	way_out.target = exit
+	way_out.words = "The way out"
+	add_child(way_out)
 
 	# Regions build in step: see raid.gd.
 	region.bake_finished.connect(func() -> void: nav_ready = true)

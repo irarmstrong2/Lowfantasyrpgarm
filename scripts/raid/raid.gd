@@ -134,6 +134,10 @@ func _on_section_entered(section: Node3D) -> void:
 func _add_screens() -> void:
 	toasts = load("res://scripts/ui/item_toasts.gd").new()
 	add_child(toasts)
+	# The cellar grate, marked once the officer falls.
+	var way_out: CanvasLayer = load("res://scripts/ui/exit_marker.gd").new()
+	way_out.target = exit
+	add_child(way_out)
 	var watcher: Node = load("res://scripts/ui/tip_watcher.gd").new()
 	watcher.player = player
 	add_child(watcher)
@@ -296,7 +300,7 @@ func _on_enemy_defeated(enemy: EnemyBase) -> void:
 	if enemy.scene_file_path.ends_with("officer.tscn"):
 		exit.active = true
 		Music.play(&"raid")
-		hud.show_message("%s is down.  Get out through the cellars." % DistrictData.get_district(district).officer, 5.0)
+		hud.show_message("%s is down.  Get out through the cellar grate (marked)." % DistrictData.get_district(district).officer, 8.0)
 
 
 ## A breather after each ambush: a little health back.
