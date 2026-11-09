@@ -532,7 +532,9 @@ func _low_town() -> bool:
 	report = campaign.finish_raid(true, 0, 0, false)
 	_expect("Low Town" in report.gazette.proclamation, "a Low Town raid's Gazette doubles the patrols in Low Town (%s)" % report.gazette.proclamation)
 
-	# The informants: the raid map shows the side rooms from the start.
+	# The informants: the raid map shows the side rooms from the start. The weeks above roll
+	# reprisals from a random seed, and one on the Shambles would suspend the informants.
+	campaign.contested.clear()
 	var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
 	raid.district = &"shambles"
 	raid.raid_seed = 808

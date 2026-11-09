@@ -24,6 +24,8 @@ const TROOPER_DROP := 0.12
 ## The objective section's template ("depot", "pens", "cold_cellar"). Empty: a quest's job here,
 ## else the stores.
 @export var objective: StringName = &""
+## An officer's squad fight (RaidGenerator.SQUADS) outside a campaign raid, for the bot.
+@export var encounter := ""
 
 var layout: Dictionary
 var sections: Array = []
@@ -65,6 +67,8 @@ func _ready() -> void:
 	# The Keep's last raid: Marshal Haldt and his guard.
 	if Raid.active and district == &"keep" and Campaign.hold.get(&"keep", 0) == 1:
 		options.encounter = "haldt"
+	if encounter != "":
+		options.encounter = encounter
 	if objective != &"":
 		options.objective = objective
 	elif Raid.active and operation.is_empty():

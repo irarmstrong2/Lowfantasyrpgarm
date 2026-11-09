@@ -26,7 +26,7 @@ extends SceneTree
 ## --difficulty=sergeant (or several: recruit,sergeant,veteran), --scale=X (damage taken, on top
 ## of the difficulty's; 0 plays invulnerable only), --objective=pens (the pens job instead of the
 ## stores: break the three locks, then hold the sheds until the prisoners are through; or
-## cold_cellar, the Shambles' one lock), --crew=nell (who goes: a CrewData id, Brenner by default)
+## cold_cellar, the Shambles' one lock), --encounter=haldt (an officer's squad fight), --crew=nell (who goes: a CrewData id, Brenner by default)
 ## A grenadier's pot is read like a blow: the bot steps out of its ring, or rolls out as it lands.
 ## Traces: BOT_DEBUG=1 (every 2 s), BOT_PATH=T (the path and what the player touches, each second
 ## from game time T), BOT_GUARD=1 (each shield press, roll and hit, with what the bot
@@ -58,6 +58,8 @@ var raid_state: Node
 var campaign: Node
 ## The objective section's job for every raid ("" leaves the raid's own: the stores).
 var objective: StringName = &""
+## An officer's squad fight for every raid (--encounter=haldt: the Keep's last raid).
+var options_encounter := ""
 ## Who goes (a CrewData id).
 var crew := "brenner"
 
@@ -106,11 +108,12 @@ func _run() -> void:
 	raid_state = root.get_node("Raid")
 	campaign = root.get_node("Campaign")
 	var options := {"seeds": "6", "first": "1", "districts": "quays,saltmarket,tanners_row", "scale": "1.0",
-		"difficulty": "sergeant", "objective": "", "crew": "brenner"}
+		"difficulty": "sergeant", "objective": "", "crew": "brenner", "encounter": ""}
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--") and "=" in arg:
 			options[arg.substr(2, arg.find("=") - 2)] = arg.substr(arg.find("=") + 1)
 	objective = StringName(options.objective)
+	options_encounter = options.encounter
 	crew = options.crew
 	if CrewData.get_crew(crew).is_empty():
 		printerr("Unknown crew member '%s' (one of %s)" % [crew, CrewData.CREW.keys()])
@@ -155,6 +158,7 @@ func _play(district: StringName, seed: int, damage_scale: float, difficulty: Str
 	raid.district = district
 	raid.raid_seed = seed
 	raid.objective = objective
+	raid.encounter = options_encounter
 	outcome = ""
 	raid.finished.connect(func(won: bool) -> void: outcome = "won" if won else "died")
 	root.add_child(raid)
