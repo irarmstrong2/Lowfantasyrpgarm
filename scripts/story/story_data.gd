@@ -63,8 +63,8 @@ const QUESTS := {
 				"job": {"district": "saltmarket", "objective": "pens"}},
 			{"text": "Talk to the prisoner who asked after Tam", "when": {"talked": "nell"}},
 		],
-		"reward": {"morale": 1},
-		"reward_text": "Nell Quarry stays at the Old Baths · the Waterside's goodwill",
+		"reward": {"morale": 1, "crew": "nell"},
+		"reward_text": "Nell Quarry joins the crew · the Waterside's goodwill",
 	},
 	&"pells_flour": {
 		"title": "Pell's Flour", "line": "side", "giver": "pell",
@@ -84,7 +84,7 @@ const QUESTS := {
 			{"text": "Bring the steel to the smith", "when": {"talked": "smith"}},
 		],
 		"reward": {"weapon_tier": 1},
-		"reward_text": "A free reforge of your sword",
+		"reward_text": "A free reforge for whoever brings the steel",
 	},
 }
 

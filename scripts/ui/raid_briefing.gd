@@ -3,11 +3,17 @@ extends UiScreen
 ## the bread line, which quests the raid moves on, and who goes.
 
 const ENEMY_NAMES := {&"footman": "Footmen", &"crossbowman": "Crossbowmen", &"gang_tough": "Gang toughs", &"shock_trooper": "Shock troopers"}
-const CREW_PORTRAITS := {"brenner": "brenner"}
+## One of each, said properly ("A crossbowman", not "A crossbowmen").
+const ENEMY_ONE := {&"footman": "A footman", &"crossbowman": "A crossbowman", &"gang_tough": "A gang tough", &"shock_trooper": "A shock trooper"}
+const CREW_PORTRAITS := {"brenner": "brenner", "nell": "nell"}
+## The kit row's tiles (cycle 4 frame 1).
+const KIT_TILE := 72.0
 
 var district: StringName
 var _crew_id := ""
-var _crew_row: HBoxContainer
+var _crew_row: GridContainer
+## How the picked crew member fights, under the cards.
+var _note: Label
 var _send: Button
 var _kit_row: HBoxContainer
 ## What goes on the belt: one kit id per slot, &"" for an empty slot (frame 6).
@@ -81,7 +87,7 @@ func open(id: StringName) -> void:
 	for enemy: StringName in pool:
 		var label: String = ENEMY_NAMES[enemy]
 		if pool[enemy] <= 1:
-			label = "A " + label.trim_suffix("s").to_lower()
+			label = ENEMY_ONE.get(enemy, "A " + label.trim_suffix("s").to_lower())
 		var chip := PanelContainer.new()
 		chip.add_theme_stylebox_override("panel", UiTheme._box(Color(0.09, 0.075, 0.06), UiTheme.IRON, 1, 6))
 		chip.add_child(UiTheme.text(label, 18, UiTheme.PARCHMENT, "sc", false))
@@ -95,7 +101,7 @@ func open(id: StringName) -> void:
 
 	# Right: the job, the rumour, quests, crew, and the decision.
 	var right := VBoxContainer.new()
-	right.add_theme_constant_override("separation", 18)
+	right.add_theme_constant_override("separation", 12)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.add_child(right)
 	right.add_child(UiTheme.text("The job", 38, UiTheme.PARCHMENT, "sc", false))
@@ -143,10 +149,33 @@ func open(id: StringName) -> void:
 		row.add_child(UiTheme.text(line[2], 21, UiTheme.PARCHMENT, "body", false))
 		right.add_child(row)
 	right.add_child(UiTheme.rule())
-	right.add_child(UiTheme.text("Who goes", 19, UiTheme.DIM, "sc", false))
-	_crew_row = HBoxContainer.new()
-	_crew_row.add_theme_constant_override("separation", 14)
-	right.add_child(_crew_row)
+	# Who goes (cycle 4 frame 1): a card per crew member, picked by click or number key, and a
+	# line on how the picked one fights.
+	var who_block := VBoxContainer.new()
+	who_block.add_theme_constant_override("separation", 12)
+	right.add_child(who_block)
+	var who_head := HBoxContainer.new()
+	who_head.add_child(UiTheme.text("Who goes", 19, UiTheme.DIM, "sc", false))
+	var who_gap := Control.new()
+	who_gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	who_head.add_child(who_gap)
+	if Campaign.crew.size() > 1:
+		var hint := HBoxContainer.new()
+		hint.add_theme_constant_override("separation", 5)
+		hint.add_child(UiTheme.text("click a card, or press", 17, UiTheme.DIM, "body", false))
+		for i in mini(Campaign.crew.size(), 9):
+			var cap := UiTheme.key(str(i + 1), 14)
+			cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			hint.add_child(cap)
+		who_head.add_child(hint)
+	who_block.add_child(who_head)
+	_crew_row = GridContainer.new()
+	_crew_row.columns = 2
+	_crew_row.add_theme_constant_override("h_separation", 14)
+	_crew_row.add_theme_constant_override("v_separation", 14)
+	who_block.add_child(_crew_row)
+	_note = UiTheme.text("", 20, Color("d9cfb5"), "italic")
+	who_block.add_child(_note)
 	_fill_crew()
 	right.add_child(UiTheme.text("What to carry", 19, UiTheme.DIM, "sc", false))
 	_kit_row = HBoxContainer.new()
@@ -164,7 +193,7 @@ func open(id: StringName) -> void:
 	buttons.add_child(UiTheme.key_button("Esc", "Not yet", close))
 	if _crew_id == "":
 		buttons.add_child(UiTheme.key_button("", "Lie low for a week", _lie_low))
-	var who: String = Campaign.crew[_crew_id].name.get_slice(" ", 1) if _crew_id != "" else "nobody"
+	var who: String = CrewData.short_name(_crew_id) if _crew_id != "" else "nobody"
 	_send = UiTheme.key_button("Enter", "Send %s" % who, _go, true)
 	_send.disabled = _crew_id == ""
 	buttons.add_child(_send)
@@ -187,40 +216,151 @@ func _advances(id: StringName, pool: Dictionary) -> Array:
 
 
 func _fill_crew() -> void:
-	for id: String in Campaign.crew:
-		var member: Dictionary = Campaign.crew[id]
-		var ready: bool = member.wounded <= 0
-		var card := PanelContainer.new()
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color(0.14, 0.11, 0.086) if id == _crew_id else Color(0.08, 0.07, 0.06)
-		style.border_color = UiTheme.OCHRE if id == _crew_id else UiTheme.IRON
-		style.set_border_width_all(1)
-		style.set_content_margin_all(10)
-		style.content_margin_right = 16
-		card.add_theme_stylebox_override("panel", style)
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 14)
-		card.add_child(row)
-		row.add_child(UiTheme.portrait(CREW_PORTRAITS.get(id, ""), 70, true))
-		var info := VBoxContainer.new()
-		info.add_theme_constant_override("separation", 2)
-		info.add_child(UiTheme.text(member.name, 24, UiTheme.PARCHMENT, "sc", false))
-		info.add_child(UiTheme.text("Level %d  ·  %s  ·  %s" % [member.level, ItemData.display_name(Items.wearing(id).weapon), ItemData.display_name(Items.wearing(id).armour)], 20, UiTheme.DIM, "body", false))
-		info.add_child(UiTheme.text("Ready" if ready else "Wounded: out for %d more raid%s" % [member.wounded, "" if member.wounded == 1 else "s"], 20, UiTheme.TEAL if ready else Color(0.79, 0.25, 0.16), "body", false))
-		row.add_child(info)
-		_crew_row.add_child(card)
-	var empty := PanelContainer.new()
-	var dashed := StyleBoxFlat.new()
-	dashed.bg_color = Color(0, 0, 0, 0)
-	dashed.border_color = Color(0.29, 0.24, 0.19)
-	dashed.set_border_width_all(1)
-	empty.add_theme_stylebox_override("panel", dashed)
-	empty.custom_minimum_size = Vector2(220, 92)
-	var nobody := UiTheme.text("Nobody else, yet", 18, UiTheme.DIM, "sc", false)
-	nobody.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nobody.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	empty.add_child(nobody)
-	_crew_row.add_child(empty)
+	for child in _crew_row.get_children():
+		child.queue_free()
+	var ids: Array = Campaign.crew.keys()
+	for i in ids.size():
+		_crew_row.add_child(_crew_card(ids[i], i))
+	if ids.size() == 1:
+		var empty := PanelContainer.new()
+		var dashed := StyleBoxFlat.new()
+		dashed.bg_color = Color(0, 0, 0, 0)
+		dashed.border_color = Color(0.29, 0.24, 0.19)
+		dashed.set_border_width_all(1)
+		empty.add_theme_stylebox_override("panel", dashed)
+		empty.custom_minimum_size = Vector2(220, 80)
+		empty.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var nobody := UiTheme.text("Nobody else, yet", 18, UiTheme.DIM, "sc", false)
+		nobody.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nobody.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		empty.add_child(nobody)
+		_crew_row.add_child(empty)
+	_note.text = CrewData.get_crew(_crew_id).get("fights", "") if _crew_id != "" else ""
+	_note.visible = _note.text != ""
+
+
+## One crew member's card: face, name, what they carry, level and whether they're fit, with
+## their number key. The picked one takes the ochre border; a wounded one is greyed and passed by.
+func _crew_card(id: String, index: int) -> Control:
+	var member: Dictionary = Campaign.crew[id]
+	var ready: bool = member.wounded <= 0
+	var picked := id == _crew_id
+	var card := PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var style := StyleBoxFlat.new()
+	style.set_border_width_all(1)
+	if not ready:
+		style.bg_color = Color("121110")
+		style.border_color = Color("3a3530")
+	elif picked:
+		style.bg_color = Color("241d16")
+		style.border_color = UiTheme.OCHRE
+		style.set_border_width_all(2)
+		style.shadow_color = Color(0.78, 0.6, 0.3, 0.22)
+		style.shadow_size = 9
+	else:
+		style.bg_color = Color("17130f")
+		style.border_color = UiTheme.IRON
+	style.content_margin_left = 8
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
+	style.content_margin_right = 8
+	card.add_theme_stylebox_override("panel", style)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(row)
+	var face := UiTheme.portrait(CREW_PORTRAITS.get(id, ""), 64, true)
+	face.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if not ready and face.material is ShaderMaterial:
+		# Greyed, and darker: a face that isn't going anywhere this week.
+		var grey := ShaderMaterial.new()
+		grey.shader = _grey_face()
+		face.material = grey
+	row.add_child(face)
+	var info := VBoxContainer.new()
+	info.add_theme_constant_override("separation", 1)
+	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var line := Color("cbbf9f") if picked else UiTheme.DIM
+	info.add_child(_card_line(member.name, 23, UiTheme.PARCHMENT if ready else Color("8d8576"), "sc"))
+	var gear := Items.wearing(id)
+	info.add_child(_card_line("%s  ·  %s" % [ItemData.display_name(gear.weapon) if not gear.weapon.is_empty() else "No weapon",
+		ItemData.display_name(gear.armour) if not gear.armour.is_empty() else "No armour"], 18, line, "body"))
+	var status := HBoxContainer.new()
+	status.add_theme_constant_override("separation", 0)
+	status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status.add_child(UiTheme.text("Level %d  ·  " % member.level, 18, line, "body", false))
+	if ready:
+		status.add_child(_card_line("Ready", 18, UiTheme.TEAL, "body"))
+	else:
+		status.add_child(_card_line("Wounded: %d more raid%s" % [member.wounded, "" if member.wounded == 1 else "s"], 18, Color("b9826d"), "body"))
+	info.add_child(status)
+	row.add_child(info)
+	if Campaign.crew.size() > 1:
+		# Its number key in the top-right corner, over the card rather than in its row.
+		var corner := Control.new()
+		corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var cap := UiTheme.key(str(index + 1), 14)
+		corner.add_child(cap)
+		cap.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
+		cap.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		card.add_child(corner)
+	if ready:
+		card.mouse_filter = Control.MOUSE_FILTER_STOP
+		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		card.gui_input.connect(func(event: InputEvent) -> void:
+			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+				_pick(id))
+	return card
+
+
+## A line on a crew card that trims itself rather than widening the briefing.
+func _card_line(words: String, size: int, colour: Color, face: String) -> Label:
+	var label := UiTheme.text(words, size, colour, face, false)
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return label
+
+
+## Sends someone else: their card lit, their belt, their name on the button. Wounded crew stay put.
+func _pick(id: String) -> void:
+	if id == _crew_id or not Campaign.available_crew().has(id):
+		return
+	_crew_id = id
+	_start_belt()
+	_fill_crew()
+	_fill_kit()
+	var buttons := _send.get_parent()
+	var at := _send.get_index()
+	buttons.remove_child(_send)
+	_send.queue_free()
+	_send = UiTheme.key_button("Enter", "Send %s" % CrewData.short_name(_crew_id), _go, true)
+	buttons.add_child(_send)
+	buttons.move_child(_send, at)
+
+
+static var _grey: Shader
+
+## The round portrait, in grey and a little darker (a wounded crew member).
+static func _grey_face() -> Shader:
+	if _grey == null:
+		_grey = Shader.new()
+		_grey.code = """shader_type canvas_item;
+uniform float ring = 0.035;
+uniform vec4 ring_color : source_color = vec4(0.23, 0.21, 0.19, 1.0);
+void fragment() {
+	float d = length(UV - 0.5);
+	if (d > 0.5) {
+		discard;
+	}
+	vec4 picture = texture(TEXTURE, UV);
+	float grey = dot(picture.rgb, vec3(0.3, 0.59, 0.11)) * 0.65;
+	COLOR = d > 0.5 - ring ? ring_color : vec4(vec3(grey), picture.a);
+}
+"""
+	return _grey
 
 
 ## Nobody fit to go: a quiet week instead, and its news.
@@ -245,8 +385,13 @@ func _go() -> void:
 # --- The belt ---------------------------------------------------------------------------
 
 func _belt_slots() -> int:
-	var skills: Array = Campaign.crew.get(_crew_id if _crew_id != "" else "brenner", {}).get("skills", [])
-	return ItemData.BELT_SLOTS + int(SkillData.effects("brenner", skills).get("belt_slots", 0))
+	var skills: Array = Campaign.crew.get(_who(), {}).get("skills", [])
+	return ItemData.BELT_SLOTS + int(SkillData.effects(_who(), skills).get("belt_slots", 0))
+
+
+## Who the belt and the dressings are for: the crew member going, or Brenner when nobody can.
+func _who() -> String:
+	return _crew_id if _crew_id != "" else "brenner"
 
 
 ## The belt starts full from the stores: two fire pots and a flask, then whatever is left.
@@ -285,25 +430,62 @@ func _cycle(slot: int) -> void:
 func _fill_kit() -> void:
 	for child in _kit_row.get_children():
 		child.queue_free()
-	_kit_row.add_child(_kit_tile(&"dressing", "always", Campaign.dressings_for_raid(), null))
+	_kit_row.add_child(_kit_tile(&"dressing", "always", Campaign.dressings_for_raid(_who()), null))
+	var divider := ColorRect.new()
+	divider.color = Color("3a3027")
+	divider.custom_minimum_size = Vector2(1, KIT_TILE)
+	divider.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var divider_room := MarginContainer.new()
+	divider_room.add_theme_constant_override("margin_left", 6)
+	divider_room.add_theme_constant_override("margin_right", 6)
+	divider_room.add_child(divider)
+	_kit_row.add_child(divider_room)
 	for i in _belt.size():
 		var id := _belt[i]
 		_kit_row.add_child(_kit_tile(id, ItemData.get_item(id).get("name", "Empty").trim_suffix("s") if id != &"" else "Empty", 0, _cycle.bind(i)))
 	if _belt.size() < ItemData.BELT_SLOTS + 1:
-		var locked := _kit_tile(&"", "4th slot", 0, null)
-		locked.modulate = Color(1, 1, 1, 0.5)
-		_kit_row.add_child(locked)
+		_kit_row.add_child(_locked_slot())
 	var stores := UiTheme.text("In the stores:
-%d fire pot%s, %d flask%s" % [_left(&"fire_pot"), "" if _left(&"fire_pot") == 1 else "s", _left(&"flask"), "" if _left(&"flask") == 1 else "s"], 17, UiTheme.DIM, "body", false)
+%d fire pot%s, %d flask%s" % [_left(&"fire_pot"), "" if _left(&"fire_pot") == 1 else "s", _left(&"flask"), "" if _left(&"flask") == 1 else "s"], 18, UiTheme.DIM, "body", false)
 	stores.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_kit_row.add_child(stores)
+
+
+## The name of the skill that adds a belt slot in the chosen crew member's tree.
+func _slot_skill_name() -> String:
+	for branch: Dictionary in SkillData.branches(_crew_id if _crew_id != "" else "brenner"):
+		for node: Dictionary in branch.nodes:
+			if node.get("effect", {}).has("+belt_slots"):
+				return node.name
+	return "Deep pockets"
+
+
+## The belt slot a skill would add (named after the crew member's node for it): dashed and empty.
+func _locked_slot() -> Control:
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 4)
+	var slot: PanelContainer = load("res://scripts/ui/dashed_panel.gd").new()
+	slot.dash = Color("3a3027")
+	slot.custom_minimum_size = Vector2(KIT_TILE, KIT_TILE)
+	slot.add_theme_stylebox_override("panel", UiTheme._box(Color("110f0d"), Color(0, 0, 0, 0), 0, 0))
+	var words := UiTheme.text(_slot_skill_name().replace(" ", "\n"), 14, Color("5a5146"), "sc", false)
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	words.add_theme_constant_override("line_spacing", -3)
+	slot.add_child(words)
+	column.add_child(slot)
+	var name := UiTheme.text("4th slot", 15, UiTheme.DIM, "body", false)
+	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name.custom_minimum_size.x = KIT_TILE
+	column.add_child(name)
+	return column
 
 
 func _kit_tile(id: StringName, label: String, count: int, on_press) -> Control:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
 	var tile := Button.new()
-	tile.custom_minimum_size = Vector2(64, 64)
+	tile.custom_minimum_size = Vector2(KIT_TILE, KIT_TILE)
 	tile.focus_mode = Control.FOCUS_NONE
 	var style := UiTheme._box(Color(0.1, 0.085, 0.07), UiTheme.OCHRE if id != &"" and on_press != null else Color(0.29, 0.24, 0.19), 1, 0)
 	for state in ["normal", "hover", "pressed", "focus"]:
@@ -314,15 +496,17 @@ func _kit_tile(id: StringName, label: String, count: int, on_press) -> Control:
 		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		picture.offset_left = 6
-		picture.offset_top = 6
-		picture.offset_right = -6
-		picture.offset_bottom = -6
+		picture.offset_left = 8
+		picture.offset_top = 8
+		picture.offset_right = -8
+		picture.offset_bottom = -8
 		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tile.add_child(picture)
 	if count > 0:
-		var number := UiTheme.text(str(count), 15, UiTheme.PARCHMENT, "body", false)
-		number.position = Vector2(48, 42)
+		var number := UiTheme.text(str(count), 18, UiTheme.PARCHMENT, "sc", false)
+		number.add_theme_constant_override("outline_size", 4)
+		number.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		number.position = Vector2(KIT_TILE - 18, KIT_TILE - 28)
 		tile.add_child(number)
 	if on_press is Callable:
 		tile.pressed.connect(on_press)
@@ -331,7 +515,7 @@ func _kit_tile(id: StringName, label: String, count: int, on_press) -> Control:
 	column.add_child(tile)
 	var name := UiTheme.text(label, 15, UiTheme.PARCHMENT if id != &"" else UiTheme.DIM, "body", false)
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name.custom_minimum_size.x = 64
+	name.custom_minimum_size.x = KIT_TILE
 	column.add_child(name)
 	return column
 
@@ -341,4 +525,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_go()
 		return
+	# 1, 2, ...: pick that crew card.
+	if event is InputEventKey and event.pressed and not event.echo:
+		var index: int = event.keycode - KEY_1
+		if index >= 0 and index < mini(Campaign.crew.size(), 9):
+			get_viewport().set_input_as_handled()
+			_pick(Campaign.crew.keys()[index])
+			return
 	super(event)

@@ -9,17 +9,24 @@ extends SceneTree
 ## a swing it couldn't finish before a blow it has seen lands. It binds wounds when nobody is
 ## close: below half health, or between fights once a whole dressing's worth is missing.
 ##
+## With no shield (--crew=nell) it rolls and catches instead: a blow whose timing it reads inside
+## the catch window it catches (pressed at that lead, like a parry); the rest it rolls clear of at
+## ROLL_LEAD. Mid-roll it spends the second roll when a blow it has seen would land after the
+## roll's i-frames, or to get clear of two men at once. It keeps a roll's stamina in hand.
+##
 ## Each seed is played at normal damage first. If the bot dies, the same seed is replayed with
 ## the player invulnerable: a pure check that the raid can be finished at all (no soft-locks).
-## Brenner goes in as a new campaign's level 1 crew member at the chosen difficulty: its damage
-## taken, enemy wind-ups and (Veteran) extra enemies, and the campaign's dressings.
+## The crew member (Brenner unless --crew says) goes in as a new campaign's level 1 crew member at
+## the chosen difficulty: its damage taken, enemy wind-ups and (Veteran) extra enemies, and the
+## campaign's dressings.
 ##
 ## Run (fixed fps makes game time run as fast as the CPU allows):
 ##   godot --headless --fixed-fps 60 --path . -s res://tests/bot_playthrough.gd -- --seeds=10
 ## Options: --seeds=N (per district), --first=S (first seed), --districts=quays,saltmarket,
 ## --difficulty=sergeant (or several: recruit,sergeant,veteran), --scale=X (damage taken, on top
 ## of the difficulty's; 0 plays invulnerable only), --objective=pens (the pens job instead of the
-## stores: break the three locks, then hold the sheds until the prisoners are through)
+## stores: break the three locks, then hold the sheds until the prisoners are through),
+## --crew=nell (who goes: a CrewData id, Brenner by default)
 ## Traces: BOT_DEBUG=1 (every 2 s), BOT_PATH=T (the path and what the player touches, each second
 ## from game time T), BOT_GUARD=1 (each shield press, roll and hit, with what the bot
 ## made of the attacks around it), BOT_FRAMES=T (every frame a seen blow is near, for 40 s from
@@ -41,12 +48,17 @@ const GUARD_HOLD := 0.2
 const FACE_TIME := 0.4
 ## Rolls are pressed no earlier than this before impact: the i-frames last 0.24 s.
 const ROLL_LEAD := 0.18
+## Without a shield, a roll from a swing goes this many degrees off the line to the swordsman:
+## past his shoulder rather than away.
+const FLANK_ANGLE := 50.0
 
 var results: Array[Dictionary] = []
 var raid_state: Node
 var campaign: Node
 ## The objective section's job for every raid ("" leaves the raid's own: the stores).
 var objective: StringName = &""
+## Who goes (a CrewData id).
+var crew := "brenner"
 
 # Per-raid state
 var raid: Node3D
@@ -80,6 +92,9 @@ var _blow := {}
 var _guard_from: Node3D = null
 var _guard_until := 0.0
 var _shield_landed := false
+## Rolls started, and second rolls out of a first.
+var rolls := 0
+var chained := 0
 
 
 func _initialize() -> void:
@@ -90,11 +105,18 @@ func _run() -> void:
 	raid_state = root.get_node("Raid")
 	campaign = root.get_node("Campaign")
 	var options := {"seeds": "6", "first": "1", "districts": "quays,saltmarket,tanners_row", "scale": "1.0",
-		"difficulty": "sergeant", "objective": ""}
+		"difficulty": "sergeant", "objective": "", "crew": "brenner"}
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--") and "=" in arg:
 			options[arg.substr(2, arg.find("=") - 2)] = arg.substr(arg.find("=") + 1)
 	objective = StringName(options.objective)
+	crew = options.crew
+	if CrewData.get_crew(crew).is_empty():
+		printerr("Unknown crew member '%s' (one of %s)" % [crew, CrewData.CREW.keys()])
+		quit(1)
+		return
+	# Brenner is always in; anyone else joins the bot's campaign first.
+	campaign.add_crew(crew)
 	var difficulties: Array[StringName] = []
 	for name in options.difficulty.split(","):
 		if not campaign.DIFFICULTIES.has(StringName(name)):
@@ -137,10 +159,11 @@ func _play(district: StringName, seed: int, damage_scale: float, difficulty: Str
 	root.add_child(raid)
 	current_scene = raid
 	player = raid.player
-	# What a campaign raid hands Brenner at level 1, with damage_scale on top.
-	player.apply_loadout(campaign.crew_bonus("brenner"))
+	# What a campaign raid hands the crew member at level 1, with damage_scale on top.
+	player.set_crew(crew)
+	player.apply_loadout(campaign.crew_bonus(crew))
 	player.damage_taken_mult *= damage_scale
-	player.set_dressings(campaign.dressings_for_raid())
+	player.set_dressings(campaign.dressings_for_raid(crew))
 	_add_extra_enemies(district, seed)
 	map = raid.region.get_navigation_map()
 	time = 0.0
@@ -158,6 +181,8 @@ func _play(district: StringName, seed: int, damage_scale: float, difficulty: Str
 	_guard_from = null
 	_guard_until = 0.0
 	_shield_landed = false
+	rolls = 0
+	chained = 0
 	player.blocked.connect(func(parried: bool) -> void:
 		_shield_landed = true
 		if parried:
@@ -183,6 +208,7 @@ func _play(district: StringName, seed: int, damage_scale: float, difficulty: Str
 	while not raid.nav_ready:
 		await physics_frame
 	await physics_frame
+	var nudges: int = await _settle_navmesh()
 	_last_progress_pos = player.global_position
 	_last_progress_time = 0.0
 
@@ -215,7 +241,7 @@ func _play(district: StringName, seed: int, damage_scale: float, difficulty: Str
 		"time": time, "damage": raw_damage, "kills": kills, "advantages": raid_state.advantages.size(),
 		"sections": raid.sections.size(), "note": note, "sturdy": "", "sturdy_note": "",
 		"scale": damage_scale, "damage_by": damage_by.duplicate(), "death": death_note,
-		"blocks": blocks, "parries": parries, "dressings": player.dressings,
+		"blocks": blocks, "parries": parries, "dressings": player.dressings, "crew": crew, "rolls": rolls, "chained": chained, "nudges": nudges,
 		"pens": raid.pens_job != null, "freed": raid.pens_job != null and raid.pens_job.freed,
 		"died_holding": outcome == "died" and raid.pens_job != null and raid.pens_job.holding and not raid.pens_job.freed}
 	paused = false
@@ -224,6 +250,26 @@ func _play(district: StringName, seed: int, damage_scale: float, difficulty: Str
 	await physics_frame
 	await physics_frame
 	return result
+
+
+## Waits for the navigation map to take up the raid's freshly baked navmesh. Across back-to-back
+## raids in one run it sometimes never does (the map stays empty: no paths, and the closest point
+## is the origin), so after half a second the region is handed its navmesh again. Returns how
+## many times that was needed; BOT_NAV=1 prints it.
+func _settle_navmesh() -> int:
+	var nudges := 0
+	for attempt in 4:
+		for i in 30:
+			var near := NavigationServer3D.map_get_closest_point(map, player.global_position)
+			if near.distance_to(player.global_position) < 2.0:
+				if OS.get_environment("BOT_NAV") != "":
+					print("  nav: ready after %d nudge(s), %d frames" % [nudges, attempt * 30 + i])
+				return nudges
+			await physics_frame
+		nudges += 1
+		NavigationServer3D.region_set_navigation_mesh(raid.region.get_rid(), raid.region.navigation_mesh)
+	printerr("  nav: the map never took up the navmesh")
+	return nudges
 
 
 ## The difficulty's extra enemies per ambush (Veteran), as RaidGenerator.generate() lays them out
@@ -269,7 +315,7 @@ func _tick(delta: float) -> String:
 	# Bind wounds when nobody is close enough to interrupt: below half health, or between fights
 	# once a whole dressing's worth is missing (topping up before the next ambush).
 	var between_fights: bool = not raid.sections.any(func(s: Node3D) -> bool: return s.state == s.State.FIGHTING)
-	var hurt: bool = player.health < 50.0 or (between_fights and player.health <= player.max_health - player.bind_heal)
+	var hurt: bool = player.health < player.max_health * 0.5 or (between_fights and player.health <= player.max_health - player.bind_heal)
 	if player.dressings > 0 and hurt and _alive_near(6.0) == 0 and player.state == player.State.FREE:
 		_move(Vector3.ZERO)
 		_tap("bind")
@@ -323,7 +369,10 @@ func _tick(delta: float) -> String:
 		_last_progress_pos = player.global_position
 		_last_progress_time = time
 	elif time - _last_progress_time > STUCK_TIME:
-		return "stuck at %s while %s" % [_v(player.global_position), goal.label]
+		var on_mesh := NavigationServer3D.map_get_closest_point(map, player.global_position)
+		return "stuck at %s while %s (%.2f m off the navmesh of %d polygons, state %d, time scale %.2f)" % [_v(player.global_position), goal.label,
+			Vector2(on_mesh.x - player.global_position.x, on_mesh.z - player.global_position.z).length(),
+			raid.region.navigation_mesh.get_polygon_count(), player.state, Engine.time_scale]
 	return ""
 
 
@@ -400,8 +449,10 @@ func _fight(enemy: Node3D) -> void:
 	to_enemy.y = 0.0
 	var distance := to_enemy.length()
 
+	# Without a shield, a roll's worth of stamina stays in hand.
+	var reserve: float = 0.0 if player.has_shield else player.dodge_cost
 	# Winded: step back out of reach until stamina returns, rather than trading blows.
-	if player.stamina < player.attack_cost * 2.0 and distance < 3.5:
+	if player.stamina < player.attack_cost * 2.0 + reserve and distance < 3.5:
 		_move(-to_enemy.normalized())
 		return
 	if distance > ATTACK_RANGE:
@@ -410,7 +461,7 @@ func _fight(enemy: Node3D) -> void:
 	_move(Vector3.ZERO)
 	# Only a swing it can finish (and so have the shield back) before a blow it has seen lands.
 	var safe: bool = _blow.get("in", INF) > _swing_commitment() + 0.05
-	if safe and player.lock_target == enemy and _attack_cooldown <= 0.0 and player.stamina > player.attack_cost:
+	if safe and player.lock_target == enemy and _attack_cooldown <= 0.0 and player.stamina > player.attack_cost + reserve:
 		_tap("attack")
 		_attack_cooldown = 0.18
 
@@ -419,7 +470,7 @@ func _fight(enemy: Node3D) -> void:
 ## the next in the combo. INF when a click would do nothing.
 func _swing_commitment() -> float:
 	if player.state == player.State.FREE:
-		return _swing_length(player.COMBO[0])
+		return _swing_length(player.combo[0])
 	if player.state != player.State.ATTACK:
 		return INF
 	var swing: Dictionary = player._swing
@@ -427,7 +478,7 @@ func _swing_commitment() -> float:
 	if next < 0:
 		return INF
 	var hit_ends: float = swing.windup + swing.active
-	return maxf(hit_ends - player._state_time, 0.0) + _swing_length(player.COMBO[next])
+	return maxf(hit_ends - player._state_time, 0.0) + _swing_length(player.combo[next])
 
 
 func _swing_length(swing: Dictionary) -> float:
@@ -438,6 +489,8 @@ func _swing_length(swing: Dictionary) -> float:
 ## (a parry inside the parry window, a block before it), and lowers it once the blow has landed.
 ## Caught mid-swing, it rolls clear instead. Returns true while it's busy defending.
 func _defend() -> bool:
+	if not player.has_shield:
+		return _defend_unshielded()
 	if Input.is_action_pressed("block"):
 		var next_in: float = _blow.get("in", INF)
 		var resolved := _shield_landed or time >= _guard_until
@@ -475,14 +528,104 @@ func _defend() -> bool:
 		_move(away.normalized() if _blow.wide else away.normalized().cross(Vector3.UP))
 		_tap("dodge")
 		_dodge_cooldown = 0.5
+		rolls += 1
 		return true
 	return false
+
+
+## No shield (Nell): a blow whose timing it reads inside the catch window, it catches, pressed that
+## `lead` before impact; the rest it rolls clear of at ROLL_LEAD, as when caught mid-swing. While
+## catching it stands still; while rolling it may spend the second roll (_chain_roll).
+func _defend_unshielded() -> bool:
+	if player.state == player.State.CATCH:
+		_move(Vector3.ZERO)
+		return true
+	if player.state == player.State.DODGE:
+		_chain_roll()
+		return true
+	if _blow.is_empty():
+		return false
+	if _blow.lead <= player.catch_window and player.state == player.State.FREE:
+		if _blow.in > _blow.lead or "block" in _resting:
+			return false
+		if player.lock_target != _blow.enemy:
+			player._set_lock_target(_blow.enemy)
+		_move(Vector3.ZERO)
+		_tap("block")
+		if OS.get_environment("BOT_GUARD") != "":
+			print("  t=%.2f catch for %s %s, due in %.2f s" % [time, _blow.enemy.name, _blow.enemy._action_name, _blow.in])
+		return true
+	if _blow.in <= ROLL_LEAD and _can_roll():
+		if OS.get_environment("BOT_GUARD") != "":
+			print("  t=%.2f roll from %s %s, due in %.2f s" % [time, _blow.enemy.name, _blow.enemy._action_name, _blow.in])
+		_move(_flank_roll(_blow.enemy))
+		_tap("dodge")
+		_dodge_cooldown = 0.5
+		rolls += 1
+		return true
+	return false
+
+
+## Which way to roll from a blow without a shield: past a swordsman's shoulder (forward and to one
+## side, so the roll's i-frames take the blow and she comes up beside him while he recovers), on
+## the side with fewer of his friends; square to the line of a bolt or a charge.
+func _flank_roll(from: Node3D) -> Vector3:
+	var to_him: Vector3 = from.global_position - player.global_position
+	to_him.y = 0.0
+	to_him = to_him.normalized()
+	var side := to_him.cross(Vector3.UP)
+	if from.has_node("Body/AimLine") or (from.has_node("Body/ChargeLane") and from._action.is_empty()):
+		return side if _crowding(side) <= _crowding(-side) else -side
+	var left := to_him.rotated(Vector3.UP, deg_to_rad(FLANK_ANGLE))
+	var right := to_him.rotated(Vector3.UP, -deg_to_rad(FLANK_ANGLE))
+	return left if _crowding(left) <= _crowding(right) else right
+
+
+## How many other living enemies stand within 4 m of where a roll along `dir` ends.
+func _crowding(dir: Vector3) -> int:
+	var lands := player.global_position + dir * 2.5
+	var count := 0
+	for section in raid.sections:
+		for enemy in section.enemies:
+			if is_instance_valid(enemy) and enemy.is_alive() and enemy.global_position.distance_to(lands) < 4.0:
+				count += 1
+	return count
+
+
+## Mid-roll with a roll in hand: the second roll, away from trouble, when a blow it has seen would
+## land after this roll's i-frames run out, or when two men are still within reach.
+func _chain_roll() -> void:
+	if player._dodges_left <= 0 or player._dodge_queued or player.stamina < player.dodge_cost or "dodge" in _resting or "dodge" in _taps:
+		return
+	var into: float = player._state_time
+	if into < player.dodge_time * 0.25:
+		return
+	var cover_left: float = player.dodge_time * 0.75 - into
+	# A swing or a charge (a bolt's line is left behind by the first roll anyway).
+	var late_blow: bool = not _blow.is_empty() and not _blow.enemy.has_node("Body/AimLine") \
+		and _blow.in > cover_left - 0.03 and _blow.in < cover_left + 0.12
+	if not late_blow and _alive_near(2.5) < 2:
+		return
+	var from: Node3D = _blow.enemy if late_blow else _nearest_threat()
+	if from == null:
+		return
+	var away: Vector3 = player.global_position - from.global_position
+	away.y = 0.0
+	# As with the first roll: back out of a wide sweep, step aside from anything else.
+	_move(away.normalized() if not late_blow or _blow.wide else away.normalized().cross(Vector3.UP))
+	_tap("dodge")
+	chained += 1
+	if OS.get_environment("BOT_GUARD") != "":
+		print("  t=%.2f second roll away from %s (%s)" % [time, from.name, "a late blow" if late_blow else "a crowd"])
 
 
 ## Whether a dodge press now would roll: when free, or once a swing's hit is done (a roll cuts
 ## its recovery short).
 func _can_roll() -> bool:
 	if _dodge_cooldown > 0.0 or player.stamina < player.dodge_cost:
+		return false
+	# Rolls that come back only a while after the last (Nell's): none left, none until then.
+	if player._dodges_left <= 0 and player.dodge_refill > 0.0:
 		return false
 	if player.state == player.State.FREE:
 		return true
@@ -676,16 +819,16 @@ func _row(r: Dictionary) -> String:
 	var extra := ""
 	if r.sturdy != "":
 		extra = "  | invulnerable replay: %s %s" % [r.sturdy, r.sturdy_note]
-	return "%-12s seed %-4d %-9s %-8s %5.0fs  dmg taken %4.0f  kills %2d  adv %d  blocked %d  parried %d  dressings left %d  %s%s
+	return "%-12s seed %-4d %-9s %-8s %5.0fs  dmg taken %4.0f  kills %2d  adv %d  blocked %d  parried %d  rolled %d (+%d)  dressings left %d  %s%s
       damage by %s  %s" % [
-		r.district, r.seed, r.difficulty, r.outcome, r.time, r.damage, r.kills, r.advantages, r.blocks, r.parries, r.dressings, r.note, extra, r.damage_by, r.death]
+		r.district, r.seed, r.difficulty, r.outcome, r.time, r.damage, r.kills, r.advantages, r.blocks, r.parries, r.rolls, r.chained, r.dressings, r.note, extra, r.damage_by, r.death]
 
 
 func _report(ms: int) -> void:
 	var broken := results.filter(func(r: Dictionary) -> bool:
 		return r.outcome in ["stuck", "timeout"] or r.sturdy in ["stuck", "timeout"])
 	print("")
-	print("BOT SUMMARY: %d raids  ·  stuck/timeout %d  ·  %.0f s real time" % [results.size(), broken.size(), ms / 1000.0])
+	print("BOT SUMMARY (%s): %d raids  ·  stuck/timeout %d  ·  %.0f s real time" % [CrewData.display_name(crew), results.size(), broken.size(), ms / 1000.0])
 	var difficulties: Array = []
 	for r in results:
 		if r.difficulty not in difficulties:
@@ -699,7 +842,8 @@ func _report(ms: int) -> void:
 		if not won.is_empty():
 			var times := won.map(func(r: Dictionary) -> float: return r.time)
 			print("    raid length (won): min %.0f s, avg %.0f s, max %.0f s" % [times.min(), _sum(times) / times.size(), times.max()])
-		print("    damage taken per raid: avg %.0f, max %.0f (Brenner has 100 health)" % [_sum(damage) / damage.size(), damage.max()])
+		print("    damage taken per raid: avg %.0f, max %.0f (%s has %.0f health)" % [_sum(damage) / damage.size(), damage.max(),
+			CrewData.short_name(crew), CrewData.get_crew(crew).max_health])
 		var by := {}
 		for r in mine:
 			for source: String in r.damage_by:
@@ -709,9 +853,11 @@ func _report(ms: int) -> void:
 		print("    of it, per raid: %s" % ", ".join(sources.map(func(s: String) -> String: return "%s %.0f" % [s, by[s] / mine.size()])))
 		if not died.is_empty():
 			print("    kills before dying: avg %.1f" % (_sum(died.map(func(r: Dictionary) -> float: return r.kills)) / died.size()))
-		print("    blows taken on the shield: %d (parried %d)" % [
+		print("    blows taken on the shield or caught: %d (parried or caught %d)  ·  rolls %d (second rolls %d)" % [
 			_sum(mine.map(func(r: Dictionary) -> float: return r.blocks + r.parries)),
-			_sum(mine.map(func(r: Dictionary) -> float: return r.parries))])
+			_sum(mine.map(func(r: Dictionary) -> float: return r.parries)),
+			_sum(mine.map(func(r: Dictionary) -> float: return r.rolls)),
+			_sum(mine.map(func(r: Dictionary) -> float: return r.chained))])
 	var pens := results.filter(func(r: Dictionary) -> bool: return r.pens)
 	if not pens.is_empty():
 		print("  the pens: %d raids  ·  prisoners freed %d  ·  died during the hold %d" % [pens.size(),

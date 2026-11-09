@@ -61,6 +61,19 @@ func _gear() -> void:
 	items.reforge("brenner", "weapon")
 	_expect(worn.weapon.tier == 3 and not items.can_reforge("brenner", "weapon"), "Masterwork is as far as reforging goes")
 
+	# Nell's knives: a weapon line like the sword, and her starting gear, all Rusted.
+	_expect(ItemData.display_name({"id": &"knives", "tier": 0}) == "Rusted knives" and ItemData.display_name({"id": &"knives", "tier": 3}) == "Masterwork knives", "tiers name the knives")
+	_expect(ItemData.get_item(&"knives").slot == "weapon" and ItemData.summary({"id": &"knives", "tier": 2}) == "Damage +18%"
+		and ItemData.worth({"id": &"knives", "tier": 1}) == 30, "the knives are a weapon line like the sword")
+	_expect(ItemData.model_path(ItemData.gear(&"knives")) == "res://assets/weapons/dagger.gltf", "the knives use the dagger model")
+	items.outfit("nell")
+	var hers: Dictionary = items.wearing("nell")
+	var names: Array = ItemData.SLOTS.map(func(slot: String) -> String: return ItemData.display_name(hers[slot]))
+	_expect(names == ["Rusted knives", "Rusted jack", "Tin charm"] and ItemData.SLOTS.all(func(slot: String) -> bool: return hers[slot].tier == 0),
+		"Nell starts in Rusted knives, a Rusted jack and the first charm (%s)" % [names])
+	_expect(is_equal_approx(items.bonus("nell").damage, 0.0) and items.can_reforge("nell", "weapon"), "her Rusted knives add nothing yet, and can be reforged")
+	_expect(items.wearing("brenner").weapon.id == &"sword", "outfitting Nell leaves Brenner's sword alone")
+
 
 func _belt_and_pack() -> void:
 	items.reset()
@@ -119,6 +132,28 @@ func _skills() -> void:
 	var effects := SkillData.effects("brenner", learned)
 	_expect(is_equal_approx(effects.block_cost, 0.65) and is_equal_approx(effects.max_stamina, 15.0) and is_equal_approx(effects.strongbox_coin, 0.2), "effects merge (%s)" % [effects])
 	_expect(SkillData.points(2, 0, learned) == 0 and not SkillData.can_learn("brenner", learned, &"quick_hands", 0), "no points, no learning")
+
+	# Nell's tree: three branches of five, ids shared with nobody, and her effects.
+	var hers: Array = SkillData.branches("nell")
+	_expect(hers.size() == 3 and hers.all(func(b: Dictionary) -> bool: return b.nodes.size() == 5), "Nell's tree has three branches of five")
+	var ids := {}
+	for crew_id in ["brenner", "nell"]:
+		for branch: Dictionary in SkillData.branches(crew_id):
+			for node: Dictionary in branch.nodes:
+				ids[node.id] = ids.get(node.id, 0) + 1
+	_expect(ids.size() == 30 and ids.values().all(func(n: int) -> bool: return n == 1), "no skill id is in both trees")
+	_expect(SkillData.find("brenner", &"nell_keen_edge").is_empty() and SkillData.find("nell", &"braced").is_empty(), "each crew member learns only from their own tree")
+	var nell_learned: Array = [&"nell_keen_edge", &"nell_nimble_fingers", &"nell_opening", &"nell_soft_feet", &"nell_third_roll", &"nell_fences_friend", &"nell_deep_pockets"]
+	effects = SkillData.effects("nell", nell_learned)
+	_expect(is_equal_approx(effects.damage, 0.1) and is_equal_approx(effects.swing_discount, 3.0) and is_equal_approx(effects.behind_mult, 1.75)
+		and is_equal_approx(effects.dodge_cost, CrewData.get_crew("nell").dodge_cost - 4.0) and effects.dodge_charges == 1
+		and is_equal_approx(effects.valuable_price, 0.15) and effects.belt_slots == 1, "Nell's effects merge (%s)" % [effects])
+	_expect(SkillData.can_learn("nell", [], &"nell_keen_edge", 1) and not SkillData.can_learn("nell", [], &"nell_flurry", 1), "her nodes need the one before too")
+	var start: int = CrewData.get_crew("nell").start_points
+	_expect(SkillData.points(1, 0, [], start) == 3 and SkillData.points(1, 0, [&"nell_keen_edge", &"nell_soft_feet"], start) == 1
+		and SkillData.points(1, 0, [], CrewData.get_crew("brenner").start_points) == 0, "Nell joins with three points to spend; Brenner with none")
+	_expect(SkillData.find("nell", &"nell_nimble_fingers").name == "Nimble fingers" and SkillData.find("nell", &"nell_soft_feet").name == "Soft feet",
+		"her second Knives and first Light feet nodes are Nimble fingers and Soft feet")
 
 
 func _expect(condition: bool, what: String) -> void:

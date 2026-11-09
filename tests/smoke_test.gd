@@ -1,6 +1,7 @@
 extends SceneTree
 ## Headless smoke test: loads the main scene, swings at a dummy, dodges, and checks the results:
-## momentum, combat, enemies, lock-on with strafing and rolls, the shield, binding and sprinting.
+## momentum, combat, enemies, lock-on with strafing and rolls, the shield, binding and sprinting;
+## then Nell on the same player: her chain, cuts from behind, the double roll, the catch and the kick.
 ## Run: godot --headless --path . -s res://tests/smoke_test.gd
 
 func _initialize() -> void:
@@ -170,6 +171,7 @@ func _run() -> void:
 		failures.append("a hit did not stop the binding (health %.1f -> %.1f)" % [after_hit, player.health])
 
 	await _sprint(player, failures)
+	await _nell(main, player, failures)
 
 	if failures.is_empty():
 		print("SMOKE TEST PASSED (dummy health %s, player health %s, navmesh polys %d)" % [
@@ -348,6 +350,361 @@ func _sprint(player: CharacterBody3D, failures: Array[String]) -> void:
 	Input.action_release("sprint")
 	Input.action_release("move_up")
 	await _frames(10)
+
+
+## Nell (CrewData, put on the same player with set_crew): the Rogue with two knives and her
+## numbers, the four-cut chain, a cut from behind, the double roll, the catch (a parry, one
+## pressed too early, and a bolt knocked away) and the kick. First, Brenner's entry in CrewData
+## must match the player's own moves and numbers, so sending him through set_crew changes nothing.
+func _nell(main: Node, player: CharacterBody3D, failures: Array[String]) -> void:
+	var brenner: Dictionary = CrewData.get_crew("brenner")
+	var same: bool = brenner.combo == player.COMBO and brenner.thrust == player.SPRINT_THRUST and brenner.f_move == player.SHOVE \
+		and is_equal_approx(brenner.max_health, 100.0) and is_equal_approx(brenner.max_stamina, 100.0) \
+		and is_equal_approx(brenner.attack_cost, player.attack_cost) and is_equal_approx(brenner.dodge_cost, player.dodge_cost) \
+		and brenner.has_shield and brenner.dodge_charges == 1 and is_equal_approx(brenner.speed_mult, 1.0) \
+		and player.model.model.resource_path == brenner.model and player.model.gear == PackedStringArray(brenner.gear) \
+		and player.model.hidden_parts == PackedStringArray(brenner.hidden) and player.model.tint.is_equal_approx(brenner.tint)
+	if not same:
+		failures.append("CrewData's Brenner no longer matches the player's own moves, numbers and model")
+	var heard := {"parried": 0, "guard": 0}
+	player.blocked.connect(func(parried: bool) -> void: heard.parried += (1 if parried else 0))
+	player.guard_changed.connect(func(_up: bool) -> void: heard.guard += 1)
+	var frame: Control = main.get_node("PlayerRig/HUD").frame
+	if frame._rolls.visible:
+		failures.append("Brenner's HUD shows roll pips")
+
+	await _frames(30)
+	_place(player, Vector3(-1, 0, 16))
+	player.set_crew("nell")
+	await _frames(10)
+	# Her HUD (cycle 4 frame 3): two roll pips under the stamina bar, both lit.
+	var pips: Array = frame._rolls.get_children()
+	if not frame._rolls.visible or pips.size() != 2 or not pips.all(func(pip: Control) -> bool: return pip.lit):
+		failures.append("Nell's HUD lacks two lit roll pips (%d)" % pips.size())
+	var knives: Array = player.model.find_children("Knife*", "MeshInstance3D", true, false).filter(func(m: MeshInstance3D) -> bool: return m.is_visible_in_tree())
+	var shields: Array = player.model.find_children("Round_Shield", "MeshInstance3D", true, false)
+	var nell: Dictionary = CrewData.get_crew("nell")
+	if player.crew_id != "nell" or player.has_shield or not is_equal_approx(player.max_health, nell.max_health) or not is_equal_approx(player.health, nell.max_health) \
+			or not is_equal_approx(player.move_speed, 5.5 * nell.speed_mult) or player.dodge_charges != 2:
+		failures.append("set_crew did not give Nell her numbers (health %.0f, speed %.2f, shield %s, rolls %d)" % [player.max_health, player.move_speed, player.has_shield, player.dodge_charges])
+	if knives.size() != 2 or not shields.is_empty() or player.model.model.resource_path != "res://assets/characters/Rogue.glb":
+		failures.append("Nell's model is not the Rogue with two knives (knives %d, shields %d)" % [knives.size(), shields.size()])
+	if _arm_from_rest(player.model) < 10.0:
+		failures.append("Nell's rebuilt model is stuck in its bind pose")
+	var hud_names: Array = main.get_node("PlayerRig/HUD").find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return l.text == "Nell Quarry")
+	if hud_names.is_empty():
+		failures.append("the HUD does not show Nell's name")
+
+	# A footman to cut at, standing still (no behaviour tree) with health to spare.
+	var foe: CharacterBody3D = load("res://scenes/enemies/footman.tscn").instantiate()
+	main.get_node("Enemies").add_child(foe)
+	foe.bt_player.active = false
+	foe.respawn_time = 0.0
+	var ahead := Vector3(0, 0, -1).rotated(Vector3.UP, player.ISO_YAW)
+	await _stand(foe, player, ahead * 1.3, true)
+	player._set_lock_target(foe)
+	await _frames(10)
+
+	# The chain: four cuts, the fourth the heavy one; each click lands while the cut before is still going.
+	foe.health = 500.0
+	player.stamina = player.max_stamina
+	var clips: Array[String] = await _chain_cuts(player)
+	var want: Array[String] = ["Dualwield_Melee_Attack_Slice", "Dualwield_Melee_Attack_Stab", "Dualwield_Melee_Attack_Slice", "Dualwield_Melee_Attack_Chop"]
+	if clips != want:
+		failures.append("Nell's chain played %s (want %s)" % [clips, want])
+	var chain_damage: float = nell.combo.reduce(func(sum: float, cut: Dictionary) -> float: return sum + cut.damage, 0.0)
+	if absf((500.0 - foe.health) - chain_damage) > 0.01 or absf((player.max_stamina - player.stamina) - 4.0 * nell.attack_cost) > 1.0:
+		failures.append("Nell's four cuts did %.1f damage for %.1f stamina (want %.0f, for %.0f)" % [500.0 - foe.health, player.max_stamina - player.stamina, chain_damage, 4.0 * nell.attack_cost])
+
+	# From behind: half as much again (within 60 degrees of his back). The faint "From behind"
+	# shows over him first, and the strike is counted towards it fading for good.
+	var campaign: Node = root.get_node("Campaign")
+	campaign.flags.erase("behind_strikes")
+	await _stand(foe, player, ahead * 1.3, false)
+	await _frames(30)
+	var labels: Array = frame.find_children("*", "CanvasLayer", true, false).filter(func(n: Node) -> bool: return n.has_method("_target"))
+	var shown: bool = not labels.is_empty() and labels[0]._box.visible and labels[0]._words.text == "From behind ×1.5"
+	var before: float = foe.health
+	await _tap("attack")
+	await _frames(30)
+	var behind_cut: float = before - foe.health
+	if not shown or int(campaign.flags.get("behind_strikes", 0)) != 1:
+		failures.append("the From behind label was not shown or the strike not counted (shown %s, counted %s)" % [shown, campaign.flags.get("behind_strikes", 0)])
+	campaign.flags["behind_strikes"] = 5
+	await _frames(30)
+	if labels.is_empty() or labels[0]._box.visible:
+		failures.append("the From behind label still shows after a handful of strikes")
+	await _stand(foe, player, ahead * 1.3, true)
+	before = foe.health
+	await _tap("attack")
+	await _frames(30)
+	var front_cut: float = before - foe.health
+	var first_cut: float = nell.combo[0].damage
+	if not is_equal_approx(behind_cut, first_cut * 1.5) or not is_equal_approx(front_cut, first_cut):
+		failures.append("a cut from behind did %.1f and from the front %.1f (want %.1f and %.1f)" % [behind_cut, front_cut, first_cut * 1.5, first_cut])
+
+	_place(foe, Vector3(-1, 0, 16) + Vector3(7, 0, 7))  # out of the way of the rolls
+	await _double_roll(player, failures)
+	await _catch(main, player, foe, ahead, heard, failures)
+
+	# The kick: a scratch, but it knocks the wind out of a footman and puts about a metre between you.
+	await _stand(foe, player, ahead * 1.3, true)
+	player.stamina = player.max_stamina
+	var gap: float = player.global_position.distance_to(foe.global_position)
+	before = foe.health
+	await _tap("shove")
+	var kicked: String = player.model.current_action()
+	var kick_cost: float = player.max_stamina - player.stamina
+	var reeled := false
+	for i in 45:
+		await physics_frame
+		reeled = reeled or foe.state == foe.State.STAGGER
+	var pushed: float = player.global_position.distance_to(foe.global_position) - gap
+	if kicked != "Unarmed_Melee_Attack_Kick" or not reeled or absf((before - foe.health) - nell.f_move.damage) > 0.01:
+		failures.append("the kick (%s) did %.1f damage, staggered %s (want %.0f and a stagger)" % [kicked, before - foe.health, reeled, nell.f_move.damage])
+	if pushed < 0.5 or pushed > 1.8:
+		failures.append("the kick opened the gap by %.2f m (want about 1)" % pushed)
+	if absf(kick_cost - nell.f_move.cost) > 0.5:
+		failures.append("the kick cost %.1f stamina (want %.0f)" % [kick_cost, nell.f_move.cost])
+	if heard.guard != 0 or player.is_guard_up():
+		failures.append("Nell raised a shield she doesn't have")
+	await _nell_skills(player, foe, ahead, failures)
+	player._set_lock_target(null)
+	foe.queue_free()
+	await _frames(5)
+
+
+## The whole chain: clicks once each cut's wind-up is past, so the next is queued. Returns the
+## clips played, in order.
+func _chain_cuts(player: CharacterBody3D) -> Array[String]:
+	var clips: Array[String] = []
+	var swing: Dictionary = {}
+	await _tap("attack")
+	for i in 240:
+		if player.state == player.State.ATTACK:
+			if not is_same(player._swing, swing):
+				swing = player._swing
+				clips.append(player.model.current_action())
+			if swing.has("next") and not player._attack_queued and player._state_time > swing.windup:
+				await _tap("attack")
+				continue
+		elif not clips.is_empty():
+			break
+		await physics_frame
+	return clips
+
+
+## Her skills, learned in the campaign and put on the player by apply_loadout(): Quick hands and
+## Flurry, Red ribbon, Opening and Ghost, and Long roll.
+func _nell_skills(player: CharacterBody3D, foe: CharacterBody3D, ahead: Vector3, failures: Array[String]) -> void:
+	var campaign: Node = root.get_node("Campaign")
+	var base: Dictionary = CrewData.get_crew("nell")
+	campaign.add_crew("nell")
+	var nell: Dictionary = campaign.crew.nell
+	var learn := func(ids: Array) -> void:
+		nell.skills = ids
+		player.apply_loadout(campaign.crew_bonus("nell"))
+
+	# Nimble fingers and Flurry: every cut 3 cheaper, and the fourth lands twice.
+	learn.call([&"nell_nimble_fingers", &"nell_flurry"])
+	await _stand(foe, player, ahead * 1.3, true)
+	player._set_lock_target(foe)
+	await _frames(5)
+	foe.health = 500.0
+	player.stamina = player.max_stamina
+	await _chain_cuts(player)
+	var want: float = base.combo.reduce(func(sum: float, cut: Dictionary) -> float: return sum + cut.damage, 0.0) + base.combo[3].damage
+	if absf((500.0 - foe.health) - want) > 0.01 or absf((player.max_stamina - player.stamina) - 4.0 * (base.attack_cost - 3.0)) > 1.0:
+		failures.append("with Nimble fingers and Flurry the chain did %.1f for %.1f stamina (want %.0f for %.0f)" % [500.0 - foe.health, player.max_stamina - player.stamina, want, 4.0 * (base.attack_cost - 3.0)])
+
+	# Red ribbon: a cut, then 2 a second for three seconds, and no more.
+	learn.call([&"nell_red_ribbon"])
+	await _stand(foe, player, ahead * 1.3, true)
+	foe.health = 500.0
+	await _tap("attack")
+	await _frames(205)
+	var bled: float = 500.0 - foe.health
+	await _frames(70)
+	if absf(bled - (base.combo[0].damage + 6.0)) > 0.01 or not is_equal_approx(500.0 - foe.health, bled):
+		failures.append("with Red ribbon a cut did %.1f in all, then %.1f (want %.0f: the cut and 3 x 2)" % [bled, 500.0 - foe.health, base.combo[0].damage + 6.0])
+
+	# Opening and Ghost: from behind is three quarters more; a blow rolled through sets up the next
+	# cut the same way, even from the front, once.
+	learn.call([&"nell_opening", &"nell_ghost"])
+	await _stand(foe, player, ahead * 1.3, false)
+	var before: float = foe.health
+	await _tap("attack")
+	await _frames(30)
+	var behind_cut: float = before - foe.health
+	await _stand(foe, player, ahead * 1.3, true)
+	await _tap("dodge")
+	var health: float = player.health
+	player.take_damage(10.0, foe.global_position, foe)
+	var primed: bool = player._ghost_ready and player.health == health
+	await _frames(40)
+	await _stand(foe, player, ahead * 1.3, true)
+	before = foe.health
+	await _tap("attack")
+	await _frames(30)
+	var ghost_cut: float = before - foe.health
+	before = foe.health
+	await _tap("attack")
+	await _frames(30)
+	var plain_cut: float = before - foe.health
+	var first: float = base.combo[0].damage
+	if not is_equal_approx(behind_cut, first * 1.75) or not primed or not is_equal_approx(ghost_cut, first * 1.75) or not is_equal_approx(plain_cut, first):
+		failures.append("Opening and Ghost: behind %.1f, primed %s, after the roll %.1f, then %.1f (want %.2f, true, %.2f, %.1f)" % [behind_cut, primed, ghost_cut, plain_cut, first * 1.75, first * 1.75, first])
+
+	# Long roll: a fifth further.
+	_place(foe, Vector3(-1, 0, 16) + Vector3(7, 0, 7))
+	learn.call([])
+	var plain_roll: float = await _roll_distance(player)
+	learn.call([&"nell_long_roll"])
+	var long_roll: float = await _roll_distance(player)
+	if absf(long_roll / maxf(plain_roll, 0.01) - 1.2) > 0.06:
+		failures.append("Long roll carried her %.2f m against %.2f m (want a fifth further)" % [long_roll, plain_roll])
+	learn.call([])
+
+
+func _roll_distance(player: CharacterBody3D) -> float:
+	player._set_lock_target(null)
+	_place(player, Vector3(-1, 0, 16))
+	# Up the screen, over the open floor the lock-on checks use.
+	player.body.rotation.y = player._yaw_for(Vector3(0, 0, -1).rotated(Vector3.UP, player.ISO_YAW))
+	await _frames(60)
+	var from: Vector3 = player.global_position
+	await _tap("dodge")
+	for i in 40:
+		if player.state != player.State.DODGE:
+			break
+		await physics_frame
+	return Vector2(player.global_position.x - from.x, player.global_position.z - from.z).length()
+
+
+## The double roll: a second may start once the first is past halfway, both cost stamina, a third
+## has to wait, and the rolls come back 0.8 s after the last one.
+func _double_roll(player: CharacterBody3D, failures: Array[String]) -> void:
+	player._set_lock_target(null)
+	_place(player, Vector3(-1, 0, 16))
+	await _frames(60)
+	player.stamina = player.max_stamina
+	await _tap("dodge")
+	var first_ran := 0.0
+	var chained := false
+	for i in 30:
+		if i == 6:
+			Input.action_press("dodge")
+		elif i == 7:
+			Input.action_release("dodge")
+		var t: float = player._state_time
+		await physics_frame
+		if player.state == player.State.DODGE and player._state_time < t:
+			chained = true
+			first_ran = t
+			break
+	if not chained or first_ran < player.dodge_time * 0.5 - 0.02:
+		failures.append("Nell's second roll did not follow the first past halfway (chained %s after %.2f s)" % [chained, first_ran])
+	if absf((player.max_stamina - player.stamina) - 2.0 * player.dodge_cost) > 1.0:
+		failures.append("two rolls cost %.1f stamina (want %.0f each)" % [player.max_stamina - player.stamina, player.dodge_cost])
+	# A third press, mid-roll, with nothing left: no third roll.
+	await _frames(8)
+	await _tap("dodge")
+	var third := false
+	for i in 20:
+		var t: float = player._state_time
+		await physics_frame
+		third = third or (player.state == player.State.DODGE and player._state_time < t)
+	if third:
+		failures.append("a third roll started with both spent")
+	# Landed: nothing until 0.8 s after the last roll.
+	await _frames(5)
+	await _tap("dodge")
+	await _frames(2)
+	if player.state == player.State.DODGE:
+		failures.append("a roll started straight after both were spent")
+	await _frames(50)
+	await _tap("dodge")
+	await _frames(2)
+	if player.state != player.State.DODGE:
+		failures.append("the rolls never came back (state %s, %d left)" % [player.state, player._dodges_left])
+	await _frames(40)
+
+
+## The catch: right mouse just before a thrust lands turns it aside and staggers the footman, at
+## no cost; pressed too early it has gone by the time the blow lands. A bolt caught is knocked away.
+func _catch(main: Node, player: CharacterBody3D, foe: CharacterBody3D, ahead: Vector3, heard: Dictionary, failures: Array[String]) -> void:
+	await _stand(foe, player, ahead * 1.4, true)
+	player._set_lock_target(foe)
+	await _frames(10)
+	var health: float = player.health
+	var stamina: float = player.stamina
+	var parried: int = heard.parried
+	foe.start_action(&"thrust", player)
+	await _frames(int(foe._action.windup * 60.0) - 6)
+	await _tap("block")
+	var reeled := false
+	for i in 30:
+		await physics_frame
+		reeled = reeled or foe.state == foe.State.STAGGER
+	if not reeled or player.health < health or player.stamina < stamina - 0.01 or heard.parried != parried + 1:
+		failures.append("a timed catch did not turn the thrust aside (staggered %s, health %.1f -> %.1f, caught %d)" % [reeled, health, player.health, heard.parried - parried])
+
+	# Too early: the window has shut and she's still recovering when the point arrives.
+	await _stand(foe, player, ahead * 1.4, true)
+	await _frames(10)
+	health = player.health
+	foe.start_action(&"thrust", player)
+	await _frames(int(foe._action.windup * 60.0) - 27)
+	await _tap("block")
+	var hurt := false
+	for i in 40:
+		await physics_frame
+		hurt = hurt or player.state == player.State.HURT
+	if player.health >= health or not hurt:
+		failures.append("a catch pressed 0.45 s early still stopped the thrust (health %.1f -> %.1f)" % [health, player.health])
+	await _frames(40)
+
+	# A bolt flying into the window is knocked away.
+	await _stand(foe, player, ahead * 6.0, true)
+	await _frames(10)
+	health = player.health
+	parried = heard.parried
+	var facing: Vector3 = player._body_forward()
+	await _tap("block")
+	var bolt: Area3D = load("res://scenes/enemies/bolt.tscn").instantiate()
+	bolt.direction = -facing
+	main.add_child(bolt)
+	bolt.global_position = player.global_position + Vector3.UP * 1.1 + facing * 2.2
+	await _frames(12)
+	if player.health < health or heard.parried != parried + 1 or is_instance_valid(bolt):
+		failures.append("a bolt caught in the window was not knocked away (health %.1f -> %.1f)" % [health, player.health])
+	await _frames(40)
+
+
+## Stands `foe` at `offset` from the player, square on to her (or turned away), once it's done
+## reeling. A stagger restarts its behaviour tree, so that goes off again.
+func _stand(foe: CharacterBody3D, player: CharacterBody3D, offset: Vector3, facing_her: bool) -> void:
+	for i in 120:
+		if foe.state != foe.State.STAGGER:
+			break
+		await physics_frame
+	foe.bt_player.active = false
+	foe._end_action()  # whatever the restarted tree began
+	foe._walk_velocity = Vector3.ZERO
+	foe._knockback = Vector3.ZERO
+	_place(foe, player.global_position + offset)
+	var look: Vector3 = -offset if facing_her else offset
+	foe.body.rotation.y = atan2(-look.x, -look.z)
+	await _frames(2)
+
+
+## A key press and release; returns once the player has acted on it (a press registers on the
+## frame after it's made).
+func _tap(action: String) -> void:
+	Input.action_press(action)
+	await physics_frame
+	Input.action_release(action)
+	await physics_frame
 
 
 func _place(body: CharacterBody3D, at: Vector3) -> void:

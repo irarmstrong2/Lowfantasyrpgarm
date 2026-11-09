@@ -37,11 +37,32 @@ var _overlay := StandardMaterial3D.new()
 var _overlay_tween: Tween
 var _guard := 0.0
 var _guard_target := 0.0
+var _instance: Node
 
 
 func _ready() -> void:
+	_build()
+
+
+## Swaps in another character after _ready (a different crew member): frees the current model
+## and its AnimationTree, then builds the new one in their place.
+func rebuild(scene: PackedScene, new_gear: PackedStringArray, new_hidden: PackedStringArray, new_tint: Color) -> void:
+	model = scene
+	gear = new_gear
+	hidden_parts = new_hidden
+	tint = new_tint
+	if is_instance_valid(_instance):
+		# The AnimationTree lives inside the instance and goes with it.
+		remove_child(_instance)
+		_instance.queue_free()
+	_build()
+	_tree.set("parameters/guard/blend_amount", _guard)
+
+
+func _build() -> void:
 	var instance := model.instantiate()
 	add_child(instance)
+	_instance = instance
 	_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_overlay.albedo_color = Color(1, 0.15, 0.05, 0)

@@ -352,10 +352,14 @@ func _complete(id: StringName) -> void:
 	Campaign.coin += reward.get("coin", 0)
 	Campaign.morale = mini(Campaign.morale + reward.get("morale", 0), 10)
 	if reward.has("weapon_tier"):
-		# The smith's reward: a free reforge of the worn weapon.
-		for member_id: String in Campaign.crew:
-			for i in reward.weapon_tier:
-				Items.reforge(member_id, "weapon")
+		# The smith's reward: a free reforge of the weapon worn by whoever brought the steel (the
+		# last raid's crew member; Brenner if there's been none).
+		var member_id: String = Raid.crew_id if Campaign.crew.has(Raid.crew_id) else "brenner"
+		for i in reward.weapon_tier:
+			Items.reforge(member_id, "weapon")
+	if reward.has("crew"):
+		# Someone joins the crew (the pens: Nell).
+		Campaign.add_crew(reward.crew)
 	if tracked == id:
 		tracked = &""
 	quest_completed.emit(id)

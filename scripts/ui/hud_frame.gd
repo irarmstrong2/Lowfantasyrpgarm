@@ -1,5 +1,5 @@
 extends Control
-## The in-play HUD frame (frame 3): Brenner's medallion with health, stamina and dressings in
+## The in-play HUD frame (frame 3): the crew member's medallion with health, stamina and dressings in
 ## the bottom left, the district and its Hold in the top left during raids, and a few
 ## context keys in the bottom right instead of a line of every control. In the Old Baths
 ## the vitals give way to the week, coin and Varn Notice.
@@ -23,12 +23,43 @@ var _numbers: Label
 var _dressings: HBoxContainer
 var _dressing_count := 0
 var _status: Label
+## The crew member's medallion and name (CrewData), swapped if the player becomes someone else.
+var _medal: Control
+var _name: Label
+## Roll pips under the stamina bar, for a crew member who rolls more than once (Nell).
+var _rolls: HBoxContainer
+## The vitals sit on the bottom edge, 22 px up (cycle 4 frame 3), and grow upward, so the pips
+## (or anything else added) never push the belt off the screen.
+const VITALS_BOTTOM := 22.0
 
 
 class Dressing extends Control:
 	func _draw() -> void:
 		draw_rect(Rect2(3, 6, 16, 10), Color(0.85, 0.8, 0.69))
 		draw_rect(Rect2(9, 6, 4, 10), Color(0.64, 0.13, 0.06))
+
+
+## One roll in hand (cycle 4 frame 3): pale and lit when ready; dark and filling back up when spent.
+class RollPip extends Control:
+	var lit := true
+	var fill := 0.0
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(28, 7)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var r := Rect2(Vector2.ZERO, size)
+		if lit:
+			draw_rect(r.grow(3.0), Color(0.92, 0.88, 0.76, 0.14))
+			draw_rect(r.grow(1.5), Color(0.92, 0.88, 0.76, 0.2))
+			draw_rect(r, Color("ddd3b4"))
+			draw_rect(r, Color("efe6c8"), false, 1.0)
+		else:
+			draw_rect(r, Color("0b0908"))
+			if fill > 0.0:
+				draw_rect(Rect2(r.position, Vector2(r.size.x * fill, r.size.y)), Color("6f6850"))
+			draw_rect(r, Color("6d6553"), false, 1.0)
 
 
 func bind(player: Node) -> void:
@@ -42,18 +73,27 @@ func bind(player: Node) -> void:
 
 	var vitals := HBoxContainer.new()
 	vitals.add_theme_constant_override("separation", 16)
-	vitals.position = Vector2(36, 900 - 34 - 104)
 	vitals.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(vitals)
-	var medal := UiTheme.portrait("brenner", 96, true)
+	vitals.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	vitals.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	vitals.offset_left = 36.0
+	vitals.offset_top = -VITALS_BOTTOM
+	vitals.offset_bottom = -VITALS_BOTTOM
+	var crew := CrewData.get_crew(str(player.get("crew_id")) if player.get("crew_id") else "brenner")
+	var medal := UiTheme.portrait(crew.get("portrait", "brenner"), 96, true)
+	# A round medal of its own size at the foot of the block, not stretched to the bars' height.
+	medal.size_flags_vertical = Control.SIZE_SHRINK_END
 	vitals.add_child(medal)
+	_medal = medal
 	var bars := VBoxContainer.new()
 	bars.add_theme_constant_override("separation", 7)
 	bars.size_flags_vertical = Control.SIZE_SHRINK_END
 	vitals.add_child(bars)
 	var name_row := HBoxContainer.new()
 	name_row.custom_minimum_size.x = 380
-	name_row.add_child(_outlined(UiTheme.text("Hask Brenner", 20, UiTheme.PARCHMENT, "sc", false)))
+	_name = _outlined(UiTheme.text(crew.get("name", "Hask Brenner"), 20, UiTheme.PARCHMENT, "sc", false))
+	name_row.add_child(_name)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_row.add_child(spacer)
@@ -64,6 +104,15 @@ func bind(player: Node) -> void:
 	bars.add_child(_health_bar)
 	_stamina_bar = UiTheme.bar(1.0, Color(0.6, 0.57, 0.43), 300, 9)
 	bars.add_child(_stamina_bar)
+	_rolls = HBoxContainer.new()
+	_rolls.add_theme_constant_override("separation", 6)
+	_rolls.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bars.add_child(_rolls)
+	_refresh_rolls()
+	# The faint "From behind" over an enemy whose back is to her (frame 3); it minds itself.
+	var behind: CanvasLayer = load("res://scripts/ui/behind_label.gd").new()
+	behind.player = player
+	add_child(behind)
 	_dressings = HBoxContainer.new()
 	_dressings.add_theme_constant_override("separation", 8)
 	bars.add_child(_dressings)
@@ -81,6 +130,8 @@ func bind(player: Node) -> void:
 		add_child(banner)
 
 	player.health_changed.connect(_on_health)
+	if player.has_signal("crew_changed"):
+		player.crew_changed.connect(_on_crew_changed)
 	player.stamina_changed.connect(func(current: float, maximum: float) -> void: UiTheme.set_bar(_stamina_bar, current / maximum))
 	player.dressings_changed.connect(_on_dressings)
 	Items.changed.connect(_refresh_belt)
@@ -128,6 +179,48 @@ func _refresh_status() -> void:
 func _on_health(current: float, maximum: float) -> void:
 	UiTheme.set_bar(_health_bar, current / maximum)
 	_numbers.text = "%d / %d" % [ceili(current), roundi(maximum)]
+
+
+func _on_crew_changed(id: String) -> void:
+	var crew := CrewData.get_crew(id)
+	var medal := UiTheme.portrait(crew.get("portrait", ""), 96, true)
+	medal.size_flags_vertical = Control.SIZE_SHRINK_END
+	_medal.replace_by(medal)
+	_medal.queue_free()
+	_medal = medal
+	_name.text = crew.get("name", id)
+	_refresh_rolls()
+
+
+## A pip per roll in hand, when there's more than one to have (Brenner's HUD stays as it was).
+func _refresh_rolls() -> void:
+	for child in _rolls.get_children():
+		_rolls.remove_child(child)
+		child.queue_free()
+	var charges: int = _player.get("dodge_charges") if _player.get("dodge_charges") != null else 1
+	_rolls.visible = charges > 1
+	if charges > 1:
+		for i in charges:
+			_rolls.add_child(RollPip.new())
+
+
+func _process(_delta: float) -> void:
+	if _rolls == null or not _rolls.visible or not is_instance_valid(_player):
+		return
+	var pips := _rolls.get_children()
+	if pips.size() != int(_player.dodge_charges):
+		_refresh_rolls()
+		return
+	var in_hand: int = _player.rolls_ready()
+	var fill: float = _player.roll_refill_progress()
+	for i in pips.size():
+		var pip: RollPip = pips[i]
+		var now_ready := i < in_hand
+		var now_fill := 0.0 if now_ready else fill
+		if pip.lit != now_ready or not is_equal_approx(pip.fill, now_fill):
+			pip.lit = now_ready
+			pip.fill = now_fill
+			pip.queue_redraw()
 
 
 func _on_dressings(count: int) -> void:

@@ -90,6 +90,13 @@ const ITEMS := {
 		"evidence": &"treasury_statement", "source": "From Lieutenant Joss Varga's satchel, Tanners' Row",
 		"text": "A Commission file: the treasury's night clerk, questioned a week after the city fell. He spent the Night of the Gate under a counting table, and kept his eyes open.",
 		"quote": "At the second bell a sergeant of the palace guard came in alone and filled his coat with coin. The doors stood open. Nobody stopped him, least of all me."},
+
+	# --- Gear: Nell's weapon line ------------------------------------------------------
+	&"knives": {"kind": "gear", "slot": "weapon",
+		"names": ["Rusted knives", "Issue knives", "Forged knives", "Masterwork knives"],
+		"model": "res://assets/weapons/dagger.gltf",
+		"text": "A pair of short knives for close work. Every tier, a little less likely to snap off in somebody.",
+		"damage_per_tier": 0.09, "worth": [10, 30, 60, 120]},
 }
 
 

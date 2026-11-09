@@ -36,7 +36,8 @@ func _ready() -> void:
 
 
 func reset() -> void:
-	worn = {"brenner": {"weapon": ItemData.gear(&"sword", 0), "armour": ItemData.gear(&"jack", 0), "trinket": {}}}
+	worn = {}
+	outfit("brenner")
 	spare.clear()
 	kit = START_KIT.duplicate()
 	valuables.clear()
@@ -60,6 +61,16 @@ func wearing(crew_id: String) -> Dictionary:
 	if not worn.has(crew_id):
 		worn[crew_id] = {"weapon": {}, "armour": {}, "trinket": {}}
 	return worn[crew_id]
+
+
+## What a crew member arrives wearing (CrewData's starting gear), all of it Rusted.
+func outfit(crew_id: String) -> void:
+	var start: Dictionary = CrewData.get_crew(crew_id).get("start_gear", {})
+	var slots := {}
+	for slot: String in ItemData.SLOTS:
+		slots[slot] = ItemData.gear(start[slot], 0) if start.has(slot) else {}
+	worn[crew_id] = slots
+	changed.emit()
 
 
 ## Puts spare piece `index` on `crew_id`; what was in that slot goes back to the stores.
@@ -211,7 +222,12 @@ func fence_piece(week: int) -> Dictionary:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash([week, "fence"])
 		var lines := [&"sword", &"jack", &"charm"]
-		fence_offer = ItemData.gear(lines[rng.randi() % lines.size()], rng.randi_range(1, 2))
+		var line: StringName = lines[rng.randi() % lines.size()]
+		var tier := rng.randi_range(1, 2)
+		if line == &"sword":
+			# Knives instead, sometimes, once Nell is in the crew.
+			line = Campaign.weapon_drop(rng)
+		fence_offer = ItemData.gear(line, tier)
 	return fence_offer
 
 

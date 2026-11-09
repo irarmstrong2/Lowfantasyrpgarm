@@ -1,0 +1,95 @@
+class_name CrewData
+extends RefCounted
+## The crew: who can be sent on a raid, and how each of them fights. Player.set_crew() puts an
+## entry on the player (model, stats, moves); Campaign keeps who has joined, with their levels and
+## skills, and folds these base numbers into Campaign.crew_bonus().
+##
+## Moves have the shape of Player.COMBO (windup, active, recovery, damage, lunge, animation and the
+## optional keys described there), plus two of their own: "finisher" marks the last cut of a chain
+## (Nell's Flurry doubles it) and "blunt" a move that isn't a cut (no bleeding, no Quick hands).
+## "f_move" is what F does: Brenner's shield shove, Nell's kick.
+## Brenner's entry repeats the numbers in scripts/player.gd exactly; the smoke test holds them equal.
+
+const CREW := {
+	"brenner": {
+		"name": "Hask Brenner", "short": "Brenner", "portrait": "brenner",
+		"model": "res://assets/characters/Knight.glb", "gear": ["1H_Sword", "Round_Shield"],
+		"hidden": ["Knight_Helmet"], "tint": Color(0.82, 0.95, 0.95, 1),
+		"max_health": 100.0, "max_stamina": 100.0, "speed_mult": 1.0,
+		"has_shield": true, "attack_cost": 14.0, "dodge_cost": 25.0,
+		# Rolls in a row before landing, and how long after the last roll they all come back.
+		"dodge_charges": 1, "dodge_refill": 0.0,
+		# Damage for a blow from behind (within Player.behind_arc_degrees of the enemy's back).
+		"behind_mult": 1.0,
+		# No shield: the catch's window and the recovery after it (seconds). Brenner has a shield.
+		"catch_window": 0.0, "catch_recovery": 0.0,
+		"combo": [
+			{"windup": 0.10, "active": 0.10, "recovery": 0.28, "damage": 12.0, "lunge": 3.0, "animation": "1H_Melee_Attack_Slice_Diagonal", "next": 1},
+			{"windup": 0.08, "active": 0.10, "recovery": 0.30, "damage": 14.0, "lunge": 3.5, "animation": "1H_Melee_Attack_Slice_Horizontal", "next": 2},
+			{"windup": 0.22, "active": 0.14, "recovery": 0.55, "damage": 26.0, "lunge": 6.0, "animation": "1H_Melee_Attack_Chop", "heavy": true},
+		],
+		"thrust": {"windup": 0.08, "active": 0.14, "recovery": 0.42, "damage": 18.0, "lunge": 9.0, "cost": 18.0,
+			"animation": "1H_Melee_Attack_Stab", "carry": true, "brake": 40.0, "next": 1},
+		"f_move": {"windup": 0.12, "active": 0.12, "recovery": 0.36, "damage": 5.0, "poise": 25.0, "push": 10.0,
+			"lunge": 2.0, "cost": 20.0, "animation": "Block_Attack"},
+		"tree": "brenner",
+		"start_gear": {"weapon": &"sword", "armour": &"jack"},
+		# The crew screens (cycle 4 frames 1-2): the dossier's line and chips, the briefing's note
+		# on how they fight, and skill points they join with.
+		"role": "Sergeant of the palace guard, disgraced",
+		"chips": ["Sword and shield"],
+		"fights": "Sword and shield. Blows land on the shield; raised just as one lands, it turns it aside.",
+		"start_points": 0, "pronoun": "he",
+	},
+	"nell": {
+		"name": "Nell Quarry", "short": "Nell", "portrait": "nell",
+		"model": "res://assets/characters/Rogue.glb", "gear": ["Knife", "Knife_Offhand"],
+		"hidden": ["Rogue_Cape"], "tint": Color(0.74, 0.66, 0.58, 1),
+		"max_health": 90.0, "max_stamina": 100.0, "speed_mult": 1.08,
+		"has_shield": false, "attack_cost": 9.0, "dodge_cost": 18.0,
+		"dodge_charges": 2, "dodge_refill": 0.8,
+		"behind_mult": 1.5,
+		"catch_window": 0.2, "catch_recovery": 0.45,
+		# Four quick cuts with both knives; the fourth is the heavy one.
+		"combo": [
+			{"windup": 0.07, "active": 0.08, "recovery": 0.22, "damage": 10.0, "lunge": 3.0, "animation": "Dualwield_Melee_Attack_Slice", "next": 1},
+			{"windup": 0.06, "active": 0.08, "recovery": 0.22, "damage": 10.0, "lunge": 3.0, "animation": "Dualwield_Melee_Attack_Stab", "next": 2},
+			{"windup": 0.06, "active": 0.08, "recovery": 0.24, "damage": 11.0, "lunge": 3.5, "animation": "Dualwield_Melee_Attack_Slice", "next": 3},
+			{"windup": 0.16, "active": 0.12, "recovery": 0.45, "damage": 20.0, "lunge": 5.0, "animation": "Dualwield_Melee_Attack_Chop", "heavy": true, "finisher": true},
+		],
+		"thrust": {"windup": 0.07, "active": 0.12, "recovery": 0.36, "damage": 16.0, "lunge": 9.5, "cost": 12.0,
+			"animation": "Dualwield_Melee_Attack_Stab", "carry": true, "brake": 40.0, "next": 2},
+		# The kick: hardly a wound, but it knocks the wind out of them and puts a metre between you.
+		"f_move": {"windup": 0.10, "active": 0.10, "recovery": 0.30, "damage": 3.0, "poise": 30.0, "push": 7.0,
+			"lunge": 1.5, "cost": 15.0, "animation": "Unarmed_Melee_Attack_Kick", "blunt": true},
+		"tree": "nell",
+		"start_gear": {"weapon": &"knives", "armour": &"jack", "trinket": &"charm"},
+		"role": "Dock thief, out of the pens",
+		"chips": ["Paired knives", "Double roll", "No shield"],
+		"fights": "Paired knives. Rolls twice. No shield: right mouse catches a blade instead.",
+		"start_points": 3, "pronoun": "she",
+	},
+}
+
+
+static func get_crew(id) -> Dictionary:
+	return CREW.get(String(id), {})
+
+
+static func display_name(id) -> String:
+	return get_crew(id).get("name", String(id))
+
+
+## "Brenner", "Nell": for buttons ("Send Nell").
+static func short_name(id) -> String:
+	return get_crew(id).get("short", display_name(id))
+
+
+## Which tree in SkillData their skills come from.
+static func tree_of(id) -> String:
+	return get_crew(id).get("tree", String(id))
+
+
+## The gear line their weapon belongs to (&"sword", &"knives"); &"" when unknown.
+static func weapon_line(id) -> StringName:
+	return get_crew(id).get("start_gear", {}).get("weapon", &"")
