@@ -1,7 +1,7 @@
 extends Node
 ## The long game: which districts the Varn still hold, the crew, Coin, Notice and the week.
-## Saved to user://save.json after every raid, with the Story's progress inside.
-## See docs/design.md for the rules and numbers.
+## Saved to one of three slots (user://saves/slot_1.json to slot_3.json) after every raid, with
+## the Story's progress inside. See docs/design.md for the rules and numbers.
 
 signal changed
 
@@ -32,8 +32,34 @@ const DIFFICULTIES := {
 	&"veteran": {"name": "Veteran", "damage_taken": 1.25, "windup": 1.0, "extra_per_ambush": 1},
 }
 const DEFAULT_DIFFICULTY := &"sergeant"
+## Save slots, each its own file in saves_dir.
+const SLOTS := 3
+## Scenes whose time isn't play time (as Pause.NOT_IN): the title and the opening cards.
+const NO_PLAY_TIME := ["Title", "Intro"]
+const PAUSE_SCREEN := "res://scripts/ui/pause_screen.gd"
 
-var save_path := "user://save.json"
+## The slots' folder. Tests point it at a folder of their own.
+var saves_dir := "user://saves"
+## The single save from before there were slots. migrate_legacy_save() moves it into a slot.
+var legacy_save_path := "user://save.json"
+## The slot in play, 1 to SLOTS. 0 until the title loads or starts a campaign: a blank campaign
+## on a cold start belongs to no slot, so it can't be saved over one.
+var slot := 0:
+	set(value):
+		slot = clampi(value, 0, SLOTS)
+## Where save_game() writes: the slot in play's file, unless it's set to a file of its own (the
+## tests do that, so they never touch real saves). Empty while no slot is in play.
+var save_path: String:
+	get:
+		if _save_path_override != "":
+			return _save_path_override
+		return slot_path(slot) if slot > 0 else ""
+	set(value):
+		_save_path_override = value
+## Seconds played in this campaign: the hub, raids, the prologue and memories, but not the title,
+## the opening cards or the pause screen. Saved with it.
+var play_seconds := 0
+var _save_path_override := ""
 ## One of DIFFICULTIES; anything else (an unknown name in a save) falls back to Sergeant.
 ## Setting it also sets every enemy's wind-up length (EnemyBase.windup_mult).
 var difficulty: StringName = DEFAULT_DIFFICULTY:
@@ -56,10 +82,20 @@ var last_report := {}
 
 func _ready() -> void:
 	new_campaign()
+	# The play clock: real seconds (hit-stop slows Engine.time_scale), and it keeps counting
+	# while dialogue or another screen pauses play.
+	var clock := Timer.new()
+	clock.wait_time = 1.0
+	clock.autostart = true
+	clock.ignore_time_scale = true
+	clock.process_mode = Node.PROCESS_MODE_ALWAYS
+	clock.timeout.connect(_tick)
+	add_child(clock)
 
 
 func new_campaign(new_difficulty: StringName = DEFAULT_DIFFICULTY) -> void:
 	difficulty = new_difficulty
+	play_seconds = 0
 	week = 1
 	coin = 0
 	notice = 0
@@ -294,27 +330,161 @@ func _end_week(report: Dictionary) -> Dictionary:
 
 # --- Saving ---------------------------------------------------------------------
 
+## Whether there's a campaign to continue: in any slot, or in the file a test set save_path to.
 func has_save() -> bool:
-	return FileAccess.file_exists(save_path)
+	if _save_path_override != "":
+		return FileAccess.file_exists(_save_path_override)
+	return latest_slot() > 0
 
 
+## Writes the campaign to the slot in play (or a test's own file).
 func save_game() -> void:
+	var path := save_path
+	if path == "":
+		push_warning("No save slot is in play yet (the title picks one), so nothing was saved.")
+		return
 	var data := {
 		"version": SAVE_VERSION, "week": week, "coin": coin, "notice": notice, "morale": morale,
 		"hold": hold, "services": services, "crew": crew, "flags": flags, "last_report": last_report,
 		"story": Story.to_dict(), "difficulty": String(difficulty), "items": Items.to_dict(),
+		"play_seconds": play_seconds, "slot": slot,
 	}
-	var file := FileAccess.open(save_path, FileAccess.WRITE)
+	if not DirAccess.dir_exists_absolute(path.get_base_dir()):
+		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
-		push_error("Could not write the save to %s (%s)" % [save_path, error_string(FileAccess.get_open_error())])
+		push_error("Could not write the save to %s (%s)" % [path, error_string(FileAccess.get_open_error())])
 		return
 	file.store_string(JSON.stringify(data, "\t"))
 
 
-func load_game() -> bool:
-	if not has_save():
+## Puts slot n in play and loads it. False, with the slot in play unchanged, when it's empty or
+## can't be read.
+func load_slot(n: int) -> bool:
+	if n < 1 or n > SLOTS:
 		return false
-	var data = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+	var before := slot
+	slot = n
+	if load_game():
+		return true
+	slot = before
+	return false
+
+
+func slot_path(n: int) -> String:
+	return saves_dir.path_join("slot_%d.json" % n)
+
+
+## What's in slot n, read from its file without loading it into the campaign in play: used,
+## readable (load_slot would take it), week, coin, free (districts), difficulty, play_seconds,
+## and saved_at (the file's modified time, in Unix seconds).
+func slot_summary(n: int) -> Dictionary:
+	var path := slot_path(n)
+	var summary := {"slot": n, "used": FileAccess.file_exists(path), "readable": false, "week": 0,
+		"coin": 0, "free": 0, "difficulty": DEFAULT_DIFFICULTY, "play_seconds": 0, "saved_at": 0}
+	if not summary.used:
+		return summary
+	summary.saved_at = FileAccess.get_modified_time(path)
+	# Parsed quietly: a damaged file just shows as unreadable.
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or typeof(json.data) != TYPE_DICTIONARY:
+		return summary
+	var data: Dictionary = json.data
+	var version := int(data.get("version", 0))
+	summary.readable = version >= 1 and version <= SAVE_VERSION and data.has("week")
+	summary.week = int(data.get("week", 0))
+	summary.coin = int(data.get("coin", 0))
+	var held = data.get("hold", {})
+	if held is Dictionary:
+		for id in held:
+			if int(held[id]) <= 0:
+				summary.free += 1
+	var hardness := StringName(str(data.get("difficulty", DEFAULT_DIFFICULTY)))
+	summary.difficulty = hardness if DIFFICULTIES.has(hardness) else DEFAULT_DIFFICULTY
+	summary.play_seconds = int(data.get("play_seconds", 0))
+	return summary
+
+
+## The most recently saved slot that can be loaded (Continue's), or 0 when there's none.
+func latest_slot() -> int:
+	var latest := 0
+	var newest := -1
+	for n in range(1, SLOTS + 1):
+		var summary := slot_summary(n)
+		if summary.readable and int(summary.saved_at) > newest:
+			latest = n
+			newest = summary.saved_at
+	return latest
+
+
+## Moves the save from before slots (user://save.json) into slot 1, or the first empty slot,
+## and keeps the file itself as save.json.bak (save.json.bak2 and on if that's taken). Run by the
+## title on opening. Returns the slot it went to; 0 when there's nothing to move, every slot is
+## taken (it stays where it is), or it can't be copied (likewise).
+func migrate_legacy_save() -> int:
+	if not FileAccess.file_exists(legacy_save_path):
+		return 0
+	var target := 0
+	for n in range(1, SLOTS + 1):
+		if not FileAccess.file_exists(slot_path(n)):
+			target = n
+			break
+	if target == 0:
+		push_warning("Every save slot is taken, so the old save stays at %s." % legacy_save_path)
+		return 0
+	var bytes := FileAccess.get_file_as_bytes(legacy_save_path)
+	if bytes.is_empty():
+		push_warning("The old save at %s is empty or can't be read; left as it is." % legacy_save_path)
+		return 0
+	if not DirAccess.dir_exists_absolute(saves_dir):
+		DirAccess.make_dir_recursive_absolute(saves_dir)
+	var copy := FileAccess.open(slot_path(target), FileAccess.WRITE)
+	if copy == null:
+		push_error("Could not copy the old save to %s (%s)" % [slot_path(target), error_string(FileAccess.get_open_error())])
+		return 0
+	copy.store_buffer(bytes)
+	copy.close()
+	if FileAccess.get_file_as_bytes(slot_path(target)) != bytes:
+		push_error("The copy of the old save in %s doesn't match; the old save stays." % slot_path(target))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(slot_path(target)))
+		return 0
+	var backup := legacy_save_path + ".bak"
+	var next := 2
+	while FileAccess.file_exists(backup):
+		backup = legacy_save_path + ".bak%d" % next
+		next += 1
+	var moved := DirAccess.rename_absolute(ProjectSettings.globalize_path(legacy_save_path), ProjectSettings.globalize_path(backup))
+	if moved != OK:
+		push_error("Could not rename the old save to %s (%s); it stays as well." % [backup, error_string(moved)])
+	return target
+
+
+## One second of the play clock.
+func _tick() -> void:
+	if _playing():
+		play_seconds += 1
+
+
+## Play time runs in the hub, raids, the prologue and memories: anywhere but the title and the
+## opening cards, and not while the pause screen is up. Dialogue and the other screens that
+## pause play still count.
+func _playing() -> bool:
+	var scene := get_tree().current_scene
+	if scene == null or scene.name in NO_PLAY_TIME:
+		return false
+	if get_tree().paused:
+		for child in scene.get_children():
+			var script: Script = child.get_script()
+			if script != null and script.resource_path == PAUSE_SCREEN:
+				return false
+	return true
+
+
+func load_game() -> bool:
+	var path := save_path
+	if path == "" or not FileAccess.file_exists(path):
+		return false
+	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if typeof(data) != TYPE_DICTIONARY:
 		return false
 	var version := int(data.get("version", 0))
@@ -322,6 +492,8 @@ func load_game() -> bool:
 		return false
 	# Optional: saves from before difficulty settings play on Sergeant.
 	difficulty = StringName(str(data.get("difficulty", DEFAULT_DIFFICULTY)))
+	# Optional: saves from before slots start the clock at nothing.
+	play_seconds = int(data.get("play_seconds", 0))
 	week = int(data.week)
 	coin = int(data.coin)
 	notice = int(data.notice)
