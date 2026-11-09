@@ -137,11 +137,11 @@ const EVIDENCE := {
 		"text": "\"The sergeant told me to hold the stair. He never came back.\"",
 		"at": Vector2(746, 36), "tilt": 1.5},
 }
-## Pairs of evidence that can't both be true: [a, b, stamp, the flashback that settles it], and
+## Pairs of evidence that can't both be true: [a, b, stamp, the flashback that settles it (&"" for none)], and
 ## optionally where the stamp goes from the middle of the two cards' spots (else (-20, 150)).
 const CONTRADICTIONS := [[&"keep_stair", &"brenner_account", "Doesn't add up", &"keep_stair", Vector2(-153, 159)],
 	[&"brenner_account", &"treasury_statement", "Can't both be true", &"keep_stair_honest", Vector2(221, 165)],
-	[&"brenner_account", &"arlan_account", "He wasn't there"]]
+	[&"brenner_account", &"arlan_account", "He wasn't there", &"", Vector2(-142, 159)]]
 
 ## Hand-built memories of the Night of the Gate. One opens once all of its "needs" are pinned to
 ## the case board (and every memory in "needs_told" has been told); remembering it the first

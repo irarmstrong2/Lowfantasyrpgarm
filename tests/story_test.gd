@@ -187,7 +187,7 @@ func _lad_on_stair(report: Dictionary) -> bool:
 	_expect(story.has_evidence(&"arlan_account") and story.met.has(&"arlan"), "his account goes up on the board")
 	_expect(story.is_done(&"lad_on_stair") and campaign.morale == mini(morale_before + 1, 10), "talking to him finishes the quest and lifts morale")
 	var pair: Array = StoryData.CONTRADICTIONS.filter(func(p: Array) -> bool: return p[1] == &"arlan_account")
-	_expect(pair.size() == 1 and pair[0] == [&"brenner_account", &"arlan_account", "He wasn't there"] and story.has_evidence(pair[0][0]),
+	_expect(pair.size() == 1 and pair[0].slice(0, 3) == [&"brenner_account", &"arlan_account", "He wasn't there"] and story.has_evidence(pair[0][0]),
 		"his account stamps Brenner's as a lie: he wasn't there (%s)" % [pair])
 	said = await _talk_through("arlan")
 	_expect(not said.is_empty() and not story.is_active(&"lad_on_stair"), "Arlan stays and talks after (%s)" % [said])
@@ -224,7 +224,7 @@ func _check_data() -> void:
 		_expect(tie == &"" or data.EVIDENCE.has(tie), "%s ties to a card that exists" % id)
 	for pair: Array in data.CONTRADICTIONS:
 		_expect(data.EVIDENCE.has(pair[0]) and data.EVIDENCE.has(pair[1]), "contradiction %s names real cards" % [pair])
-		_expect(pair.size() < 4 or data.FLASHBACKS.has(pair[3]), "contradiction %s names a real memory" % [pair])
+		_expect(pair.size() < 4 or pair[3] == &"" or data.FLASHBACKS.has(pair[3]), "contradiction %s names a real memory (or none)" % [pair])
 	for id: StringName in data.FLASHBACKS:
 		var memory: Dictionary = data.FLASHBACKS[id]
 		_expect(memory.needs.all(func(need: StringName) -> bool: return data.EVIDENCE.has(need)), "memory %s needs only real cards" % id)

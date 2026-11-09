@@ -114,6 +114,9 @@ func _unlocking() -> void:
 ## Arlan's account until that card exists.
 func _board() -> void:
 	story.add_evidence("nell_account")
+	# Arlan's account and its stamp, once Low Town has them, so they're checked too.
+	if StoryData.EVIDENCE.has(&"arlan_account"):
+		story.add_evidence("arlan_account")
 	var hub: Node3D = current_scene
 	var journal: UiScreen = load("res://scripts/ui/journal.gd").new()
 	hub.add_child(journal)
