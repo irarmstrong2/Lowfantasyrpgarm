@@ -2,7 +2,8 @@ extends SceneTree
 ## Renders each story and menu screen to PNGs, to compare with docs/mockups after UI work.
 ## Opens a window (rendering needs one). Uses its own save file, then deletes it.
 ## Run: godot --path . --resolution 1600x900 -s res://tests/render_screens.gd -- --out=DIR
-## Add --only=story for just the pens, the keep stair and Nell (shots 26 on).
+## Add --only=story for just the pens, the keep stair and Nell (shots 26 on), or --only=slots for
+## the title's save slots (cycle 4 frame 9).
 
 var out := "user://screens"
 var only := ""
@@ -24,7 +25,14 @@ func _run() -> void:
 	campaign = root.get_node("Campaign")
 	story = root.get_node("Story")
 	campaign.save_path = "user://render_save.json"
+	# The title reads the slots and moves an old save.json into one: keep it to the render's files.
+	campaign.saves_dir = "user://render_slots"
+	campaign.legacy_save_path = "user://render_legacy.json"
 	campaign.new_campaign()
+	if only == "slots":
+		await _slot_shots()
+		_finish()
+		return
 	if only == "story":
 		await _story_shots()
 		_finish()
@@ -372,6 +380,45 @@ func _story_shots() -> void:
 	key.global_position = nell_at + Vector3(-1.4, 2.0, 1.0)
 	await _seconds(0.8)
 	await _shot("portrait_nell")
+
+
+## Cycle 4 frame 9: the title's Load panel (9a), and New campaign asking before it replaces a
+## used slot (9b), over two slots saved for the purpose in user://render_slots.
+func _slot_shots() -> void:
+	campaign.save_path = ""
+	campaign.slot = 2
+	campaign.new_campaign(&"recruit")
+	campaign.week = 2
+	campaign.play_seconds = 35 * 60
+	campaign.save_game()
+	# The latest save is told by the file's time, in whole seconds: slot 1 comes a second later.
+	await _seconds(1.1)
+	campaign.slot = 1
+	campaign.new_campaign(&"sergeant")
+	campaign.week = 9
+	campaign.coin = 212
+	for id: StringName in [&"quays", &"saltmarket", &"tanners_row"]:
+		campaign.hold[id] = 0
+	campaign.play_seconds = 4 * 3600 + 10 * 60
+	campaign.save_game()
+	await _go("res://scenes/title.tscn")
+	await _seconds(0.8)
+	current_scene._open_load()
+	await _seconds(0.5)
+	await _shot("slots_9a_load")
+	current_scene._new_menu()
+	current_scene._slot_pressed(2)
+	await _seconds(0.5)
+	await _shot("slots_9b_replace")
+	# Replace it leads on to How hard?, which still says what goes.
+	current_scene._replace_confirmed()
+	await _seconds(0.5)
+	await _shot("slots_9b_how_hard")
+	for n in range(1, 4):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.slot_path(n)))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.saves_dir))
+	campaign.slot = 0
+	campaign.save_path = "user://render_save.json"
 
 
 func _go(path: String) -> void:
