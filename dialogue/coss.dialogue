@@ -1,4 +1,6 @@
 ~ start
+if Campaign.has_deal("stipend")
+	=> call
 if Campaign.has_met("coss")
 	=> again
 Coss: Sergeant Brenner. Ilian Coss, secretary to Alderwoman Orlo, of the Old Council. Please, don't get up.
@@ -33,4 +35,18 @@ Coss: The Council can find forty a week for a man of your talents, sergeant. All
 	do Story.talked_to("coss")
 	Coss: I'll tell her you said so. She'll find it very amusing. Later, she'll find it very interesting.
 Coss: Good evening, sergeant. I'll see myself out. I generally do.
+=> END
+
+~ call
+Coss: Sergeant. The Alderwoman asks after her warehouses, and after you, in that order.
+Coss: She'd like you to know the Commission's clerks have been asking the Council's clerks about you. Clerks talk. It's most of what they do.
+- The coin's welcome. Keep it coming. [#effect=coss_keep]
+	do Campaign.choose("coss_keep")
+	do Story.remember("coss", "Called to remind you whose coin it is.")
+	Coss: Then the boy will keep coming. I'll call again. I always do.
+- Tell her we're done taking her coin. [#effect=coss_end]
+	do Campaign.choose("coss_end")
+	do Story.remember("coss", "You sent the Council's coin back.", true)
+	Coss: I'll tell her. She won't be surprised. She's never surprised; she just makes a note.
+	Coss: The bread line will like it, I expect. The bread line likes anything that costs the Council money.
 => END

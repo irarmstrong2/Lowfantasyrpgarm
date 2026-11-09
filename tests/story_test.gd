@@ -377,6 +377,38 @@ func _envoys() -> bool:
 	report = campaign.finish_raid(false, 0, 0, false)
 	_expect(items.kit[&"fire_pot"] == pots + 1 and report.news.any(func(item: Array) -> bool: return item[0] == "The Tallow Men"), "a fire pot after each raid, with Mother Grist's compliments")
 
+	# While a deal stands its envoy calls again: keeping it costs something, and it can end.
+	campaign.envoys[&"coss"] = campaign.week
+	var notice_before: int = campaign.notice
+	said = await _talk("coss", [0])
+	_expect(said.any(func(line) -> bool: return "asks after her warehouses" in line.text) and campaign.has_deal(&"stipend")
+		and campaign.notice == notice_before + 1 and campaign.envoys[&"coss"] == campaign.week + data.CHECK_IN_WEEKS,
+		"Coss calls while the stipend stands; keeping it costs Notice +1, and he'll call again")
+	campaign.envoys[&"coss"] = campaign.week
+	var council_before: int = campaign.influence_of(&"council")
+	morale_before = campaign.morale
+	said = await _talk("coss", [1])
+	_expect(not campaign.has_deal(&"stipend") and campaign.influence_of(&"council") == council_before - 1 and campaign.morale == morale_before + 1
+		and not campaign.envoy_here(&"coss") and campaign.envoys[&"coss"] == -1, "ending the stipend: the Council −1, the people +1, and he goes")
+	coin_before = campaign.coin
+	report = campaign.lie_low()
+	_expect(campaign.coin == coin_before and not report.lines.any(func(line: String) -> bool: return "usual boy" in line), "no more coin after it ends")
+	_expect(data.effect_line("coss_end") == "No more coin from the Council · The Council: −1 · The people: +1", "the end's effect line (%s)" % data.effect_line("coss_end"))
+	# The Council stops paying on its own once the Varn notice you enough.
+	campaign.deals[&"stipend"] = campaign.week
+	campaign.notice = data.COUNCIL_DROPS_AT + 1  # lying low takes one off first
+	coin_before = campaign.coin
+	report = campaign.lie_low()
+	_expect(not campaign.has_deal(&"stipend") and campaign.coin == coin_before and report.lines.any(func(line: String) -> bool: return "can't be seen paying" in line),
+		"at Notice %d the Council stops paying (%s)" % [data.COUNCIL_DROPS_AT, report.lines])
+	campaign.notice = 0
+	# Wick calls too; ending the Tallow deal takes his barrow and leaves a grudge.
+	campaign.envoys[&"wick"] = campaign.week
+	var tallow_before: int = campaign.influence_of(&"tallow")
+	said = await _talk("wick", [1])
+	_expect(said.any(func(line) -> bool: return "sends her love" in line.text) and not campaign.has_deal(&"tallow") and campaign.flags.has("tallow_grudge")
+		and campaign.influence_of(&"tallow") == tallow_before - 2 and not campaign.envoy_here(&"wick"), "ending the Tallow deal: −2, a grudge, and no barrow")
+
 	# The dialogue window grows for effect lines, and leaves Pell's choices as they were.
 	var window: CanvasLayer = load("res://scripts/ui/dialogue_window.gd").new()
 	root.add_child(window)

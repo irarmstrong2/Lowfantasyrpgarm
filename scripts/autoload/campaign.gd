@@ -721,9 +721,10 @@ func has_met(person) -> bool:
 	return Story.met.has(StringName(person))
 
 
-## A choice in an envoy's conversation (FactionData.CHOICES), from the dialogue: influence and
-## the people's spirits move, a deal begins, a flag is set, and the envoy goes, or comes back
-## next week if you said you'd think on it.
+## A choice in an envoy's conversation (FactionData.CHOICES), from the dialogue: influence, the
+## people's spirits and Notice move, a deal begins or ends, a flag is set, and the envoy goes:
+## for good, until next week if you said you'd think on it, or until his next call while a deal
+## stands.
 func choose(choice) -> void:
 	var data: Dictionary = FactionData.CHOICES[StringName(choice)]
 	Story.meet(data.envoy)
@@ -731,11 +732,19 @@ func choose(choice) -> void:
 		if data.has(String(faction)):
 			shift_influence(faction, data[String(faction)])
 	morale = clampi(morale + int(data.get("morale", 0)), 0, 10)
+	notice = clampi(notice + int(data.get("notice", 0)), 0, 10)
 	if data.has("deal"):
 		deals[data.deal] = week
+	if data.has("end_deal"):
+		deals.erase(data.end_deal)
+		flags["ended_" + String(data.end_deal)] = true
 	if data.has("flag"):
 		flags[data.flag] = true
-	envoys[data.envoy] = week + 1 if data.get("later", false) else -1
+	envoys[data.envoy] = -1
+	if data.get("later", false):
+		envoys[data.envoy] = week + 1
+	elif data.has("deal") or data.get("again", false):
+		envoys[data.envoy] = week + FactionData.CHECK_IN_WEEKS
 	changed.emit()
 
 
@@ -799,6 +808,11 @@ func _week_news(report: Dictionary) -> void:
 ## the Tallow Men's fire pot after each raid once they think well of you.
 func _deals_week(report: Dictionary) -> Array:
 	var news := []
+	if has_deal(&"stipend") and notice >= FactionData.COUNCIL_DROPS_AT:
+		deals.erase(&"stipend")
+		envoys[&"coss"] = -1
+		flags["ended_stipend"] = true
+		news.append(["The Council", "No boy this week. Master Coss writes, unsigned, that the Alderwoman can't be seen paying a man the Varn are hunting."])
 	if has_deal(&"stipend"):
 		var paid := stipend()
 		coin += paid

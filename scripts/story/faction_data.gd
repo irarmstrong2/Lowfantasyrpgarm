@@ -20,6 +20,11 @@ const INFLUENCE_MAX := 3
 const OFFER_AT := 2
 ## Weeks a deal has to stand (the stipend taken, the cut paid) before its faction warms by one.
 const STEADY_WEEKS := 4
+## While a deal stands its envoy calls again every CHECK_IN_WEEKS to ask whether it still does:
+## keeping it costs something each time, and you can end it there.
+const CHECK_IN_WEEKS := 3
+## The Council won't be seen paying a man the Varn are hunting: the stipend stops at this Notice.
+const COUNCIL_DROPS_AT := 7
 
 ## The Old Council's coin a week, and what it rises to at +2.
 const STIPEND := 40
@@ -50,7 +55,10 @@ const ENVOYS := {
 ##   "envoy"                          whose offer this answers
 ##   "council", "tallow", "morale"    influence, and the people's spirits, up or down
 ##   "deal"                           a standing arrangement that begins: "stipend" or "tallow"
+##   "notice"                         Varn notice, up or down
+##   "end_deal"                       a standing arrangement that ends ("stipend" or "tallow")
 ##   "later"                          the envoy comes back next week instead
+##   "again"                          the envoy calls again in CHECK_IN_WEEKS (so does a new deal)
 ##   "flag"                           a Campaign flag, for consequences later on
 ##   "note"                           words for the effect line, after any numbers
 const CHOICES := {
@@ -60,6 +68,11 @@ const CHOICES := {
 	&"wick_deal": {"envoy": &"wick", "deal": &"tallow", "tallow": 1},
 	&"wick_refuse": {"envoy": &"wick", "tallow": -1},
 	&"wick_insult": {"envoy": &"wick", "tallow": -2, "flag": "tallow_grudge", "note": "They'll hold a grudge"},
+	# The envoys' calls while a deal stands: keep it, at a price, or end it.
+	&"coss_keep": {"envoy": &"coss", "again": true, "notice": 1, "note": "The Council's clerks talk"},
+	&"coss_end": {"envoy": &"coss", "end_deal": &"stipend", "council": -1, "morale": 1},
+	&"wick_keep": {"envoy": &"wick", "again": true, "morale": -1, "note": "His lads lean on the bread line"},
+	&"wick_end": {"envoy": &"wick", "end_deal": &"tallow", "tallow": -2, "flag": "tallow_grudge", "note": "They'll hold a grudge"},
 }
 
 ## What the Varn come back for in each district: "what" on the City page and the report,
@@ -204,6 +217,11 @@ static func effect_parts(choice: String, stipend := STIPEND) -> Array[Dictionary
 		&"tallow":
 			parts.append({"text": "A tenth of raid coin to Mother Grist"})
 			parts.append({"text": "Pots and flasks for sale here"})
+	match data.get("end_deal", &""):
+		&"stipend":
+			parts.append({"text": "No more coin from the Council"})
+		&"tallow":
+			parts.append({"text": "No more tenth, and no barrow"})
 	for faction: StringName in FACTIONS:
 		var by: int = data.get(String(faction), 0)
 		if by != 0:
@@ -211,6 +229,9 @@ static func effect_parts(choice: String, stipend := STIPEND) -> Array[Dictionary
 	var morale: int = data.get("morale", 0)
 	if morale != 0:
 		parts.append({"text": "The people:", "value": signed(morale), "up": morale > 0})
+	var notice: int = data.get("notice", 0)
+	if notice != 0:
+		parts.append({"text": "Varn notice:", "value": signed(notice), "up": notice < 0})
 	if data.has("note"):
 		parts.append({"text": data.note})
 	return parts

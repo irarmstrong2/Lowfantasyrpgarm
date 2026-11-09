@@ -76,7 +76,9 @@ One raid takes 15 to 25 minutes. A full campaign is roughly 40 to 60 raids, plus
     - *Insult him:* the Tallow Men **−2**, and the `tallow_grudge` flag for a consequence later.
   - **Warming up:** a deal that has stood **4 weeks** (the stipend taken, or the tenth paid) warms its faction by **+1**, once. For now that's the only way to reach +2.
   - **Offers at +2:** the Council's stipend rises to **60** a week. The Tallow Men sell kit at **15** and leave a free fire pot in the stores after every raid.
-  - Nothing ends a deal yet. Raids on the Terraces (tier 3, not built) are the natural end of the stipend.
+  - While a deal stands, its envoy calls again every 3 weeks. Keeping it costs something each time: Coss's clerks talk (Varn notice +1); Wick's lads lean on the bread line (the people −1).
+  - Ending it at a call: the stipend (the Council −1, the people +1), or the Tallow deal (the Tallow Men −2, a grudge, and Wick takes his barrow).
+  - The Council stops paying on its own once Varn notice reaches 7. Raids on the Terraces (tier 3, not built) are another natural end.
 
 ## Tier 1 enemies (The Waterside)
 | Enemy | Role | Key numbers (start) |

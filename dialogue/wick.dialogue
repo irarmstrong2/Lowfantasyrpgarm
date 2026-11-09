@@ -1,4 +1,6 @@
 ~ start
+if Campaign.has_deal("tallow")
+	=> call
 Wick: Sergeant! Sergeant Brenner, as I live and breathe. Mostly breathe. It's the smoke.
 Wick: Wick. I run for Mother Grist. Every candle in Low Town, she sold it its wick. That's the joke. She did, though.
 Wick: She says you've been busy. All those fires, and not one of them bought from her. She noticed.
@@ -24,4 +26,18 @@ Wick: For a tenth of what you carry out of a raid. And I keep a barrow here, pot
 	do Story.talked_to("wick")
 	Wick: Ha! Oh, she'll like that. She'll like that so much.
 	Wick: She keeps a list, sergeant. Good paper, very neat hand. I'll make sure she spells you right.
+=> END
+
+~ call
+Wick: Sergeant! Mother Grist sends her love. She doesn't, but she sends something.
+Wick: Her lads have been telling the bread line they're with you. Some of the bread line has been paying them for it. I didn't say that.
+- Mother Grist keeps her tenth. [#effect=wick_keep]
+	do Campaign.choose("wick_keep")
+	do Story.remember("wick", "Told you Grist's lads trade on your name.")
+	Wick: Lovely. Same time in a few weeks, then. Mind the pots.
+- We're done. Take your barrow and go. [#effect=wick_end]
+	do Campaign.choose("wick_end")
+	do Story.remember("wick", "You ended the deal with Mother Grist.", true)
+	Wick: Fair enough. Nobody stays bought forever. Except candles, they stay bought until they're gone.
+	Wick: She'll put you on the list, mind. Good paper. Very neat hand.
 => END

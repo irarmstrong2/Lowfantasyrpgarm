@@ -332,13 +332,13 @@ func _update_envoys() -> void:
 		station.visible = here
 		for shape: CollisionShape3D in station.find_children("*", "CollisionShape3D", true, false):
 			shape.set_deferred("disabled", not here)
-	stations[&"wick"].prompt = "Buy from Wick" if Campaign.has_deal(&"tallow") else "Talk to Wick"
+	stations[&"wick"].prompt = "Buy from Wick" if Campaign.has_deal(&"tallow") and not Campaign.envoy_here(&"wick") else "Talk to Wick"
 
 
 func _on_envoy_used(_station: Node3D, id: StringName) -> void:
 	if UiScreen.any_open():
 		return
-	if id == &"wick" and Campaign.has_deal(&"tallow"):
+	if id == &"wick" and Campaign.has_deal(&"tallow") and not Campaign.envoy_here(&"wick"):
 		open_barrow()
 	else:
 		talk(id)
