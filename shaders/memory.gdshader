@@ -24,7 +24,7 @@ void fragment() {
 	// Lift the night out of the shadows without washing out what the light already reaches: the
 	// darks come up, and the brights roll off before they turn white.
 	colour += lift * 0.1 * (1.0 - smoothstep(vec3(0.0), vec3(0.5), colour));
-	colour *= 1.0 + lift * 0.3;
+	colour *= 1.0 + lift;
 	colour /= 1.0 + max(colour - 0.72, vec3(0.0)) * 0.9;
 	float grey = dot(colour, vec3(0.299, 0.587, 0.114));
 	vec3 sepia = vec3(grey * 1.12, grey * 0.92, grey * 0.66) + vec3(0.035, 0.022, 0.0);
