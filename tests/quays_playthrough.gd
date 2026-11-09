@@ -22,6 +22,7 @@ var _order_attempts := 0
 var _shove_wait := 0.0
 var _last_section := "approach"
 var _next_shot := 0.0
+var _timeout_detail: Dictionary = {}
 
 func _run() -> void:
 	raid_state = root.get_node("Raid")
@@ -67,6 +68,10 @@ func _run() -> void:
 	quit(1 if blocked else 0)
 
 func _play(district: StringName, run_seed: int, damage_scale: float, difficulty: StringName) -> Dictionary:
+	# queue_free and navigation teardown happen at an idle boundary, not necessarily between
+	# the accelerated physics ticks used by the base bot. Never overlap two raids' maps.
+	await process_frame
+	await physics_frame
 	campaign.new_campaign(difficulty)
 	campaign.hold[&"quays"] = 4 - stage
 	if loadout == "campaign" and stage == 3:
@@ -84,6 +89,7 @@ func _play(district: StringName, run_seed: int, damage_scale: float, difficulty:
 	_shove_wait = 0.0
 	_last_section = "approach"
 	_next_shot = 0.0
+	_timeout_detail.clear()
 	raid_state.begin(district, crew, run_seed)
 	var result: Dictionary = await super(district, run_seed, damage_scale, difficulty)
 	result.merge({"stage": stage, "loadout": loadout, "arena": arena, "interrupt": interrupt_orders,
@@ -91,7 +97,8 @@ func _play(district: StringName, run_seed: int, damage_scale: float, difficulty:
 		"yard_dressings": _yard_dressings, "yard_time": result.time - _yard_start if _yard_start >= 0.0 else 0.0,
 		"yard_damage": result.damage - _yard_damage if _yard_start >= 0.0 else 0.0,
 		"orders": _orders, "orders_broken": _broken, "order_attempts": _order_attempts,
-		"last_section": _last_section, "encounters": _sections_seen.duplicate(true)})
+		"last_section": _last_section, "encounters": _sections_seen.duplicate(true),
+		"timeout_detail": _timeout_detail.duplicate(true)})
 	raid_state.end()
 	return result
 
@@ -110,6 +117,11 @@ func _add_extra_enemies(_district: StringName, _seed: int) -> void:
 
 func _settle_navmesh() -> int:
 	var nudges: int = await super()
+	await process_frame
+	await physics_frame
+	var region_count := NavigationServer3D.map_get_regions(map).size()
+	if region_count != 1:
+		printerr("PLAYTEST NAV: expected one current region, got %d" % region_count)
 	if arena:
 		var yard: Node3D = raid.sections.filter(func(s: Node3D) -> bool: return s.kind == "officer")[0]
 		_plan = [yard]
@@ -133,7 +145,31 @@ func _next_goal() -> Dictionary:
 				return {"at": section.global_position, "label": "holding dispatches", "hold": true}
 	return super()
 
+func _walk_to(goal: Vector3) -> void:
+	# The generic pilot skips waypoints within 0.6 m. That cuts tight checkpoint rail
+	# corners and can leave it pushing into a barrier despite a valid, walkable route.
+	var path := NavigationServer3D.map_get_path(map, player.global_position, goal, true)
+	var target := goal
+	for i in range(1, path.size()):
+		if Vector2(path[i].x - player.global_position.x, path[i].z - player.global_position.z).length() > 0.12:
+			target = path[i]
+			break
+	var dir := target - player.global_position
+	dir.y = 0.0
+	if dir.length() > 0.08 and player.damage_taken_mult > 0.0 and _in_fire(player.global_position + dir.normalized() * 0.8) and not _in_fire(player.global_position):
+		dir = Vector3.ZERO
+	_move(dir.normalized() if dir.length() > 0.08 else Vector3.ZERO)
+
 func _tick(delta: float) -> String:
+	if time > TIME_LIMIT - 1.0:
+		_timeout_detail = {"player": str(player.global_position), "enemies": []}
+		for section: Node3D in raid.sections:
+			for enemy: Node3D in section.enemies:
+				if enemy.is_alive():
+					var path := NavigationServer3D.map_get_path(map, player.global_position, enemy.global_position, true)
+					_timeout_detail.enemies.append({"type": enemy.scene_file_path.get_file(), "health": enemy.health,
+						"at": str(enemy.global_position), "state": enemy.state, "action": String(enemy._action_name),
+						"distance": player.global_position.distance_to(enemy.global_position), "path": str(path)})
 	_shove_wait = maxf(0.0, _shove_wait - delta)
 	for section: Node3D in raid.sections:
 		for enemy: Node3D in section.enemies:

@@ -2,9 +2,11 @@ extends EnemyBase
 ## Garrison officer: the elite at the end of every raid. Calls out his attacks: a wide sweep
 ## up close, and a long lunge that covers ground when you keep your distance.
 
-const ORDER_WINDUP := 1.6
-const ORDER_RECOVERY := 1.2
+const ORDER_WINDUP := 1.8
+const ORDER_RECOVERY := 1.6
 const ORDER_COOLDOWN := 8.0
+const BROKEN_ORDER_HESITATION := 0.8
+const STRAND_HEALTH_MULT := 0.9
 var commands_enabled := false
 var escort: Array[EnemyBase] = []
 var order_cooldown := 2.0
@@ -13,6 +15,50 @@ var orders_broken := 0
 var _ordered: Array[EnemyBase] = []
 var _sent := false
 var _command_pending := false
+var _order_ring: MeshInstance3D
+var _order_words: Label3D
+var _order_material: StandardMaterial3D
+
+
+func _ready() -> void:
+	if commands_enabled:
+		# A first-tier commander: a readable duel remains after his two guards fall.
+		max_health *= STRAND_HEALTH_MULT
+		melee_actions = melee_actions.duplicate(true)
+		melee_actions[&"sweep"].merge({"windup": 0.75, "recovery": 0.9}, true)
+		melee_actions[&"lunge"].merge({"windup": 0.95, "recovery": 1.1}, true)
+		_build_order_tell()
+	super()
+
+
+func _build_order_tell() -> void:
+	_order_ring = MeshInstance3D.new()
+	var ring := TorusMesh.new()
+	ring.inner_radius = 1.25
+	ring.outer_radius = 1.45
+	ring.rings = 48
+	_order_material = StandardMaterial3D.new()
+	_order_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_order_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_order_material.no_depth_test = true
+	_order_material.albedo_color = Color(1.0, 0.75, 0.3, 0.85)
+	ring.material = _order_material
+	_order_ring.mesh = ring
+	_order_ring.position.y = 0.06
+	_order_ring.scale = Vector3(1, 0.05, 1)
+	_order_ring.visible = false
+	add_child(_order_ring)
+	_order_words = Label3D.new()
+	_order_words.font = Fx.FONT
+	_order_words.font_size = 38
+	_order_words.pixel_size = 0.006
+	_order_words.position.y = 3.0
+	_order_words.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_order_words.no_depth_test = true
+	_order_words.modulate = Color(1.0, 0.85, 0.5)
+	_order_words.outline_size = 8
+	_order_words.visible = false
+	add_child(_order_words)
 
 
 func _physics_process(delta: float) -> void:
@@ -21,7 +67,7 @@ func _physics_process(delta: float) -> void:
 
 
 func start_action(action_name: StringName, target: Node3D) -> void:
-	if commands_enabled and state == State.ACTIVE and order_cooldown <= 0.0 and escort.any(func(guard: EnemyBase) -> bool: return is_instance_valid(guard) and guard.is_alive()):
+	if commands_enabled and state == State.ACTIVE and order_cooldown <= 0.0 and escort.any(func(guard: EnemyBase) -> bool: return is_instance_valid(guard) and guard.state == State.ACTIVE):
 		super(&"command", target)
 	else:
 		super(action_name, target)
@@ -39,8 +85,12 @@ func _begin_custom_action(action_name: StringName, _target: Node3D) -> void:
 		if is_instance_valid(guard) and guard.state == State.ACTIVE:
 			guard.bt_player.active = false
 			_ordered.append(guard)
-	Fx.bark(global_position + Vector3.UP * 2.8, "By the count! Ready!")
-	telegraph.visible = true
+	_order_ring.visible = true
+	_order_words.visible = true
+	_order_words.text = "Strand: Ready!\nShove to break"
+	_order_material.albedo_color = Color(1.0, 0.75, 0.3, 0.85)
+	# A ring around the commander is an order; his forward marker remains a damaging attack.
+	telegraph.visible = false
 	_set_tell(0.25)
 
 
@@ -48,6 +98,7 @@ func _process_custom_action(delta: float) -> Vector3:
 	var windup := ORDER_WINDUP * windup_mult
 	if _state_time < windup:
 		_set_tell(_state_time / windup)
+		_order_words.text = "Strand: %s\nShove to break" % ("Ready!" if _state_time < windup * 0.5 else "By the count!")
 		if is_instance_valid(_action_target):
 			_turn_toward(_action_target.global_position - global_position, delta)
 			for guard in _ordered:
@@ -61,7 +112,8 @@ func _process_custom_action(delta: float) -> Vector3:
 		orders_issued += 1
 		telegraph.visible = false
 		_set_tell(0.0)
-		Fx.bark(global_position + Vector3.UP * 2.8, "One. Strike!")
+		_order_words.text = "Strand: Strike!"
+		_order_material.albedo_color = Color(0.65, 0.88, 0.82, 0.6)
 		for guard in _ordered:
 			if is_instance_valid(guard) and guard.state == State.ACTIVE and is_instance_valid(_action_target):
 				if guard.melee_actions.has(&"thrust"):
@@ -81,19 +133,32 @@ func break_poise(amount: float) -> void:
 
 
 func _end_custom_action() -> void:
-	if _command_pending and not _sent:
+	var interrupted := _command_pending and not _sent
+	if interrupted:
 		orders_broken += 1
 		Fx.bark(global_position + Vector3.UP * 2.8, "The count is broken!")
-	_release_guards()
+	_release_guards(interrupted)
 	_command_pending = false
+	if is_instance_valid(_order_ring):
+		_order_ring.visible = false
+		_order_words.visible = false
 
 
-func _release_guards() -> void:
+func _release_guards(hesitate := false) -> void:
 	for guard in _ordered:
 		if is_instance_valid(guard) and guard.state in [State.ACTIVE, State.ACTION]:
-			guard.bt_player.active = true
-			guard.bt_player.restart()
+			if hesitate:
+				# They were waiting for his count: breaking it buys a short, earned opening.
+				get_tree().create_timer(BROKEN_ORDER_HESITATION).timeout.connect(_resume_guard.bind(guard))
+			else:
+				_resume_guard(guard)
 	_ordered.clear()
+
+
+func _resume_guard(guard: EnemyBase) -> void:
+	if is_instance_valid(guard) and guard.state in [State.ACTIVE, State.ACTION]:
+		guard.bt_player.active = true
+		guard.bt_player.restart()
 
 
 func _init() -> void:

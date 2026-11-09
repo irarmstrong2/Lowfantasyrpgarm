@@ -27,6 +27,7 @@ func _run() -> void:
 	items = root.get_node("Items")
 	campaign.save_path = "user://quays_test_save.json"
 	campaign.new_campaign()
+	_check_veteran_squad()
 	for stage in 3:
 		await _stage(stage)
 	check(campaign.flags.get("strand_defeated", false), "liberation records Strand's death")
@@ -140,6 +141,7 @@ func _stage(stage: int) -> void:
 	campaign.finish_raid(true, 30, 1, false)
 
 func _command(strand: CharacterBody3D, player: Node3D) -> void:
+	check(is_equal_approx(strand.max_health, 270.0), "Strand has a first-tier health budget")
 	strand.bt_player.active = false
 	strand.set_physics_process(false)
 	for guard in strand.escort:
@@ -149,11 +151,23 @@ func _command(strand: CharacterBody3D, player: Node3D) -> void:
 	strand.start_action(&"sweep", player)
 	await shot("strand-command")
 	check(strand._action_name == &"command", "Strand substitutes an order for an ordinary attack")
+	check(strand._order_ring.visible and strand._order_words.visible and not strand.telegraph.visible, "orders have their own ring and instruction rather than a false attack marker")
 	strand.break_poise(25.0)
 	check(strand.state == strand.State.STAGGER and strand.orders_broken == 1, "shield shove interrupts the order")
-	check(strand.escort.all(func(g: CharacterBody3D) -> bool: return g.bt_player.active), "interrupted order releases guards")
+	check(not strand._order_ring.visible and not strand._order_words.visible, "interruption removes the order tell")
+	check(strand.escort.all(func(g: CharacterBody3D) -> bool: return not g.bt_player.active), "breaking the count briefly holds the ordered guards")
+	await create_timer(strand.BROKEN_ORDER_HESITATION + 0.1).timeout
+	check(strand.escort.all(func(g: CharacterBody3D) -> bool: return g.bt_player.active), "hesitating guards resume without being permanently disabled")
 	strand._recover()
 	strand.bt_player.active = false
+	for guard in strand.escort:
+		guard.state = guard.State.ACTION
+	strand.order_cooldown = 0.0
+	strand.start_action(&"sweep", player)
+	check(strand._action_name == &"sweep", "busy guards do not trigger an empty order")
+	strand._end_action()
+	for guard in strand.escort:
+		guard.state = guard.State.ACTIVE
 	strand.order_cooldown = 0.0
 	strand.start_action(&"sweep", player)
 	strand._state_time = strand.ORDER_WINDUP * strand.windup_mult + 0.01
@@ -166,6 +180,21 @@ func _command(strand: CharacterBody3D, player: Node3D) -> void:
 	strand.order_cooldown = 0.0
 	strand.start_action(&"sweep", player)
 	check(strand._action_name == &"sweep", "without guards Strand returns to swordplay")
+
+func _check_veteran_squad() -> void:
+	for stage in 3:
+		var operation: Dictionary = load("res://scripts/raid/quays_operation.gd").at_hold(3 - stage)
+		var normal := RaidGenerator.generate(42, &"quays", operation)
+		var options := operation.duplicate(true)
+		options.extra_per_ambush = 1
+		var veteran := RaidGenerator.generate(42, &"quays", options)
+		for i in normal.cells.size():
+			var before: Dictionary = normal.cells[i]
+			var after: Dictionary = veteran.cells[i]
+			if before.kind == "officer" and stage == 2:
+				check(after.enemies.size() == 3, "Veteran Strand keeps two bodyguards")
+			elif not before.enemies.is_empty():
+				check(after.enemies.size() == before.enemies.size() + 1, "Veteran retains the extra approach and rearguard enemies")
 
 func shot(filename: String) -> void:
 	if screens == "":

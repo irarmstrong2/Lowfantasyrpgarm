@@ -116,5 +116,11 @@ godot --headless --fixed-fps 60 --path . -s res://tests/bot_playthrough.gd -- --
 ```
 Options: `--first=S`, `--districts=quays,saltmarket,tanners_row`, `--difficulty=recruit,sergeant,veteran`, `--objective=pens` (the pens job instead of the stores), `--scale=X` (damage taken; 0 = invulnerable only), `--crew=nell` (who goes; without a shield the bot rolls and catches instead). Set `BOT_DEBUG=1` for a trace every 2 s.
 
+**Quays balance playthrough** (`tests/quays_playthrough.gd`): exercises the actual three campaign operations with normal damage, rather than the generic depot raid. It records the approach, dispatch counterattack, resources on reaching the yard, damage, duration and Strand's orders. `--loadout=campaign` uses starter Brenner for raids one and two, then level 2, an Issue sword and Braced for raid three. `--loadout=starter` keeps all three at level 1. No normal run skips fights or grants invulnerability.
+```
+godot --headless --fixed-fps 60 --path . -s res://tests/quays_playthrough.gd -- --stages=1,2,3 --seeds=8 --difficulty=recruit,sergeant,veteran --out=C:/temp/quays-results.json
+```
+`--arena=1 --stages=3` separately tests Strand's yard from full health, bypassing the approach; these results are labeled as arena runs. `--interrupt=1` adds normal shield-shove attempts against his orders. Without `--headless`, `--screens=DIR` captures live fights. Strand now has 270 health, longer melee tells and recovery openings, a distinct command ring, and a two-guard squad even on Veteran.
+
 ## Next cycle
-Done since: the tracker leads with each raid's next step and a marker points to it; envoys call while a deal stands, and you can keep it at a price or end it; and Nell's first memory, the postern, as she tells it (a harbour strongbox has the watch log once she's given her account). Next: Oddo Lenk's rescue, more enemy variety, and teaching the bot the Quays operation.
+Done since: the tracker leads with each raid's next step and a marker points to it; envoys call while a deal stands, and you can keep it at a price or end it; Nell's first memory, the postern, as she tells it (a harbour strongbox has the watch log once she's given her account); and the bot plays all three Quays operations, with a balance pass on Strand. Next: Oddo Lenk's rescue and more enemy variety.

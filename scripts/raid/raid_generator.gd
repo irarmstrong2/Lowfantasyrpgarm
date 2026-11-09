@@ -141,7 +141,8 @@ static func generate(seed: int, district: StringName, raid_options := {}) -> Dic
 		# Drawn after everything else, so the extra enemies leave the map as it was.
 		for extra in int(raid_options.get("extra_per_ambush", 0)):
 			for cell: Dictionary in cells:
-				if not cell.enemies.is_empty():
+				# Veteran's approach is busier; the first commander still has two readable guards.
+				if not cell.enemies.is_empty() and cell.get("encounter", "") != "strand":
 					cell.enemies.append(_weighted(data.pool, rng))
 		if frees_prisoners(objective):
 			var wave: Array[StringName] = []
