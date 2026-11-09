@@ -117,4 +117,4 @@ godot --headless --fixed-fps 60 --path . -s res://tests/bot_playthrough.gd -- --
 Options: `--first=S`, `--districts=quays,saltmarket,tanners_row`, `--difficulty=recruit,sergeant,veteran`, `--objective=pens` (the pens job instead of the stores), `--scale=X` (damage taken; 0 = invulnerable only), `--crew=nell` (who goes; without a shield the bot rolls and catches instead). Set `BOT_DEBUG=1` for a trace every 2 s.
 
 ## Next cycle
-A clarity pass (every job says what to do next), faction deals that can end, and Nell's first memory: the postern, as she tells it.
+Done since: the tracker leads with each raid's next step and a marker points to it; envoys call while a deal stands, and you can keep it at a price or end it; and Nell's first memory, the postern, as she tells it (a harbour strongbox has the watch log once she's given her account). Next: Oddo Lenk's rescue, more enemy variety, and teaching the bot the Quays operation.

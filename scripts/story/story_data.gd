@@ -143,8 +143,11 @@ const EVIDENCE := {
 		"at": Vector2(1088, 224), "tilt": 2.0, "ties": &"postern"},
 	&"signal_fire": {"hint": "Something burned on a warehouse roof that night.", "where": "Someone on the Waterside saw it.",
 		"at": Vector2(1104, 36), "tilt": 0.0},
-	&"postern": {"hint": "A small door in the sea wall.", "where": "Ask on the docks.",
-		"at": Vector2(1104, 452), "tilt": 0.0},
+	&"postern": {"title": "The harbour watch log", "source": "A strongbox on the harbour, after Nell's account",
+		"hint": "A small door in the sea wall.", "where": "Ask on the docks.",
+		"text": "\"First bell. Sea-wall postern found unbarred. A dock girl seen running from it.\"",
+		"at": Vector2(1088, 452), "tilt": -1.5,
+		"board_note": "The watch saw a dock girl at the sea-wall postern. Nell says she was nowhere near it. Hear her tell it on the case board or by the Old Baths fire."},
 	&"treasury_statement": {"title": "The treasury clerk's statement", "source": "Lieutenant Varga's satchel, Tanners' Row",
 		"text": "\"Second bell. A sergeant of the palace guard, filling his coat with coin.\"",
 		"at": Vector2(708, 252), "tilt": -1.5, "width": 360,
@@ -157,7 +160,8 @@ const EVIDENCE := {
 ## optionally where the stamp goes from the middle of the two cards' spots (else (-20, 150)).
 const CONTRADICTIONS := [[&"keep_stair", &"brenner_account", "Doesn't add up", &"keep_stair", Vector2(-153, 159)],
 	[&"brenner_account", &"treasury_statement", "Can't both be true", &"keep_stair_honest", Vector2(221, 165)],
-	[&"brenner_account", &"arlan_account", "He wasn't there", &"", Vector2(-142, 159)]]
+	[&"brenner_account", &"arlan_account", "He wasn't there", &"", Vector2(-142, 159)],
+	[&"nell_account", &"postern", "She was there", &"postern", Vector2(-150, 150)]]
 
 ## Hand-built memories of the Night of the Gate. One opens once all of its "needs" are pinned to
 ## the case board (and every memory in "needs_told" has been told); remembering it the first
@@ -176,6 +180,12 @@ const FLASHBACKS := {
 		"scene": "res://scenes/flashback/keep_stair_honest.tscn", "xp": 150, "look": "cold",
 		"closing": "\"The treasury was open and nobody was watching it. I filled my coat. The duke didn't get clear.\"",
 		"verdict": "That's how it was."},
+	&"postern": {"title": "The postern", "crew": "nell", "button": "Hear Nell tell it",
+		"telling": "The Night of the Gate, as Nell tells it",
+		"needs": [&"nell_account", &"postern"],
+		"scene": "res://scenes/flashback/postern.tscn", "xp": 150,
+		"closing": "\"The bar was off when I got there. I never touched it. I went through to find Tam.\"",
+		"verdict": "That's how she tells it."},
 }
 
 const PEOPLE := {

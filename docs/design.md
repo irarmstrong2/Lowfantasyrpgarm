@@ -153,4 +153,6 @@ Only Strand drops his duty roster and Named piece. Failed raids repeat the curre
 - **Fixes:** a Godot 4.7 race that left some raids with no navmesh (regions now build in step); a marker on the way out once it opens.
 - Controller support was dropped by choice.
 
-**Next cycle:** a clarity pass, faction deals that can end, and Nell's first memory (the postern).
+**Nell's memory, the postern:** once her account is pinned, the next harbour strongbox holds the watch log ("a dock girl seen running from it"). The two cards are stamped "She was there", and Hear Nell tell it plays the memory as Nell: two waves of Varn scouts at the unbarred postern, then through it to find Tam's boat. Closing card: "That's how she tells it." 150 experience the first time.
+
+**Next cycle:** Oddo Lenk's rescue, more enemy variety, and teaching the bot the Quays operation.

@@ -304,6 +304,10 @@ func _on_cache_opened(cache: Node3D) -> void:
 	Sfx.play("coins", cache.global_position)
 	if Raid.active:
 		toasts.show_coin(found, "from the strongbox")
+		# Once Nell has said where she wasn't, a harbour strongbox has the watch's log.
+		if Story.has_evidence(&"nell_account") and not Story.has_evidence(&"postern") and DistrictData.get_district(district).get("tier", 1) == 1:
+			Story.add_evidence("postern")
+			hud.show_message("A harbour watch log in the strongbox. Pinned to the case board.", 4.0)
 		# Master key (Nell): never an empty box.
 		if bonus.get("master_key", false) or randf() < BOX_VALUABLE_CHANCE:
 			Items.pick_up(BOX_VALUABLES.pick_random())

@@ -101,6 +101,28 @@ func _run() -> void:
 	_expect(&"pens_key" in root.get_node("Items").keepsakes, "Nell hands over the turnkey's key")
 	_expect(story.notes.get(&"nell", []).any(func(note: Dictionary) -> bool: return note.remembered), "Nell remembers your promise about Tam")
 
+	# The watch log puts her at the postern: her memory, as she tells it, played as Nell.
+	_expect(not story.flashback_ready(&"postern"), "no postern memory on her account alone")
+	story.add_evidence("postern")
+	_expect(story.flashback_ready(&"postern") and campaign.crew.has("nell"), "the watch log opens Nell's memory of the postern")
+	var nell_xp: int = campaign.crew.nell.xp + _xp_in_levels(campaign.crew.nell.level)
+	hub.remember(&"postern")
+	await _scene("Postern")
+	scene = current_scene
+	_expect(scene.sections.size() == 2 and scene.player.crew_id == "nell", "the postern builds its two rooms, and you're Nell")
+	for index in 2:
+		await _wave_starts(scene, index)
+		_clear(scene)
+	await _wait(func() -> bool: return scene.door.visible, 2000)
+	_expect(scene.door.can_interact(), "with the scouts dealt with, the postern opens")
+	scene.door.interact(scene.player)
+	card = await _card(scene)
+	_expect(card != null and story.flashback_done(&"postern"), "going through ends on her closing card")
+	_expect(campaign.crew.nell.xp + _xp_in_levels(campaign.crew.nell.level) == nell_xp + 150, "her first telling gives her 150 experience")
+	if card:
+		card.leave()
+	await _scene("OldBaths")
+
 	Engine.time_scale = 1.0
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
 	if failures.is_empty():
