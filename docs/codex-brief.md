@@ -29,3 +29,7 @@ Once part 1 settles the character set, give each a look that reads at the raid c
 
 ## 3. District cards for the Terraces and the Citadel
 Six new districts borrow lower districts' card pictures for now (`card` in `scripts/raid/district_data.gd`): Goldsmiths' Walk, the Bourse, Lindenhall Gardens, the Outer Ward, the Treasury and the Keep. Paint each one its own card in the same style as `assets/ui/districts/*.jpg`, then point `card` at it.
+
+## 4. Dress the new enemies
+New enemies built on placeholder KayKit parts; give each a look that reads at the raid camera:
+- `scenes/enemies/shieldman.tscn`: a Varn shieldman with a tower shield (placeholder: Knight, Spike_Shield, grey tint).

@@ -24,7 +24,7 @@ const DISTRICTS := {
 		"rumour": "The Varn moved half the salt out last week. Whatever's left, they'll guard twice as hard.",
 		"card": "res://assets/ui/districts/saltmarket.jpg",
 		"sections": [&"market_square", &"harbour_street", &"harbour_warehouse"],
-		"pool": {&"footman": 3, &"crossbowman": 3, &"gang_tough": 2, &"shock_trooper": 1},
+		"pool": {&"footman": 3, &"crossbowman": 3, &"gang_tough": 2, &"shock_trooper": 1, &"shieldman": 1},
 	},
 	&"tanners_row": {
 		"name": "Tanners' Row", "tier": 1, "service": &"apothecary",
@@ -59,7 +59,7 @@ const DISTRICTS := {
 		"rumour": "Vane's clerks count the looms every morning. Last week they came up one short, and a weaver hanged for it on Thursday.",
 		"card": "res://assets/ui/districts/weavers_steps.jpg",
 		"sections": [&"weavers_stairs", &"dye_works", &"lowtown_alley"],
-		"pool": {&"footman": 2, &"crossbowman": 3, &"grenadier": 1, &"gang_tough": 2},
+		"pool": {&"footman": 2, &"crossbowman": 3, &"grenadier": 1, &"gang_tough": 2, &"shieldman": 1},
 		"officer_health": 1.05,
 	},
 	&"candle_lane": {
@@ -121,7 +121,7 @@ const DISTRICTS := {
 		"rumour": "Kask has walked the Outer Ward every night since the uprising began. She sleeps in her armour, if she sleeps.",
 		"card": "res://assets/ui/districts/tanners_row.jpg",
 		"sections": [&"checkpoint", &"harbour_street", &"lowtown_alley"],
-		"pool": {&"footman": 4, &"crossbowman": 3, &"shock_trooper": 1, &"grenadier": 1},
+		"pool": {&"footman": 4, &"crossbowman": 3, &"shock_trooper": 1, &"grenadier": 1, &"shieldman": 1},
 		"officer_health": 1.25,
 	},
 	&"treasury": {

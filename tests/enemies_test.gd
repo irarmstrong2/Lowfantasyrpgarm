@@ -1,0 +1,58 @@
+extends SceneTree
+## The newer enemy types, each on its own: what makes them different works.
+##   godot --headless --path . -s res://tests/enemies_test.gd
+
+var failures: Array[String] = []
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	await _shieldman()
+	if failures.is_empty():
+		print("ENEMIES TEST PASSED")
+	else:
+		for f in failures:
+			printerr("FAIL: " + f)
+	quit(0 if failures.is_empty() else 1)
+
+
+func _spawn(path: String) -> Node3D:
+	var enemy: Node3D = load(path).instantiate()
+	enemy.respawn_time = 0.0
+	root.add_child(enemy)
+	enemy.global_position = Vector3.ZERO
+	enemy.bt_player.active = false
+	await _frames(2)
+	return enemy
+
+
+## Blows from the front land on the shield and wear his guard; from behind they wound.
+func _shieldman() -> void:
+	var man = await _spawn("res://scenes/enemies/shieldman.tscn")
+	man.body.rotation.y = 0.0  # facing -z
+	var health: float = man.health
+	man.take_damage(15.0, Vector3(0, 0, -2))
+	_expect(man.health == health and man.poise < man.max_poise, "a blow from the front lands on the shield and wears his guard")
+	man.poise = man.max_poise
+	man.take_damage(15.0, Vector3(0, 0, 2))
+	_expect(man.health == health - 15.0, "a blow from behind wounds him (%.0f)" % man.health)
+	man.state = man.State.ACTIVE
+	man.poise = man.max_poise
+	for i in 6:
+		man.take_damage(15.0, Vector3(0, 0, -2))
+	_expect(man.state == man.State.STAGGER, "enough blows on the shield break his guard")
+	man.queue_free()
+	await _frames(2)
+
+
+func _expect(condition: bool, what: String) -> void:
+	if not condition:
+		failures.append(what)
+
+
+func _frames(count: int) -> void:
+	for i in count:
+		await process_frame

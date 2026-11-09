@@ -2,9 +2,9 @@ extends UiScreen
 ## Raid briefing (frame 9): the district, its officer, what to expect, the job, a rumour from
 ## the bread line, which quests the raid moves on, and who goes.
 
-const ENEMY_NAMES := {&"footman": "Footmen", &"crossbowman": "Crossbowmen", &"gang_tough": "Gang toughs", &"shock_trooper": "Shock troopers", &"grenadier": "Grenadiers"}
+const ENEMY_NAMES := {&"footman": "Footmen", &"crossbowman": "Crossbowmen", &"gang_tough": "Gang toughs", &"shock_trooper": "Shock troopers", &"grenadier": "Grenadiers", &"shieldman": "Shieldmen"}
 ## One of each, said properly ("A crossbowman", not "A crossbowmen").
-const ENEMY_ONE := {&"footman": "A footman", &"crossbowman": "A crossbowman", &"gang_tough": "A gang tough", &"shock_trooper": "A shock trooper", &"grenadier": "A grenadier"}
+const ENEMY_ONE := {&"footman": "A footman", &"crossbowman": "A crossbowman", &"gang_tough": "A gang tough", &"shock_trooper": "A shock trooper", &"grenadier": "A grenadier", &"shieldman": "A shieldman"}
 const CREW_PORTRAITS := {"brenner": "brenner", "nell": "nell"}
 ## The kit row's tiles (cycle 4 frame 1).
 const KIT_TILE := 72.0
