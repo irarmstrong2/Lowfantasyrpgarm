@@ -125,4 +125,14 @@ One raid takes 15 to 25 minutes. A full campaign is roughly 40 to 60 raids, plus
   - blows land at **65%** in the telling, **35** health back between waves, no dressings; falling tells that wave again;
   - the closing card: "The duke got clear. I held them on that stair until they overwhelmed me at the last." *That's how he tells it.* The first telling gives **150** experience and a skill point.
 
-**Next cycle:** Nell playable, the honest keep stair, reprisals and factions, tier 2 (Low Town), save slots, controller support, weather, and more art.
+## Fourth cycle: the crew, the truth, Low Town and the city's politics
+- **Nell Quarry, playable:** knives, two rolls in a row, the catch, strikes from behind ×1.5; her own tree (Knives, Light feet, Thief). The bot wins about 91% (Recruit) and 36% (Sergeant) with her.
+- **The keep stair as it was:** the second telling, cold and grey, unlocked by the treasury clerk's statement (Varga) once the first is told.
+- **Low Town (tier 2):** the Shambles (informants), Weavers' Steps (printer) and Candle Lane (recruiter); seven templates; the Varn grenadier; Named pieces for Sorn, Vane and Dask; The Lad on the Stair (Pim Arlan, out of the cold cellars).
+- **Reprisals and factions:** see Factions above; contested districts and Drive them out.
+- **Save slots:** three, with play time and an overwrite warning.
+- **Art:** wall torches and lanterns, floor clutter, rain on rain seeds, rim-lit characters, hub lamps, a softer key light.
+- **Fixes:** a Godot 4.7 race that left some raids with no navmesh (regions now build in step); a marker on the way out once it opens.
+- Controller support was dropped by choice.
+
+**Next cycle:** a clarity pass, faction deals that can end, and Nell's first memory (the postern).

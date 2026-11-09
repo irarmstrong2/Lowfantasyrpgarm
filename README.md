@@ -39,7 +39,8 @@ Esc → Settings rebinds every action above except Esc and the conversation keys
    - Quiet rooms offer 1 of 3 Advantages for this raid only.
    - Strongboxes hold coin.
    - Do the raid's job and the officer's yard unbars: fire the three supply stacks, or, while A Name in the Pens asks for it in Saltmarket, break the three locks on the salt-shed pens and hold the sheds for twenty seconds while the prisoners get out.
-   - Kill the officer, then slip out through the cellar grate.
+   - Kill the officer, then slip out through the cellar grate (a teal marker shows it once it opens).
+   - Low Town's raids (the Shambles, Weavers' Steps, Candle Lane) open once two Waterside districts are free; their garrisons bring the Varn grenadier, whose fire pot shows a ring where it will land.
 4. **Results:** back at the Old Baths, the raid report shows the Hold, the coin and where it came from, experience, quest updates and Varn Notice. Then the week's Gazette: the hanging, a proclamation that grows harsher with Notice, fixed prices, and rumours from the bread line.
    - **Win:** −1 Hold on the district, plus coin and experience. A district at 0 Hold is free and unlocks its service.
    - **Lose:** the crew member is wounded for 2 raids, and the run's loot is lost.
@@ -51,9 +52,11 @@ Esc → Settings rebinds every action above except Esc and the conversation keys
    - **Keepsakes** are story items with a close-up you can turn; evidence pins to the case board.
 6. **Skills:** the crew dossier holds Brenner's three branches of five (Shieldwall, Veteran, Looter). Each node needs the one before; a point comes with each level and each flashback, and resetting is free in the Old Baths.
 7. **Difficulty:** Recruit, Sergeant or Veteran, chosen at New campaign and changeable in Settings.
+   **The crew:** Nell Quarry joins after A Name in the Pens: paired knives, two rolls in a row, a catch (a parry with no shield) instead of a block, extra damage from behind, and her own skill tree. The briefing's crew cards pick who goes (click, or 1 and 2).
+   **Reprisals and factions:** once Varn Notice reaches 3, a free district can be retaken at a week's end (more likely with high Notice and low spirits among the people); its service stops until you drive them out. The Old Council's man and the Tallow Men's runner come to the Old Baths with offers; standing with each shows on the People page.
 8. **Quests:** the main chain runs Thursday → A Roof Over Us → Bread and Stores → Free the Quays → A Name in the Pens (free the prisoners in Saltmarket's salt sheds; Nell Quarry comes to the Old Baths). The errands are Pell's Flour and The Smith's Price. Steps move on from prologue beats, talking to people, stores fired and kills on raids (counted live), raid jobs, raid wins, and freed districts.
 9. **Flashbacks:** once the evidence for a memory is pinned to the case board, **Remember** it there or **Sit and remember** by the Old Baths fire. The first is the keep stair, unlocked by Captain Strand's duty roster (he drops it the first time he falls). It plays the Night of the Gate as Brenner tells it: three waves up the stair with his narration, then a closing card ("That's how he tells it."). The first telling gives 150 experience and a skill point. Falling tells that wave again; Esc → Leave the memory goes back with nothing lost; no week passes. The second is **the keep stair as it was**, once Brenner has told it his way and the treasury clerk's statement is pinned (Lieutenant Varga drops it the first time he falls). It's told cold and grey: he leaves Pim Arlan to hold the stair, walks the gallery to the open treasury and fills his coat from three strongboxes, gets past the Varn scouts who come in behind him, and goes out by the side passage past the stair, where the lad has thrown down his sword and the duke lies on the steps ("That's how it was."). Blows land at full strength, and a fall tells it again from the scouts.
-10. **Saves:** the game saves to `user://save.json` after every raid and conversation. The title screen offers Continue or New campaign. Saves from before the story still load; they pick up at Bread and Stores, as if the breakout had been played. A save with the Quays already free gets Strand's roster on the next visit to the Old Baths, and one with Tanners' Row free gets the clerk's statement.
+10. **Saves:** three save slots (`user://saves/slot_1.json` to `slot_3.json`), saved after every raid and conversation, with play time. The title screen offers Continue (the latest), Load and New campaign (which asks for a slot, and warns before replacing one). An old `save.json` moves into slot 1 on first run, kept as `save.json.bak`. Saves from before the story still load; they pick up at Bread and Stores, as if the breakout had been played. A save with the Quays already free gets Strand's roster on the next visit to the Old Baths, and one with Tanners' Row free gets the clerk's statement.
 
 ## Layout
 | Path | What |
@@ -94,6 +97,7 @@ godot --headless --path . -s res://tests/campaign_test.gd   # Hold and flips, wo
 godot --headless --path . -s res://tests/prologue_test.gd   # the breakout room by room, its checkpoint, into the Old Baths and Pell's welcome
 godot --headless --path . -s res://tests/flashback_test.gd  # the keep stair memory wave by wave, retelling, its card and reward, leaving it, Nell's first talk
 godot --headless --path . -s res://tests/flashback_honest_test.gd  # Varga's statement, the case board, the keep stair as it was: strongboxes, scouts, retelling, card, leaving
+godot --headless --path . -s res://tests/slots_test.gd     # save slots: paths, the old save's move, summaries, Continue's pick, play time, overwrite
 ```
 "Parameter material is null" lines at exit come from Godot's headless dummy renderer and are harmless.
 
@@ -110,4 +114,4 @@ godot --headless --fixed-fps 60 --path . -s res://tests/bot_playthrough.gd -- --
 Options: `--first=S`, `--districts=quays,saltmarket,tanners_row`, `--difficulty=recruit,sergeant,veteran`, `--objective=pens` (the pens job instead of the stores), `--scale=X` (damage taken; 0 = invulnerable only), `--crew=nell` (who goes; without a shield the bot rolls and catches instead). Set `BOT_DEBUG=1` for a trace every 2 s.
 
 ## Next cycle
-Nell as a playable crew member, the honest telling of the keep stair, reprisals and factions, tier 2 (Low Town), save slots, controller support, weather, and a further art pass.
+A clarity pass (every job says what to do next), faction deals that can end, and Nell's first memory: the postern, as she tells it.
