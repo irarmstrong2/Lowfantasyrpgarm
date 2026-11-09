@@ -3,6 +3,11 @@
 Two agents (Codex and Claude Code) may edit this folder at the same time, on `main`. These
 rules keep them from overwriting each other.
 
+## Who does what (set by the user, until they say otherwise)
+- **Codex is the artist:** asset development and art direction, meaning character models, materials, lighting looks, and choosing and fitting assets.
+- **Claude is the coder:** gameplay code, content wiring, balance, enemy behaviour, the campaign path, combat feel and tests.
+- When one side needs the other, write a short brief in `docs/` and leave it for them.
+
 ## Before and while editing
 - Run `git status` and `git log --oneline -5` before you start, and again before each commit.
   Files you didn't change may be changing under you: that's the other agent.
