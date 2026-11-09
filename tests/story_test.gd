@@ -488,6 +488,14 @@ func _quays_path() -> bool:
 	raid_state.begin(&"quays", "brenner", 73)
 	campaign.finish_raid(true, 20, 0, false)
 	_expect(campaign.is_free(&"quays") and story.is_step(&"free_quays", 1), "the third win frees the Quays, and the smith is next")
+
+	# The trial: verdicts the campaign has earned, and the one named ends it.
+	var trial: Array = await _talk("trial", [0])
+	var verdicts: Array = trial.filter(func(l) -> bool: return not l.responses.is_empty())[0].responses.filter(func(r) -> bool: return r.is_allowed)
+	_expect(verdicts.size() == 2, "without Nell, the honest stair or Ravel, the trial offers the Council or yourself (%d)" % verdicts.size())
+	_expect(campaign.flags.get("ending", "") == "council" and campaign.flags.has("trial_held"), "naming the Council ends the campaign (%s)" % [campaign.flags.get("ending", "")])
+	_expect(StoryData.ENDINGS.has(&"council") and StoryData.ENDINGS.has(&"broken"), "every ending has its card")
+	campaign.flags.erase("ending")
 	return true
 
 

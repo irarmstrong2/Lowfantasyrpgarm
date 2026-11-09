@@ -5,6 +5,7 @@ extends UiScreen
 ## Space (or Esc) goes back to the Old Baths.
 
 const HUB := "res://scenes/old_baths.tscn"
+const TITLE := "res://scenes/title.tscn"
 ## Per look: the dark behind the card and the tint over the scene's last frame.
 const LOOKS := {
 	"warm": {"dark": Color(0.03, 0.022, 0.015), "shade": Color(0.03, 0.024, 0.016), "still": Color(0.8, 0.66, 0.5)},
@@ -12,13 +13,16 @@ const LOOKS := {
 }
 
 var _done := false
+var _ending := false
 
 
 ## `id` names the memory in StoryData.FLASHBACKS; `result` is Campaign.finish_flashback()'s;
 ## `still` is the last frame of the scene (or null).
 func open(id: StringName, result: Dictionary, still: Texture2D = null) -> void:
 	closes_on_cancel = false
-	var data: Dictionary = StoryData.FLASHBACKS[id]
+	# The campaign's endings (StoryData.ENDINGS) use the same card, and lead back to the title.
+	_ending = StoryData.ENDINGS.has(id)
+	var data: Dictionary = StoryData.ENDINGS[id] if _ending else StoryData.FLASHBACKS[id]
 	var look: Dictionary = LOOKS.get(data.get("look", "warm"), LOOKS.warm)
 	var root := make_root()
 	var back := ColorRect.new()
@@ -68,7 +72,9 @@ func open(id: StringName, result: Dictionary, still: Texture2D = null) -> void:
 	root.add_child(foot)
 	var earned := HBoxContainer.new()
 	earned.add_theme_constant_override("separation", 0)
-	if result.get("first", false):
+	if _ending:
+		earned.add_child(UiTheme.text("Week %d. The campaign is over." % Campaign.week, 22, UiTheme.DIM, "sc", false))
+	elif result.get("first", false):
 		earned.add_child(UiTheme.text("+%d experience  ·  " % int(result.xp), 22, UiTheme.PARCHMENT, "sc", false))
 		earned.add_child(UiTheme.text("a skill point", 22, UiTheme.OCHRE, "sc", false))
 		if result.get("levelled", false):
@@ -76,7 +82,7 @@ func open(id: StringName, result: Dictionary, still: Texture2D = null) -> void:
 	else:
 		earned.add_child(UiTheme.text("Told again. Nothing new in the telling.", 22, UiTheme.DIM, "sc", false))
 	foot.add_child(earned)
-	foot.add_child(UiTheme.key_hint("Space", "back to the Old Baths", 19))
+	foot.add_child(UiTheme.key_hint("Space", "back to the title" if _ending else "back to the Old Baths", 19))
 
 	# The words come up out of the dark.
 	words.modulate.a = 0.0
@@ -103,4 +109,4 @@ func leave() -> void:
 		return
 	_done = true
 	close()
-	get_tree().change_scene_to_file(HUB)
+	get_tree().change_scene_to_file(TITLE if _ending else HUB)

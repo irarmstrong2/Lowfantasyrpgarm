@@ -334,6 +334,15 @@ func _add_xp(member: Dictionary, xp: int) -> bool:
 	return levelled
 
 
+## The campaign ends (StoryData.ENDINGS): a verdict at the trial, or the uprising broken.
+## Saved, so the save opens on its ending card.
+func end_campaign(ending) -> void:
+	flags["ending"] = String(ending)
+	Story.set_flag("trial_held")
+	save_game()
+	changed.emit()
+
+
 ## Into a memory of the Night of the Gate (StoryData.FLASHBACKS). No week passes.
 func start_flashback(id: StringName) -> void:
 	var data: Dictionary = StoryData.FLASHBACKS.get(id, {})

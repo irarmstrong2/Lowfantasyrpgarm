@@ -62,6 +62,9 @@ func _ready() -> void:
 		options.encounter = operation.encounter
 		if operation.has("sections"):
 			options.sections = operation.sections
+	# The Keep's last raid: Marshal Haldt and his guard.
+	if Raid.active and district == &"keep" and Campaign.hold.get(&"keep", 0) == 1:
+		options.encounter = "haldt"
 	if objective != &"":
 		options.objective = objective
 	elif Raid.active and operation.is_empty():

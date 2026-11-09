@@ -12,6 +12,10 @@ extends RefCounted
 ## 2. build(layout, raid): geometry, colliders, gates and markers under the raid node.
 ##    Pass other templates to build a hand-made layout (the prologue does).
 
+## Officers who fight with a squad they give orders to: Strand (the Quays' last raid) and
+## Marshal Haldt (the Keep's last raid).
+const SQUADS := {"strand": [&"officer", &"footman", &"crossbowman"],
+	"haldt": [&"officer", &"shock_trooper", &"footman", &"crossbowman"]}
 const CELL := 24.0
 const TILE := 3.0
 const TILES := 8
@@ -115,7 +119,7 @@ static func generate(seed: int, district: StringName, raid_options := {}) -> Dic
 				"enemies": _encounter(kind, data, rng)})
 			if kind == "officer" and raid_options.has("encounter"):
 				cells[-1].encounter = raid_options.encounter
-				cells[-1].enemies = ([&"officer", &"footman", &"crossbowman"] if raid_options.encounter == "strand" else [&"footman", &"crossbowman", &"footman"]) as Array[StringName]
+				cells[-1].enemies = SQUADS.get(raid_options.encounter, [&"footman", &"crossbowman", &"footman"]).duplicate() as Array[StringName]
 
 		# Side sections branch off the middle of the path: a quiet room, then a cache.
 		var middle := range(1, length - 1)
@@ -142,7 +146,7 @@ static func generate(seed: int, district: StringName, raid_options := {}) -> Dic
 		for extra in int(raid_options.get("extra_per_ambush", 0)):
 			for cell: Dictionary in cells:
 				# Veteran's approach is busier; the first commander still has two readable guards.
-				if not cell.enemies.is_empty() and cell.get("encounter", "") != "strand":
+				if not cell.enemies.is_empty() and not SQUADS.has(cell.get("encounter", "")):
 					cell.enemies.append(_weighted(data.pool, rng))
 		if frees_prisoners(objective):
 			var wave: Array[StringName] = []

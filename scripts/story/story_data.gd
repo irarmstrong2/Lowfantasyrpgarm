@@ -102,7 +102,7 @@ const QUESTS := {
 		"reward_text": "Pim Arlan stays at the Old Baths · The people +1",
 	},
 	&"terraces": {
-		"title": "The Terraces", "line": "main", "giver": "",
+		"title": "The Terraces", "line": "main", "giver": "pell",
 		"starts": {"tier_open": 3},
 		"text": "Low Town is ours, near enough. Above it are the Terraces: merchant houses, Council money and the Varn officers' billets. Every Varn soldier in the city is paid from the Bourse.",
 		"steps": [
@@ -112,13 +112,21 @@ const QUESTS := {
 		"reward_text": "The garrison's pay stops · The people +1",
 	},
 	&"citadel": {
-		"title": "The Citadel", "line": "main", "giver": "",
+		"title": "The Citadel", "line": "main", "giver": "pell",
 		"starts": {"tier_open": 4},
 		"text": "Only the Citadel is left: the Outer Ward, the Treasury, and the Keep where the city fell. Marshal Haldt holds the Keep, and he's sent to the Confederacy for more men.",
 		"steps": [
 			{"text": "Break the Outer Ward", "when": {"free": "outer_ward"}},
 			{"text": "Take the Treasury", "when": {"free": "treasury"}},
 			{"text": "Take the Keep from Marshal Haldt", "when": {"free": "keep"}},
+		],
+		"next": [&"trial"],
+	},
+	&"trial": {
+		"title": "The Trial", "line": "main", "giver": "",
+		"text": "The Keep is ours. The city will hold its own trial in the Citadel hall, and somebody has to answer for the Night of the Gate.",
+		"steps": [
+			{"text": "Name who answers for the Night of the Gate", "when": {"flag": "trial_held"}},
 		],
 	},
 	# The factions' envoys (docs/design.md "Factions"): Campaign starts these when each man
@@ -206,6 +214,29 @@ const FLASHBACKS := {
 		"scene": "res://scenes/flashback/postern.tscn", "xp": 150,
 		"closing": "\"The bar was off when I got there. I never touched it. I went through to find Tam.\"",
 		"verdict": "That's how she tells it."},
+}
+
+## How the campaign ends: the verdict named at the trial (dialogue/trial.dialogue), shown on the
+## memory card's layout ("title", "closing", "verdict"). Every ending costs something.
+const ENDINGS := {
+	&"council": {"title": "The trial · The Old Council answers",
+		"closing": "\"Orlo and her councillors hanged on the Thursday, in the square, the way the Varn taught us. The ships left with the money. The first winter free was a hungry one.\"",
+		"verdict": "Corvasse is free, and hungry."},
+	&"nell": {"title": "The trial · Nell answers",
+		"closing": "\"She opened the postern. At the end she didn't deny it. The Varn called it closure and signed a peace. The crew didn't last the week.\"",
+		"verdict": "Corvasse has peace, of a kind."},
+	&"brenner": {"title": "The trial · Brenner answers",
+		"closing": "\"I filled my coat while the duke died on the stair. They hanged me on a Thursday. It was the one true thing the Commission ever said about me.\"",
+		"verdict": "The uprising goes on without its sergeant."},
+	&"varn": {"title": "The trial · The Varn answer",
+		"closing": "\"Dorrow's own papers named the man who sold the gate. We read them out in the hall. Corvasse is free, and the Confederacy's army comes in the spring.\"",
+		"verdict": "Corvasse is free, and at war."},
+	&"heir": {"title": "The trial · The heir",
+		"closing": "\"Ravel brought her out of hiding and the hall went quiet. Aurelie claimed the city. The old order came back with a new face.\"",
+		"verdict": "Corvasse has a duke again."},
+	&"broken": {"title": "The uprising breaks",
+		"closing": "\"The people stopped coming to the Old Baths. Then the Commission did. They hanged me on a Thursday, the way they always meant to.\"",
+		"verdict": "Corvasse stays Varn."},
 }
 
 const PEOPLE := {

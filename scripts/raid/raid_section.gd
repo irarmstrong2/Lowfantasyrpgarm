@@ -68,7 +68,7 @@ func _on_body_entered(body: Node3D) -> void:
 	for i in enemy_ids.size():
 		var id := enemy_ids[i]
 		_spawn(id, officer_spawn if id == &"officer" else spawns[i % spawns.size()])
-	if encounter == "strand":
+	if encounter in ["strand", "haldt"]:
 		for enemy in enemies:
 			if enemy.get("commands_enabled") == true:
 				enemy.escort.assign(enemies.filter(func(other: EnemyBase) -> bool: return other != enemy))
@@ -92,7 +92,7 @@ func _spawn(id: StringName, at: Vector3) -> void:
 	enemy.respawn_time = 0.0
 	if id == &"officer":
 		enemy.max_health *= officer_health
-		if encounter == "strand":
+		if encounter in ["strand", "haldt"]:
 			enemy.commands_enabled = true
 	get_parent().get_node("Enemies").add_child(enemy)
 	enemy.global_position = at + Vector3(randf_range(-0.5, 0.5), 0.0, randf_range(-0.5, 0.5))

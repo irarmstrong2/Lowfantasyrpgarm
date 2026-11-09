@@ -12,7 +12,8 @@ const STATION := preload("res://scripts/hub_station.gd")
 const MODEL := preload("res://scripts/character_model.gd")
 const DIALOGUES := {&"pell": "res://dialogue/pell.dialogue", &"smith": "res://dialogue/smith.dialogue",
 	&"nell": "res://dialogue/nell.dialogue", &"remember": "res://dialogue/remember.dialogue",
-	&"arlan": "res://dialogue/arlan.dialogue", &"coss": "res://dialogue/coss.dialogue", &"wick": "res://dialogue/wick.dialogue"}
+	&"arlan": "res://dialogue/arlan.dialogue", &"coss": "res://dialogue/coss.dialogue", &"wick": "res://dialogue/wick.dialogue",
+	&"trial": "res://dialogue/trial.dialogue"}
 const UI := "res://scripts/ui/"
 
 var stations := {}
@@ -65,6 +66,13 @@ func _arrive() -> void:
 		statement.open(&"treasury_statement", Campaign.week)
 		await statement.closed
 		Campaign.save_game()
+	# The Keep is ours: the trial, then the ending. A campaign already over shows its ending.
+	if Campaign.is_free(&"keep") or Campaign.flags.has("ending"):
+		if not Campaign.flags.has("ending"):
+			await talk(&"trial")
+		if Campaign.flags.has("ending"):
+			show_ending()
+			return
 	if Story.is_step(&"roof", 0):
 		await get_tree().create_timer(0.8).timeout
 		talk(&"pell")
@@ -90,6 +98,14 @@ func talk(person: StringName) -> void:
 	await window.finished
 	Campaign.save_game()
 	Campaign.changed.emit()
+
+
+## The campaign's ending card (StoryData.ENDINGS), from the trial or the uprising breaking.
+func show_ending() -> UiScreen:
+	var card: UiScreen = load(UI + "memory_card.gd").new()
+	add_child(card)
+	card.open(StringName(Campaign.flags.ending), {})
+	return card
 
 
 ## Into a memory (from the case board or the fire): the flashback scene, no week passing.
