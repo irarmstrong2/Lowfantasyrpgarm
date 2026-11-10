@@ -141,7 +141,8 @@ func _stage(stage: int) -> void:
 	campaign.finish_raid(true, 30, 1, false)
 
 func _command(strand: CharacterBody3D, player: Node3D) -> void:
-	check(is_equal_approx(strand.max_health, 270.0), "Strand has a first-tier health budget")
+	check(is_equal_approx(strand.max_health, 300.0 * strand.STRAND_HEALTH_MULT * DistrictData.get_district(&"quays").officer_health),
+		"Strand has a first-tier health budget (%.0f)" % strand.max_health)
 	strand.bt_player.active = false
 	strand.set_physics_process(false)
 	for guard in strand.escort:

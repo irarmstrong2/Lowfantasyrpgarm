@@ -8,6 +8,7 @@ const DISTRICTS := {
 		"officer": "Captain Ebbe Strand",
 		"officer_signature": {"move": "", "line": "Four. Three. Keep counting, lads!", "death": "That's... not the right number.", "brief": "Counts everything aloud, including his own men as they fall."},
 		"officer_line": "A tidy man who counts everything, including the dead.",
+		"officer_health": 1.2,
 		"flavor": "Where the fishing boats come in light and the Varn customs boats go out heavy.",
 		"tip": "A footman commits to his thrust late in the wind-up. Roll as the blade comes, not before.",
 		"rumour": "The Quays warehouses hold the Varn flour. Burn them and the whole garrison eats thin for a week.",
@@ -21,6 +22,7 @@ const DISTRICTS := {
 		"officer": "Sergeant-Major Ulla Ferren",
 		"officer_signature": {"move": "crossbow", "line": "Stand still so I can finish this.", "death": "Should've... kept my distance.", "brief": "Keeps a crossbow for anyone who stands off from her."},
 		"officer_line": "Has a crossbow and no patience.",
+		"officer_health": 1.25,
 		"flavor": "Where the Varn weigh the salt, and the men who carry it.",
 		"tip": "Crossbowmen need a long breath to reload. Close in the moment they shoot.",
 		"rumour": "The Varn moved half the salt out last week. Whatever's left, they'll guard twice as hard.",
@@ -33,6 +35,7 @@ const DISTRICTS := {
 		"officer": "Lieutenant Joss Varga",
 		"officer_signature": {"move": "panic", "line": "Stay back! Stay BACK!", "death": "I want to go home.", "brief": "Hurt him and he panics: wild and fast, and wide open after every swing."},
 		"officer_line": "Nineteen, terrified, and dangerous because of it.",
+		"officer_health": 1.25,
 		"flavor": "Where the hides soak in lye and the Varn soak in nothing at all.",
 		"tip": "A shock trooper can't turn once he charges. Step aside and let the wall do the work.",
 		"rumour": "Varga keeps his door barred and his men close. He's more afraid of Dorrow than of you.",
@@ -54,7 +57,7 @@ const DISTRICTS := {
 		"card": "res://assets/ui/districts/shambles.jpg",
 		"sections": [&"shambles_yard", &"slaughter_hall", &"lowtown_alley"],
 		"pool": {&"footman": 3, &"crossbowman": 4, &"grenadier": 1, &"shock_trooper": 1, &"butcher": 1},
-		"officer_health": 1.03,
+		"officer_health": 1.3,
 	},
 	&"weavers_steps": {
 		"name": "Weavers' Steps", "tier": 2, "service": &"printer",
@@ -67,7 +70,7 @@ const DISTRICTS := {
 		"card": "res://assets/ui/districts/weavers_steps.jpg",
 		"sections": [&"weavers_stairs", &"dye_works", &"lowtown_alley"],
 		"pool": {&"footman": 2, &"crossbowman": 3, &"grenadier": 1, &"gang_tough": 2, &"shieldman": 1},
-		"officer_health": 1.05,
+		"officer_health": 1.35,
 	},
 	&"candle_lane": {
 		"name": "Candle Lane", "tier": 2, "service": &"recruiter",
@@ -80,7 +83,7 @@ const DISTRICTS := {
 		"card": "res://assets/ui/districts/candle_lane.jpg",
 		"sections": [&"candle_works", &"chapel_lane", &"lowtown_alley"],
 		"pool": {&"gang_tough": 4, &"footman": 2, &"grenadier": 1, &"crossbowman": 1, &"shock_trooper": 1, &"butcher": 1},
-		"officer_health": 1.05,
+		"officer_health": 1.35,
 	},
 	# The Terraces and the Citadel use their own district cards.
 	&"goldsmiths_walk": {
@@ -93,7 +96,7 @@ const DISTRICTS := {
 		"card": "res://assets/ui/districts/goldsmiths_walk.jpg",
 		"sections": [&"market_square", &"harbour_street", &"chapel_lane"],
 		"pool": {&"footman": 3, &"crossbowman": 2, &"shock_trooper": 1, &"grenadier": 1, &"skirmisher": 1},
-		"officer_health": 1.1,
+		"officer_health": 1.4,
 		"officer_signature": {"move": "reinforce", "death": "Weighed... and wanting.", "men": [&"footman", &"footman"], "line": "Guards! Earn your keep!", "brief": "Hurt him and he calls his guards."},
 	},
 	&"bourse": {
@@ -106,7 +109,7 @@ const DISTRICTS := {
 		"card": "res://assets/ui/districts/bourse.jpg",
 		"sections": [&"harbour_warehouse", &"market_square", &"dispatches"],
 		"pool": {&"footman": 3, &"crossbowman": 4, &"shock_trooper": 1, &"grenadier": 1, &"clerk": 1},
-		"officer_health": 1.1,
+		"officer_health": 1.4,
 		"officer_signature": {"move": "reinforce", "death": "Put it... on my account.", "men": [&"crossbowman", &"crossbowman"], "line": "A month's pay to whoever drops him!", "brief": "Hurt her and she pays for crossbows."},
 	},
 	&"lindenhall": {
@@ -119,7 +122,7 @@ const DISTRICTS := {
 		"card": "res://assets/ui/districts/lindenhall_gardens.jpg",
 		"sections": [&"market_square", &"chapel_lane", &"tannery_yard"],
 		"pool": {&"footman": 2, &"crossbowman": 2, &"grenadier": 2, &"shock_trooper": 1, &"gang_tough": 1, &"skirmisher": 1},
-		"officer_health": 1.15,
+		"officer_health": 1.45,
 		"officer_signature": {"move": "wrath", "death": "Forgive me. I was... a guest here.", "line": "Enough fencing.", "brief": "An old duellist: hurt, he stops fencing and gets quick."},
 	},
 	&"outer_ward": {
@@ -132,7 +135,7 @@ const DISTRICTS := {
 		"card": "res://assets/ui/districts/outer_ward.jpg",
 		"sections": [&"checkpoint", &"harbour_street", &"lowtown_alley"],
 		"pool": {&"footman": 4, &"crossbowman": 3, &"shock_trooper": 1, &"grenadier": 1, &"shieldman": 1},
-		"officer_health": 1.25,
+		"officer_health": 1.45,
 		"officer_signature": {"move": "charge", "death": "Should have... held the wall.", "line": "Shields! With me!", "brief": "Her lunge is a charge: it comes from twice as far and hits harder."},
 	},
 	&"treasury": {
@@ -145,7 +148,7 @@ const DISTRICTS := {
 		"card": "res://assets/ui/districts/treasury.jpg",
 		"sections": [&"harbour_warehouse", &"dispatches", &"checkpoint"],
 		"pool": {&"footman": 3, &"crossbowman": 3, &"shock_trooper": 1, &"grenadier": 2, &"clerk": 1},
-		"officer_health": 1.25,
+		"officer_health": 1.45,
 		"officer_signature": {"move": "reinforce", "death": "Every vault... counted...", "men": [&"shock_trooper"], "line": "Open the cells. Let the big one out.", "brief": "Hurt him and he lets a shock trooper out of the cells."},
 	},
 	&"keep": {
@@ -160,7 +163,7 @@ const DISTRICTS := {
 		"card": "res://assets/ui/districts/keep.jpg",
 		"sections": [&"checkpoint", &"harbour_warehouse", &"market_square"],
 		"pool": {&"footman": 4, &"crossbowman": 3, &"shock_trooper": 2, &"grenadier": 2, &"skirmisher": 1},
-		"officer_health": 1.4,
+		"officer_health": 1.6,
 		"officer_signature": {"move": "wrath", "death": "The sword was clever enough. Until now.", "line": "I'll finish this myself.", "brief": "The Marshal: hurt, he throws off his guard and comes for you."},
 	},
 }

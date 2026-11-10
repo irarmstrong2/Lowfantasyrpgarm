@@ -224,12 +224,15 @@ func raid_options(district: StringName = &"") -> Dictionary:
 	return {"extra_per_ambush": DIFFICULTIES[difficulty].extra_per_ambush + garrison_extra(district)}
 
 
-## Extra enemies per ambush from escalation (Notice), and the upper city: one more on the
-## Terraces, two in the Citadel.
+## Extra enemies per ambush from escalation (Notice), and by tier: one more in Low Town, two
+## from the Terraces up.
+const TIER_GARRISON := {1: 0, 2: 1, 3: 2, 4: 2}
+
+
 func garrison_extra(district: StringName = &"") -> int:
 	var extra := 1 if notice >= HEAVY_NOTICE else 0
 	if district != &"":
-		extra += clampi(int(DistrictData.get_district(district).tier) - 2, 0, 2)
+		extra += int(TIER_GARRISON.get(int(DistrictData.get_district(district).tier), 0))
 	return extra
 
 
@@ -243,6 +246,8 @@ func garrison_reason(district: StringName) -> String:
 		why.append("the Citadel is their last stand")
 	elif tier == 3:
 		why.append("the Terraces pay for good guards")
+	elif tier == 2:
+		why.append("Low Town's garrison has been doubled since the Quays fell")
 	return ", and ".join(why) + ("." if not why.is_empty() else "")
 
 
