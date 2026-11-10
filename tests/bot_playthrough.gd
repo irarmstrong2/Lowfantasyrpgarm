@@ -31,7 +31,8 @@ extends SceneTree
 ## part of the city before), --weeks=off (every raid in a quiet week; by default each raid falls in
 ## a week drawn from its seed, with that week's condition), --calls=off (no call-in; by default
 ## the whole crew is at home and the bot calls when hurt with men close, or with three on it),
-## --grudge=on (the Tallow Men's grudge: two of their lads in one fight, Waterside and Low Town).
+## --grudge=on (the Tallow Men's grudge: two of their lads in one fight, Waterside and Low Town),
+## --notice=N (the campaign's Notice: from 6, a heavier garrison and the Commission's hunter).
 ## A grenadier's pot is read like a blow: the bot steps out of its ring, or rolls out as it lands.
 ## Traces: BOT_DEBUG=1 (every 2 s), BOT_PATH=T (the path and what the player touches, each second
 ## from game time T), BOT_GUARD=1 (each shield press, roll and hit, with what the bot
@@ -112,6 +113,8 @@ var chained := 0
 ## The raid's call-in (scripts/raid/crew_call.gd), and how often the bot used it.
 var _call: Node = null
 var calls := 0
+## The Commission's hunter this raid: "", "met" or "killed".
+var hunter := ""
 
 
 func _initialize() -> void:
@@ -124,7 +127,7 @@ func _run() -> void:
 	items = root.get_node("Items")
 	var options := {"seeds": "6", "first": "1", "districts": "quays,saltmarket,tanners_row", "scale": "1.0",
 		"difficulty": "sergeant", "objective": "", "crew": "brenner", "encounter": "", "level": "1",
-		"gear": "-1", "weeks": "on", "calls": "on", "grudge": "off"}
+		"gear": "-1", "weeks": "on", "calls": "on", "grudge": "off", "notice": "0"}
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--") and "=" in arg:
 			options[arg.substr(2, arg.find("=") - 2)] = arg.substr(arg.find("=") + 1)
@@ -146,6 +149,7 @@ func _run() -> void:
 		for id: String in CrewData.CREW:
 			campaign.add_crew(id)
 	campaign.rng_seed = 1
+	campaign.notice = int(options.notice)
 	if options.grudge == "on":
 		campaign.flags["tallow_grudge"] = true
 	var difficulties: Array[StringName] = []
@@ -256,8 +260,12 @@ func _play(district: StringName, seed: int, damage_scale: float, difficulty: Str
 			if current <= 0.0:
 				death_note = "killed by %s while %s, %d alive nearby" % [source, _goal_label, _alive_near(8.0)]
 		_health_seen = current)
+	hunter = "met" if raid.layout.cells.any(func(c: Dictionary) -> bool: return &"hunter" in c.enemies) else ""
 	for section in raid.sections:
-		section.enemy_defeated.connect(func(_e: Node) -> void: kills += 1)
+		section.enemy_defeated.connect(func(e: Node) -> void:
+			kills += 1
+			if e.get("hunter") == true:
+				hunter = "killed")
 	_plan = _visit_order()
 
 	while not raid.nav_ready:
@@ -293,7 +301,7 @@ func _play(district: StringName, seed: int, damage_scale: float, difficulty: Str
 	for action in ["attack", "dodge", "interact", "block"]:
 		Input.action_release(action)
 	var result := {"district": district, "seed": seed, "difficulty": difficulty, "outcome": outcome,
-		"time": time, "damage": raw_damage, "kills": kills, "condition": String(raid.condition), "calls": calls, "advantages": raid_state.advantages.size(),
+		"time": time, "damage": raw_damage, "kills": kills, "condition": String(raid.condition), "calls": calls, "hunter": hunter, "advantages": raid_state.advantages.size(),
 		"sections": raid.sections.size(), "note": note, "sturdy": "", "sturdy_note": "",
 		"scale": damage_scale, "damage_by": damage_by.duplicate(), "death": death_note,
 		"blocks": blocks, "parries": parries, "dressings": player.dressings, "crew": crew, "rolls": rolls, "chained": chained, "nudges": nudges,
@@ -1020,6 +1028,10 @@ func _report(ms: int) -> void:
 			by_week[key] = by_week.get(key, [0, 0])
 			by_week[key][0] += 1
 			by_week[key][1] += 1 if r.outcome == "won" else 0
+		var hunted := mine.filter(func(r: Dictionary) -> bool: return r.hunter != "")
+		if not hunted.is_empty():
+			print("    the hunter: in %d raids, won %d, killed him %d" % [hunted.size(), hunted.filter(func(r: Dictionary) -> bool: return r.outcome == "won").size(),
+				hunted.filter(func(r: Dictionary) -> bool: return r.hunter == "killed").size()])
 		print("    by week: %s  ·  call-ins used %d" % [", ".join(by_week.keys().map(func(k: String) -> String: return "%s %d/%d" % [k, by_week[k][1], by_week[k][0]])),
 			_sum(mine.map(func(r: Dictionary) -> float: return r.calls))])
 	var pens := results.filter(func(r: Dictionary) -> bool: return r.pens)

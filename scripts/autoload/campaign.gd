@@ -277,7 +277,37 @@ func crew_bonus(crew_id: String) -> Dictionary:
 func raid_options(district: StringName = &"") -> Dictionary:
 	var curfew := 1 if week_condition() == &"curfew" else 0
 	return {"extra_per_ambush": DIFFICULTIES[difficulty].extra_per_ambush + garrison_extra(district) + curfew,
-		"tallow_toughs": GRUDGE_TOUGHS if tallow_hunting(district) else 0}
+		"tallow_toughs": GRUDGE_TOUGHS if tallow_hunting(district) else 0, "hunter": hunter_comes(district)}
+
+
+## The Commission's hunter. From HEAVY_NOTICE, Inquirer Morrow can join one fight in a raid
+## (HUNTER_ODDS, from the campaign's seed, the week and the district, so the briefing knows).
+## Each raid he lives through, he comes back tougher (per_escape, up to max_marks) and says so
+## ("lines", by how often you've got away). Killing him takes HUNTER_KILL_NOTICE off Notice, for
+## good, and pays his warrant (ItemData).
+const HUNTER := {"name": "Inquirer Morrow", "health": 0.8, "per_escape": 0.15, "max_marks": 3,
+	"signature": {"move": "charge", "line": "You've run far enough.", "death": "There'll be... another warrant."},
+	"lines": ["Your name's on my warrant. I always serve them.",
+		"You got away from me once. People talk about that.",
+		"Twice now. I've stopped sleeping.",
+		"I've buried my career chasing you. I'll bury you with it."],
+	"rumour": "The Commission has sent for Inquirer Morrow. They say he's never let a warrant lapse.",
+	"dead_rumour": "Inquirer Morrow was carried out under a sheet. The Commission is looking for a new man, and finding none."}
+const HUNTER_ODDS := 0.5
+const HUNTER_KILL_NOTICE := 2
+
+
+func hunter_comes(district: StringName) -> bool:
+	if notice < HEAVY_NOTICE or flags.get("hunter_dead", false) or district == &"":
+		return false
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([rng_seed, week, district, "hunter"])
+	return rng.randf() < HUNTER_ODDS
+
+
+## How many raids he's lived through (0 to HUNTER.max_marks).
+func hunter_marks() -> int:
+	return int(flags.get("hunter_marks", 0))
 
 
 ## The Tallow Men's grudge (an insult to Wick, or a deal ended): Mother Grist's lads join one
@@ -320,6 +350,8 @@ func garrison_reason(district: StringName) -> String:
 		why.append("the Varn are hunting you")
 	if tallow_hunting(district):
 		why.append("Mother Grist's lads are out for you, two of them in one fight")
+	if hunter_comes(district):
+		why.append("%s is out with them, and he's looking for you" % HUNTER.name)
 	var tier := int(DistrictData.get_district(district).tier)
 	if tier >= 4:
 		why.append("the Citadel is their last stand")
@@ -501,6 +533,14 @@ func finish_raid(won: bool, coins: int, elites: int, go_to_hub := true) -> Dicti
 	# A quiet raid leaves the Commission nothing to count.
 	if not Raid.quiet:
 		notice = mini(notice + 1, 10)
+	# The hunter: dead (Notice down, and he never comes again), or he lived to remember you.
+	if Raid.hunter == Raid.HUNTER_KILLED:
+		flags["hunter_dead"] = true
+		notice = maxi(notice - HUNTER_KILL_NOTICE, 0)
+		report.hunter = "%s is dead. Notice −%d." % [HUNTER.name, HUNTER_KILL_NOTICE]
+	elif Raid.hunter == Raid.HUNTER_MET:
+		flags["hunter_marks"] = mini(hunter_marks() + 1, int(HUNTER.max_marks))
+		report.hunter = "%s lived through it. He'll come back harder." % HUNTER.name
 	report.notice_after = notice
 	report.quests = Story.raid_finished(district, won)
 	report.loot = Items.raid_finished(won)
@@ -1099,6 +1139,13 @@ func _week_news(report: Dictionary) -> void:
 	var coming: StringName = week_condition(week + 1)
 	if coming != &"":
 		rumours.push_front(CONDITIONS[coming].rumour)
+	# The hunter: sent for when Notice runs high, and missed when he's gone.
+	if notice >= HEAVY_NOTICE and not flags.get("hunter_told", false) and not flags.get("hunter_dead", false):
+		flags["hunter_told"] = true
+		rumours.push_front(HUNTER.rumour)
+	if flags.get("hunter_dead", false) and not flags.get("hunter_mourned", false):
+		flags["hunter_mourned"] = true
+		rumours.push_front(HUNTER.dead_rumour)
 	# The grudge, the first week it's held.
 	if flags.get("tallow_grudge", false) and not flags.get("grudge_told", false):
 		flags["grudge_told"] = true

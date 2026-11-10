@@ -157,6 +157,11 @@ const ITEMS := {
 		"name": "Kask's wall-coat", "model": "res://assets/items/armor_metal.fbx", "officer": &"outer_ward",
 		"text": "A heavy scaled coat, scraped grey by a year of leaning on the Outer Ward's stones.",
 		"trait": "A shove breaks 15 more guard", "shove_poise": 15.0, "health": 40, "worth": 120},
+	# The Commission's hunter's (Campaign.HUNTER): no officer's, so no district drops it.
+	&"morrows_warrant": {"kind": "gear", "slot": "trinket", "named": true,
+		"name": "Morrow's warrant", "model": "res://assets/items/scroll.fbx",
+		"text": "Your name, your crimes, and three pages on how you fight, in a careful hand. He was thorough.",
+		"trait": "Ripostes do x2.5: you've read what he knew about you", "riposte_mult": 2.5, "worth": 90},
 	&"vants_keyring": {"kind": "gear", "slot": "trinket", "named": true,
 		"name": "Vant's keyring", "model": "res://assets/items/padlock.fbx", "officer": &"treasury",
 		"text": "Every key to every vault, and to the cells under them. The warden counted them each night, like the gold.",

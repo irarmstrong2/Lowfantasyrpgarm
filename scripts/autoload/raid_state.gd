@@ -23,6 +23,10 @@ var coin_bodies := 0
 var elites := 0
 ## Going quiet (the briefing's choice): fewer men, strikes from behind count, less coin, no Notice.
 var quiet := false
+## The Commission's hunter this raid (Campaign.HUNTER): 0 not met, HUNTER_MET, HUNTER_KILLED.
+const HUNTER_MET := 1
+const HUNTER_KILLED := 2
+var hunter := 0
 
 
 func begin(new_district: StringName, new_crew_id: String, new_seed: int) -> void:
@@ -31,6 +35,7 @@ func begin(new_district: StringName, new_crew_id: String, new_seed: int) -> void
 	crew_id = new_crew_id
 	raid_seed = new_seed
 	quiet = false
+	hunter = 0
 	advantages.clear()
 	coins = 0
 	coin_boxes = 0

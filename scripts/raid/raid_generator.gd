@@ -149,13 +149,15 @@ static func generate(seed: int, district: StringName, raid_options := {}) -> Dic
 					cell.enemies.pop_back()
 		# The Tallow Men's grudge: Mother Grist's lads join one fight (never the yard or a squad).
 		var toughs := int(raid_options.get("tallow_toughs", 0))
-		if toughs > 0:
-			var fights := cells.filter(func(cell: Dictionary) -> bool:
-				return not cell.enemies.is_empty() and cell.kind != "officer" and not SQUADS.has(cell.get("encounter", "")))
-			if not fights.is_empty():
-				var fight: Dictionary = fights[rng.randi_range(0, fights.size() - 1)]
-				for i in toughs:
-					fight.enemies.append(&"gang_tough")
+		var fights := cells.filter(func(cell: Dictionary) -> bool:
+			return not cell.enemies.is_empty() and cell.kind != "officer" and not SQUADS.has(cell.get("encounter", "")))
+		if toughs > 0 and not fights.is_empty():
+			var fight: Dictionary = fights[rng.randi_range(0, fights.size() - 1)]
+			for i in toughs:
+				fight.enemies.append(&"gang_tough")
+		# The Commission's hunter (Campaign.HUNTER) joins one fight, likewise.
+		if raid_options.get("hunter", false) and not fights.is_empty():
+			fights[rng.randi_range(0, fights.size() - 1)].enemies.append(&"hunter")
 		# Drawn after everything else, so the extra enemies leave the map as it was.
 		for extra in int(raid_options.get("extra_per_ambush", 0)):
 			for cell: Dictionary in cells:

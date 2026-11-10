@@ -749,6 +749,38 @@ func _upper_city() -> bool:
 		and campaign.raid_options(&"bourse").tallow_toughs == 0 and campaign.garrison_reason(&"quays").begins_with("Mother Grist"),
 		"the Tallow grudge sends two lads into Waterside and Low Town raids, and the briefing says so")
 	campaign.flags.erase("tallow_grudge")
+	# The hunter: never below heavy Notice; at it, in some raids and the briefing says so; killed,
+	# Notice falls by two and he's gone for good.
+	var seen := []
+	for w in range(2, 12):
+		campaign.week = w
+		if campaign.hunter_comes(&"shambles"):
+			seen.append(w)
+	_expect(seen.is_empty(), "no hunter below heavy Notice")
+	campaign.notice = campaign.HEAVY_NOTICE
+	for w in range(2, 22):
+		campaign.week = w
+		if campaign.hunter_comes(&"shambles"):
+			seen.append(w)
+	_expect(seen.size() > 3 and seen.size() < 17, "at heavy Notice the hunter comes to about half the raids (%d of 20)" % seen.size())
+	campaign.week = seen[0]
+	_expect(campaign.raid_options(&"shambles").hunter and "Inquirer Morrow" in campaign.garrison_reason(&"shambles"), "the briefing warns of the hunter")
+	var raid_node: Node = root.get_node("Raid")
+	raid_node.begin(&"shambles", "brenner", 5)
+	raid_node.hunter = raid_node.HUNTER_MET
+	var hunted_report: Dictionary = campaign.finish_raid(true, 0, 0, false)
+	_expect(campaign.hunter_marks() == 1 and hunted_report.hunter.contains("harder"), "he lives through a raid and remembers it")
+	campaign.week = seen[1] if seen.size() > 1 else seen[0]
+	var notice_before: int = campaign.notice
+	raid_node.begin(&"shambles", "brenner", 6)
+	raid_node.hunter = raid_node.HUNTER_KILLED
+	campaign.finish_raid(true, 0, 0, false)
+	_expect(campaign.notice == notice_before + 1 - campaign.HUNTER_KILL_NOTICE and not campaign.hunter_comes(&"shambles"),
+		"killing him takes two off Notice and he never comes again")
+	campaign.flags.erase("hunter_dead")
+	campaign.flags.erase("hunter_marks")
+	campaign.notice = 2
+	campaign.week = 1
 	_expect(campaign.raid_options(&"keep").extra_per_ambush == 2 and campaign.raid_options(&"bourse").extra_per_ambush == 1
 		and campaign.raid_options(&"shambles").extra_per_ambush == 1, "the Citadel adds two per ambush, the Terraces and Low Town one")
 	campaign.notice = campaign.HEAVY_NOTICE

@@ -14,6 +14,8 @@ const ENEMIES := {
 	&"shock_trooper": preload("res://scenes/enemies/shock_trooper.tscn"),
 	&"gang_tough": preload("res://scenes/enemies/gang_tough.tscn"),
 	&"officer": preload("res://scenes/enemies/officer.tscn"),
+	# The Commission's hunter: an officer of his own (Campaign.HUNTER).
+	&"hunter": preload("res://scenes/enemies/officer.tscn"),
 	&"grenadier": preload("res://scenes/enemies/grenadier.tscn"),
 	&"shieldman": preload("res://scenes/enemies/shieldman.tscn"),
 	&"butcher": preload("res://scenes/enemies/butcher.tscn"),
@@ -77,8 +79,12 @@ func _on_body_entered(body: Node3D) -> void:
 		var id := enemy_ids[i]
 		_spawn(id, officer_spawn if id == &"officer" else spawns[i % spawns.size()])
 	# Someone shouts as the ambush springs; in the yard, the officer has words for you.
-	var officer := enemies.filter(func(e: EnemyBase) -> bool: return e.scene_file_path.ends_with("officer.tscn"))
-	if not officer.is_empty() and officer_words != "":
+	var hunter := enemies.filter(func(e: EnemyBase) -> bool: return e.get("hunter") == true)
+	var officer := enemies.filter(func(e: EnemyBase) -> bool: return e.scene_file_path.ends_with("officer.tscn") and e.get("hunter") != true)
+	if not hunter.is_empty():
+		var lines: Array = Campaign.HUNTER.lines
+		hunter[0].bark("", lines[mini(Campaign.hunter_marks(), lines.size() - 1)])
+	elif not officer.is_empty() and officer_words != "":
 		officer[0].bark("", officer_words)
 	elif not enemies.is_empty():
 		enemies.pick_random().bark("spot")
@@ -114,6 +120,12 @@ func _spawn(id: StringName, at: Vector3) -> void:
 		enemy.signature = officer_signature
 		if encounter in ["strand", "haldt"]:
 			enemy.commands_enabled = true
+	elif id == &"hunter":
+		enemy.hunter = true
+		enemy.max_health *= float(Campaign.HUNTER.health) * (1.0 + float(Campaign.HUNTER.per_escape) * Campaign.hunter_marks())
+		enemy.signature = Campaign.HUNTER.signature
+		if Raid.active:
+			Raid.hunter = maxi(Raid.hunter, Raid.HUNTER_MET)
 	get_parent().get_node("Enemies").add_child(enemy)
 	enemy.global_position = at + Vector3(randf_range(-0.5, 0.5), 0.0, randf_range(-0.5, 0.5))
 	enemy.reset_physics_interpolation()

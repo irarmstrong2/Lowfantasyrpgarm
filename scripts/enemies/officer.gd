@@ -17,6 +17,8 @@ const BROKEN_ORDER_HESITATION := 0.8
 const STRAND_HEALTH_MULT := 0.9
 var commands_enabled := false
 var signature := {}
+## The Commission's hunter (Campaign.HUNTER), not this district's officer.
+var hunter := false
 ## Set by the raid section that spawned him (reinforcements come through it).
 var section: Node
 ## Half health has brought out his trick (once).

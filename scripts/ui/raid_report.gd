@@ -112,6 +112,8 @@ func _raid_page(column: VBoxContainer) -> void:
 
 	if report.wounded > 0:
 		_row(grid, "Wounds", UiTheme.text("Out for %d raid%s. Everything found on the raid is lost." % [report.wounded, "" if report.wounded == 1 else "s"], 22, Color(0.79, 0.25, 0.16), "body", false))
+	if report.get("hunter", "") != "":
+		_row(grid, "The hunter", UiTheme.text(report.hunter, 22, UiTheme.OCHRE, "body", false))
 	if report.get("scar", "") != "":
 		_row(grid, "A scar", UiTheme.text("%s. It won't heal." % report.scar, 22, Color(0.79, 0.25, 0.16), "body", false))
 	if not report.quests.is_empty():

@@ -227,6 +227,13 @@ func _check_pens_layouts() -> void:
 			grown.append([more, grudged.cells[i].kind, grudged.cells[i].enemies.slice(-2)])
 	_expect_true(grown.size() == 1 and grown[0][0] == 2 and grown[0][1] != "officer" and grown[0][2] == [&"gang_tough", &"gang_tough"],
 		"the Tallow grudge puts two toughs in one fight (%s)" % [grown])
+	# The Commission's hunter: one of him, in a fight that isn't the yard.
+	var hunted := RaidGenerator.generate(7, &"saltmarket", {"hunter": true})
+	var found: Array = []
+	for cell: Dictionary in hunted.cells:
+		if &"hunter" in cell.enemies:
+			found.append(cell.kind)
+	_expect_true(found.size() == 1 and found[0] != "officer", "the hunter joins one fight, not the yard (%s)" % [found])
 	# Going quiet: one fewer in every ambush of two or more; the officer's yard as it was.
 	var loud := RaidGenerator.generate(7, &"saltmarket", {})
 	var hushed := RaidGenerator.generate(7, &"saltmarket", {"quiet": true})

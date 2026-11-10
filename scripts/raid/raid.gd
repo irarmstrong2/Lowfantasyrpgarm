@@ -500,6 +500,16 @@ func _on_enemy_defeated(enemy: EnemyBase) -> void:
 		_add_coins(randi_range(enemy.coin_drop.x, enemy.coin_drop.y))
 	if Raid.active and (enemy.max_poise >= 60.0):
 		Raid.elites += 1
+	# The Commission's hunter: his warrant, and none of an officer's business (Campaign.finish_raid
+	# takes the Notice off).
+	if enemy.get("hunter") == true:
+		if Raid.active:
+			Raid.hunter = Raid.HUNTER_KILLED
+			var warrant := ItemData.gear(&"morrows_warrant")
+			warrant.from = "Taken off %s, week %d" % [Campaign.HUNTER.name, Campaign.week]
+			Items.pick_up(warrant)
+		hud.show_message("%s is dead. The Commission will need a new man." % Campaign.HUNTER.name, 6.0)
+		return
 	if Raid.active:
 		Story.enemy_killed(enemy.scene_file_path.get_file().get_basename())
 		if enemy.scene_file_path.ends_with("officer.tscn"):
