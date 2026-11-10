@@ -430,6 +430,12 @@ func apply_loadout(bonus: Dictionary) -> void:
 		# Hold the line and Ferren's bracer both work through the shield.
 		hold_the_line = false
 		free_bolt_blocks = false
+	# Another weapon line's moves (Brenner's axe), or back to their own.
+	var data := CrewData.get_crew(crew_id)
+	var moves: Dictionary = data.get("lines", {}).get(bonus.get("weapon_line", &""), {})
+	combo = (moves.combo if moves.has("combo") else data.get("combo", COMBO)).duplicate(true)
+	attack_cost = float(moves.get("attack_cost", data.get("attack_cost", attack_cost)))
+	_swing = combo[0]
 	swing_discount = bonus.get("swing_discount", 0.0)
 	bleed_dps = bonus.get("bleed", 0.0)
 	flurry = bonus.get("flurry", false)

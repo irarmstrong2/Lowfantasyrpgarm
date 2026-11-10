@@ -34,6 +34,13 @@ const CREW := {
 			"lunge": 2.0, "cost": 20.0, "animation": "Block_Attack"},
 		"tree": "brenner",
 		"start_gear": {"weapon": &"sword", "armour": &"jack"},
+		# Other weapon lines he can fight with, and their moves (Player.apply_loadout swaps them in).
+		# The axe: slower blows that break a guard, about the sword's damage over a chain.
+		"lines": {&"axe": {"attack_cost": 18.0, "combo": [
+			{"windup": 0.16, "active": 0.12, "recovery": 0.4, "damage": 21.0, "poise": 30.0, "lunge": 3.0, "animation": "1H_Melee_Attack_Chop", "next": 1},
+			{"windup": 0.14, "active": 0.12, "recovery": 0.42, "damage": 24.0, "poise": 32.0, "lunge": 3.5, "animation": "1H_Melee_Attack_Slice_Horizontal", "next": 2},
+			{"windup": 0.3, "active": 0.16, "recovery": 0.7, "damage": 44.0, "poise": 60.0, "push": 5.0, "lunge": 6.0, "animation": "1H_Melee_Attack_Chop", "heavy": true},
+		]}},
 		# The crew screens (cycle 4 frames 1-2): the dossier's line and chips, the briefing's note
 		# on how they fight, and skill points they join with.
 		"role": "Sergeant of the palace guard, disgraced",
@@ -155,3 +162,13 @@ static func tree_of(id) -> String:
 ## The gear line their weapon belongs to (&"sword", &"knives"); &"" when unknown.
 static func weapon_line(id) -> StringName:
 	return get_crew(id).get("start_gear", {}).get("weapon", &"")
+
+
+## Every weapon line they fight with: their own, then any others ("lines": Brenner's axe).
+static func weapon_lines(id) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if weapon_line(id) != &"":
+		out.append(weapon_line(id))
+	for line: StringName in get_crew(id).get("lines", {}):
+		out.append(line)
+	return out

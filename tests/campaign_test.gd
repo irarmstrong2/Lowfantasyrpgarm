@@ -547,9 +547,12 @@ func _nell() -> bool:
 		"a save from before Nell could join brings her in once the pens are done")
 	campaign.new_campaign()
 	var swords := true
-	for i in 20:
-		swords = swords and campaign.weapon_drop(rng) == &"sword"
-	_expect(swords, "with Brenner alone, every weapon that drops is a sword")
+	var axes := 0
+	for i in 40:
+		var line: StringName = campaign.weapon_drop(rng)
+		swords = swords and line in [&"sword", &"axe"]
+		axes += 1 if line == &"axe" else 0
+	_expect(swords and axes > 0, "with Brenner alone, every weapon that drops is his: a sword or an axe (%d axes in 40)" % axes)
 	return true
 
 

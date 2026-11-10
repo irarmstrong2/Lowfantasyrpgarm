@@ -30,6 +30,12 @@ const ITEMS := {
 		"text": "Prison padding, then kit off the Varn dead, then mail blacked with pitch, then an officer's plate with his crest hacked off. None of it shines.",
 		"health_per_tier": 15, "weight": [0, 0, 1, 2], "worth": [10, 30, 60, 120], "model_rot": [Vector3(-PI / 2, 0, 0), Vector3(-PI / 2, 0, 0), Vector3.ZERO, Vector3.ZERO]},
 	# The light line: less health than the jack, but a second roll, and never any weight.
+	# Brenner's second weapon line: slower, heavier, and it breaks a guard (CrewData "lines").
+	&"axe": {"kind": "gear", "slot": "weapon",
+		"names": ["Rusted hatchet", "Dead man's axe", "Blackened axe", "Headsman's axe"],
+		"model": "res://assets/weapons/axe_1handed.gltf",
+		"text": "Slower than a sword and no friend to a fencer. Every blow lands like a door kicked in.",
+		"damage_per_tier": 0.2, "worth": [12, 34, 66, 130]},
 	&"leathers": {"kind": "gear", "slot": "armour",
 		"names": ["Cutpurse's leathers", "Outlaw's leathers", "Smuggler's leathers", "Night leathers"],
 		"model": "res://assets/items/armor_leather.fbx", "model_rot": [Vector3(-PI / 2, 0, 0), Vector3(-PI / 2, 0, 0), Vector3(-PI / 2, 0, 0), Vector3(-PI / 2, 0, 0)],

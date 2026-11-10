@@ -92,3 +92,6 @@ There's now a second armour line, `&"leathers"` in `scripts/items/item_data.gd`:
 
 ## 9. The Old Baths, built out (wired)
 Pell sells three improvements (`Campaign.IMPROVEMENTS`, `Campaign.has_built(id)`): an **infirmary** in the east hall, a **forge** in the boiler room, a **map room** upstairs. Each is a flag once bought. Please dress each one at the Old Baths when built (`scripts/old_baths.gd` builds the room; check `Campaign.has_built(&"infirmary")` etc.): cots and boiled-water pots, a working forge glow, charts and a table of runners' notes. Stills first.
+
+## 10. Brenner's axe (wired; needs the look)
+Brenner has a second weapon line, `&"axe"` (Rusted hatchet, Dead man's axe, Blackened axe, Headsman's axe), with its own heavier chain (`"lines"` in his `crew_data.gd` entry; `Player.apply_loadout` swaps the moves). The Knight model has no axe mesh, so he still shows `1H_Sword` while carrying it. Please give him an axe for this line, in your costume parts (as you did Oddo's bill and Ravel's saw), when `Items.wearing("brenner").weapon.id == &"axe"`, growing heavier and darker with the tier like the sword does, the Headsman's axe last. Stills first.

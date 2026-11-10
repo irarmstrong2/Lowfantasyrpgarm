@@ -102,6 +102,16 @@ func _run() -> void:
 		if not says_riposte or not says_open:
 			failures.append("the label shows a ready riposte and an opening (riposte %s, open %s)" % [says_riposte, says_open])
 
+		# Brenner's axe: its own heavier chain while he carries it, his sword's back after.
+		var crew_before: String = player.crew_id
+		player.set_crew("brenner")
+		player.apply_loadout({"max_health": 100.0, "damage_mult": 1.0, "weapon_line": &"axe"})
+		var axe_ok: bool = is_equal_approx(float(player.combo[0].damage), 21.0) and player.combo.size() == 3 and is_equal_approx(player.attack_cost, 18.0)
+		player.apply_loadout({"max_health": 100.0, "damage_mult": 1.0, "weapon_line": &"sword"})
+		if not axe_ok or not is_equal_approx(float(player.combo[0].damage), 15.0) or not is_equal_approx(player.attack_cost, 14.0):
+			failures.append("the axe swaps in its own chain and the sword's comes back (axe %s, now %.0f)" % [axe_ok, player.combo[0].damage])
+		player.set_crew(crew_before)
+
 		# Call-ins: who answers, and Nell's stone turns everyone near round, once.
 		var calls: GDScript = load("res://scripts/raid/crew_call.gd")
 		var crew := {"brenner": {"level": 3}, "nell": {"level": 2}, "ravel": {"level": 4}}

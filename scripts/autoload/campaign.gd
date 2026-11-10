@@ -263,6 +263,8 @@ func crew_bonus(crew_id: String) -> Dictionary:
 		"officer_valuables": skills.get("officer_valuables", 0.0) + gear.get("officer_valuables", 0.0),
 		"riposte_mult": maxf(skills.get("riposte_mult", 2.0), gear.get("riposte_mult", 2.0)),
 		"call_ins": 1 + int(gear.get("call_ins", 0)),
+		# Which weapon line they're carrying: another line's moves replace their own (CrewData "lines").
+		"weapon_line": StringName(Items.wearing(crew_id).weapon.get("id", &"")),
 		# The hanged man come back: in Defaced plate, the garrison knows who he is.
 		"dread": crew_id == "brenner" and Items.armour_stage(crew_id) == 3 and Items.wearing(crew_id).armour.get("id", &"") != &"leathers",
 	}, true)
@@ -379,9 +381,9 @@ func dressings_for_raid(crew_id := "brenner") -> int:
 func weapon_drop(rng: RandomNumberGenerator = null) -> StringName:
 	var lines: Array[StringName] = []
 	for id: String in crew:
-		var line := CrewData.weapon_line(id)
-		if line != &"" and line not in lines:
-			lines.append(line)
+		for line: StringName in CrewData.weapon_lines(id):
+			if line not in lines:
+				lines.append(line)
 	if lines.size() <= 1:
 		return lines[0] if lines.size() == 1 else &"sword"
 	return lines[rng.randi() % lines.size()] if rng else lines.pick_random()

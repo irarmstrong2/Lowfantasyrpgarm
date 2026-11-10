@@ -33,6 +33,8 @@ func _data() -> void:
 	_expect(ItemData.display_name({"id": &"sword", "tier": 2}) == "Blackened blade", "tiers name the sword")
 	_expect(ItemData.display_name(ItemData.gear(&"strands_tally")) == "Strand's tally-stick", "Named pieces keep their own names")
 	_expect(ItemData.tier_of(ItemData.gear(&"vargas_penny")) == ItemData.NAMED, "Named pieces are their own tier")
+	_expect(ItemData.display_name({"id": &"axe", "tier": 3}) == "Headsman's axe" and CrewData.weapon_lines("brenner") == [&"sword", &"axe"],
+		"Brenner fights with the sword or the axe")
 	for district: StringName in [&"goldsmiths_walk", &"bourse", &"lindenhall", &"outer_ward", &"treasury"]:
 		var named := ItemData.named_for(district)
 		_expect(named != &"" and ItemData.get_item(named).has("trait") and ItemModel.build(named) != null, "%s's officer drops a Named piece with a trait and a model" % district)
