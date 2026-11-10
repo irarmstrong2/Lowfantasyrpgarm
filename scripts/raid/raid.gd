@@ -19,6 +19,8 @@ const TROOPER_DROP := 0.12
 @export var district: StringName = &"quays"
 ## 0 picks a random seed.
 @export var raid_seed := 0
+## This raid's week condition (Campaign.week_condition), &"" outside the campaign.
+var condition := &""
 ## The district card while the raid loads (campaign raids only).
 @export var show_card := true
 ## The objective section's template ("depot", "pens", "cold_cellar"). Empty: a quest's job here,
@@ -101,6 +103,7 @@ func _ready() -> void:
 		var bonus := Campaign.crew_bonus(Raid.crew_id)
 		player.apply_loadout(bonus)
 		EnemyBase.dread = bonus.get("dread", false)
+		_apply_condition()
 		player.set_dressings(Campaign.dressings_for_raid(Raid.crew_id))
 		apply_traits(bonus)
 		# Somebody at the Old Baths answers once, on C (scripts/raid/crew_call.gd).
@@ -179,7 +182,7 @@ func _start_sound() -> void:
 	var loops := [&"wind"]
 	if district == &"quays":
 		loops.append(&"harbour")
-	if raid_seed % 3 == 0:
+	if raining():
 		loops.append(&"rain")
 	Music.ambience(loops)
 
@@ -277,6 +280,9 @@ func current_goal() -> Array:
 
 func _exit_tree() -> void:
 	Story.set_raid_line("", "")
+	# The week's condition stays in the raid: wind-ups back to the difficulty's, no weather.
+	EnemyBase.windup_mult = Campaign.DIFFICULTIES[Campaign.difficulty].windup
+	EnemyBase.condition = &""
 
 
 func objective_done() -> bool:
@@ -394,6 +400,27 @@ func _prison_job(objective_id: StringName) -> Dictionary:
 		job.prisoners = asked.get("prisoners", job.prisoners)
 		job.flag = Story.current_step(asked.quest).get("when", {}).get("flag", job.flag)
 	return job
+
+
+## Whether it's raining: the week's rain in the campaign, every third seed outside it
+## (scripts/fx/weather.gd asks too).
+func raining() -> bool:
+	if Raid.active:
+		return Campaign.week_condition() == &"rain"
+	return raid_seed % 3 == 0
+
+
+## The week's condition takes hold: fog gets anyone behind a man, a feast day slows the
+## garrison's blows, rain slackens crossbow strings (crossbowman.gd). Curfew is in the layout
+## (Campaign.raid_options) and the strongboxes (crew_bonus).
+func _apply_condition() -> void:
+	condition = Campaign.week_condition()
+	EnemyBase.condition = condition
+	EnemyBase.windup_mult = Campaign.DIFFICULTIES[Campaign.difficulty].windup * (Campaign.FEAST_WINDUP if condition == &"feast" else 1.0)
+	if condition == &"fog":
+		player.behind_mult = maxf(player.behind_mult, 1.5)
+	if condition != &"":
+		hud.show_message(Campaign.CONDITIONS[condition].brief, 5.0)
 
 
 ## What an officer drops: their Named piece the first time they fall, otherwise a piece of

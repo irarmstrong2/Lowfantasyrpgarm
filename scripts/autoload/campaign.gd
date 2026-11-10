@@ -20,6 +20,21 @@ const HEALTH_PER_LEVEL := 6.0
 ## Each point of armour weight: rolls cost this much more stamina, and the run this much slower.
 const WEIGHT_DODGE := 3.0
 const WEIGHT_SLOW := 0.03
+## The week's condition (week_condition()), named in the Gazette and the briefing and felt in
+## every raid that week. A third of weeks are quiet ("").
+const CONDITIONS := {
+	&"rain": {"name": "Rain", "brief": "Rain all week: crossbow strings go slack and misfire.",
+		"rumour": "Rain off the sea all week. The Varn crossbowmen are cursing their strings."},
+	&"fog": {"name": "Fog", "brief": "Fog off the harbour: anyone can get behind a man. Strikes from behind do x1.5.",
+		"rumour": "Fog off the harbour. You can't see your own hand on the Steps."},
+	&"curfew": {"name": "Curfew", "brief": "Curfew: one more patrol in every ambush, and the strongboxes are fuller.",
+		"rumour": "The Varn have called a curfew. Twice the patrols, and the coin locked up behind them."},
+	&"feast": {"name": "Feast day", "brief": "A feast day: the garrison's drunk. Their blows come slower.",
+		"rumour": "It's a saint's day tomorrow. The garrison's been at the wine since noon."},
+}
+const CONDITION_ODDS := [&"", &"", &"rain", &"fog", &"curfew", &"feast"]
+## Feast day: enemy wind-ups this much slower.
+const FEAST_WINDUP := 1.2
 const DAMAGE_PER_LEVEL := 0.05
 ## While you take the Council's coin and the people's spirits reach this, the Alderwoman gets
 ## nervous: once, Coss tells the Varn where you freed last (a reprisal there).
@@ -205,7 +220,7 @@ func crew_bonus(crew_id: String) -> Dictionary:
 		"damage_mult": (1.0 + DAMAGE_PER_LEVEL * (level - 1)) * (1.0 + gear.get("damage", 0.0)) * (1.0 + skills.get("damage", 0.0)),
 		"damage_taken_mult": DIFFICULTIES[difficulty].damage_taken,
 		"max_stamina": base.get("max_stamina", 100.0) + gear.get("stamina", 0.0) + skills.get("max_stamina", 0.0),
-		"strongbox_coin": gear.get("strongbox_coin", 0.0) + skills.get("strongbox_coin", 0.0),
+		"strongbox_coin": gear.get("strongbox_coin", 0.0) + skills.get("strongbox_coin", 0.0) + (0.25 if week_condition() == &"curfew" else 0.0),
 		"free_bolt_blocks": gear.get("free_bolt_blocks", false),
 		# Skills that add to the crew member's own numbers (Third roll, Quick catch).
 		"dodge_charges": int(base.get("dodge_charges", 1)) + int(skills.get("dodge_charges", 0)) + int(gear.get("dodge_charges", 0)),
@@ -234,7 +249,19 @@ func crew_bonus(crew_id: String) -> Dictionary:
 ## Escalation adds to it: one more in every ambush once Varn notice is high, and one more in
 ## the Citadel.
 func raid_options(district: StringName = &"") -> Dictionary:
-	return {"extra_per_ambush": DIFFICULTIES[difficulty].extra_per_ambush + garrison_extra(district)}
+	var curfew := 1 if week_condition() == &"curfew" else 0
+	return {"extra_per_ambush": DIFFICULTIES[difficulty].extra_per_ambush + garrison_extra(district) + curfew}
+
+
+## This week's condition (CONDITIONS key, or &"" for a quiet week), from the campaign's seed, so
+## the same save gets the same weather. Week 1 is always quiet.
+func week_condition(for_week := -1) -> StringName:
+	var w := week if for_week < 0 else for_week
+	if w <= 1:
+		return &""
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([rng_seed, w, "weather"])
+	return CONDITION_ODDS[rng.randi_range(0, CONDITION_ODDS.size() - 1)]
 
 
 ## Extra enemies per ambush from escalation (Notice), and by tier: one more in Low Town, two
@@ -961,6 +988,9 @@ func _week_news(report: Dictionary) -> void:
 	var rumours: Array = report.gazette.rumours
 	for id: StringName in contested:
 		rumours.push_front(FactionData.contested_rumour(id))
+	var coming: StringName = week_condition(week + 1)
+	if coming != &"":
+		rumours.push_front(CONDITIONS[coming].rumour)
 	report.gazette.rumours = rumours.slice(0, 3)
 	news.append_array(_deals_week(report))
 	news.append_array(_envoys_week(report))

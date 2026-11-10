@@ -18,7 +18,7 @@ func _ready() -> void:
 	# The raid sets its seed in its own _ready, which comes after this one.
 	await get_tree().process_frame
 	var raid := _raid()
-	if raid and int(raid.raid_seed) % 3 == 0:  # the same rule as raid.gd's rain ambience
+	if raid and (raid.raining() if raid.has_method("raining") else int(raid.raid_seed) % 3 == 0):  # raid.gd decides
 		start()
 
 

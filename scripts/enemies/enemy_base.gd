@@ -45,6 +45,8 @@ static var _last_bark := -100000
 ## Brenner in Defaced plate (Campaign.crew_bonus "dread"): gang toughs run sooner, clerks lose
 ## their nerve, and the garrison says who he is. Set by the raid at its start.
 static var dread := false
+## The week's condition in this raid (Campaign.CONDITIONS key; the raid sets it).
+static var condition := &""
 const BARK_GAP_MS := 2500
 
 var health := 0.0

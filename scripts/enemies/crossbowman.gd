@@ -4,6 +4,7 @@ extends EnemyBase
 ## needs a long reload, which is the opening to close in.
 
 const BOLT := preload("res://scenes/enemies/bolt.tscn")
+const RAIN_MISFIRE := 0.35
 
 @export var aim_time := 1.0
 ## Fraction of aim_time during which he still tracks the target; after that the line is fixed.
@@ -73,6 +74,11 @@ func _process_custom_action(delta: float) -> Vector3:
 func _fire() -> void:
 	_shot = true
 	aim_line.visible = false
+	# Rain: a slack string, about one shot in three.
+	if condition == &"rain" and randf() < RAIN_MISFIRE:
+		Fx.bark(global_position + Vector3.UP * 2.2, "Damn this string!")
+		Sfx.play("swing", global_position)
+		return
 	last_shot_direction = -body.global_basis.z
 	var bolt := BOLT.instantiate()
 	bolt.direction = last_shot_direction

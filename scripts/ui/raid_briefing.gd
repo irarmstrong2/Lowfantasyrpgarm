@@ -86,6 +86,9 @@ func open(id: StringName) -> void:
 	left.add_child(UiTheme.text("%s. %s" % [data.officer, data.officer_line], 23))
 	if data.has("officer_signature"):
 		left.add_child(UiTheme.text(data.officer_signature.brief, 20, UiTheme.OCHRE))
+	var condition: StringName = Campaign.week_condition()
+	if condition != &"":
+		left.add_child(UiTheme.text("This week · " + Campaign.CONDITIONS[condition].brief, 20, UiTheme.OCHRE))
 	left.add_child(UiTheme.text("Expect", 19, UiTheme.DIM, "sc", false))
 	var chips := HFlowContainer.new()
 	chips.add_theme_constant_override("h_separation", 8)

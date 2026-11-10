@@ -60,6 +60,24 @@ func _run() -> void:
 	var bonus: Dictionary = campaign.crew_bonus("brenner")
 	_expect(is_equal_approx(bonus.max_health, 112.0) and is_equal_approx(bonus.damage_mult, 1.1 * 1.2), "crew bonus reflects level and the Issue sword (%s)" % [bonus])
 	_expect(campaign.dressings_for_raid() == 2, "two dressings per raid without the apothecary")
+	# The week's condition: from the seed, the same every time, quiet in week 1, and all four turn up.
+	var seen := {}
+	for w in range(2, 60):
+		seen[campaign.week_condition(w)] = true
+		_expect(campaign.week_condition(w) == campaign.week_condition(w), "week %d's condition is the same every time" % w)
+	_expect(campaign.week_condition(1) == &"" and seen.has(&"rain") and seen.has(&"fog") and seen.has(&"curfew") and seen.has(&"feast") and seen.has(&""),
+		"week 1 is quiet, and every condition turns up (%s)" % [seen.keys()])
+	var curfew_week := -1
+	for w in range(2, 60):
+		if campaign.week_condition(w) == &"curfew":
+			curfew_week = w
+			break
+	var week_before: int = campaign.week
+	campaign.week = curfew_week
+	_expect(campaign.raid_options(&"quays").extra_per_ambush == 1 + campaign.garrison_extra(&"quays") and campaign.crew_bonus("brenner").strongbox_coin >= 0.25,
+		"curfew: one more in every ambush, fuller strongboxes")
+	campaign.week = week_before
+
 	# Weight: Defaced plate costs on rolls and the run; leathers give a second roll instead.
 	var armour_before: Dictionary = items.wearing("brenner").armour
 	items.wearing("brenner").armour = ItemData.gear(&"jack", 3)
