@@ -64,3 +64,23 @@ Brenner now starts the breakout (`scripts/prologue/prologue.gd`) with nothing: `
 - **The shackle and chain** on his wrist: visible in the "chain" stage at least, ideally kept at stage 0 for the whole campaign.
 - **The gaoler's sword on the floor:** the pickup uses `assets/weapons/sword_1handed.gltf` lying flat; a rustier version would sell it.
 - **The cell-door plank:** the pickup sits on the cell door with no prop of its own yet; a loose plank there, and the door-plank shield in his hand at stage 0.
+
+## 7. Twelve officers, twelve faces (voices and habits wired)
+Every officer is the same Varn officer model with the same two-handed sword. Each now has a voice and a habit in code (`officer_signature` in `scripts/raid/district_data.gd`, behaviour in `scripts/enemies/officer.gd`). Give each one silhouette piece that tells their history at the raid camera, in your costume-parts system. Keep them Varn: the garrison's colours and steel, but personal.
+
+| District | Officer | History (`officer_line`) | Look |
+|---|---|---|---|
+| The Quays | Captain Ebbe Strand | Tidy; counts everything, including the dead | Spotless coat, a tally board on his belt |
+| Saltmarket | Sgt-Major Ulla Ferren | A crossbow and no patience | Salt-crusted greatcoat, a crossbow slung on her back (she shoots it) |
+| Tanners' Row | Lt Joss Varga | Nineteen and terrified | Helmet too big for him, armour that doesn't fit |
+| The Shambles | Capt Aurek Sorn | A butcher's son | A bloody apron over his armour, a cleaver at his hip (he chops with it) |
+| Weavers' Steps | Maj Hesper Vane | Counts thread, coin and men | A red cord and a tailor's tape at her neck |
+| Candle Lane | Capt Mirela Dask | Runs the lane like a chandler | A wax-stained coat, a lantern on her belt (she throws tallow) |
+| Goldsmiths' Walk | Commissary Teodor Halm | Weighs every ring twice | Rings on every finger, a ledger on a chain |
+| The Bourse | Paymaster Ines Corbel | Pays on time, with other people's money | A purse belt, coin pouches |
+| Lindenhall Gardens | Col Reyk Aster | Billeted in a summer house, very polite | Dress uniform, a plumed helm |
+| The Outer Ward | Maj Edda Kask | Holds the wall like a grudge | A scarred face, a heavy wall shield |
+| The Treasury | Warden Pelle Vant | Counts the half-empty vaults | Prison grey, a big keyring, a lantern |
+| The Keep | Marshal Corwen Haldt | Thinks the sword is clever enough | A black cloak, a greatsword, old scars |
+
+The officer scene is shared (`scenes/enemies/officer.tscn`), and each raid spawns it with its district's data. Key the look on `signature.district` (the district id, e.g. `&"shambles"`), set on every officer the raid spawns. Show the user stills of each before building.

@@ -6,6 +6,7 @@ const DISTRICTS := {
 	&"quays": {
 		"name": "The Quays", "tier": 1, "service": &"smith",
 		"officer": "Captain Ebbe Strand",
+		"officer_signature": {"move": "", "line": "Four. Three. Keep counting, lads!", "death": "That's... not the right number.", "brief": "Counts everything aloud, including his own men as they fall."},
 		"officer_line": "A tidy man who counts everything, including the dead.",
 		"flavor": "Where the fishing boats come in light and the Varn customs boats go out heavy.",
 		"tip": "A footman commits to his thrust late in the wind-up. Roll as the blade comes, not before.",
@@ -18,6 +19,7 @@ const DISTRICTS := {
 	&"saltmarket": {
 		"name": "Saltmarket", "tier": 1, "service": &"fence",
 		"officer": "Sergeant-Major Ulla Ferren",
+		"officer_signature": {"move": "crossbow", "line": "Stand still so I can finish this.", "death": "Should've... kept my distance.", "brief": "Keeps a crossbow for anyone who stands off from her."},
 		"officer_line": "Has a crossbow and no patience.",
 		"flavor": "Where the Varn weigh the salt, and the men who carry it.",
 		"tip": "Crossbowmen need a long breath to reload. Close in the moment they shoot.",
@@ -29,6 +31,7 @@ const DISTRICTS := {
 	&"tanners_row": {
 		"name": "Tanners' Row", "tier": 1, "service": &"apothecary",
 		"officer": "Lieutenant Joss Varga",
+		"officer_signature": {"move": "panic", "line": "Stay back! Stay BACK!", "death": "I want to go home.", "brief": "Hurt him and he panics: wild and fast, and wide open after every swing."},
 		"officer_line": "Nineteen, terrified, and dangerous because of it.",
 		"flavor": "Where the hides soak in lye and the Varn soak in nothing at all.",
 		"tip": "A shock trooper can't turn once he charges. Step aside and let the wall do the work.",
@@ -38,10 +41,12 @@ const DISTRICTS := {
 		"pool": {&"gang_tough": 3, &"footman": 3, &"shock_trooper": 1, &"crossbowman": 1, &"butcher": 1},
 	},
 	# Low Town's officers are a little tougher: "officer_health" scales the officer's health.
-	# From the Terraces up, "officer_signature" gives the officer a trick of their own (officer.gd).
+	# "officer_signature": every officer's voice ("line" at half health, "death") and habit or trick
+	# ("move", officer.gd), and the briefing's warning ("brief").
 	&"shambles": {
 		"name": "The Shambles", "tier": 2, "service": &"informants",
 		"officer": "Captain Aurek Sorn",
+		"officer_signature": {"move": "cleaver", "line": "I've jointed bigger than you.", "death": "Hung up... like the rest of them...", "brief": "Every sweep has a cleaver chop behind it."},
 		"officer_line": "A butcher's son who learned the trade twice.",
 		"flavor": "Where the butchers hang their meat, and the Varn hang the rest.",
 		"tip": "A grenadier's ring is where his pot will land. Be somewhere else.",
@@ -54,6 +59,7 @@ const DISTRICTS := {
 	&"weavers_steps": {
 		"name": "Weavers' Steps", "tier": 2, "service": &"printer",
 		"officer": "Major Hesper Vane",
+		"officer_signature": {"move": "rhythm", "line": "Twice, then once more. Like thread.", "death": "Lost... the count...", "brief": "Strikes in a strict rhythm: two sweeps, then the lunge. Learn it."},
 		"officer_line": "Counts thread, coin and men the same way: twice, then once more.",
 		"flavor": "Four hundred steps of looms and lodgings, and a Varn sentry counting every one.",
 		"tip": "Crossbowmen like a landing with a long view. Put a rail or a vat between you, and close in while they reload.",
@@ -66,6 +72,7 @@ const DISTRICTS := {
 	&"candle_lane": {
 		"name": "Candle Lane", "tier": 2, "service": &"recruiter",
 		"officer": "Captain Mirela Dask",
+		"officer_signature": {"move": "tallow", "line": "Nothing wasted. Not even you.", "death": "Snuffed.", "brief": "Throws burning tallow at anyone who keeps away from her."},
 		"officer_line": "Runs the lane like a chandler: everything weighed, nothing wasted, nobody warm.",
 		"flavor": "Where the tallow vats never go cold, and the Varn rent the street from Mother Grist.",
 		"tip": "Toughs who lose their nerve come back once they've found it. Finish a man before you turn your back on him.",
@@ -87,7 +94,7 @@ const DISTRICTS := {
 		"sections": [&"market_square", &"harbour_street", &"chapel_lane"],
 		"pool": {&"footman": 3, &"crossbowman": 2, &"shock_trooper": 1, &"grenadier": 1, &"skirmisher": 1},
 		"officer_health": 1.1,
-		"officer_signature": {"move": "reinforce", "men": [&"footman", &"footman"], "line": "Guards! Earn your keep!", "brief": "Hurt him and he calls his guards."},
+		"officer_signature": {"move": "reinforce", "death": "Weighed... and wanting.", "men": [&"footman", &"footman"], "line": "Guards! Earn your keep!", "brief": "Hurt him and he calls his guards."},
 	},
 	&"bourse": {
 		"name": "The Bourse", "tier": 3, "service": &"agitators",
@@ -100,7 +107,7 @@ const DISTRICTS := {
 		"sections": [&"harbour_warehouse", &"market_square", &"dispatches"],
 		"pool": {&"footman": 3, &"crossbowman": 4, &"shock_trooper": 1, &"grenadier": 1, &"clerk": 1},
 		"officer_health": 1.1,
-		"officer_signature": {"move": "reinforce", "men": [&"crossbowman", &"crossbowman"], "line": "A month's pay to whoever drops him!", "brief": "Hurt her and she pays for crossbows."},
+		"officer_signature": {"move": "reinforce", "death": "Put it... on my account.", "men": [&"crossbowman", &"crossbowman"], "line": "A month's pay to whoever drops him!", "brief": "Hurt her and she pays for crossbows."},
 	},
 	&"lindenhall": {
 		"name": "Lindenhall Gardens", "tier": 3, "service": &"physician",
@@ -113,7 +120,7 @@ const DISTRICTS := {
 		"sections": [&"market_square", &"chapel_lane", &"tannery_yard"],
 		"pool": {&"footman": 2, &"crossbowman": 2, &"grenadier": 2, &"shock_trooper": 1, &"gang_tough": 1, &"skirmisher": 1},
 		"officer_health": 1.15,
-		"officer_signature": {"move": "wrath", "line": "Enough fencing.", "brief": "An old duellist: hurt, he stops fencing and gets quick."},
+		"officer_signature": {"move": "wrath", "death": "Forgive me. I was... a guest here.", "line": "Enough fencing.", "brief": "An old duellist: hurt, he stops fencing and gets quick."},
 	},
 	&"outer_ward": {
 		"name": "The Outer Ward", "tier": 4, "service": &"armoury",
@@ -126,7 +133,7 @@ const DISTRICTS := {
 		"sections": [&"checkpoint", &"harbour_street", &"lowtown_alley"],
 		"pool": {&"footman": 4, &"crossbowman": 3, &"shock_trooper": 1, &"grenadier": 1, &"shieldman": 1},
 		"officer_health": 1.25,
-		"officer_signature": {"move": "charge", "line": "Shields! With me!", "brief": "Her lunge is a charge: it comes from twice as far and hits harder."},
+		"officer_signature": {"move": "charge", "death": "Should have... held the wall.", "line": "Shields! With me!", "brief": "Her lunge is a charge: it comes from twice as far and hits harder."},
 	},
 	&"treasury": {
 		"name": "The Treasury", "tier": 4, "service": &"treasury",
@@ -139,7 +146,7 @@ const DISTRICTS := {
 		"sections": [&"harbour_warehouse", &"dispatches", &"checkpoint"],
 		"pool": {&"footman": 3, &"crossbowman": 3, &"shock_trooper": 1, &"grenadier": 2, &"clerk": 1},
 		"officer_health": 1.25,
-		"officer_signature": {"move": "reinforce", "men": [&"shock_trooper"], "line": "Open the cells. Let the big one out.", "brief": "Hurt him and he lets a shock trooper out of the cells."},
+		"officer_signature": {"move": "reinforce", "death": "Every vault... counted...", "men": [&"shock_trooper"], "line": "Open the cells. Let the big one out.", "brief": "Hurt him and he lets a shock trooper out of the cells."},
 	},
 	&"keep": {
 		"name": "The Keep", "tier": 4, "service": &"keep",
@@ -154,7 +161,7 @@ const DISTRICTS := {
 		"sections": [&"checkpoint", &"harbour_warehouse", &"market_square"],
 		"pool": {&"footman": 4, &"crossbowman": 3, &"shock_trooper": 2, &"grenadier": 2, &"skirmisher": 1},
 		"officer_health": 1.4,
-		"officer_signature": {"move": "wrath", "line": "I'll finish this myself.", "brief": "The Marshal: hurt, he throws off his guard and comes for you."},
+		"officer_signature": {"move": "wrath", "death": "The sword was clever enough. Until now.", "line": "I'll finish this myself.", "brief": "The Marshal: hurt, he throws off his guard and comes for you."},
 	},
 }
 

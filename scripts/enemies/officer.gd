@@ -1,10 +1,14 @@
 extends EnemyBase
 ## Garrison officer: the elite at the end of every raid. Calls out his attacks: a wide sweep
 ## up close, and a long lunge that covers ground when you keep your distance.
-## From the Terraces up each has a trick of their own (`signature`, DistrictData
-## "officer_signature"): "charge" (the lunge becomes a long, hard charge), "wrath" (hurt to half,
-## he refills his guard and everything comes quicker), "reinforce" (hurt to half, he calls
-## "men" into the yard through his section's spawn_wave).
+## Each has a voice and a habit of their own (`signature`, DistrictData "officer_signature"):
+## a "line" at half health and a "death" line, and a "move":
+##   crossbow (Ferren): a bolt for anyone standing off.   tallow (Dask): burning pots, likewise.
+##   panic (Varga): hurt to half, quick and wild with long, open recoveries.
+##   cleaver (Sorn): a quick chop after every sweep.       rhythm (Vane): sweep, sweep, lunge.
+##   charge (Kask): the lunge is a long, hard charge.
+##   wrath (Aster, Haldt): hurt to half, guard refilled and everything quicker.
+##   reinforce (Halm, Corbel, Vant): hurt to half, "men" come through his section's spawn_wave.
 
 const ORDER_WINDUP := 1.8
 const ORDER_RECOVERY := 1.6
@@ -19,6 +23,24 @@ var section: Node
 var roused := false
 const ROUSE_AT := 0.5
 const WRATH_PACE := 0.7
+## Panic: wind-ups this much quicker, recoveries this much longer.
+const PANIC_PACE := 0.6
+const PANIC_OPEN := 1.6
+## Crossbow and tallow: only at a target further off than this, and not again for a while.
+const RANGED_FROM := 4.5
+const RANGED_COOLDOWN := {"crossbow": 5.0, "tallow": 7.0}
+const RANGED_WINDUP := 0.9
+const RANGED_RECOVERY := 0.6
+const BOLT := preload("res://scenes/enemies/bolt.tscn")
+const POT := preload("res://scripts/enemies/grenade.gd")
+var ranged_cooldown := 2.0
+## Rhythm: blows struck so far (sweep, sweep, lunge, ...).
+var beat := 0
+var _chop_next := false
+var _last_target: Node3D
+var _ranged_aim := Vector3.ZERO
+var _ranged_done := false
+var _pot: Node3D
 var escort: Array[EnemyBase] = []
 var order_cooldown := 2.0
 var orders_issued := 0
@@ -43,23 +65,30 @@ func _ready() -> void:
 		melee_actions = melee_actions.duplicate(true)
 		melee_actions[&"lunge"].merge({"windup": 1.0, "lunge": 22.0, "marker": 8.0, "damage": 28.0, "width": 1.6,
 			"bark": [signature.get("line", "Charge!")]}, true)
+	elif signature.get("move", "") == "cleaver":
+		melee_actions = melee_actions.duplicate(true)
+		melee_actions[&"chop"] = {"windup": 0.22, "strike": 0.15, "recovery": 0.6, "damage": 14.0, "lunge": 3.0,
+			"animation": "1H_Melee_Attack_Chop", "reach": 1.8, "width": 1.6}
 	super()
 
 
 ## Hurt to half: the trick comes out, once.
 func _on_damaged() -> void:
 	super()
-	if roused or health > max_health * ROUSE_AT or not signature.get("move", "") in ["wrath", "reinforce"]:
+	if roused or health > max_health * ROUSE_AT or signature.is_empty():
 		return
 	roused = true
-	bark("", signature.get("line", ""))
-	if signature.move == "wrath":
-		poise = max_poise
+	if signature.get("line", "") != "":
+		Fx.bark(global_position + Vector3.UP * 2.6, signature.line)
+	var move: String = signature.get("move", "")
+	if move == "wrath" or move == "panic":
+		if move == "wrath":
+			poise = max_poise
 		melee_actions = melee_actions.duplicate(true)
 		for action: Dictionary in melee_actions.values():
-			action.windup = float(action.windup) * WRATH_PACE
-			action.recovery = float(action.recovery) * WRATH_PACE
-	elif is_instance_valid(section) and section.has_method("spawn_wave"):
+			action.windup = float(action.windup) * (WRATH_PACE if move == "wrath" else PANIC_PACE)
+			action.recovery = float(action.recovery) * (WRATH_PACE if move == "wrath" else PANIC_OPEN)
+	elif move == "reinforce" and is_instance_valid(section) and section.has_method("spawn_wave"):
 		var men: Array[StringName] = []
 		men.assign(signature.get("men", []))
 		section.spawn_wave(men, section.spawns)
@@ -97,17 +126,65 @@ func _build_order_tell() -> void:
 
 func _physics_process(delta: float) -> void:
 	order_cooldown = maxf(0.0, order_cooldown - delta)
+	ranged_cooldown = maxf(0.0, ranged_cooldown - delta)
 	super(delta)
+	# Sorn: the cleaver comes down right behind the sweep.
+	if _chop_next and state == State.ACTIVE:
+		_chop_next = false
+		if is_instance_valid(_last_target):
+			super.start_action(&"chop", _last_target)
+
+
+## Rhythm (Vane): which blow comes next, whatever the moment wants: sweep, sweep, lunge.
+func rhythm_action() -> StringName:
+	var next: StringName = &"lunge" if beat % 3 == 2 else &"sweep"
+	beat += 1
+	return next
+
+
+## The habit that would replace `action_name` against `target` now, or &"" for none.
+func habit_action(action_name: StringName, target: Node3D) -> StringName:
+	var move: String = signature.get("move", "")
+	if move in ["crossbow", "tallow"] and ranged_cooldown <= 0.0 and is_instance_valid(target) \
+			and global_position.distance_to(target.global_position) > RANGED_FROM:
+		return &"shoot" if move == "crossbow" else &"throw"
+	if move == "rhythm" and action_name in [&"sweep", &"lunge"]:
+		return rhythm_action()
+	return &""
+
+
+func _end_action() -> void:
+	var was_sweep := _action_name == &"sweep"
+	super()
+	_chop_next = was_sweep and signature.get("move", "") == "cleaver"
+
+
+func stagger(push: Vector3, duration: float) -> void:
+	_chop_next = false
+	super(push, duration)
+
+
+func _die() -> void:
+	if signature.get("death", "") != "":
+		Fx.bark(global_position + Vector3.UP * 2.4, signature.death)
+	super()
 
 
 func start_action(action_name: StringName, target: Node3D) -> void:
+	_last_target = target
 	if commands_enabled and state == State.ACTIVE and order_cooldown <= 0.0 and escort.any(func(guard: EnemyBase) -> bool: return is_instance_valid(guard) and guard.state == State.ACTIVE):
 		super(&"command", target)
-	else:
-		super(action_name, target)
+		return
+	var habit := habit_action(action_name, target) if state == State.ACTIVE else &""
+	if habit in [&"shoot", &"throw"]:
+		ranged_cooldown = RANGED_COOLDOWN[signature.move]
+	super(habit if habit != &"" else action_name, target)
 
 
 func _begin_custom_action(action_name: StringName, _target: Node3D) -> void:
+	if action_name in [&"shoot", &"throw"]:
+		_begin_ranged(action_name, _target)
+		return
 	if action_name != &"command":
 		super(action_name, _target)
 		return
@@ -128,7 +205,46 @@ func _begin_custom_action(action_name: StringName, _target: Node3D) -> void:
 	_set_tell(0.25)
 
 
+## Ferren's crossbow or Dask's tallow pot: a called wind-up, then the bolt or the pot.
+func _begin_ranged(action_name: StringName, target: Node3D) -> void:
+	_ranged_done = false
+	_ranged_aim = target.global_position if is_instance_valid(target) else global_position - body.global_basis.z * 5.0
+	Fx.bark(global_position + Vector3.UP * 2.4, "Loose!" if action_name == &"shoot" else "Catch!")
+	if action_name == &"throw":
+		_pot = POT.new()
+		get_parent().add_child(_pot)
+		_pot.aim(_ranged_aim, RANGED_WINDUP * windup_mult + 0.7)
+		model.play_action("Throw", RANGED_WINDUP + 0.35)
+	telegraph.visible = false
+
+
+func _process_ranged(delta: float) -> Vector3:
+	var windup := RANGED_WINDUP * windup_mult
+	if not _ranged_done:
+		_turn_toward(_ranged_aim - global_position, delta * 3.0)
+		if _state_time >= windup:
+			_ranged_done = true
+			var from := global_position + Vector3.UP * 1.5
+			if _action_name == &"shoot":
+				var bolt := BOLT.instantiate()
+				var flat := _ranged_aim + Vector3.UP * 1.1 - from
+				bolt.direction = flat.normalized()
+				bolt.damage = 22.0
+				get_parent().add_child(bolt)
+				bolt.global_position = from + bolt.direction * 0.6
+				Sfx.play("bolt", from)
+			elif is_instance_valid(_pot):
+				_pot.release(from - body.global_basis.z * 0.3, 0.7)
+				Sfx.play("swing", from)
+		return Vector3.ZERO
+	if _state_time >= windup + RANGED_RECOVERY:
+		_end_action()
+	return Vector3.ZERO
+
+
 func _process_custom_action(delta: float) -> Vector3:
+	if _action_name in [&"shoot", &"throw"]:
+		return _process_ranged(delta)
 	var windup := ORDER_WINDUP * windup_mult
 	if _state_time < windup:
 		_set_tell(_state_time / windup)
@@ -167,6 +283,10 @@ func break_poise(amount: float) -> void:
 
 
 func _end_custom_action() -> void:
+	# A pot still in hand when he's staggered or killed goes nowhere.
+	if not _ranged_done and is_instance_valid(_pot):
+		_pot.cancel()
+	_pot = null
 	var interrupted := _command_pending and not _sent
 	if interrupted:
 		orders_broken += 1

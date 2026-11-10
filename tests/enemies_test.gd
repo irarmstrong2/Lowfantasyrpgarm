@@ -156,6 +156,41 @@ func _officers() -> void:
 	caller.take_damage(caller.max_health * 0.1, caller.global_position + Vector3.FORWARD)
 	_expect(yard.called.size() == 1, "only once")
 	caller.queue_free()
+
+	# The lower six: habits, and every officer has a voice.
+	for id: StringName in DistrictData.DISTRICTS:
+		var sig: Dictionary = DistrictData.get_district(id).get("officer_signature", {})
+		_expect(sig.get("line", "") != "" and sig.get("death", "") != "" and sig.get("brief", "") != "", "%s's officer has a voice and a briefing line" % id)
+	var vane = await _spawn(path)
+	vane.signature = DistrictData.get_district(&"weavers_steps").officer_signature
+	var beats: Array = [vane.rhythm_action(), vane.rhythm_action(), vane.rhythm_action(), vane.rhythm_action()]
+	_expect(beats == [&"sweep", &"sweep", &"lunge", &"sweep"], "Vane strikes sweep, sweep, lunge (%s)" % [beats])
+	vane.queue_free()
+	var far := Node3D.new()
+	root.add_child(far)
+	far.global_position = Vector3(0, 0, -8)
+	for pair in [[&"saltmarket", &"shoot"], [&"candle_lane", &"throw"]]:
+		var ranged = await _spawn(path)
+		ranged.signature = DistrictData.get_district(pair[0]).officer_signature
+		ranged.ranged_cooldown = 0.0
+		_expect(ranged.habit_action(&"lunge", far) == pair[1], "%s's officer answers distance with %s" % pair)
+		far.global_position = Vector3(0, 0, -2)
+		_expect(ranged.habit_action(&"lunge", far) == &"", "but not up close")
+		far.global_position = Vector3(0, 0, -8)
+		ranged.queue_free()
+	far.queue_free()
+	var varga = await _spawn(path)
+	varga.signature = DistrictData.get_district(&"tanners_row").officer_signature
+	var recovery: float = varga.melee_actions[&"sweep"].recovery
+	varga.take_damage(varga.max_health * 0.55, varga.global_position + Vector3.FORWARD)
+	_expect(is_equal_approx(float(varga.melee_actions[&"sweep"].recovery), recovery * 1.6), "Varga panics at half health: long, open recoveries")
+	varga.queue_free()
+	var sorn: Node3D = load(path).instantiate()
+	sorn.signature = DistrictData.get_district(&"shambles").officer_signature
+	root.add_child(sorn)
+	await _frames(2)
+	_expect(sorn.melee_actions.has(&"chop"), "Sorn has a cleaver chop to follow his sweep")
+	sorn.queue_free()
 	await _frames(2)
 
 
