@@ -76,6 +76,8 @@ static func generate(seed: int, district: StringName, raid_options := {}) -> Dic
 	var data := DistrictData.get_district(district).duplicate(true)
 	if raid_options.has("sections"):
 		data.sections = raid_options.sections
+	if raid_options.has("pool"):
+		data.pool = raid_options.pool
 	var objective := StringName(raid_options.get("objective", "depot"))
 	for attempt in 50:
 		var length := rng.randi_range(5, 7)
@@ -164,6 +166,9 @@ static func generate(seed: int, district: StringName, raid_options := {}) -> Dic
 				# Veteran's approach is busier; the first commander still has two readable guards.
 				if not cell.enemies.is_empty() and not SQUADS.has(cell.get("encounter", "")):
 					cell.enemies.append(_weighted(data.pool, rng))
+		# A target job: the named lieutenant (an elite) stands with the objective's men.
+		if objective == &"target":
+			cells[objective_at].enemies[0] = &"lieutenant"
 		if frees_prisoners(objective):
 			var wave: Array[StringName] = []
 			for i in PENS_WAVE + int(raid_options.get("extra_per_ambush", 0)):

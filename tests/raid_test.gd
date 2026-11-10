@@ -22,6 +22,7 @@ func _run() -> void:
 		await _check_lowtown_raid(district)
 	await _check_cold_cellar_raid()
 	await _check_quays_operation()
+	await _check_operations()
 	if failures.is_empty():
 		print("RAID TEST PASSED")
 	else:
@@ -456,6 +457,48 @@ func _check_cold_cellar_raid() -> void:
 ## The Quays as a three-raid operation: the second raid's dispatch chest, told step by step on
 ## the tracker's raid line, with the marker moving from the counting house to the chest, the
 ## yard and the way out; and Strand's squad in the third.
+## Every district's operation: three different jobs, a rearguard twice, then the officer (or
+## his squad). And a target job, built: the lieutenant stands in the objective section with his
+## name over him, and his death opens the yard.
+func _check_operations() -> void:
+	for district: StringName in DistrictData.DISTRICTS:
+		var kinds := []
+		var holders := []
+		for hold in [3, 2, 1]:
+			var stage := DistrictOperation.at_hold(district, hold)
+			kinds.append(stage.get("objective", &""))
+			holders.append(stage.get("encounter", "?"))
+		_expect_true(kinds[0] != kinds[1] and kinds[1] != kinds[2] and kinds[0] != kinds[2] and not &"" in kinds
+			and holders[0] == "rearguard" and holders[1] == "rearguard" and holders[2] != "rearguard",
+			"%s: three different jobs, the officer only in the last (%s, %s)" % [district, kinds, holders])
+	root.get_node("Raid").end()  # outside the campaign: the stage comes from raid.stage
+	var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
+	raid.raid_seed = 77
+	raid.district = &"saltmarket"
+	raid.stage = 2
+	raid.finished.connect(func(_won: bool) -> void: pass)
+	root.add_child(raid)
+	for i in 600:
+		await physics_frame
+		if raid.nav_ready:
+			break
+	await _frames(3)
+	var objective: Node3D = raid.sections.filter(func(s: Node3D) -> bool: return s.kind == "objective")[0]
+	var yard: Node3D = raid.sections.filter(func(s: Node3D) -> bool: return s.kind == "officer")[0]
+	await _teleport(raid.player, objective.global_position)
+	var lieutenant: Node3D = raid._lieutenant()
+	var line: Dictionary = root.get_node("Story").tracker_entries()[0]
+	_expect_true(lieutenant != null and line.step == "Kill Weighmaster Brede" and raid.current_goal()[1] == "Weighmaster Brede",
+		"a target job: the lieutenant is up and the tracker names him (%s)" % [line])
+	if lieutenant:
+		lieutenant.take_damage(99999.0, raid.player.global_position)
+		await _idle(2)
+	_expect_true(raid.objective_done() and yard.gates.all(func(g: Node3D) -> bool: return not g.is_closed()),
+		"his death does the job and opens the yard")
+	raid.queue_free()
+	await _frames(3)
+
+
 func _check_quays_operation() -> void:
 	var campaign: Node = root.get_node("Campaign")
 	var story: Node = root.get_node("Story")

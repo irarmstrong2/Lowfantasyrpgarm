@@ -32,7 +32,9 @@ extends SceneTree
 ## a week drawn from its seed, with that week's condition), --calls=off (no call-in; by default
 ## the whole crew is at home and the bot calls when hurt with men close, or with three on it),
 ## --grudge=on (the Tallow Men's grudge: two of their lads in one fight, Waterside and Low Town),
-## --notice=N (the campaign's Notice: from 6, a heavier garrison and the Commission's hunter).
+## --notice=N (the campaign's Notice: from 6, a heavier garrison and the Commission's hunter),
+## --stage=N (a stage of the district's operation, 1-3: its job, and the rearguard or officer;
+## 0, the default, plays the plain stores raid).
 ## A grenadier's pot is read like a blow: the bot steps out of its ring, or rolls out as it lands.
 ## Traces: BOT_DEBUG=1 (every 2 s), BOT_PATH=T (the path and what the player touches, each second
 ## from game time T), BOT_GUARD=1 (each shield press, roll and hit, with what the bot
@@ -72,6 +74,7 @@ var bot_level := 1
 var crew := "brenner"
 ## The tier of gear worn (-1: the district's tier less one), weeks with conditions, call-ins.
 var gear_tier := -1
+var bot_stage := 0
 var weeks := true
 var calls_on := true
 
@@ -127,7 +130,7 @@ func _run() -> void:
 	items = root.get_node("Items")
 	var options := {"seeds": "6", "first": "1", "districts": "quays,saltmarket,tanners_row", "scale": "1.0",
 		"difficulty": "sergeant", "objective": "", "crew": "brenner", "encounter": "", "level": "1",
-		"gear": "-1", "weeks": "on", "calls": "on", "grudge": "off", "notice": "0"}
+		"gear": "-1", "weeks": "on", "calls": "on", "grudge": "off", "notice": "0", "stage": "0"}
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--") and "=" in arg:
 			options[arg.substr(2, arg.find("=") - 2)] = arg.substr(arg.find("=") + 1)
@@ -135,6 +138,7 @@ func _run() -> void:
 	options_encounter = options.encounter
 	bot_level = maxi(int(options.level), 1)
 	crew = options.crew
+	bot_stage = int(options.stage)
 	gear_tier = int(options.gear)
 	weeks = options.weeks != "off"
 	calls_on = options.calls != "off"
@@ -198,6 +202,7 @@ func _play(district: StringName, seed: int, damage_scale: float, difficulty: Str
 	raid.raid_seed = seed
 	raid.objective = objective
 	raid.encounter = options_encounter
+	raid.stage = bot_stage
 	outcome = ""
 	raid.finished.connect(func(won: bool) -> void: outcome = "won" if won else "died")
 	root.add_child(raid)
@@ -464,8 +469,16 @@ func _next_goal() -> Dictionary:
 					if not job.freed:
 						return {"at": section.global_position, "label": "holding the sheds", "hold": true}
 				else:
-					if section.state != section.State.CLEARED:
-						return {"at": _section_point(section), "label": "entering the depot section"}
+					if section.state != section.State.CLEARED and not raid.dispatch_job:
+						return {"at": _section_point(section), "label": "entering the objective section"}
+					# The dispatches (an operation's stage): take the chest, then hold till it's done.
+					var job: Node = raid.dispatch_job
+					if job and not job.complete:
+						if not job.taken:
+							if job.chest.visible and job.chest.can_interact():
+								return {"at": job.chest.global_position, "interact": job.chest, "label": "taking the chest"}
+							return {"at": _section_point(section), "label": "clearing the counting house"}
+						return {"at": section.global_position, "label": "holding the chest", "hold": true}
 					for depot in raid.depots:
 						if not depot.lit:
 							return {"at": depot.global_position, "interact": depot, "label": "firing a depot"}

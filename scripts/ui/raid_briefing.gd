@@ -90,7 +90,8 @@ func open(id: StringName) -> void:
 	name_box.add_child(hold_row)
 	left.add_child(UiTheme.text("Garrison", 19, UiTheme.DIM, "sc", false))
 	left.add_child(UiTheme.text("%s. %s" % [data.officer, data.officer_line], 23))
-	if data.has("officer_signature"):
+	# His habit, when he's the one you'll fight (not behind a rearguard).
+	if data.has("officer_signature") and data.get("encounter", "") != "rearguard":
 		left.add_child(UiTheme.text(data.officer_signature.brief, 20, UiTheme.OCHRE))
 	var condition: StringName = Campaign.week_condition()
 	if condition != &"":
@@ -141,7 +142,8 @@ func open(id: StringName) -> void:
 		job.text = prison.job % [UiTheme.OCHRE.to_html(false), officer, officer]
 	else:
 		job.text = "Fire the Varn stores: three stacks in the warehouse section. Then find %s in the officer's yard. The cellar exit opens when the officer falls." % officer
-	if id == &"quays":
+	# The district's operation: this raid's stage (DistrictOperation).
+	if not pens and data.has("brief"):
 		job.text = "[color=#%s]%s[/color]\n%s" % [UiTheme.OCHRE.to_html(false), data.title, data.brief]
 	right.add_child(job)
 	var rumour := PanelContainer.new()

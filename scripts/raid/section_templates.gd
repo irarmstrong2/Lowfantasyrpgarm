@@ -29,6 +29,10 @@ const TEMPLATES := {
 	&"checkpoint": {"floor": "town/road", "rows": [
 		"CC....CC", "..s..s..", ".B....B.", "........",
 		"........", ".B....B.", "..s..sf.", "cc....cc"]},
+	# A target job (DistrictOperation): the lieutenant and his men in an open guard yard.
+	&"target": {"floor": "town/road", "rows": [
+		"cc....bb", "..s..s..", ".h....h.", "...s....",
+		"........", ".h....h.", "..s..sf.", "CC....CC"]},
 	# --- Harbour (the Quays, Saltmarket) -----------------------------------------
 	&"harbour_street": {"floor": "town/road", "rows": [
 		"cc.....b",

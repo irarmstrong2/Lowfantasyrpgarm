@@ -14,6 +14,8 @@ const ENEMIES := {
 	&"shock_trooper": preload("res://scenes/enemies/shock_trooper.tscn"),
 	&"gang_tough": preload("res://scenes/enemies/gang_tough.tscn"),
 	&"officer": preload("res://scenes/enemies/officer.tscn"),
+	# A target job's named lieutenant (DistrictOperation): a shock trooper with a name and more blood.
+	&"lieutenant": preload("res://scenes/enemies/shock_trooper.tscn"),
 	# The Commission's hunter: an officer of his own (Campaign.HUNTER).
 	&"hunter": preload("res://scenes/enemies/officer.tscn"),
 	&"grenadier": preload("res://scenes/enemies/grenadier.tscn"),
@@ -44,6 +46,9 @@ var officer_signature := {}
 var officer_words := ""
 ## Quays operation: the captain fights only in the final liberation raid.
 var encounter := ""
+## A target job's lieutenant: his name over his head (the raid sets it).
+var target_name := ""
+const LIEUTENANT_HEALTH := 1.8
 
 var _alive := 0
 
@@ -120,6 +125,19 @@ func _spawn(id: StringName, at: Vector3) -> void:
 		enemy.signature = officer_signature
 		if encounter in ["strand", "haldt"]:
 			enemy.commands_enabled = true
+	elif id == &"lieutenant":
+		enemy.max_health *= LIEUTENANT_HEALTH
+		enemy.set_meta(&"lieutenant", true)
+		var tag := Label3D.new()
+		tag.text = target_name if target_name != "" else "The lieutenant"
+		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		tag.no_depth_test = true
+		tag.pixel_size = 0.006
+		tag.font_size = 40
+		tag.outline_size = 10
+		tag.modulate = Color(0.92, 0.72, 0.36)
+		tag.position = Vector3(0, 2.9, 0)
+		enemy.add_child(tag)
 	elif id == &"hunter":
 		enemy.hunter = true
 		enemy.max_health *= float(Campaign.HUNTER.health) * (1.0 + float(Campaign.HUNTER.per_escape) * Campaign.hunter_marks())

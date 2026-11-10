@@ -1,0 +1,65 @@
+class_name DistrictOperation
+extends RefCounted
+## Every district falls over three raids (Campaign.hold 3 -> 0), one stage of its operation each
+## (DistrictData "operation"): its supplies, then something he can't lose, then the officer in his
+## yard. Only an extracted victory advances it. Before the last stage a rearguard holds the way
+## out and the officer stays behind his walls; a district freed and then contested gets a "held"
+## stage of replacement troops, and its officer never comes back.
+##
+## A stage: "title", "objective" (depot, dispatches, checkpoint or target), "encounter"
+## ("rearguard", "" for the officer, or a squad: "strand", "haldt"), "order", "brief", and
+## optionally "place" and "thing" (the words for where and what: "the weighing house", "the salt
+## sacks"), "target" (the named lieutenant of a target job), "sections", "pool", "officer",
+## "officer_line", "rumour", "tip".
+
+## Where and what each objective is about when a stage doesn't say (the Quays' own words).
+const PLACES := {&"depot": "the warehouse", &"dispatches": "the counting house", &"checkpoint": "the customs checkpoint", &"target": "the guardhouse"}
+const THINGS := {&"depot": "the Varn stores", &"dispatches": "the dispatches", &"checkpoint": "the checkpoint", &"target": "the lieutenant"}
+
+
+## The stage for `hold` (3 = the first raid), or the "held" stage once it's been freed. Empty for
+## a district without an operation.
+static func at_hold(district: StringName, hold: int, liberated := false) -> Dictionary:
+	var data := DistrictData.get_district(district)
+	var stages: Array = data.get("operation", [])
+	if stages.is_empty():
+		return {}
+	var stage: Dictionary
+	if liberated:
+		stage = data.get("held", {}).duplicate(true)
+		if stage.is_empty():
+			stage = {"title": "Hold %s" % data.name, "objective": &"checkpoint", "encounter": "rearguard",
+				"place": "the new garrison's checkpoint",
+				"order": "Clear the new checkpoint and the rearguard",
+				"brief": "%s is dead. The Varn have sent replacement troops: clear their checkpoint, then the rearguard at the cellar exit." % data.officer,
+				"officer": "The occupation rearguard", "officer_line": "Replacement troops. %s will not return." % short_officer(district)}
+	else:
+		stage = stages[clampi(3 - hold, 0, stages.size() - 1)].duplicate(true)
+	# Before the last stage the officer keeps to his yard: a rearguard holds the way out.
+	if stage.get("encounter", "") == "rearguard" and not stage.has("officer"):
+		stage.officer = "%s's rearguard" % short_officer(district)
+		stage.officer_line = "%s keeps behind the yard walls. A handful of men hold the cellar exit." % short_officer(district)
+	return stage
+
+
+## The officer's surname ("Ferren" for Sergeant-Major Ulla Ferren).
+static func short_officer(district: StringName) -> String:
+	var name: String = DistrictData.get_district(district).get("officer", "the officer")
+	return name.get_slice(" ", name.get_slice_count(" ") - 1)
+
+
+## Where a stage's job is, and what it is about (PLACES and THINGS when it doesn't say).
+static func place(stage: Dictionary) -> String:
+	return stage.get("place", PLACES.get(StringName(stage.get("objective", &"depot")), "the warehouse"))
+
+
+static func thing(stage: Dictionary) -> String:
+	if StringName(stage.get("objective", "")) == &"target":
+		return stage.get("target", "the lieutenant")
+	return stage.get("thing", THINGS.get(StringName(stage.get("objective", &"depot")), "the Varn stores"))
+
+
+## "the salt sacks" -> "Salt sacks": a marker's label.
+static func label(words: String) -> String:
+	var bare := words.trim_prefix("the ")
+	return bare.left(1).to_upper() + bare.substr(1)

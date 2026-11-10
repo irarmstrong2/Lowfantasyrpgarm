@@ -36,6 +36,10 @@ var depots: Array = []
 ## of the stores.
 var pens_job: Node
 var operation: Dictionary = {}
+## The bot (and tests) can play a stage of a district's operation outside the campaign (1-3).
+var stage := 0
+## A target job's lieutenant is down.
+var target_down := false
 var dispatch_job: Node
 var checkpoint_cleared := false
 ## The tracker's raid line as last set, so it's only rewritten when it changes.
@@ -61,21 +65,23 @@ func _ready() -> void:
 		raid_seed = randi_range(1, 2_000_000_000)
 	var options := Campaign.raid_options(district)
 	options.quiet = Raid.active and Raid.quiet
-	if Raid.active and district == &"quays" and objective == &"":
-		operation = Campaign.quays_operation()
-		options.objective = operation.objective
-		options.encounter = operation.encounter
-		if operation.has("sections"):
-			options.sections = operation.sections
-	# The Keep's last raid: Marshal Haldt and his guard.
-	if Raid.active and district == &"keep" and Campaign.hold.get(&"keep", 0) == 1:
-		options.encounter = "haldt"
+	# The district's operation (DistrictOperation), unless a quest job takes this raid instead.
+	var job_here: Dictionary = Story.job_in(district) if Raid.active else {}
+	if objective == &"" and job_here.is_empty() and (Raid.active or stage > 0):
+		operation = Campaign.operation(district) if stage <= 0 else DistrictOperation.at_hold(district, 4 - stage)
+		if not operation.is_empty():
+			options.objective = operation.objective
+			if operation.get("encounter", "") != "":
+				options.encounter = operation.encounter
+			for key: String in ["sections", "pool"]:
+				if operation.has(key):
+					options[key] = operation[key]
 	if encounter != "":
 		options.encounter = encounter
 	if objective != &"":
 		options.objective = objective
 	elif Raid.active and operation.is_empty():
-		options.objective = Story.job_in(district).get("objective", "depot")
+		options.objective = job_here.get("objective", "depot")
 	layout = RaidGenerator.generate(raid_seed, district, options)
 	var built := RaidGenerator.build(layout, self)
 	sections = built.sections
@@ -88,6 +94,8 @@ func _ready() -> void:
 		dispatch_job = load("res://scripts/raid/dispatch_job.gd").new()
 		add_child(dispatch_job)
 		dispatch_job.setup(counting_house, counting_house.special_spot)
+		if operation.has("chest"):
+			dispatch_job.chest.prompt = "Seize " + String(operation.chest)
 		dispatch_job.done.connect(_on_dispatches_secured)
 	if not built.pens.is_empty():
 		pens_job = load(PENS_JOB).new()
@@ -144,10 +152,11 @@ func _ready() -> void:
 		section.officer_health = data.get("officer_health", 1.0)
 		section.officer_signature = data.get("officer_signature", {}).merged({"district": district})
 		section.officer_words = BarkData.OFFICERS.get(district, "")
+		section.target_name = operation.get("target", "")
 		if section.kind == "officer":
 			for gate in section.gates:
 				gate.hold("barred")
-	var job: String = pens_job.job.order if pens_job else "Fire the Varn stores"
+	var job: String = pens_job.job.order if pens_job else "Fire " + DistrictOperation.thing(operation)
 	if not operation.is_empty():
 		job = operation.order
 	hud.show_message.call_deferred("%s. %s." % [data.name, job], 7.0)
@@ -230,22 +239,29 @@ func _update_raid_line() -> void:
 	if exit.active:
 		text = "Get out through the cellar grate"
 	elif objective_done():
-		if operation.is_empty():
-			text = "Find %s in the yard" % data.officer
-		else:
-			text = "Defeat Strand and his guards" if operation.encounter == "strand" else "Clear the cellar rearguard"
+		match operation.get("encounter", ""):
+			"strand":
+				text = "Defeat Strand and his guards"
+			"haldt":
+				text = "Defeat Haldt and his guard"
+			"rearguard":
+				text = "Clear the cellar rearguard"
+			_:
+				text = "Find %s in the yard" % data.officer
 	elif dispatch_job:
 		if dispatch_job.taken:
-			text = "Hold the dispatches"
+			text = "Hold " + DistrictOperation.thing(operation)
 			progress = "%d s, %d left" % [ceili(dispatch_job.remaining), dispatch_job.section.living_count()]
 		elif dispatch_job.chest.visible:
-			text = "Press %s at the dispatch chest" % Settings.key_text("interact")
+			text = "Press %s at %s" % [Settings.key_text("interact"), operation.get("chest", "the dispatch chest")]
 		else:
-			text = "Clear the counting house"
-	elif not operation.is_empty() and operation.objective == &"checkpoint":
-		text = "Break the customs checkpoint"
+			text = "Clear " + DistrictOperation.place(operation)
+	elif _job_is(&"checkpoint"):
+		text = "Break " + DistrictOperation.place(operation)
+	elif _job_is(&"target"):
+		text = "Kill " + DistrictOperation.thing(operation)
 	elif not pens_job:
-		text = "Fire the Varn stores"
+		text = "Fire " + DistrictOperation.thing(operation)
 		progress = "%d / %d" % [depots.filter(func(depot: Node3D) -> bool: return depot.lit).size(), depots.size()]
 	var line := [title, text, progress]
 	if line != _raid_line:
@@ -266,12 +282,16 @@ func current_goal() -> Array:
 			if not depot.lit and (nearest == null or player.global_position.distance_to(depot.global_position) < player.global_position.distance_to(nearest.global_position)):
 				nearest = depot
 		if nearest:
-			return [nearest, "Varn stores"]
+			return [nearest, DistrictOperation.label(DistrictOperation.thing(operation))]
 		if dispatch_job and not dispatch_job.taken:
-			return [dispatch_job.chest, "Dispatch chest"] if dispatch_job.chest.visible else [dispatch_job.section, "Counting house"]
+			return [dispatch_job.chest, DistrictOperation.label(operation.get("chest", "the dispatch chest"))] if dispatch_job.chest.visible else [dispatch_job.section, DistrictOperation.label(DistrictOperation.place(operation))]
+		# A target job: the lieutenant once he's up, his guard yard before.
+		var lieutenant := _lieutenant()
+		if lieutenant:
+			return [lieutenant, DistrictOperation.thing(operation)]
 		for section: Node3D in sections:
 			if section.kind == "objective" and section.enemies.is_empty() and not dispatch_job:
-				return [section, "Checkpoint"]
+				return [section, DistrictOperation.label(DistrictOperation.place(operation))]
 		return []
 	for section: Node3D in sections:
 		if section.kind == "officer" and section.enemies.is_empty():
@@ -289,8 +309,10 @@ func _exit_tree() -> void:
 func objective_done() -> bool:
 	if dispatch_job:
 		return dispatch_job.complete
-	if not operation.is_empty() and operation.objective == &"checkpoint":
+	if _job_is(&"checkpoint"):
 		return checkpoint_cleared
+	if _job_is(&"target"):
+		return target_down
 	if pens_job:
 		return pens_job.freed
 	return depots.all(func(depot: Node3D) -> bool: return depot.lit)
@@ -304,13 +326,14 @@ func _on_depot_burned(_depot: Node3D) -> void:
 	var lit := depots.filter(func(depot: Node3D) -> bool: return depot.lit).size()
 	if Raid.active:
 		Story.store_fired()
+	var what := DistrictOperation.label(DistrictOperation.thing(operation))
 	if lit < depots.size():
-		hud.show_message("The stores catch.  (%d of %d)" % [lit, depots.size()], 2.5)
+		hud.show_message("%s catch.  (%d of %d)" % [what, lit, depots.size()], 2.5)
 		_update_raid_line()
 		return
 	_open_yard()
 	_update_raid_line()
-	hud.show_message("The stores are burning.  The yard gate is open.", 4.0)
+	hud.show_message("%s are burning.  The yard gate is open." % what, 4.0)
 
 
 func _on_pens_freed() -> void:
@@ -321,15 +344,41 @@ func _on_pens_freed() -> void:
 
 func _on_dispatches_secured() -> void:
 	_open_yard()
-	hud.show_message("The patrol orders are ours. Clear the cellar rearguard.", 5.0)
+	hud.show_message("%s are ours. %s." % [DistrictOperation.label(DistrictOperation.thing(operation)), _yard_order()], 5.0)
+
+
+## What waits in the yard, as an order.
+func _yard_order() -> String:
+	match operation.get("encounter", ""):
+		"strand":
+			return "Strand waits in the customs yard. Shove him when he calls an order"
+		"haldt":
+			return "Haldt waits in his hall with his guard"
+		"rearguard":
+			return "Clear the cellar rearguard"
+	return "Find %s in the yard" % DistrictData.get_district(district).officer
 
 
 func objective_label() -> String:
 	if dispatch_job:
-		return "Dispatch chest"
-	if not operation.is_empty() and operation.objective == &"checkpoint":
-		return "Customs checkpoint"
+		return DistrictOperation.label(operation.get("chest", "the dispatch chest"))
+	if _job_is(&"checkpoint") or _job_is(&"target"):
+		return DistrictOperation.label(DistrictOperation.place(operation))
 	return pens_job.job.map if pens_job else "The stores"
+
+
+## Whether this raid's operation stage is that kind of job.
+func _job_is(kind: StringName) -> bool:
+	return not operation.is_empty() and StringName(operation.get("objective", "")) == kind
+
+
+## A target job's lieutenant, once he's on his feet; null otherwise.
+func _lieutenant() -> Node3D:
+	for section: Node3D in sections:
+		for enemy: Node3D in section.enemies:
+			if is_instance_valid(enemy) and enemy.has_meta(&"lieutenant") and enemy.is_alive():
+				return enemy
+	return null
 
 
 func _open_yard() -> void:
@@ -500,6 +549,11 @@ func _on_enemy_defeated(enemy: EnemyBase) -> void:
 		_add_coins(randi_range(enemy.coin_drop.x, enemy.coin_drop.y))
 	if Raid.active and (enemy.max_poise >= 60.0):
 		Raid.elites += 1
+	if enemy.has_meta(&"lieutenant") and _job_is(&"target"):
+		target_down = true
+		_open_yard()
+		_update_raid_line()
+		hud.show_message("%s is dead. %s." % [DistrictOperation.thing(operation), _yard_order()], 6.0)
 	# The Commission's hunter: his warrant, and none of an officer's business (Campaign.finish_raid
 	# takes the Notice off).
 	if enemy.get("hunter") == true:
@@ -517,7 +571,7 @@ func _on_enemy_defeated(enemy: EnemyBase) -> void:
 			_officer_letter()
 		elif enemy.scene_file_path.ends_with("shock_trooper.tscn"):
 			_trooper_drops()
-	if enemy.scene_file_path.ends_with("officer.tscn") and operation.is_empty():
+	if enemy.scene_file_path.ends_with("officer.tscn") and operation.get("encounter", "") == "":
 		exit.active = true
 		_update_raid_line()
 		Music.play(&"raid")
@@ -528,14 +582,14 @@ func _on_enemy_defeated(enemy: EnemyBase) -> void:
 func _on_section_cleared(section: Node3D) -> void:
 	Music.combat(false)
 	if not operation.is_empty():
-		if section.kind == "objective" and operation.objective == &"checkpoint":
+		if section.kind == "objective" and _job_is(&"checkpoint"):
 			checkpoint_cleared = true
 			_open_yard()
-			hud.show_message("The checkpoint is broken. %s" % ("Strand waits in the customs yard. Shove him when he calls an order." if operation.encounter == "strand" else "Clear the cellar rearguard."), 7.0)
+			hud.show_message("%s is broken. %s." % [DistrictOperation.label(DistrictOperation.place(operation)), _yard_order()], 7.0)
 		if section.kind == "officer" and objective_done():
 			exit.active = true
 			hud.show_message("The yard is clear. Escape through the marked cellar grate.", 6.0)
-			if operation.encounter == "rearguard" and Raid.active:
+			if operation.get("encounter", "") == "rearguard" and Raid.active:
 				Items.pick_up(ItemData.gear(&"sword", randi_range(0, 1)))
 	if section.enemy_ids.is_empty() or not player.is_alive():
 		return

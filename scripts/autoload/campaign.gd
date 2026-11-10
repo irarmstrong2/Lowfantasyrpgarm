@@ -517,16 +517,23 @@ func add_crew(crew_id: String) -> void:
 	changed.emit()
 
 
-## The Quays operation follows Hold until Strand falls on a successful extraction.
+## A district's operation (DistrictOperation): the stage its Hold is at, or the "held" stage once
+## it's been freed (the Quays also once Strand is dead).
+func operation(district: StringName) -> Dictionary:
+	var liberated := freed_week.has(district) or (district == &"quays" and bool(flags.get("strand_defeated", false)))
+	return DistrictOperation.at_hold(district, int(hold.get(district, START_HOLD)), liberated)
+
+
 func quays_operation() -> Dictionary:
-	return load("res://scripts/raid/quays_operation.gd").at_hold(int(hold.get(&"quays", 3)), bool(flags.get("strand_defeated", false)))
+	return operation(&"quays")
 
 
-## Briefings and loading cards share the actual operation's orders.
+## Briefings and loading cards share the actual operation's orders (none while a quest job
+## takes the raid instead).
 func raid_data(district: StringName) -> Dictionary:
 	var data := DistrictData.get_district(district).duplicate(true)
-	if district == &"quays":
-		data.merge(quays_operation(), true)
+	if Story.job_in(district).is_empty():
+		data.merge(operation(district), true)
 	return data
 
 

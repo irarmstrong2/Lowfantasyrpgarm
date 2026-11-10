@@ -106,3 +106,28 @@ Like Brenner's axe (part 10), each of the others now has a second weapon line wi
 - **Ravel, `&"cane"`:** a gentleman's walking cane with a thin blade inside (Cracked cane, Physician's cane, Sword-cane, Masterwork sword-cane), in place of the bone saw.
 
 The item models are placeholders for now (dagger, two-handed sword, sword). Stills first.
+
+## 13. Varied districts and a readable exit
+Claude has given every district a three-stage operation (`DistrictData` `"operation"`, `scripts/raid/district_operation.gd`): its supplies, then something the officer can't lose, then the officer in his yard. The jobs are firing supplies (`depot`), seizing a chest and holding it (`dispatches`), breaking a post (`checkpoint`), and killing a named lieutenant (`target`). New layouts for the Terraces and Citadel (from kit pieces) and a cellar-hatch exit are coming next. Please dress them. Stills first, as always.
+- **The cellar exit** (`scenes/raid/raid_exit.tscn`, soon set against the yard's back wall): a wooden cellar hatch with an iron chain and padlock while it's locked. When it opens, the hatch swings up, stone steps go down into the dark, and a hanging lantern warms. It should read from across the yard. Keep the `Glow` node and the script, and add your meshes under it.
+- **A landmark per district,** in its sections, so each place is recognisable at a glance:
+  - the Quays: cranes and nets;
+  - Saltmarket: salt heaps and scales;
+  - Tanners' Row: hanging hides and vats;
+  - the Shambles: hooks and carcasses;
+  - Weavers' Steps: dye vats and drying cloth;
+  - Candle Lane: wax barrels and hanging candles;
+  - Goldsmiths' Walk: shop signs and strongboxes;
+  - the Bourse: ledgers and coin tables;
+  - Lindenhall: statues and a summer house;
+  - the Outer Ward: siege gear and stakes;
+  - the Treasury: vault doors and coin chests;
+  - the Keep: banners and a throne.
+
+  Key them on the raid's `district`.
+- **The stage objectives:**
+  - **The named lieutenant** (a shock trooper with `has_meta(&"lieutenant")` and a name tag; the names are in each district's operation, e.g. Weighmaster Brede, Foreman Grell): a distinct helmet, sash or cloak so he stands out from his men.
+  - **District-skinned supply stacks** for `depot` (`scenes/raid/supply_depot.tscn`): the salt sacks, hide stacks, salted meat, dye vats, wax barrels, charcoal, scrip, the officers' larder, bolt stores, ledgers, barracks stores. The words are the stage's `"thing"`; key the look on district.
+  - **A dispatch chest per district** (the stage's `"chest"`: the levy chest, Vane's tally chest, the ledger strongbox, the paybook chest, the register chest).
+- **A colour per district** in the lighting (warm tallow in Candle Lane, cold blue at the Quays, green shade in Lindenhall), through your district lighting work (`quays_lighting_test` shows the pattern).
+- **Things in the world** (coming in Claude's step 5): a notice board, a dead man with a letter, and breakable crates.
