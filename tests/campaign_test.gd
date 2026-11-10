@@ -72,6 +72,23 @@ func _run() -> void:
 	_expect(is_equal_approx(campaign.crew_bonus("brenner").max_health, health_before - 8.0), "a torn ear costs 8 health")
 	scarred.scars = scars_before
 
+	# Crew talk: Brenner carried home sets someone at home talking; a hard answer costs the people
+	# and teaches them; the same kind never comes twice from the same person.
+	campaign.add_crew("nell")
+	campaign.flags.erase("talk_nell")
+	campaign._queue_talk("carried", "brenner")
+	var morale_was: int = campaign.morale
+	var xp_was: int = int(campaign.crew.nell.xp) + 1000 * int(campaign.crew.nell.level)
+	var waiting: String = campaign.talk_for("nell")
+	campaign.talk_done("nell", true)
+	var xp_now: int = int(campaign.crew.nell.xp) + 1000 * int(campaign.crew.nell.level)
+	campaign._queue_talk("carried", "brenner")
+	_expect(waiting == "carried" and campaign.morale == maxi(morale_was - 1, 0) and xp_now > xp_was and campaign.talk_for("nell") == "",
+		"crew talk: queued, a hard answer costs the people and teaches, and never twice")
+	campaign._queue_talk("fell", "nell")
+	campaign.talk_done("nell", false)
+	_expect(campaign.morale == mini(maxi(morale_was - 1, 0) + 1, 10), "a comforting answer lifts the people")
+
 	# The Old Baths: an improvement costs its coin once, and does what it says.
 	var coin_was: int = campaign.coin
 	campaign.coin = 1000

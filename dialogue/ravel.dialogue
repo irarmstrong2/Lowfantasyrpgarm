@@ -1,6 +1,8 @@
 ~ start
 if Story.is_step("physician", 1)
 	=> arrival
+elif Campaign.talk_for("ravel") != ""
+	=> talk
 else
 	=> chat
 
@@ -42,4 +44,56 @@ do Story.remember("ravel", "He's hiding Aurelie, the duke's daughter. He got her
 	do Campaign.start_flashback("corpse_cart")
 - Not tonight.
 	Ravel: Good. She's safer the fewer times it's told.
+=> END
+
+~ talk
+# After a raid that marked the crew (Campaign.talk_for): comfort, or tell it hard.
+if Campaign.talk_for("ravel") == "fell"
+	=> talk_fell
+elif Campaign.talk_for("ravel") == "carried"
+	=> talk_carried
+elif Campaign.talk_for("ravel") == "freed"
+	=> talk_freed
+elif Campaign.talk_for("ravel") == "built"
+	=> talk_built
+=> END
+
+~ talk_fell
+Ravel: I've set a hundred broken men, sergeant. I'd never been one. It's very different from the other side of the knife.
+- You'll mend. You know that better than anyone. [#effect=talk_comfort]
+	do Campaign.talk_done("ravel", false)
+	Ravel: I do. Bed rest, broth, and a great deal of lying about how much it hurts. I'll manage two of the three.
+- Then you know what your patients felt. Use it. [#effect=talk_hard]
+	do Campaign.talk_done("ravel", true)
+	Ravel: ...A cruel lesson, and a useful one. A better surgeon for it. A worse sleeper.
+=> END
+
+~ talk_carried
+Ravel: Your heart stopped, sergeant. Briefly. I'd rather you didn't make me do that again; my hands aren't what they were.
+- I owe you my life. [#effect=talk_comfort]
+	do Campaign.talk_done("ravel", false)
+	Ravel: You owe me a great deal of brandy. Life we can discuss later.
+- Tell me straight: how close was it? [#effect=talk_hard]
+	do Campaign.talk_done("ravel", true)
+	Ravel: Closer than I'd let a patient hear. You asked. Now you know. Pace yourself, or I start digging.
+=> END
+
+~ talk_freed
+Ravel: The district's apothecary came to see me. Wanted to know if the Varn had taken my notes. They hadn't. I'd burned them first.
+- Then you can start again, in the open. [#effect=talk_comfort]
+	do Campaign.talk_done("ravel", false)
+	Ravel: In the open. What a novelty. I may even sign my name.
+- What was in the notes, Ravel? [#effect=talk_hard]
+	do Campaign.talk_done("ravel", true)
+	Ravel: Doses. Names. Things a physician writes down and then wishes he hadn't. Leave it there, sergeant.
+=> END
+
+~ talk_built
+Ravel: Clean water, a fire that draws, a table that doesn't rock. Do you know how long since I worked somewhere like this?
+- It's yours. Do good work in it. [#effect=talk_comfort]
+	do Campaign.talk_done("ravel", false)
+	Ravel: I intend to. Mostly sewing your crew back together, I imagine.
+- Don't get comfortable. We may have to run. [#effect=talk_hard]
+	do Campaign.talk_done("ravel", true)
+	Ravel: I've run before, sergeant, with less warning. I'll keep a bag packed by the door.
 => END

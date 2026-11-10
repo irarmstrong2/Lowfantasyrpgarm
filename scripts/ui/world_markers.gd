@@ -36,6 +36,7 @@ class Marker extends Control:
 func _ready() -> void:
 	layer = 4
 	Story.changed.connect(_rebuild)
+	Campaign.changed.connect(_rebuild)
 	_rebuild()
 
 
@@ -52,9 +53,13 @@ func _rebuild() -> void:
 		var subtitle := ""
 		if PEOPLE.has(id):
 			var business: String = Story.business_with(PEOPLE[id])
+			# A crew member who wants a word after a raid (Campaign.talk_for).
+			var talk: bool = business == "" and Campaign.talk_for(PEOPLE[id]) != ""
+			if talk:
+				business = "new"
 			marker.kind = business if business != "" else "plain"
 			title = NAMES[id]
-			subtitle = _quest_for(PEOPLE[id], business)
+			subtitle = "Wants a word" if talk else _quest_for(PEOPLE[id], business)
 		else:
 			title = LABELS.get(id, "")
 			if id == &"sell" and Campaign.has_service(&"fence"):

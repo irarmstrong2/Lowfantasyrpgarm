@@ -1,6 +1,8 @@
 ~ start
 if Story.is_step("conscripts", 1)
 	=> arrival
+elif Campaign.talk_for("oddo") != ""
+	=> talk
 else
 	=> chat
 
@@ -51,4 +53,57 @@ else
 	do Campaign.start_flashback("signal_fire")
 - Not tonight.
 	Oddo: It'll keep. It's kept a year.
+=> END
+
+~ talk
+# After a raid that marked the crew (Campaign.talk_for): comfort, or tell it hard.
+if Campaign.talk_for("oddo") == "fell"
+	=> talk_fell
+elif Campaign.talk_for("oddo") == "carried"
+	=> talk_carried
+elif Campaign.talk_for("oddo") == "freed"
+	=> talk_freed
+elif Campaign.talk_for("oddo") == "built"
+	=> talk_built
+=> END
+
+~ talk_fell
+Oddo: I went down. Third company all over again. On my back, looking at the sky, waiting for it.
+Oddo: It didn't come. Somebody else's trouble got in the way. That's how I live, sergeant. By being nobody's first trouble.
+- You held them long enough. That's what matters. [#effect=talk_comfort]
+	do Campaign.talk_done("oddo", false)
+	Oddo: Long enough. Aye. I'll take long enough.
+- Luck runs out. Keep your haft up and stop needing it. [#effect=talk_hard]
+	do Campaign.talk_done("oddo", true)
+	Oddo: ...Aye. My sergeant on the wall said the same. Right before. Well. I'll keep it up.
+=> END
+
+~ talk_carried
+Oddo: You came back grey, sergeant. I've seen that colour on the wall. I had Pell boiling water all night.
+- Thank you, Oddo. [#effect=talk_comfort]
+	do Campaign.talk_done("oddo", false)
+	Oddo: Don't. Just don't do it again. I'm too old to be frightened for officers.
+- Next time, leave me and save yourselves. [#effect=talk_hard]
+	do Campaign.talk_done("oddo", true)
+	Oddo: Easy said. I left men once. On the wall. ...If it comes to it, I'll think on it. That's all I'll promise.
+=> END
+
+~ talk_freed
+Oddo: The levy lists are burning in the square. My name was on one. Lenk, third company.
+- Then you're free, same as them. [#effect=talk_comfort]
+	do Campaign.talk_done("oddo", false)
+	Oddo: Free. Huh. I'll have to find out what that's for.
+- They'll write new ones. They always do. [#effect=talk_hard]
+	do Campaign.talk_done("oddo", true)
+	Oddo: Aye. So we burn those too. I'm getting good at fires.
+=> END
+
+~ talk_built
+Oddo: Proper work, that. Good joists. I carried the beams, you know. Nobody asked; I just did it.
+- It shows. Thank you. [#effect=talk_comfort]
+	do Campaign.talk_done("oddo", false)
+	Oddo: First thing I've built that wasn't a wall for someone else to hide behind.
+- Good. Now teach the others to fight in it, in case. [#effect=talk_hard]
+	do Campaign.talk_done("oddo", true)
+	Oddo: Fight in a bathhouse. Narrow doors, wet floors... aye, I can work with that.
 => END

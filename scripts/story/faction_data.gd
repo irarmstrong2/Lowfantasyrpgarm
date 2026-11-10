@@ -68,6 +68,9 @@ const CHOICES := {
 	&"wick_deal": {"envoy": &"wick", "deal": &"tallow", "tallow": 1},
 	&"wick_refuse": {"envoy": &"wick", "tallow": -1},
 	&"wick_insult": {"envoy": &"wick", "tallow": -2, "flag": "tallow_grudge", "note": "They'll hold a grudge"},
+	# Crew talk (Campaign.talk_done): only shown, never chosen through Campaign.choose.
+	&"talk_comfort": {"morale": 1},
+	&"talk_hard": {"morale": -1, "note": "They learn from it: +60 experience"},
 	# The envoys' calls while a deal stands: keep it, at a price, or end it.
 	&"coss_keep": {"envoy": &"coss", "again": true, "notice": 1, "note": "The Council's clerks talk"},
 	&"coss_end": {"envoy": &"coss", "end_deal": &"stipend", "council": -1, "morale": 1},

@@ -388,6 +388,44 @@ func scar_effects(crew_id: String) -> Dictionary:
 	return out
 
 
+## Crew talk at the Old Baths: after something that marks the crew, one of them wants a word
+## (a marker over them, and their dialogue's "talk" branch). Kinds: "fell" (they fell on a
+## raid), "carried" (Brenner did, and they were at home), "freed" (a district freed), "built" (an
+## improvement). Each once per speaker. The answer: comfort them (the people +1), or tell it hard
+## (the people -1, but they learn from it: TALK_XP experience).
+const TALKERS := ["nell", "oddo", "ravel"]
+const TALK_XP := 60
+
+
+## The talk `speaker` is waiting to have ("" when none). A String, for dialogue.
+func talk_for(speaker) -> String:
+	return String(flags.get("talk_" + String(speaker), ""))
+
+
+## Someone wants a word about `kind`: whoever raided, if it wasn't Brenner, or else the first at
+## home who hasn't talked about it yet.
+func _queue_talk(kind: String, raider := "") -> void:
+	var speakers: Array = [raider] if raider in TALKERS else TALKERS.filter(func(id: String) -> bool: return id != raider)
+	for id: String in speakers:
+		if crew.has(id) and not flags.get("had_talk_%s_%s" % [id, kind], false):
+			flags["talk_" + id] = kind
+			return
+
+
+## Call from dialogue: the talk is had; `hard` tells it straight.
+func talk_done(speaker, hard: bool) -> void:
+	var id := String(speaker)
+	var kind := talk_for(id)
+	if kind == "":
+		return
+	flags.erase("talk_" + id)
+	flags["had_talk_%s_%s" % [id, kind]] = true
+	morale = clampi(morale + (-1 if hard else 1), 0, 10)
+	if hard and crew.has(id):
+		_add_xp(crew[id], TALK_XP)
+	changed.emit()
+
+
 ## Whether an Old Baths improvement (IMPROVEMENTS) is built. Accepts a String, for dialogue.
 func has_built(id) -> bool:
 	return flags.has("built_" + String(id))
@@ -410,6 +448,7 @@ func build(id) -> bool:
 		return false
 	coin -= int(IMPROVEMENTS[id].cost)
 	flags["built_" + String(id)] = true
+	_queue_talk("built")
 	save_game()
 	changed.emit()
 	return true
@@ -518,6 +557,7 @@ func finish_raid(won: bool, coins: int, elites: int, go_to_hub := true) -> Dicti
 		# (the pens) doesn't count twice.
 		if hold[district] == 0 and int(report.hold_before) > 0:
 			morale = mini(morale + 1, 10)
+			_queue_talk("freed", Raid.crew_id)
 			if not has_service(data.service):
 				services.append(data.service)
 	else:
@@ -526,6 +566,7 @@ func finish_raid(won: bool, coins: int, elites: int, go_to_hub := true) -> Dicti
 		var scar := _scar(Raid.crew_id)
 		if scar != &"":
 			report.scar = SCARS[scar].name
+		_queue_talk("fell" if Raid.crew_id in TALKERS else "carried", Raid.crew_id)
 		report.coin = 0
 		report.coin_note = "Lost with the raid."
 	report.hold_after = hold[district]

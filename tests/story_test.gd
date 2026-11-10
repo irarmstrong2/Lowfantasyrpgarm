@@ -198,6 +198,13 @@ func _lad_on_stair(report: Dictionary) -> bool:
 		"his account stamps Brenner's as a lie: he wasn't there (%s)" % [pair])
 	said = await _talk_through("arlan")
 	_expect(not said.is_empty() and not story.is_active(&"lad_on_stair"), "Arlan stays and talks after (%s)" % [said])
+	# Crew talk: a waiting talk comes before the chat, and answering it clears it.
+	for who: String in ["nell", "oddo", "ravel"]:
+		campaign.add_crew(who)
+		campaign.flags["talk_" + who] = "carried"
+		said = await _talk_through(who)
+		_expect(said.size() >= 2 and said[0].begins_with(CrewData.short_name(who)) and campaign.talk_for(who) == "",
+			"%s's talk plays and is answered (%s)" % [who, said.slice(0, 2)])
 	# A save from before the quest (Low Town already open) starts it on loading.
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(story.to_dict()))
 	saved.quests.erase("lad_on_stair")
