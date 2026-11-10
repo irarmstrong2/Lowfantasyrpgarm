@@ -84,7 +84,16 @@ func _stage(stage: int) -> void:
 	for destination: Vector3 in [objective.special_spot if stage == 1 else objective.spawns[0], yard.officer_spawn]:
 		var start := NavigationServer3D.map_get_closest_point(map, raid.player.global_position)
 		var goal := NavigationServer3D.map_get_closest_point(map, destination)
-		check(not NavigationServer3D.map_get_path(map, start, goal, true).is_empty(), "operation destination reachable")
+		# The server syncs a fresh bake over a few physics frames: give it a moment before judging.
+		var path := NavigationServer3D.map_get_path(map, start, goal, true)
+		for i in 60:
+			if not path.is_empty():
+				break
+			await physics_frame
+			start = NavigationServer3D.map_get_closest_point(map, raid.player.global_position)
+			goal = NavigationServer3D.map_get_closest_point(map, destination)
+			path = NavigationServer3D.map_get_path(map, start, goal, true)
+		check(not path.is_empty(), "operation destination reachable")
 	objective._on_body_entered(raid.player)
 	if screens != "":
 		raid.player.global_position = objective.global_position + Vector3(0, 0.1, 5)
@@ -114,7 +123,8 @@ func _stage(stage: int) -> void:
 	check(raid.objective_done(), "stage %d objective completes" % stage)
 	check(yard.gates.all(func(g: Node3D) -> bool: return not g.is_closed()), "objective opens the yard")
 	yard._on_body_entered(raid.player)
-	check(yard.enemies.size() == 3, "three soldiers in the final encounter")
+	# Plus any the week adds (a curfew patrol: Campaign.raid_options).
+	check(yard.enemies.size() == 3 + int(campaign.raid_options(&"quays").extra_per_ambush), "three soldiers in the final encounter (%d)" % yard.enemies.size())
 	var officers: Array = yard.enemies.filter(func(e: CharacterBody3D) -> bool: return e.scene_file_path.ends_with("officer.tscn"))
 	check(officers.size() == (1 if stage == 2 else 0), "Strand only appears in the final raid")
 	if stage == 2 and not officers.is_empty():
