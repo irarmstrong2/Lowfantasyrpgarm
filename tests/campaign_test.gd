@@ -815,6 +815,24 @@ func _reprisals() -> bool:
 	page.close()
 	await _frames(2)
 
+	# The Council sells you out once, while the people's spirits run high: where you freed last.
+	campaign.hold[&"saltmarket"] = 0
+	campaign.freed_week[&"saltmarket"] = campaign.week
+	campaign.contested.erase(&"saltmarket")
+	campaign.flags.erase("council_sold_out")
+	campaign.morale = campaign.COUNCIL_SELLS_AT - 1
+	var sold: Dictionary = {"gazette": {"rumours": []}}
+	_expect(campaign._council_sells_out(sold).is_empty(), "the Council keeps faith while the people are only middling")
+	campaign.morale = campaign.COUNCIL_SELLS_AT
+	var sold_news: Array = campaign._council_sells_out(sold)
+	_expect(sold_news.size() == 1 and campaign.is_contested(&"saltmarket") and campaign.hold[&"saltmarket"] == 1
+		and campaign.morale == campaign.COUNCIL_SELLS_AT - 1, "with the people stirred up, Coss sells out Saltmarket, freed last")
+	_expect(not sold.gazette.get("reprisal", {}).is_empty() and "Council paper" in str(sold.gazette.rumours), "the Gazette has the notice and the rumour")
+	campaign.morale = 10
+	_expect(campaign._council_sells_out(sold).is_empty(), "only once")
+	campaign.contested.erase(&"saltmarket")
+	campaign.hold[&"saltmarket"] = 0
+
 	# Saves keep all of it; a version 3 save loads with none of it and a fresh seed.
 	campaign.influence[&"council"] = 2
 	campaign.deals[&"stipend"] = 5

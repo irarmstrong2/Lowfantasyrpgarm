@@ -177,4 +177,6 @@ Only Strand drops his duty roster and Named piece. Failed raids repeat the curre
 - **Flavour:** every enemy type shouts (ambush, hurt, a comrade down), each officer has words as you enter the yard, the crew remarks on each district, fallen officers sometimes carry letters home, and Pell, the smith and Nell talk about each new tier.
 - **Balance:** the bot plays each tier at a player's level there (`--level`); officers and shock troopers hit softer, and the upper city has fewer shock troopers.
 
-**Next cycle:** the Council selling you out, and Continue opening on your current quest.
+**The Council sells you out:** while you take its stipend and the people's spirits reach 8, Coss tells the Varn, once, where you freed last: a reprisal there, a Gazette notice and a rumour about "a list on Council paper". The coin keeps coming.
+
+**Continue lands where you left off:** after Continue or Load, the first arrival at the Old Baths opens the journal on the tracked quest.

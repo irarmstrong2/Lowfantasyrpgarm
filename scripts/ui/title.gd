@@ -119,6 +119,7 @@ func _continue() -> void:
 
 ## Into a loaded campaign: the Old Baths, or the breakout if it was left unfinished.
 func _play() -> void:
+	Campaign.resumed = true
 	get_tree().change_scene_to_file(HUB if Campaign.flags.has("prologue_done") else PROLOGUE)
 
 

@@ -76,8 +76,15 @@ func _arrive() -> void:
 	if Story.is_step(&"roof", 0):
 		await get_tree().create_timer(0.8).timeout
 		talk(&"pell")
+	elif Campaign.resumed and Story.is_active(Story.tracked):
+		# Back from the title: the journal opens where you left off.
+		Campaign.resumed = false
+		var journal: UiScreen = load(UI + "journal.gd").new()
+		add_child(journal)
+		journal.open("Quests")
 	else:
 		Story.show_tip(&"journal")
+	Campaign.resumed = false
 
 
 ## The raid report (or a quiet week's news), which leads on to the Gazette.

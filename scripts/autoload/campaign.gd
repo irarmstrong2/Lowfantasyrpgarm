@@ -15,6 +15,9 @@ const START_HOLD := 3
 ## The uprising breaks when the people's spirits reach 0 while Varn notice is this high; it's
 ## warned of a week ahead, when spirits are low and Notice is near it.
 const BREAK_NOTICE := 8
+## While you take the Council's coin and the people's spirits reach this, the Alderwoman gets
+## nervous: once, Coss tells the Varn where you freed last (a reprisal there).
+const COUNCIL_SELLS_AT := 8
 ## From this Notice every ambush has one more Varn in it (raid_options).
 const HEAVY_NOTICE := 6
 ## From this Notice the Commission hangs people you know (StoryData.KNOWN_HANGINGS).
@@ -99,6 +102,9 @@ var influence := {}
 var deals := {}
 var envoys := {}
 var rng_seed := 1
+## Set by the title's Continue and Load (not saved): the first arrival at the Old Baths this
+## session opens the journal on the tracked quest.
+var resumed := false
 
 
 func _ready() -> void:
@@ -946,6 +952,7 @@ func _deals_week(report: Dictionary) -> Array:
 			if influence_of(&"council") >= FactionData.OFFER_AT:
 				warmer = "The Alderwoman likes a man who stays bought: %d a week from now on." % stipend()
 			news.append(["The Council", "Four weeks bought and paid for. " + warmer])
+		news.append_array(_council_sells_out(report))
 	if has_deal(&"tallow"):
 		if _steady(&"tallow", &"tallow"):
 			var warmer := "Mother Grist likes a man who pays."
@@ -956,6 +963,30 @@ func _deals_week(report: Dictionary) -> Array:
 			Items.kit[&"fire_pot"] = int(Items.kit.get(&"fire_pot", 0)) + 1
 			news.append(["The Tallow Men", "Wick left a fire pot in the stores, with Mother Grist's compliments."])
 	return news
+
+
+## The Council sells you out, once: the people are too stirred up for the Alderwoman's comfort,
+## so Coss tells the Varn where you freed last. The coin keeps coming.
+func _council_sells_out(report: Dictionary) -> Array:
+	if flags.has("council_sold_out") or morale < COUNCIL_SELLS_AT:
+		return []
+	var target := &""
+	for id: StringName in DistrictData.DISTRICTS:
+		if is_free(id) and not is_contested(id) and id != &"keep" \
+				and (target == &"" or int(freed_week.get(id, -1)) > int(freed_week.get(target, -1))):
+			target = id
+	if target == &"":
+		return []
+	flags["council_sold_out"] = true
+	reprisal(target)
+	var where := FactionData.mid_sentence(DistrictData.get_district(target).name)
+	if report.has("gazette"):
+		if report.gazette.get("reprisal", {}).is_empty():
+			report.gazette.reprisal = FactionData.gazette_notice([target])
+		var rumours: Array = report.gazette.rumours
+		rumours.push_front("They say the Varn had a list for %s, in a good hand on Council paper." % where)
+		report.gazette.rumours = rumours.slice(0, 3)
+	return [["The Council", "The Varn walked straight to the right doors in %s. Somebody told them. Master Coss's boy still brought the coin." % where, "The people: −1"]]
 
 
 ## True once, when a deal has stood STEADY_WEEKS: its faction warms by one.
