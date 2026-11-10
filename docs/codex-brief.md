@@ -89,3 +89,6 @@ The officer scene is shared (`scenes/enemies/officer.tscn`), and each raid spawn
 
 ## 8. The light line: Outlaw's leathers (wired)
 There's now a second armour line, `&"leathers"` in `scripts/items/item_data.gd`: Cutpurse's, Outlaw's, Smuggler's, Night leathers. It has less health than the jack line but a second roll, and no weight (mail and plate now slow the run and make rolls dearer). Brenner's earned stage (`Items.armour_stage`) only counts the jack line, so in leathers he shows the leathers' own tier. Please give him a leaner outlaw look for this line: dark oiled leather, a hood, no plate, keyed on `Items.wearing("brenner").armour.id == &"leathers"` and its tier. Show the user stills first.
+
+## 9. The Old Baths, built out (wired)
+Pell sells three improvements (`Campaign.IMPROVEMENTS`, `Campaign.has_built(id)`): an **infirmary** in the east hall, a **forge** in the boiler room, a **map room** upstairs. Each is a flag once bought. Please dress each one at the Old Baths when built (`scripts/old_baths.gd` builds the room; check `Campaign.has_built(&"infirmary")` etc.): cots and boiled-water pots, a working forge glow, charts and a table of runners' notes. Stills first.

@@ -35,6 +35,13 @@ const CONDITIONS := {
 const CONDITION_ODDS := [&"", &"", &"rain", &"fog", &"curfew", &"feast"]
 ## Feast day: enemy wind-ups this much slower.
 const FEAST_WINDUP := 1.2
+## Building out the Old Baths (bought from Pell, dialogue/pell.dialogue): once each, for coin.
+const IMPROVEMENTS := {
+	&"infirmary": {"name": "An infirmary", "cost": 150,
+		"does": "wounded crew are back a raid sooner, and everyone carries one more field dressing"},
+	&"forge": {"name": "A forge", "cost": 200, "does": "the smith works here: reforging costs a quarter less"},
+	&"map_room": {"name": "A map room", "cost": 120, "does": "charts and runners: Varn Notice falls by one more every week"},
+}
 const DAMAGE_PER_LEVEL := 0.05
 ## While you take the Council's coin and the people's spirits reach this, the Alderwoman gets
 ## nervous: once, Coss tells the Varn where you freed last (a reprisal there).
@@ -291,9 +298,36 @@ func garrison_reason(district: StringName) -> String:
 	return ", and ".join(why) + ("." if not why.is_empty() else "")
 
 
-## Field dressings a crew member carries into a raid (Varga's penny adds one).
+## Whether an Old Baths improvement (IMPROVEMENTS) is built. Accepts a String, for dialogue.
+func has_built(id) -> bool:
+	return flags.has("built_" + String(id))
+
+
+func can_build(id) -> bool:
+	id = StringName(id)
+	return IMPROVEMENTS.has(id) and not has_built(id) and coin >= int(IMPROVEMENTS[id].cost)
+
+
+## Anything left to build that the coin covers (Pell offers it).
+func can_build_any() -> bool:
+	return IMPROVEMENTS.keys().any(can_build)
+
+
+## Pays for an improvement and builds it. False when it's built already or the coin isn't there.
+func build(id) -> bool:
+	id = StringName(id)
+	if not can_build(id):
+		return false
+	coin -= int(IMPROVEMENTS[id].cost)
+	flags["built_" + String(id)] = true
+	save_game()
+	changed.emit()
+	return true
+
+
+## Field dressings a crew member carries into a raid (Varga's penny adds one, the infirmary one).
 func dressings_for_raid(crew_id := "brenner") -> int:
-	var base := 3 if has_service(&"apothecary") else 2
+	var base := (3 if has_service(&"apothecary") else 2) + (1 if has_built(&"infirmary") else 0)
 	return base + int(Items.bonus(crew_id).get("dressings", 0))
 
 
@@ -330,7 +364,9 @@ func smith_cost(crew_id: String, slot := "weapon") -> int:
 	if not Items.can_reforge(crew_id, slot):
 		return -1
 	var tier: int = Items.wearing(crew_id)[slot].tier
-	return SMITH_COSTS[tier] if tier < SMITH_COSTS.size() else -1
+	if tier >= SMITH_COSTS.size():
+		return -1
+	return roundi(SMITH_COSTS[tier] * (0.75 if has_built(&"forge") else 1.0))
 
 
 # --- Actions --------------------------------------------------------------------
@@ -394,7 +430,7 @@ func finish_raid(won: bool, coins: int, elites: int, go_to_hub := true) -> Dicti
 			if not has_service(data.service):
 				services.append(data.service)
 	else:
-		member.wounded = WOUND_RAIDS - (1 if has_service(&"apothecary") else 0) + 1
+		member.wounded = maxi(WOUND_RAIDS - (1 if has_service(&"apothecary") else 0) - (1 if has_built(&"infirmary") else 0), 0) + 1
 		report.wounded = member.wounded - 1
 		report.coin = 0
 		report.coin_note = "Lost with the raid."
@@ -525,6 +561,13 @@ func _upper_services(report: Dictionary) -> void:
 func _end_week(report: Dictionary) -> Dictionary:
 	for id: String in crew:
 		crew[id].wounded = maxi(crew[id].wounded - 1, 0)
+	# The map room: runners and charts keep the crew a step ahead of the Commission.
+	if has_built(&"map_room") and notice > 0:
+		notice -= 1
+		if report.has("notice_after"):
+			report.notice_after = notice
+		if report.has("lines"):
+			report.lines.append("The map room's runners keep the crew a step ahead of the Commission.")
 	# The printer's broadsheets (Weavers' Steps): the Commission chases its own tail a little every week.
 	if has_service(&"printer") and notice > 0:
 		notice -= 1

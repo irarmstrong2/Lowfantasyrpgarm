@@ -181,3 +181,16 @@ Only Strand drops his duty roster and Named piece. Failed raids repeat the curre
 **The Council sells you out:** while you take its stipend and the people's spirits reach 8, Coss tells the Varn, once, where you freed last: a reprisal there, a Gazette notice and a rumour about "a list on Council paper". The coin keeps coming.
 
 **Continue lands where you left off:** after Continue or Load, the first arrival at the Old Baths opens the journal on the tracked quest.
+
+## Sixth cycle: combat that bites, officers with faces, the rest of the truth
+- **Combat:** Brenner's chain is 15/18/34. Each level is worth +5% damage and +6 health; weapon tiers +20% each, armour tiers +15 health. A staggered enemy takes x1.5 (an "opening"); a parry or catch makes the next blow a riposte (x2). "Open ×1.5" and "Riposte ×2" show over the enemy, and tip cards teach both. A killing blow throws the body back.
+- **Brenner's sword branch** (replacing Looter): Edge, Riposte (x2.5), Cleave (the heavy blow sweeps everyone within 2.2 m ahead), Butcher's work (openings x2), Momentum (20 stamina a kill).
+- **The breakout:** Brenner starts with only his shackle's chain (`Player.arm`): he works the cell bar loose, takes the gaoler's sword and tears a plank off his cell door for a shield.
+- **Officers:** each has a voice (a line at half health and one at death), a briefing warning, and a habit (`officer_signature` in district data, `officer.gd`): Ferren's crossbow, Varga's panic, Sorn's cleaver, Vane's sweep-sweep-lunge, Dask's tallow, Halm's and Corbel's reinforcements, Aster's and Haldt's wrath, Kask's charge, Vant's shock trooper. Every officer but Haldt drops a Named piece; drops rise with the district's tier.
+- **Brenner's revenge arc:** gear named for four stages (Condemned's jerkin to Defaced plate, Gaoler's sword to Headsman's falchion); his look follows the best jack-line armour he's earned (`Items.armour_stage`); trophies from fallen officers (`brenner_trophies.gd`); in Defaced plate the garrison knows him (gang toughs run, clerks falter, "It's him").
+- **Armour weight:** mail and plate make rolls dearer and the run slower; the Outlaw's leathers trade health for a second roll.
+- **Crew call-ins:** on C, once a raid, the highest-level crew member at home helps (Nell staggers everyone near, Oddo's bill sweeps, Ravel's fire pot, Brenner's rally). Vant's keyring makes it twice.
+- **Memories:** Nell's postern as it was (the scouts' orders, shown to her); Oddo's sea wall and the signal fire (fills the case board's last gap); Ravel's corpse cart, a sneak past lookouts (the poppy ledger, a Terraces strongbox). The trial's Nell, heir and Council-with-evidence verdicts need them.
+- **The week's condition** (from the campaign seed): rain (crossbows misfire), fog (strikes from behind x1.5), curfew (one more per ambush, fuller strongboxes), a feast day (slower enemy wind-ups), or quiet. Named in the briefing; the Gazette warns of next week's.
+- **The Old Baths improve** (bought from Pell): an infirmary (150: wounds a raid shorter, one more dressing), a forge (200: reforging a quarter cheaper), a map room (120: Notice falls one more each week).
+- **Balance:** officer health rises by tier (x1.2 to x1.6); Low Town adds one man per ambush, the Terraces and Citadel two.

@@ -60,6 +60,21 @@ func _run() -> void:
 	var bonus: Dictionary = campaign.crew_bonus("brenner")
 	_expect(is_equal_approx(bonus.max_health, 112.0) and is_equal_approx(bonus.damage_mult, 1.1 * 1.2), "crew bonus reflects level and the Issue sword (%s)" % [bonus])
 	_expect(campaign.dressings_for_raid() == 2, "two dressings per raid without the apothecary")
+	# The Old Baths: an improvement costs its coin once, and does what it says.
+	var coin_was: int = campaign.coin
+	campaign.coin = 1000
+	var dressings_before: int = campaign.dressings_for_raid("brenner")
+	_expect(campaign.can_build("infirmary") and campaign.build("infirmary") and campaign.coin == 850 and not campaign.build("infirmary"),
+		"the infirmary costs 150, once")
+	_expect(campaign.dressings_for_raid("brenner") == dressings_before + 1, "the infirmary adds a field dressing")
+	campaign.build("map_room")
+	campaign.notice = 3
+	campaign._end_week({"lines": []})
+	_expect(campaign.notice <= 2, "the map room takes one more off Notice each week (%d)" % campaign.notice)
+	for id in ["infirmary", "map_room", "forge"]:
+		campaign.flags.erase("built_" + id)
+	campaign.coin = coin_was
+
 	# The week's condition: from the seed, the same every time, quiet in week 1, and all four turn up.
 	var seen := {}
 	for w in range(2, 60):
