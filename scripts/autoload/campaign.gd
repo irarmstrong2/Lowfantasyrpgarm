@@ -35,6 +35,20 @@ const CONDITIONS := {
 const CONDITION_ODDS := [&"", &"", &"rain", &"fog", &"curfew", &"feast"]
 ## Feast day: enemy wind-ups this much slower.
 const FEAST_WINDUP := 1.2
+## Scars: a crew member who falls in a raid keeps one they don't have yet (up to MAX_SCARS).
+## Each costs something and gives something; crew_bonus applies them.
+const SCARS := {
+	&"torn_ear": {"name": "A torn ear", "says": "8 less health, 5% more damage: he fights angrier for it",
+		"health": -8.0, "damage": 0.05},
+	&"bad_knee": {"name": "A bad knee", "says": "4% slower, but a shove breaks 10 more guard: he plants his feet",
+		"speed": -0.04, "shove_poise": 10.0},
+	&"cracked_ribs": {"name": "Cracked ribs", "says": "10 less stamina, 12 more health: they knit thick",
+		"stamina": -10.0, "health": 12.0},
+	&"burned_hand": {"name": "A burned hand", "says": "4% less damage, and burning ground hurts a quarter less",
+		"damage": -0.04, "burn_resist": 0.25},
+}
+const MAX_SCARS := 3
+
 ## Building out the Old Baths (bought from Pell, dialogue/pell.dialogue): once each, for coin.
 const IMPROVEMENTS := {
 	&"infirmary": {"name": "An infirmary", "cost": 150,
@@ -160,7 +174,7 @@ func new_campaign(new_difficulty: StringName = DEFAULT_DIFFICULTY) -> void:
 		hold[id] = START_HOLD
 	services.clear()
 	crew = {
-		"brenner": {"name": "Hask Brenner", "level": 1, "xp": 0, "wounded": 0, "skills": [], "flashbacks": 0},
+		"brenner": {"name": "Hask Brenner", "level": 1, "xp": 0, "wounded": 0, "skills": [], "flashbacks": 0, "scars": []},
 	}
 	flags.clear()
 	last_report = {}
@@ -221,12 +235,13 @@ func crew_bonus(crew_id: String) -> Dictionary:
 	var level: int = member.level
 	var gear := Items.bonus(crew_id)
 	var skills := SkillData.effects(crew_id, member.get("skills", []))
+	var scarred := scar_effects(crew_id)
 	var bonus := skills.duplicate()
 	bonus.merge({
-		"max_health": base.get("max_health", 100.0) + HEALTH_PER_LEVEL * (level - 1) + gear.get("health", 0.0),
-		"damage_mult": (1.0 + DAMAGE_PER_LEVEL * (level - 1)) * (1.0 + gear.get("damage", 0.0)) * (1.0 + skills.get("damage", 0.0)),
+		"max_health": base.get("max_health", 100.0) + HEALTH_PER_LEVEL * (level - 1) + gear.get("health", 0.0) + scarred.get("health", 0.0),
+		"damage_mult": (1.0 + DAMAGE_PER_LEVEL * (level - 1)) * (1.0 + gear.get("damage", 0.0)) * (1.0 + skills.get("damage", 0.0)) * (1.0 + scarred.get("damage", 0.0)),
 		"damage_taken_mult": DIFFICULTIES[difficulty].damage_taken,
-		"max_stamina": base.get("max_stamina", 100.0) + gear.get("stamina", 0.0) + skills.get("max_stamina", 0.0),
+		"max_stamina": base.get("max_stamina", 100.0) + gear.get("stamina", 0.0) + skills.get("max_stamina", 0.0) + scarred.get("stamina", 0.0),
 		"strongbox_coin": gear.get("strongbox_coin", 0.0) + skills.get("strongbox_coin", 0.0) + (0.25 if week_condition() == &"curfew" else 0.0),
 		"free_bolt_blocks": gear.get("free_bolt_blocks", false),
 		# Skills that add to the crew member's own numbers (Third roll, Quick catch).
@@ -235,14 +250,14 @@ func crew_bonus(crew_id: String) -> Dictionary:
 		"dodge_refill": maxf(base.get("dodge_refill", 0.0), 0.8 if int(gear.get("dodge_charges", 0)) > 0 else 0.0),
 		# Weight: mail and plate make rolls dearer and the run slower.
 		"dodge_cost": skills.get("dodge_cost", base.get("dodge_cost", 25.0)) + WEIGHT_DODGE * int(gear.get("weight", 0)),
-		"speed_mult": 1.0 - WEIGHT_SLOW * int(gear.get("weight", 0)),
+		"speed_mult": 1.0 - WEIGHT_SLOW * int(gear.get("weight", 0)) + scarred.get("speed", 0.0),
 		"catch_window": base.get("catch_window", 0.0) + skills.get("catch_window", 0.0),
 		# Low Town's Named pieces: Sorn's apron, Vane's thimble, Dask's tallow stub.
-		"burn_taken_mult": 1.0 - gear.get("burn_resist", 0.0),
+		"burn_taken_mult": 1.0 - gear.get("burn_resist", 0.0) - scarred.get("burn_resist", 0.0),
 		"belt_slots": int(base.get("belt_slots", 0) + gear.get("belt_slots", 0.0) + skills.get("belt_slots", 0.0)),
 		"dressing_heal": gear.get("dressing_heal", 0.0) + skills.get("dressing_heal", 0.0),
 		# The upper city's Named pieces add to the same numbers as skills.
-		"shove_poise": skills.get("shove_poise", 0.0) + gear.get("shove_poise", 0.0),
+		"shove_poise": skills.get("shove_poise", 0.0) + gear.get("shove_poise", 0.0) + scarred.get("shove_poise", 0.0),
 		"officer_valuables": skills.get("officer_valuables", 0.0) + gear.get("officer_valuables", 0.0),
 		"riposte_mult": maxf(skills.get("riposte_mult", 2.0), gear.get("riposte_mult", 2.0)),
 		"call_ins": 1 + int(gear.get("call_ins", 0)),
@@ -296,6 +311,32 @@ func garrison_reason(district: StringName) -> String:
 	elif tier == 2:
 		why.append("Low Town's garrison has been doubled since the Quays fell")
 	return ", and ".join(why) + ("." if not why.is_empty() else "")
+
+
+## Gives `crew_id` a scar they don't have yet (from the campaign's seed and the week), or &""
+## when they've had enough.
+func _scar(crew_id: String) -> StringName:
+	var member: Dictionary = crew.get(crew_id, {})
+	var have: Array = member.get("scars", [])
+	if member.is_empty() or have.size() >= MAX_SCARS:
+		return &""
+	var open: Array = SCARS.keys().filter(func(id: StringName) -> bool: return not id in have)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([rng_seed, week, crew_id, "scar"])
+	var scar: StringName = open[rng.randi_range(0, open.size() - 1)]
+	have.append(scar)
+	member.scars = have
+	return scar
+
+
+## What `crew_id`'s scars add up to: health, damage, stamina, speed, shove_poise, burn_resist.
+func scar_effects(crew_id: String) -> Dictionary:
+	var out := {}
+	for scar in crew.get(crew_id, {}).get("scars", []):
+		for key: String in SCARS.get(StringName(scar), {}):
+			if not key in ["name", "says"]:
+				out[key] = out.get(key, 0.0) + float(SCARS[StringName(scar)][key])
+	return out
 
 
 ## Whether an Old Baths improvement (IMPROVEMENTS) is built. Accepts a String, for dialogue.
@@ -381,7 +422,7 @@ func start_raid(district: StringName, crew_id: String, raid_seed := 0) -> void:
 func add_crew(crew_id: String) -> void:
 	if crew.has(crew_id) or CrewData.get_crew(crew_id).is_empty():
 		return
-	crew[crew_id] = {"name": CrewData.display_name(crew_id), "level": 1, "xp": 0, "wounded": 0, "skills": [], "flashbacks": 0}
+	crew[crew_id] = {"name": CrewData.display_name(crew_id), "level": 1, "xp": 0, "wounded": 0, "skills": [], "flashbacks": 0, "scars": []}
 	if not Items.worn.has(crew_id):
 		Items.outfit(crew_id)
 	changed.emit()
@@ -432,6 +473,9 @@ func finish_raid(won: bool, coins: int, elites: int, go_to_hub := true) -> Dicti
 	else:
 		member.wounded = maxi(WOUND_RAIDS - (1 if has_service(&"apothecary") else 0) - (1 if has_built(&"infirmary") else 0), 0) + 1
 		report.wounded = member.wounded - 1
+		var scar := _scar(Raid.crew_id)
+		if scar != &"":
+			report.scar = SCARS[scar].name
 		report.coin = 0
 		report.coin_note = "Lost with the raid."
 	report.hold_after = hold[district]
@@ -834,7 +878,8 @@ func load_game() -> bool:
 			if not SkillData.find(id, skill).is_empty():
 				skills.append(StringName(skill))
 		crew[id] = {"name": member.name, "level": int(member.level), "xp": int(member.xp),
-			"wounded": int(member.wounded), "skills": skills, "flashbacks": int(member.get("flashbacks", 0))}
+			"wounded": int(member.wounded), "skills": skills, "flashbacks": int(member.get("flashbacks", 0)),
+			"scars": member.get("scars", []).map(func(s) -> StringName: return StringName(s))}
 	flags = data.flags
 	last_report = _whole_numbers(data.last_report)
 	if last_report.has("district"):

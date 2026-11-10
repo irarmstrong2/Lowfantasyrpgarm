@@ -60,6 +60,18 @@ func _run() -> void:
 	var bonus: Dictionary = campaign.crew_bonus("brenner")
 	_expect(is_equal_approx(bonus.max_health, 112.0) and is_equal_approx(bonus.damage_mult, 1.1 * 1.2), "crew bonus reflects level and the Issue sword (%s)" % [bonus])
 	_expect(campaign.dressings_for_raid() == 2, "two dressings per raid without the apothecary")
+	# Scars: each different, three at most, felt in the crew bonus, and saved.
+	var scarred: Dictionary = campaign.crew.brenner
+	var scars_before: Array = scarred.get("scars", []).duplicate()
+	scarred.scars = []
+	var health_before: float = campaign.crew_bonus("brenner").max_health
+	var got := [campaign._scar("brenner"), campaign._scar("brenner"), campaign._scar("brenner"), campaign._scar("brenner")]
+	_expect(got[3] == &"" and scarred.scars.size() == 3 and got.slice(0, 3).all(func(s) -> bool: return s != &"")
+		and got[0] != got[1] and got[1] != got[2] and got[0] != got[2], "three different scars, then no more (%s)" % [got])
+	scarred.scars = [&"torn_ear"]
+	_expect(is_equal_approx(campaign.crew_bonus("brenner").max_health, health_before - 8.0), "a torn ear costs 8 health")
+	scarred.scars = scars_before
+
 	# The Old Baths: an improvement costs its coin once, and does what it says.
 	var coin_was: int = campaign.coin
 	campaign.coin = 1000
@@ -294,7 +306,7 @@ func _raid_loadout() -> void:
 	await _frames(3)
 	var player: CharacterBody3D = raid.player
 	_expect(raid.district == &"tanners_row" and raid.raid_seed == 777, "the raid takes its district and seed from the run")
-	_expect(is_equal_approx(player.max_health, 112.0), "the crew member's health carries into the raid (%.0f)" % player.max_health)
+	_expect(is_equal_approx(player.max_health, 112.0 + campaign.scar_effects("brenner").get("health", 0.0)), "the crew member's health carries into the raid (%.0f)" % player.max_health)
 	_expect(is_equal_approx(player.damage_taken_mult, 1.25), "the difficulty's damage taken carries into the raid (x%.2f on Veteran)" % player.damage_taken_mult)
 	campaign.difficulty = &"sergeant"
 	_expect(player.dressings == campaign.dressings_for_raid(), "the raid hands out the campaign's dressings")
@@ -400,7 +412,7 @@ func _nell() -> bool:
 	_expect(not campaign.crew.has("nell"), "Nell isn't in the crew before you've talked to her")
 	story.talked_to("nell")
 	var nell: Dictionary = campaign.crew.get("nell", {})
-	_expect(story.is_done(&"pens") and nell == {"name": "Nell Quarry", "level": 1, "xp": 0, "wounded": 0, "skills": [], "flashbacks": 0},
+	_expect(story.is_done(&"pens") and nell == {"name": "Nell Quarry", "level": 1, "xp": 0, "wounded": 0, "skills": [], "flashbacks": 0, "scars": []},
 		"finishing the pens brings Nell into the crew at level 1 (%s)" % [nell])
 	_expect(campaign.available_crew() == ["brenner", "nell"], "Brenner is still first to go (%s)" % [campaign.available_crew()])
 	var worn: Dictionary = items.wearing("nell")

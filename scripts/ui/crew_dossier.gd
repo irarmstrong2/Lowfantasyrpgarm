@@ -152,6 +152,13 @@ func _left() -> Control:
 	chips.add_child(_chip("Ready" if ready else "Wounded", UiTheme.TEAL if ready else Color(0.79, 0.25, 0.16)))
 	for words: String in who.get("chips", []):
 		chips.add_child(_chip(words, UiTheme.PARCHMENT))
+	# Scars he's kept (Campaign.SCARS), in red, with what each does on hover.
+	for scar in member.get("scars", []):
+		var data: Dictionary = Campaign.SCARS.get(StringName(scar), {})
+		if not data.is_empty():
+			var chip := _chip(data.name, Color(0.79, 0.25, 0.16))
+			chip.tooltip_text = data.says
+			chips.add_child(chip)
 	left.add_child(chips)
 	left.add_child(UiTheme.rule())
 	var stats := GridContainer.new()
