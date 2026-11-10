@@ -165,6 +165,7 @@ static func paint_head(mesh: MeshInstance3D, look: StringName) -> void:
 		for surface in source.get_surface_count():
 			var arrays := source.surface_get_arrays(surface)
 			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 			var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
 			var colours := PackedColorArray()
 			for i in vertices.size():
@@ -178,18 +179,21 @@ static func paint_head(mesh: MeshInstance3D, look: StringName) -> void:
 				# Keep the brow nearly level: he is weathered, not permanently scowling.
 				if i < uv.size() and floori(uv[i].x * 8.0) == 1 and floori(uv[i].y * 4.0) == 0 and vertex.z > 0.32 and vertex.y > 1.65 and vertex.y < 1.82 and absf(vertex.x) < 0.4:
 					vertex.y -= 0.012 * (1.0 - smoothstep(0.08, 0.36, absf(vertex.x)))
-				# Compress the tall swept hair into a short, practical cut.
-				if i < uv.size() and floori(uv[i].x * 8.0) == 1 and floori(uv[i].y * 4.0) == 0 and vertex.y > 1.81:
-					vertex.y = 1.81 + (vertex.y - 1.81) * 0.85
-				# Flatten the kit's upturned mouth while preserving its skin and weights.
+				# Lower the crown and scalp together to keep the close crop fitted.
+				if vertex.y > 1.86:
+					vertex.y = 1.86 + (vertex.y - 1.86) * 0.55
+				# Ease down the corners without collapsing the mouth to a thin line.
 				if i < uv.size() and floori(uv[i].x * 8.0) == 0 and floori(uv[i].y * 4.0) == 0 and vertex.z > 0.36 and vertex.y > 1.37 and vertex.y < 1.46 and absf(vertex.x) < 0.23:
-					vertex.y = lerpf(vertex.y, 1.42, 0.90)
+					vertex.y = lerpf(vertex.y, 1.42, 0.75)
+					if i < normals.size():
+						normals[i] = normals[i].lerp(Vector3(0.0, 0.0, 1.0), 0.45).normalized()
 				var jaw_taper := 1.0 - smoothstep(1.43, 1.72, vertex.y)
 				vertex.x *= 0.70 * (1.0 - 0.14 * jaw_taper)
 				vertex.y = 1.241425 + (vertex.y - 1.241425) * 0.80
 				vertex.z *= 0.80
 				vertices[i] = vertex
 			arrays[Mesh.ARRAY_VERTEX] = vertices
+			arrays[Mesh.ARRAY_NORMAL] = normals
 			arrays[Mesh.ARRAY_COLOR] = colours
 			copy.add_surface_from_arrays(source.surface_get_primitive_type(surface), arrays, [], {}, source.surface_get_format(surface) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
 			copy.surface_set_material(surface, source.surface_get_material(surface))

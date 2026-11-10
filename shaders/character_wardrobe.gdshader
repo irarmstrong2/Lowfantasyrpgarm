@@ -75,16 +75,19 @@ void fragment() {
 		dye = steel.rgb * (model_position.x < 0.0 ? 0.86 : 1.04);
 		metal = 0.25;
 	}
-	// Old cuts on the cheek and a level mouth are confined to Brenner's skin.
+	// A faded, uneven patch of healed tissue on the cheek.
 	if (scar_enabled && part == 1 && y == 0 && x == 0 && model_position.z > 0.22
-			&& model_position.y > 1.59 && model_position.y < 1.72
-			&& abs(model_position.x - (-0.14 + 0.24 * (model_position.y - 1.65)
-				+ 0.012 * sin(model_position.y * 38.0))) < 0.004) {
-		dye = mix(dye, vec3(0.25, 0.16, 0.14), 0.32);
+			&& model_position.y > 1.58 && model_position.y < 1.73) {
+		vec2 scar_at = vec2((model_position.x + 0.14 - 0.20 * (model_position.y - 1.65)) / 0.025,
+			(model_position.y - 1.655) / 0.075);
+		float scar_edge = length(scar_at) + 0.10 * sin(model_position.y * 92.0);
+		float healed = 1.0 - smoothstep(0.45, 1.0, scar_edge);
+		dye = mix(dye, skin.rgb * vec3(0.75, 0.71, 0.68), 0.30 * healed);
 	}
-	if (scar_enabled && part == 1 && y == 0 && x == 0 && model_position.z > 0.30
-			&& abs(model_position.x) < 0.075 && abs(model_position.y - 1.38) < 0.006) {
-		dye = mix(dye, vec3(0.12, 0.085, 0.075), 0.65);
+	if (scar_enabled && part == 1 && y == 0 && x == 0 && model_position.z > 0.30) {
+		vec2 lip_at = vec2(model_position.x / 0.070, (model_position.y - 1.65) / 0.018);
+		float lips = 1.0 - smoothstep(0.45, 1.0, length(lip_at));
+		dye = mix(dye, skin.rgb * vec3(0.45, 0.37, 0.34), 0.35 * lips);
 	}
 	if (sash_enabled && part == 0 && abs(model_position.z) > 0.24
 			&& abs(model_position.y - (0.98 - 0.48 * model_position.x)) < 0.035
