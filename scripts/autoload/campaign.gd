@@ -538,6 +538,8 @@ func finish_raid(won: bool, coins: int, elites: int, go_to_hub := true) -> Dicti
 	var report := {"district": district, "won": won, "week_from": week, "week_to": week + 1,
 		"hold_before": hold[district], "notice_before": notice, "member": member.name, "wounded": 0}
 
+	# Counted for the ending card (campaign_record).
+	flags["raids_won" if won else "raids_lost"] = int(flags.get("raids_won" if won else "raids_lost", 0)) + 1
 	var xp := (100 if won else 40) + 10 * elites
 	if has_service(&"recruiter"):
 		xp = roundi(xp * RECRUITER_XP)
@@ -609,6 +611,33 @@ func trophies() -> Array:
 	var fallen := freed_week.keys()
 	fallen.sort_custom(func(a, b) -> bool: return int(freed_week[a]) < int(freed_week[b]))
 	return fallen
+
+
+## Your campaign, for the ending card: [label, words] rows.
+func campaign_record() -> Array:
+	var won := int(flags.get("raids_won", 0))
+	var lost := int(flags.get("raids_lost", 0))
+	var fallen := trophies().map(func(id) -> String: return String(DistrictData.get_district(id).get("officer", "")))
+	var scars := 0
+	var levels: Array[String] = []
+	for id: String in crew:
+		scars += crew[id].get("scars", []).size()
+		levels.append("%s %d" % [CrewData.short_name(id), int(crew[id].level)])
+	var hunter := "Never sent for"
+	if flags.get("hunter_dead", false):
+		hunter = "Dead"
+	elif flags.get("hunter_told", false):
+		hunter = "Still hunting" + (", after %d raid%s that didn't kill him" % [hunter_marks(), "" if hunter_marks() == 1 else "s"] if hunter_marks() > 0 else "")
+	return [
+		["Weeks", str(week)],
+		["Raids", "%d won, %d lost" % [won, lost]],
+		["Districts freed", "%d of %d" % [fallen.size(), DistrictData.DISTRICTS.size()]],
+		["Officers dead", "None" if fallen.is_empty() else (", ".join(fallen.slice(-3)) + (" and %d more" % (fallen.size() - 3) if fallen.size() > 3 else ""))],
+		["Named pieces", str(Items.named_dropped.size())],
+		["Scars kept", str(scars)],
+		["Inquirer Morrow", hunter],
+		["The crew", ", ".join(levels)],
+	]
 
 
 ## The campaign ends (StoryData.ENDINGS): a verdict at the trial, or the uprising broken.

@@ -66,6 +66,25 @@ func open(id: StringName, result: Dictionary, still: Texture2D = null) -> void:
 	var verdict := UiTheme.text(data.verdict, 40, UiTheme.OCHRE, "italic", false)
 	words.add_child(verdict)
 
+	# An ending also sets out the campaign it ends (Campaign.campaign_record), on the right.
+	if _ending:
+		var record := VBoxContainer.new()
+		record.add_theme_constant_override("separation", 12)
+		record.custom_minimum_size.x = 400
+		place(record, Vector2(1080, 250))
+		root.add_child(record)
+		record.add_child(UiTheme.text("Your campaign", 24, UiTheme.DIM, "sc", false))
+		for row: Array in Campaign.campaign_record():
+			var line := VBoxContainer.new()
+			line.add_theme_constant_override("separation", 0)
+			line.add_child(UiTheme.text(row[0], 16, UiTheme.DIM, "sc", false))
+			var value := UiTheme.text(row[1], 22, UiTheme.PARCHMENT)
+			value.custom_minimum_size.x = 400
+			line.add_child(value)
+			record.add_child(line)
+		record.modulate.a = 0.0
+		create_tween().tween_property(record, "modulate:a", 1.0, 1.0).set_delay(3.2)
+
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 30)
 	place(foot, Vector2(140, 900 - 70 - 40))

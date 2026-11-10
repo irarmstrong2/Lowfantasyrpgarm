@@ -702,6 +702,9 @@ func _breaking() -> bool:
 	report = campaign.lie_low()
 	_expect(campaign.flags.get("ending", "") == "broken" and not campaign.flags.has("trial_held"), "no spirit left under heavy notice breaks the uprising")
 	_expect(campaign.load_game() and campaign.flags.get("ending", "") == "broken", "the save keeps its ending")
+	var record: Array = campaign.campaign_record()
+	_expect(record.size() == 8 and record[1][1] == "%d won, %d lost" % [int(campaign.flags.get("raids_won", 0)), int(campaign.flags.get("raids_lost", 0))],
+		"the ending card has the campaign's record (%s)" % [record.slice(0, 3)])
 	return true
 
 
