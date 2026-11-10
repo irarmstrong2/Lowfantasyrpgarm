@@ -13,10 +13,10 @@ const LOOKS := {
 	&"varn": ["9b804f", "848b85", "4e4b3d", "b7a179", "aea48c", "b49b86", "5c5143"],
 }
 const KEYS := [&"cloth", &"steel", &"leather", &"trim", &"linen", &"skin", &"hair"]
-const BRENNER_CLOTH := ["847c6d", "716452", "58645a", "52685d"]
-const BRENNER_STEEL := ["514b41", "615e53", "70786b", "81897d"]
-const BRENNER_CAPE := ["66594d", "66594d", "76594e", "855047"]
-const REBEL_SASH := "93584c"
+const BRENNER_CLOTH := ["847c6d", "665a4d", "454740", "343735"]
+const BRENNER_STEEL := ["514b41", "514b43", "424644", "353b39"]
+const BRENNER_CAPE := ["66594d", "50463d", "3d3b39", "303332"]
+const REBEL_SASH := "713c38"
 const SHOULDER_BULK := [0.25, 0.90, 1.10, 1.35]
 const SHIELD_SCALE := [1.0, 1.16, 1.14, 1.28]
 const CAPE_SCALE := [Vector3.ONE, Vector3(0.82, 0.58, 1.0), Vector3(1.02, 0.82, 1.0), Vector3(1.20, 1.12, 1.0)]

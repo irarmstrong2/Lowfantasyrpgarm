@@ -12,6 +12,8 @@ const LOOPING := ["Idle", "Walking_A", "Running_A", "Walking_Backwards", "Runnin
 ## taken out; otherwise the model drifts off its collision shape and snaps back as the clip ends.
 const TRAVELLING := ["Dodge_Forward", "Dodge_Backward", "Dodge_Left", "Dodge_Right"]
 const WARDROBE := preload("res://scripts/fx/character_wardrobe.gd")
+const BRENNER_EQUIPMENT := preload("res://scripts/fx/brenner_equipment.gd")
+const BRENNER_TROPHIES := preload("res://scripts/fx/brenner_trophies.gd")
 ## Bones the guard layer takes over; the hips and legs keep walking underneath.
 const UPPER_BODY := ["spine", "chest", "head", "upperarm.l", "lowerarm.l", "wrist.l", "hand.l", "handslot.l",
 	"upperarm.r", "lowerarm.r", "wrist.r", "hand.r", "handslot.r"]
@@ -107,6 +109,8 @@ func _build() -> void:
 				materials[source] = copy
 			mesh.set_surface_override_material(i, materials[source])
 	_configure_brenner_gear()
+	if _wardrobe_look == &"brenner":
+		BRENNER_EQUIPMENT.apply(_instance, _wardrobe_tiers.x)
 	_player = instance.find_child("AnimationPlayer", true, false)
 	var skeleton := instance.find_child("Skeleton3D", true, false)
 	if skeleton:
@@ -140,6 +144,7 @@ func _configure_brenner_gear() -> void:
 	if sword:
 		var sword_scale: float = WARDROBE.SWORD_SCALE[_wardrobe_tiers.y]
 		sword.scale = Vector3(sword_scale, sword_scale, 1.0)
+		BRENNER_EQUIPMENT.blade(sword, _wardrobe_tiers.y)
 	var round := _instance.find_child("Round_Shield", true, false) as MeshInstance3D
 	var badge := _instance.find_child("Badge_Shield", true, false) as MeshInstance3D
 	if round and badge and "Round_Shield" in gear:
@@ -170,6 +175,11 @@ func _refresh_wardrobe() -> void:
 			var dressed: Material = WARDROBE.material(entry.source, mesh, model.resource_path, _wardrobe_look, tiers.x, tiers.y)
 			mesh.set_surface_override_material(entry.surface, dressed)
 	_configure_brenner_gear()
+	if armour_changed:
+		BRENNER_EQUIPMENT.apply(_instance, tiers.x)
+		var campaign := get_node_or_null("/root/Campaign")
+		if campaign and get_tree().current_scene and get_tree().current_scene.get("is_memory") != true:
+			BRENNER_TROPHIES.dress.call_deferred(self, campaign.trophies())
 
 
 func _process(delta: float) -> void:
