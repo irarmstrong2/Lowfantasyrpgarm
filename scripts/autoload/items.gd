@@ -21,6 +21,9 @@ var valuables := {}  # id -> count in the stores
 var keepsakes: Array[StringName] = []
 ## Officers whose Named piece has already dropped (only the first fall drops it).
 var named_dropped: Array[StringName] = []
+## How far each crew member's look has come (0-3): the best ordinary armour tier they've worn.
+## Named armour shows this stage instead of its own (armour_stage()).
+var stage := {}  # crew_id -> int
 ## The fence's piece for sale this week (a gear entry, or {}), and the week it was set.
 var fence_offer := {}
 var fence_week := 0
@@ -37,6 +40,7 @@ func _ready() -> void:
 
 func reset() -> void:
 	worn = {}
+	stage = {}
 	outfit("brenner")
 	spare.clear()
 	kit = START_KIT.duplicate()
@@ -84,7 +88,23 @@ func wear(crew_id: String, index: int) -> void:
 	if not gear[slot].is_empty():
 		spare.insert(index, gear[slot])
 	gear[slot] = piece
+	_note_stage(crew_id)
 	changed.emit()
+
+
+## The look's stage (0-3) for the worn armour: an ordinary piece shows its own tier; a Named
+## piece (or none) shows the best they've earned. Brenner's wardrobe and dread read this.
+func armour_stage(crew_id: String) -> int:
+	var piece: Dictionary = wearing(crew_id).get("armour", {})
+	if piece.is_empty() or ItemData.is_named(piece.id):
+		return int(stage.get(crew_id, 0))
+	return int(piece.get("tier", 0))
+
+
+func _note_stage(crew_id: String) -> void:
+	var piece: Dictionary = wearing(crew_id).get("armour", {})
+	if not piece.is_empty() and not ItemData.is_named(piece.id):
+		stage[crew_id] = maxi(int(stage.get(crew_id, 0)), int(piece.get("tier", 0)))
 
 
 ## What worn gear adds: damage (fraction), health, stamina, and Named traits.
@@ -109,6 +129,7 @@ func can_reforge(crew_id: String, slot: String) -> bool:
 func reforge(crew_id: String, slot: String) -> void:
 	if can_reforge(crew_id, slot):
 		wearing(crew_id)[slot].tier += 1
+		_note_stage(crew_id)
 		changed.emit()
 
 
@@ -250,7 +271,7 @@ func valuables_worth(at_fence := true) -> int:
 
 func to_dict() -> Dictionary:
 	return {"worn": worn, "spare": spare, "kit": kit, "valuables": valuables, "keepsakes": keepsakes,
-		"named_dropped": named_dropped, "fence_offer": fence_offer, "fence_week": fence_week}
+		"named_dropped": named_dropped, "fence_offer": fence_offer, "fence_week": fence_week, "stage": stage}
 
 
 func from_dict(data: Dictionary) -> void:
@@ -272,6 +293,9 @@ func from_dict(data: Dictionary) -> void:
 		named_dropped.append(StringName(id))
 	fence_offer = _entry(data.get("fence_offer", {}))
 	fence_week = int(data.get("fence_week", 0))
+	stage = {}
+	for crew_id: String in data.get("stage", {}):
+		stage[crew_id] = int(data.stage[crew_id])
 	changed.emit()
 
 

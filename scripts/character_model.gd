@@ -120,7 +120,8 @@ func _equipped_tiers() -> Vector2i:
 	if items == null:
 		return Vector2i.ZERO
 	var worn: Dictionary = items.wearing("brenner")
-	return Vector2i(WARDROBE.visual_tier(worn.get("armour", {})), WARDROBE.visual_tier(worn.get("weapon", {})))
+	# Armour: the stage his look has reached (a Named piece keeps it; Items.armour_stage).
+	return Vector2i(items.armour_stage("brenner"), WARDROBE.visual_tier(worn.get("weapon", {})))
 
 
 func _shape_brenner_shoulders() -> void:

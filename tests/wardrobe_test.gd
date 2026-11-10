@@ -65,17 +65,18 @@ func _run() -> void:
 	var upgraded_blade_scale := sword.scale
 	items.spare.append(ItemData.gear(&"ferrens_bracer"))
 	items.wear("brenner", 0)
-	_expect(model._wardrobe_tiers == Vector2i(1, 3) and cape.visible and round.visible and not badge.visible,
-		"a Named armour sidegrade is not treated as a fifth or Masterwork tier")
-	_expect(is_equal_approx(shoulder.mesh.get_aabb().size.y, shoulder_heights[1]),
-		"changing back to lighter armour restores its silhouette without compounding")
+	# A Named piece keeps the stage he's earned (Items.armour_stage): no fifth tier, no step back.
+	_expect(model._wardrobe_tiers == Vector2i(3, 3) and cape.visible and badge.visible and not round.visible,
+		"a Named armour sidegrade keeps the Masterwork stage he's earned")
+	_expect(is_equal_approx(shoulder.mesh.get_aabb().size.y, shoulder_heights[3]),
+		"the swap keeps the earned silhouette without compounding")
 	_expect(sword.get_active_material(0).get_shader_parameter("steel").is_equal_approx(upgraded_sword) and sword.scale == upgraded_blade_scale,
 		"swapping armour leaves the sword appearance alone")
 
 	player.set_crew("nell")
 	_expect(model._wardrobe_look == &"", "Nell keeps her own existing appearance")
 	player.set_crew("brenner")
-	_expect(model._wardrobe_look == &"brenner" and model._wardrobe_tiers == Vector2i(1, 3),
+	_expect(model._wardrobe_look == &"brenner" and model._wardrobe_tiers == Vector2i(3, 3),
 		"switching back restores Brenner's equipped look")
 	player.queue_free()
 	await process_frame

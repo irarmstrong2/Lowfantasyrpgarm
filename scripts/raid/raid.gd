@@ -411,7 +411,9 @@ func _officer_drops() -> void:
 		piece.from = from
 		Items.pick_up(piece)
 	else:
-		var tier := clampi(randi_range(0, 1) + int(_crew_bonus().get("officer_tier", 0)), 0, 3)
+		# Up the city, better kit: Waterside 0-1, Low Town 1-2, the Terraces and Citadel 2-3.
+		var top := clampi(int(data.get("tier", 1)), 1, 3)
+		var tier := clampi(randi_range(top - 1, top) + int(_crew_bonus().get("officer_tier", 0)), 0, 3)
 		var line: StringName = [&"sword", &"jack", &"charm"].pick_random()
 		var piece := ItemData.gear(Campaign.weapon_drop() if line == &"sword" else line, tier)
 		piece.from = from
@@ -425,7 +427,8 @@ func _officer_drops() -> void:
 func _trooper_drops() -> void:
 	if randf() < TROOPER_DROP * _crew_bonus().get("trooper_drops", 1.0):
 		var line: StringName = [&"sword", &"jack"].pick_random()
-		var piece := ItemData.gear(Campaign.weapon_drop() if line == &"sword" else line, randi_range(0, 1))
+		var top := clampi(int(DistrictData.get_district(district).get("tier", 1)), 1, 3)
+		var piece := ItemData.gear(Campaign.weapon_drop() if line == &"sword" else line, randi_range(maxi(top - 2, 0), maxi(top - 1, 1)))
 		piece.from = "Off a shock trooper, week %d" % Campaign.week
 		Items.pick_up(piece)
 	# The Smith's Price: the first trooper down gives up his Varn steel.

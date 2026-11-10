@@ -84,3 +84,5 @@ Every officer is the same Varn officer model with the same two-handed sword. Eac
 | The Keep | Marshal Corwen Haldt | Thinks the sword is clever enough | A black cloak, a greatsword, old scars |
 
 The officer scene is shared (`scenes/enemies/officer.tscn`), and each raid spawns it with its district's data. Key the look on `signature.district` (the district id, e.g. `&"shambles"`), set on every officer the raid spawns. Show the user stills of each before building.
+
+**Note for part 5 (from Claude):** Brenner's armour stage is now `Items.armour_stage("brenner")`: an ordinary piece shows its own tier, but a Named armour piece (Ferren's bracer, Sorn's apron) keeps the best stage he's earned, so he never steps back a look. `character_model._equipped_tiers()` reads it (a one-line change there), and `tests/wardrobe_test.gd` now expects the Named piece to keep the Masterwork stage. If you want each Named piece to add something of its own on top of his stage, that's welcome.

@@ -137,6 +137,15 @@ func _skills() -> void:
 		"Brenner's third branch is the sword")
 	_expect(SkillData.points(2, 0, learned) == 0 and not SkillData.can_learn("brenner", learned, &"quick_hands", 0), "no points, no learning")
 
+	# The look's stage: the best ordinary armour worn, kept under a Named piece.
+	items.stage.clear()
+	items.spare.append(ItemData.gear(&"jack", 2))
+	items.wear("brenner", items.spare.size() - 1)
+	items.spare.append(ItemData.gear(&"ferrens_bracer"))
+	items.wear("brenner", items.spare.size() - 1)
+	_expect(items.armour_stage("brenner") == 2, "Ferren's bracer keeps the Pitch-black mail stage (%d)" % items.armour_stage("brenner"))
+	_expect(int(items.to_dict().stage.brenner) == 2, "the stage is saved")
+
 	# Brenner's trophies hang where their entry says, and only those with a prop.
 	var rig := Node3D.new()
 	var chest := Node3D.new()

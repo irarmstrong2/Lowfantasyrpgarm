@@ -64,6 +64,10 @@ func _run() -> void:
 	var worn_armour: Dictionary = items.wearing("brenner").armour
 	items.wearing("brenner").armour = {"id": &"jack", "tier": 3}
 	_expect(campaign.crew_bonus("brenner").dread and not campaign.crew_bonus("nell").get("dread", false), "Defaced plate brings dread, for Brenner")
+	items.stage["brenner"] = 3
+	items.wearing("brenner").armour = ItemData.gear(&"ferrens_bracer")
+	_expect(campaign.crew_bonus("brenner").dread and items.armour_stage("brenner") == 3, "a Named piece keeps the stage he's earned, and the dread")
+	items.stage.erase("brenner")
 	items.wearing("brenner").armour = worn_armour
 	_expect(not campaign.crew_bonus("brenner").dread, "lesser armour doesn't")
 	var fell_before: Dictionary = campaign.freed_week.duplicate()

@@ -212,7 +212,7 @@ func crew_bonus(crew_id: String) -> Dictionary:
 		"belt_slots": int(base.get("belt_slots", 0) + gear.get("belt_slots", 0.0) + skills.get("belt_slots", 0.0)),
 		"dressing_heal": gear.get("dressing_heal", 0.0) + skills.get("dressing_heal", 0.0),
 		# The hanged man come back: in Defaced plate, the garrison knows who he is.
-		"dread": crew_id == "brenner" and int(Items.wearing(crew_id).armour.get("tier", 0)) == 3,
+		"dread": crew_id == "brenner" and Items.armour_stage(crew_id) == 3,
 	}, true)
 	return bonus
 
