@@ -158,21 +158,32 @@ static func paint_head(mesh: MeshInstance3D, look: StringName) -> void:
 		return
 	var key := [source, look]
 	if not _heads.has(key):
-		# Vertex pigment only: keep every position, index, normal, bone and weight unchanged.
-		# An unshaven jaw and grey temples give the veteran's existing face some age.
+		# Reshape the existing head around the neck, keeping its original skin weights.
+		# Pigment adds an unshaven jaw and grey temples.
 		var copy := ArrayMesh.new()
 		var box := source.get_aabb()
 		for surface in source.get_surface_count():
 			var arrays := source.surface_get_arrays(surface)
 			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
 			var colours := PackedColorArray()
-			for vertex in vertices:
+			for i in vertices.size():
+				var vertex := vertices[i]
 				var height := (vertex.y - box.position.y) / box.size.y
 				var front := (vertex.z - box.position.z) / box.size.z
 				var side := absf(vertex.x - box.get_center().x) / (box.size.x * 0.5)
 				var jaw := (1.0 - smoothstep(0.36, 0.49, height)) * smoothstep(0.42, 0.72, front)
 				var temples := smoothstep(0.52, 0.85, side) * (1.0 - smoothstep(0.66, 0.88, height))
 				colours.append(Color(1, jaw, temples, 1))
+				# Bring the inner brows down and taper the jaw, without replacing the face.
+				if i < uv.size() and floori(uv[i].x * 8.0) == 1 and floori(uv[i].y * 4.0) == 0 and vertex.z > 0.32 and vertex.y > 1.65 and vertex.y < 1.82 and absf(vertex.x) < 0.4:
+					vertex.y -= 0.075 * (1.0 - smoothstep(0.08, 0.36, absf(vertex.x)))
+				var jaw_taper := 1.0 - smoothstep(1.43, 1.72, vertex.y)
+				vertex.x *= 0.70 * (1.0 - 0.14 * jaw_taper)
+				vertex.y = 1.241425 + (vertex.y - 1.241425) * 0.80
+				vertex.z *= 0.80
+				vertices[i] = vertex
+			arrays[Mesh.ARRAY_VERTEX] = vertices
 			arrays[Mesh.ARRAY_COLOR] = colours
 			copy.add_surface_from_arrays(source.surface_get_primitive_type(surface), arrays, [], {}, source.surface_get_format(surface) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
 			copy.surface_set_material(surface, source.surface_get_material(surface))

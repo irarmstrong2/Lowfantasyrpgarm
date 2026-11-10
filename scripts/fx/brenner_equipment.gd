@@ -92,6 +92,10 @@ static func apply(instance: Node, tier: int, armor_id: StringName = &"jack", ove
 	var parts := Node3D.new()
 	parts.name = "BrennerEquipment"
 	chest.add_child(parts)
+	if tier == 1 and armor_id != &"leathers":
+		# The first rebel sash crosses the scavenged jack; later stages use the cloth shader.
+		var sash := _box(parts, Vector3(0.65, 0.10, 0.04), Vector3(0, 0.0, 0.39), Color("713c38"))
+		sash.rotation.z = -0.40
 	if tier >= 2 and armor_id != &"leathers":
 		_fitted_armor(parts, tier, overlay)
 	# Later shoulder pieces follow their arms instead of hanging rigidly from the chest.
@@ -223,12 +227,14 @@ static func _material(colour: Color) -> StandardMaterial3D:
 
 
 static func _late_shoulder(parent: Node3D, side: float, tier: int) -> void:
-	var shoulder := _pauldron(parent, Vector3(0.48 + 0.04 * (tier - 2), 0.18, 0.42), Vector3(side * 0.47, 0.18, 0))
+	# The executioner's captured plate is deliberately mismatched and top-heavy.
+	var large := tier == 3 and side < 0.0
+	var shoulder := _pauldron(parent, Vector3(0.66 if large else 0.48 + 0.04 * (tier - 2), 0.24 if large else 0.18, 0.50 if large else 0.42), Vector3(side * 0.47, 0.18, 0))
 	shoulder.rotation.z = -side * 0.22
-	var rim := _pauldron(parent, Vector3(0.32, 0.09, 0.40), Vector3(side * 0.49, 0.10, 0))
+	var rim := _pauldron(parent, Vector3(0.48 if large else 0.32, 0.12 if large else 0.09, 0.46 if large else 0.40), Vector3(side * 0.49, 0.10, 0))
 	rim.rotation.z = -side * 0.22
-	for i in (2 if tier == 2 else 3):
-		var spike := _spike(parent, 0.18 + 0.025 * i + 0.035 * (tier - 2), 0.045, Vector3(side * (0.51 + 0.05 * i), 0.31, -0.10 + i * 0.10), IRON)
+	for i in (3 if large else 1):
+		var spike := _spike(parent, 0.28 + 0.035 * i if large else 0.16, 0.055 if large else 0.04, Vector3(side * (0.51 + 0.05 * i), 0.31, -0.10 + i * 0.10), IRON)
 		spike.rotation.z = -side * (0.20 + 0.08 * i)
 
 

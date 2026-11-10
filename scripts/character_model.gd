@@ -14,6 +14,7 @@ const TRAVELLING := ["Dodge_Forward", "Dodge_Backward", "Dodge_Left", "Dodge_Rig
 const WARDROBE := preload("res://scripts/fx/character_wardrobe.gd")
 const BRENNER_EQUIPMENT := preload("res://scripts/fx/brenner_equipment.gd")
 const BRENNER_TROPHIES := preload("res://scripts/fx/brenner_trophies.gd")
+const BRENNER_PROPORTIONS := preload("res://scripts/fx/brenner_proportions.gd")
 ## Bones the guard layer takes over; the hips and legs keep walking underneath.
 const UPPER_BODY := ["spine", "chest", "head", "upperarm.l", "lowerarm.l", "wrist.l", "hand.l", "handslot.l",
 	"upperarm.r", "lowerarm.r", "wrist.r", "hand.r", "handslot.r"]
@@ -85,6 +86,9 @@ func _build() -> void:
 		if items and not items.is_connected("changed", _refresh_wardrobe):
 			items.connect("changed", _refresh_wardrobe)
 		_shape_brenner_shoulders()
+		var skeleton := instance.find_child("Skeleton3D", true, false) as Skeleton3D
+		if skeleton:
+			skeleton.add_child(BRENNER_PROPORTIONS.new())
 	for mesh: MeshInstance3D in instance.find_children("*", "MeshInstance3D", true, false):
 		var slot := String(mesh.get_parent().name)
 		if slot.begins_with("handslot"):
