@@ -14,6 +14,15 @@ extends RefCounted
 
 ## Where and what each objective is about when a stage doesn't say (the Quays' own words).
 const PLACES := {&"depot": "the warehouse", &"dispatches": "the counting house", &"checkpoint": "the customs checkpoint", &"target": "the guardhouse"}
+## Each stage leans its district's pool toward a kind of soldier (FAVOUR times as likely): the
+## regulars who guard his supplies, the specialists who guard what he can't lose, then his own
+## heavies in the last raid. A stage with its own "pool" keeps it.
+const STAGE_FAVOURS := [
+	[&"footman", &"clerk", &"gang_tough"],
+	[&"crossbowman", &"grenadier", &"skirmisher"],
+	[&"shieldman", &"shock_trooper", &"butcher"],
+]
+const FAVOUR := 3
 const THINGS := {&"depot": "the Varn stores", &"dispatches": "the dispatches", &"checkpoint": "the checkpoint", &"target": "the lieutenant"}
 
 
@@ -34,12 +43,24 @@ static func at_hold(district: StringName, hold: int, liberated := false) -> Dict
 				"brief": "%s is dead. The Varn have sent replacement troops: clear their checkpoint, then the rearguard at the cellar exit." % data.officer,
 				"officer": "The occupation rearguard", "officer_line": "Replacement troops. %s will not return." % short_officer(district)}
 	else:
-		stage = stages[clampi(3 - hold, 0, stages.size() - 1)].duplicate(true)
+		var index := clampi(3 - hold, 0, stages.size() - 1)
+		stage = stages[index].duplicate(true)
+		if not stage.has("pool"):
+			stage.pool = stage_pool(district, index)
 	# Before the last stage the officer keeps to his yard: a rearguard holds the way out.
 	if stage.get("encounter", "") == "rearguard" and not stage.has("officer"):
 		stage.officer = "%s's rearguard" % short_officer(district)
 		stage.officer_line = "%s keeps behind the yard walls. A handful of men hold the cellar exit." % short_officer(district)
 	return stage
+
+
+## The district's pool leaned toward stage `index`'s soldiers (STAGE_FAVOURS).
+static func stage_pool(district: StringName, index: int) -> Dictionary:
+	var pool: Dictionary = DistrictData.get_district(district).get("pool", {}).duplicate()
+	for id: StringName in pool:
+		if id in STAGE_FAVOURS[clampi(index, 0, STAGE_FAVOURS.size() - 1)]:
+			pool[id] = int(pool[id]) * FAVOUR
+	return pool
 
 
 ## The officer's surname ("Ferren" for Sergeant-Major Ulla Ferren).

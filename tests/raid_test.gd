@@ -471,6 +471,12 @@ func _check_operations() -> void:
 		_expect_true(kinds[0] != kinds[1] and kinds[1] != kinds[2] and kinds[0] != kinds[2] and not &"" in kinds
 			and holders[0] == "rearguard" and holders[1] == "rearguard" and holders[2] != "rearguard",
 			"%s: three different jobs, the officer only in the last (%s, %s)" % [district, kinds, holders])
+	# Each stage leans the pool: regulars, then specialists, then heavies.
+	var base: Dictionary = DistrictData.get_district(&"tanners_row").pool
+	var leaned := [DistrictOperation.at_hold(&"tanners_row", 3).pool, DistrictOperation.at_hold(&"tanners_row", 2).pool, DistrictOperation.at_hold(&"tanners_row", 1).pool]
+	_expect_true(leaned[0][&"footman"] == base[&"footman"] * 3 and leaned[1][&"crossbowman"] == base[&"crossbowman"] * 3
+		and leaned[2][&"shock_trooper"] == base[&"shock_trooper"] * 3 and leaned[2][&"footman"] == base[&"footman"],
+		"each stage leans the pool toward its soldiers (%s)" % [leaned])
 	root.get_node("Raid").end()  # outside the campaign: the stage comes from raid.stage
 	var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
 	raid.raid_seed = 77
