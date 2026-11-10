@@ -267,7 +267,7 @@ func _build_stations() -> void:
 	if Campaign.flags.has("oddo_freed"):
 		var oddo := _station(&"oddo", "Talk to Oddo", Vector3(-6.8, 0, 1.6))
 		var odd: Node3D = MODEL.new()
-		odd.model = load("res://assets/characters/Barbarian.glb")
+		odd.model = load("res://assets/costumes/oddo/Barbarian.tscn")
 		odd.gear = PackedStringArray(["2H_Axe"])
 		odd.hidden_parts = PackedStringArray(["Barbarian_Hat"])
 		odd.tint = Color(0.7, 0.68, 0.62)
@@ -280,8 +280,8 @@ func _build_stations() -> void:
 	if Campaign.flags.has("ravel_file"):
 		var ravel := _station(&"ravel", "Talk to Ravel", Vector3(-4.6, 0, 6.2))
 		var doc: Node3D = MODEL.new()
-		doc.model = load("res://assets/characters/Mage.glb")
-		doc.gear = PackedStringArray(["Spellbook_open"])
+		doc.model = load("res://assets/costumes/ravel/Mage.tscn")
+		doc.gear = PackedStringArray(["1H_Wand"])
 		doc.hidden_parts = PackedStringArray(["Mage_Hat"])
 		doc.tint = Color(0.68, 0.66, 0.6)
 		doc.transform = Transform3D(Basis(Vector3.UP, PI * 0.8).scaled(Vector3.ONE * 0.75), Vector3.ZERO)

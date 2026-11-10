@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="Script" path="res://scripts/enemies/shieldman.gd" id="2_script"]
 [ext_resource type="BehaviorTree" path="res://ai/trees/footman.tres" id="3_tree"]
-[ext_resource type="PackedScene" path="res://assets/characters/Knight.glb" id="4_model"]
+[ext_resource type="PackedScene" path="res://assets/costumes/shieldman/Knight.tscn" id="4_model"]
 
 [node name="Shieldman" instance=ExtResource("1_base")]
 script = ExtResource("2_script")
@@ -14,7 +14,7 @@ move_speed = 3.2
 [node name="Model" parent="Body"]
 transform = Transform3D(-0.78, 0, 0, 0, 0.78, 0, 0, 0, -0.78, 0, 0, 0)
 model = ExtResource("4_model")
-gear = PackedStringArray("1H_Sword", "Spike_Shield")
+gear = PackedStringArray("1H_Sword", "Rectangle_Shield")
 hidden_parts = PackedStringArray("Knight_Cape")
 tint = Color(0.72, 0.7, 0.74, 1)
 

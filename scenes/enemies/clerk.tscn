@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="Script" path="res://scripts/enemies/clerk.gd" id="2_script"]
 [ext_resource type="BehaviorTree" path="res://ai/trees/footman.tres" id="3_tree"]
-[ext_resource type="PackedScene" path="res://assets/characters/Mage.glb" id="4_model"]
+[ext_resource type="PackedScene" path="res://assets/costumes/clerk/Mage.tscn" id="4_model"]
 
 [node name="Clerk" instance=ExtResource("1_base")]
 script = ExtResource("2_script")
