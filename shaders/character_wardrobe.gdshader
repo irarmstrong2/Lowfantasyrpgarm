@@ -82,14 +82,14 @@ void fragment() {
 		dye = mix(dye, vec3(0.25, 0.16, 0.14), 0.55);
 	}
 	if (sash_enabled && part == 0 && abs(model_position.z) > 0.24
-			&& abs(model_position.y - (0.98 - 0.48 * model_position.x)) < 0.075
+			&& abs(model_position.y - (0.98 - 0.48 * model_position.x)) < 0.035
 			&& abs(model_position.x) < 0.38) {
 		dye = sash_colour.rgb;
 		metal = 0.0;
 	}
 	// A narrow continuation of the rebel cloth on the back remains visible from the raid camera.
 	if (armor_stage >= 2 && part == 2 && model_position.y < -0.22 && model_position.y > -0.88
-			&& abs(model_position.x - (0.12 + 0.13 * model_position.y)) < 0.03 + 0.006 * sin(model_position.y * 47.0)) {
+			&& abs(model_position.x - (0.12 + 0.13 * model_position.y)) < 0.016 + 0.004 * sin(model_position.y * 47.0)) {
 		dye = sash_colour.rgb * 0.65;
 		metal = 0.0;
 	}

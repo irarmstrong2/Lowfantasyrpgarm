@@ -19,8 +19,8 @@ void fragment() {
 		float link = 1.0 - smoothstep(0.035, 0.12, abs(length(cell * vec2(1.0, 0.75)) - 0.30));
 		steel *= mix(0.88, 1.12, link);
 	}
-	if (armor_position.y < 0.0 && abs(armor_position.z - (0.04 - 0.5 * armor_position.x)) < 0.09) {
-		steel = vec3(0.18, 0.045, 0.035);
+	if (armor_position.y < 0.0 && abs(armor_position.z - (0.04 - 0.5 * armor_position.x)) < 0.04) {
+		steel = vec3(0.075, 0.018, 0.014);
 	}
 	ALBEDO = steel;
 	METALLIC = 0.18;

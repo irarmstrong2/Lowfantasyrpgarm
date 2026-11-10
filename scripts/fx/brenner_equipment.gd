@@ -94,7 +94,7 @@ static func apply(instance: Node, tier: int, armor_id: StringName = &"jack", ove
 	chest.add_child(parts)
 	if tier == 1 and armor_id != &"leathers":
 		# The first rebel sash crosses the scavenged jack; later stages use the cloth shader.
-		var sash := _box(parts, Vector3(0.65, 0.10, 0.04), Vector3(0, 0.0, 0.39), Color("713c38"))
+		var sash := _box(parts, Vector3(0.40, 0.055, 0.025), Vector3(0, 0.0, 0.39), Color("4a2523"))
 		sash.rotation.z = -0.40
 	if tier >= 2 and armor_id != &"leathers":
 		_fitted_armor(parts, tier, overlay)
