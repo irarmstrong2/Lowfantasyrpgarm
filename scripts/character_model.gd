@@ -46,6 +46,7 @@ var _instance: Node
 var _wardrobe_look: StringName = &""
 var _wardrobe_surfaces: Array[Dictionary] = []
 var _wardrobe_tiers := Vector2i(-1, -1) # armour, weapon
+var _wardrobe_armour_id: StringName = &""
 
 
 func _ready() -> void:
@@ -78,6 +79,7 @@ func _build() -> void:
 	_wardrobe_look = WARDROBE.identify(self) if WARDROBE.enabled else &""
 	_wardrobe_surfaces.clear()
 	_wardrobe_tiers = _equipped_tiers() if _wardrobe_look == &"brenner" else Vector2i.ZERO
+	_wardrobe_armour_id = _equipped_armour_id() if _wardrobe_look == &"brenner" else &""
 	if _wardrobe_look == &"brenner":
 		var items := get_node_or_null("/root/Items")
 		if items and not items.is_connected("changed", _refresh_wardrobe):
@@ -110,7 +112,7 @@ func _build() -> void:
 			mesh.set_surface_override_material(i, materials[source])
 	_configure_brenner_gear()
 	if _wardrobe_look == &"brenner":
-		BRENNER_EQUIPMENT.apply(_instance, _wardrobe_tiers.x)
+		BRENNER_EQUIPMENT.apply(_instance, _wardrobe_tiers.x, _wardrobe_armour_id, _overlay)
 	_player = instance.find_child("AnimationPlayer", true, false)
 	var skeleton := instance.find_child("Skeleton3D", true, false)
 	if skeleton:
@@ -126,6 +128,13 @@ func _equipped_tiers() -> Vector2i:
 	var worn: Dictionary = items.wearing("brenner")
 	# Armour: the stage his look has reached (a Named piece keeps it; Items.armour_stage).
 	return Vector2i(items.armour_stage("brenner"), WARDROBE.visual_tier(worn.get("weapon", {})))
+
+
+func _equipped_armour_id() -> StringName:
+	var items := get_node_or_null("/root/Items")
+	if items == null:
+		return &""
+	return StringName(items.wearing("brenner").get("armour", {}).get("id", &""))
 
 
 func _shape_brenner_shoulders() -> void:
@@ -164,10 +173,12 @@ func _refresh_wardrobe() -> void:
 	if _wardrobe_look != &"brenner" or not WARDROBE.enabled or not is_instance_valid(_instance):
 		return
 	var tiers := _equipped_tiers()
-	if tiers == _wardrobe_tiers:
+	var armour_id := _equipped_armour_id()
+	if tiers == _wardrobe_tiers and armour_id == _wardrobe_armour_id:
 		return
-	var armour_changed := tiers.x != _wardrobe_tiers.x
+	var armour_changed := tiers.x != _wardrobe_tiers.x or armour_id != _wardrobe_armour_id
 	_wardrobe_tiers = tiers
+	_wardrobe_armour_id = armour_id
 	if armour_changed:
 		_shape_brenner_shoulders()
 	for entry: Dictionary in _wardrobe_surfaces:
@@ -177,7 +188,7 @@ func _refresh_wardrobe() -> void:
 			mesh.set_surface_override_material(entry.surface, dressed)
 	_configure_brenner_gear()
 	if armour_changed:
-		BRENNER_EQUIPMENT.apply(_instance, tiers.x)
+		BRENNER_EQUIPMENT.apply(_instance, tiers.x, armour_id, _overlay)
 		var campaign := get_node_or_null("/root/Campaign")
 		if campaign and get_tree().current_scene and get_tree().current_scene.get("is_memory") != true:
 			BRENNER_TROPHIES.dress.call_deferred(self, campaign.trophies())

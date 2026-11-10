@@ -87,6 +87,12 @@ void fragment() {
 		dye = sash_colour.rgb;
 		metal = 0.0;
 	}
+	// A narrow continuation of the rebel cloth on the back remains visible from the raid camera.
+	if (armor_stage >= 2 && part == 2 && model_position.y < -0.22 && model_position.y > -0.88
+			&& abs(model_position.x - (0.12 + 0.13 * model_position.y)) < 0.03 + 0.006 * sin(model_position.y * 47.0)) {
+		dye = sash_colour.rgb * 0.65;
+		metal = 0.0;
+	}
 	// Keep the kit's hand-placed light-to-dark swatch shading, with a restrained matte finish.
 	float shade = mix(1.08, 0.65, fract(UV.y * 4.0));
 	ALBEDO = dye * shade;

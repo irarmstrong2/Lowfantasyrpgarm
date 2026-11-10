@@ -44,5 +44,8 @@ static func dress(model: Node, districts: Array, scenes := {}) -> int:
 		var prop := scene.instantiate()
 		prop.name = "Trophy_%s" % id
 		at.add_child(prop)
+		# The two chest pendants sit on top of the fitted plate, not inside it.
+		if id in [&"quays", &"goldsmiths_walk"] and model.find_child("BrennerFittedArmor", true, false):
+			prop.position.z += 0.20
 		hung += 1
 	return hung

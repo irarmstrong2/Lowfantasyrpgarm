@@ -20,7 +20,7 @@ All third-party content used in this project, with its license and source.
 | Brenner's armor details and officer trophies | Project-created | Built on the existing KayKit character rig |
 | KayKit Dungeon Remastered 1.0 (Kay Lousberg) | CC0 | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 |
 | Fantasy Town Kit 2.0 (Kenney) | CC0 | https://kenney.nl/assets/fantasy-town-kit |
-| Ultimate RPG Items Pack (Quaternius): rings, armour, glove, scroll, parchment, pouch, chalice, padlock in `assets/items` | CC0 | https://opengameart.org/content/low-poly-rpg-pack |
+| Ultimate RPG Items Pack (Quaternius): rings, armour, glove, scroll, parchment, pouch, chalice, padlock in `assets/items`; armour also fitted to Brenner's rig | CC0 | https://opengameart.org/content/low-poly-rpg-pack |
 | Terraces and Citadel district-card illustrations | Project-created, AI-generated | OpenAI image generation, with the game's existing district art as a style reference |
 | Impact Sounds (Kenney) | CC0 | https://kenney.nl/assets/impact-sounds |
 | RPG Audio (Kenney) | CC0 | https://kenney.nl/assets/rpg-audio |

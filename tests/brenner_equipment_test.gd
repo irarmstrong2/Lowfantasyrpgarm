@@ -34,6 +34,24 @@ func _run() -> void:
 	var badge := model.find_child("Badge_Shield", true, false)
 	_expect(badge.visible and badge.find_child("Trophy_tanners_row", true, false) != null, "the upgraded shield carries Varga's knot")
 	_expect(model.find_child("BrennerEquipment", true, false) != null, "the spiked armor stays attached")
+	_expect(model.find_child("BrennerFittedArmor", true, false) != null, "the final heavy armor is fitted to the rig")
+	var plate: Node = model.find_child("BrennerFittedArmor", true, false)
+	for mesh: MeshInstance3D in plate.find_children("*", "MeshInstance3D", true, false):
+		_expect(mesh.material_overlay == model._overlay, "fitted plate shares the character's hit-flash overlay")
+	var unchanged_rig: Node = model._instance
+	items.wearing("brenner").armour = ItemData.gear(&"leathers", 3)
+	items.changed.emit()
+	_expect(model.find_child("BrennerFittedArmor", true, false) == null, "same-tier light leathers do not acquire fitted plate")
+	items.wearing("brenner").armour = ItemData.gear(&"jack", 3)
+	items.changed.emit()
+	_expect(model._instance == unchanged_rig and model.find_child("BrennerFittedArmor", true, false) != null,
+		"switching armor lines at the same tier restores the plate without rebuilding the rig")
+	await process_frame
+	await process_frame
+	trophies.dress(model, ids)
+	await process_frame
+	var whistle := model.find_child("Trophy_quays", true, false) as Node3D
+	_expect(whistle != null and whistle.position.z > 0.0, "the whistle sits over the fitted plate")
 	var shoulders := model.find_children("BrennerShoulder", "", true, false)
 	_expect(shoulders.size() == 2, "the late armor has one shoulder piece per arm")
 	for shoulder: Node in shoulders:

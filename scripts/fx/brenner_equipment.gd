@@ -4,6 +4,7 @@ extends RefCounted
 const IRON := Color("53534e")
 const LEATHER := Color("655448")
 const WOOD := Color("63503b")
+const FITTED_SHADER := preload("res://shaders/brenner_fitted_armor.gdshader")
 static var _blades := {}
 static var _capes := {}
 
@@ -64,7 +65,7 @@ static func blade(sword: MeshInstance3D, tier: int) -> void:
 	sword.mesh = _blades[key]
 
 
-static func apply(instance: Node, tier: int) -> void:
+static func apply(instance: Node, tier: int, armor_id: StringName = &"jack", overlay: Material = null) -> void:
 	var skeleton := instance.find_child("Skeleton3D", true, false) as Skeleton3D
 	if skeleton == null:
 		return
@@ -91,6 +92,8 @@ static func apply(instance: Node, tier: int) -> void:
 	var parts := Node3D.new()
 	parts.name = "BrennerEquipment"
 	chest.add_child(parts)
+	if tier >= 2 and armor_id != &"leathers":
+		_fitted_armor(parts, tier, overlay)
 	# Later shoulder pieces follow their arms instead of hanging rigidly from the chest.
 	for side in [-1.0, 1.0]:
 		var bone_name := "upperarm.r" if side < 0.0 else "upperarm.l"
@@ -139,6 +142,23 @@ static func _anchor(skeleton: Skeleton3D, bone: String) -> Node3D:
 	attachment.bone_name = bone
 	skeleton.add_child(attachment)
 	return attachment
+
+
+static func _fitted_armor(parent: Node3D, tier: int, overlay: Material) -> void:
+	# Reuse the existing item meshes on the existing chest bone. The imported FBX contains
+	# its own conversion transform; these dimensions fit the KayKit torso in all poses.
+	var path := "res://assets/items/armor_metal.fbx" if tier == 2 else "res://assets/items/armor_metal2.fbx"
+	var armor: Node3D = load(path).instantiate()
+	armor.name = "BrennerFittedArmor"
+	armor.scale = Vector3(0.55, 0.60, 1.15)
+	armor.position = Vector3(0.0, -0.06, 0.13)
+	var material := ShaderMaterial.new()
+	material.shader = FITTED_SHADER
+	material.set_shader_parameter("mail_look", tier == 2)
+	for mesh: MeshInstance3D in armor.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_override = material
+		mesh.material_overlay = overlay
+	parent.add_child(armor)
 
 
 static func _dress_shield(instance: Node, tier: int) -> void:
