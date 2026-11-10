@@ -3,13 +3,14 @@ extends Node
 
 const GRIM := preload("res://scripts/fx/grim_surfaces.gd")
 const DEPOSITS := {
-	&"saltmarket": [Color(0.55, 0.55, 0.52), 0.42], # windblown salt
-	&"tanners_row": [Color(0.24, 0.19, 0.13), 0.64], # tannery runoff
-	&"shambles": [Color(0.27, 0.12, 0.10), 0.60], # old butcher-yard stains
+	&"saltmarket": [Color(0.59, 0.58, 0.52), 0.58, 1], # crusted salt and brine
+	&"tanners_row": [Color(0.23, 0.18, 0.10), 0.78, 2], # lye and tannery runoff
+	&"shambles": [Color(0.28, 0.09, 0.065), 0.72, 3], # old butcher-yard stains
 }
 
 var _materials: Dictionary = {}
 var _last_rain := -1.0
+var _work_sites := PackedVector4Array()
 
 
 func _ready() -> void:
@@ -22,6 +23,7 @@ func _apply() -> void:
 		set_process(false)
 		return
 	var treatment: Array = DEPOSITS[StringName(raid.get("district"))]
+	_find_work_sites(raid)
 	_dress_tannery(raid)
 	var geometry := raid.get_node_or_null("Geometry")
 	if geometry == null:
@@ -47,6 +49,34 @@ func _apply() -> void:
 				batch.multimesh = batch.multimesh.duplicate()
 				batch.multimesh.mesh = copy
 	_update_rain()
+
+
+## Ground marks cluster around existing trade fixtures, with no new collision or props.
+func _find_work_sites(raid: Node) -> void:
+	var district := StringName(raid.get("district"))
+	for cell: Dictionary in raid.layout.cells:
+		var template: Dictionary = SectionTemplates.TEMPLATES.get(cell.template, {})
+		var markers := ""
+		match district:
+			&"saltmarket":
+				if cell.template in [&"market_square", &"harbour_warehouse"]:
+					markers = "mcC"
+			&"tanners_row":
+				if cell.template == &"tannery_yard":
+					markers = "k"
+			&"shambles":
+				if cell.template in [&"shambles_yard", &"slaughter_hall"]:
+					markers = "TWk"
+		if markers.is_empty() or template.is_empty():
+			continue
+		var center: Vector3 = RaidGenerator.cell_center(cell.pos)
+		for row in 8:
+			var line: String = template.rows[row]
+			for col in 8:
+				if not line[col] in markers or _work_sites.size() >= 32:
+					continue
+				var at := center + Vector3(-12.0 + 3.0 * (col + 0.5), 0, -12.0 + 3.0 * (row + 0.5))
+				_work_sites.append(Vector4(at.x, at.z, 4.0, 0.0))
 
 
 ## Existing plain brown cloth hung as drying hides on the far wall of the tannery yard.
@@ -78,6 +108,9 @@ func _copy_material(source: ShaderMaterial, treatment: Array) -> ShaderMaterial:
 		var copy: ShaderMaterial = source.duplicate()
 		copy.set_shader_parameter("district_deposit", treatment[0])
 		copy.set_shader_parameter("district_deposit_strength", treatment[1])
+		copy.set_shader_parameter("district_wear_kind", treatment[2])
+		copy.set_shader_parameter("district_work_sites", _work_sites)
+		copy.set_shader_parameter("district_work_site_count", _work_sites.size())
 		_materials[source] = copy
 	return _materials[source]
 

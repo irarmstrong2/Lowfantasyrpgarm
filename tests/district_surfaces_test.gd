@@ -27,8 +27,10 @@ func _run() -> void:
 			_expect(dressing._materials.is_empty(), "other districts have no added surface treatment")
 		else:
 			_expect(not dressing._materials.is_empty(), "%s receives its own materials" % district)
+			_expect(not dressing._work_sites.is_empty(), "%s marks existing work areas" % district)
 			for material: ShaderMaterial in dressing._materials.values():
 				_expect(material.get_shader_parameter("district_deposit_strength") > 0.0, "%s residue is enabled" % district)
+				_expect(material.get_shader_parameter("district_work_site_count") == dressing._work_sites.size(), "%s materials receive the work areas" % district)
 			grim.set_rain(1.0)
 			dressing._process(0.0)
 			for material: ShaderMaterial in dressing._materials.values():

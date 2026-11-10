@@ -32,6 +32,9 @@ uniform float rain : hint_range(0.0, 1.0) = 0.0;
 // Optional district-specific deposits on walkable ground; zero leaves the shared look unchanged.
 uniform vec3 district_deposit : source_color = vec3(1.0);
 uniform float district_deposit_strength : hint_range(0.0, 1.0) = 0.0;
+uniform int district_wear_kind = 0; // 1 salt, 2 tannery, 3 slaughter yard
+uniform vec4 district_work_sites[32]; // world x,z and radius around existing work fixtures
+uniform int district_work_site_count = 0;
 
 varying vec3 world_position;
 varying vec3 world_normal;
@@ -121,21 +124,59 @@ void fragment() {
 		vec3 sett = colour * (0.78 + 0.34 * stone.y) * (0.88 + 0.16 * crown);
 		colour = mix(colour, mix(sett, colour * 0.32, joint), street);
 	}
-	// Work residue collects irregularly on the ground, without covering the whole floor.
-	float deposit_noise = fbm(world_position * vec3(0.48, 0.0, 0.48) + vec3(8.2, 2.0, 5.4));
-	float deposit = smoothstep(0.43, 0.62, deposit_noise) * floor_up
-		* (1.0 - smoothstep(0.12, 0.4, world_position.y)) * district_deposit_strength;
-	colour = mix(colour, district_deposit, deposit);
-
 	// Soot and grime creeping up the walls from the floor line, ragged along the top.
 	float wall = 1.0 - smoothstep(0.35, 0.8, abs(world_normal.y));
 	float reach = soot_height * (0.55 + big * 0.9);
 	float creep = 1.0 - smoothstep(0.0, reach, world_position.y);
 	colour = mix(colour, colour * vec3(0.42, 0.38, 0.35), creep * wall * soot);
 
+	// Deposits have different shapes and surface qualities for each trade. They use world-space
+	// noise, so the existing setts, wood and stone remain visible underneath.
+	float district_wet = 0.0;
+	if (district_wear_kind > 0) {
+		vec2 p = world_position.xz;
+		float ground = floor_up * (1.0 - smoothstep(0.12, 0.4, world_position.y));
+		float coarse = fbm(vec3(p.x * 0.52, 2.0, p.y * 0.52) + vec3(8.2, 0.0, 5.4));
+		float grain = fbm(vec3(p.x * 4.5, 1.0, p.y * 4.5));
+		float fleck = smoothstep(0.39, 0.63, coarse * 0.75 + grain * 0.35);
+		float strength = district_deposit_strength;
+		float work_area = 0.0;
+		if (ground > 0.0) {
+			for (int i = 0; i < district_work_site_count; i++) {
+				vec4 site = district_work_sites[i];
+				work_area = max(work_area, 1.0 - smoothstep(site.z * 0.35, site.z, distance(p, site.xy)));
+			}
+		}
+		if (district_wear_kind == 1) {
+			// Chalky salt gathers in broken crusts and settles in the joints.
+			float crust = smoothstep(0.42, 0.59, coarse + (grain - 0.4) * 0.32);
+			float salt = clamp(crust * (0.35 + work_area * 0.45) + work_area * fleck * 0.25, 0.0, 1.0) * ground;
+			colour = mix(colour, district_deposit * (0.70 + grain * 0.55), salt * strength);
+			float tide = wall * (1.0 - smoothstep(0.12, 0.9, world_position.y));
+			colour = mix(colour, district_deposit * 0.7, tide * fleck * strength * 0.32);
+		} else if (district_wear_kind == 2) {
+			// Earthy effluent works into the stone and runs down from vat-height walls.
+			float runoff = clamp(smoothstep(0.34, 0.57, coarse * 0.8 + grain * 0.3) * 0.7 + work_area * fleck * 0.65, 0.0, 1.0);
+			colour = mix(colour, district_deposit * (0.65 + grain * 0.55), runoff * ground * strength * 0.78);
+			float streak = fbm(world_position * vec3(2.6, 0.22, 2.6));
+			float wall_run = wall * (1.0 - smoothstep(0.6, 2.1, world_position.y)) * smoothstep(0.36, 0.62, streak);
+			colour = mix(colour, district_deposit * 0.72, wall_run * strength * 0.55);
+			district_wet = runoff * ground * 0.38;
+		} else {
+			// Brown-red staining and long worn drag marks, not bright fresh gore.
+			float smears = fbm(vec3(p.x * 0.65, 3.0, p.y * 2.6) + vec3(2.0, 0.0, 7.0));
+			float stain = clamp(smoothstep(0.35, 0.60, coarse * 0.60 + smears * 0.48) * 0.6 + work_area * fleck * 0.7, 0.0, 1.0);
+			colour = mix(colour, district_deposit * (0.52 + grain * 0.55), stain * ground * strength * 0.85);
+			float splash = wall * (1.0 - smoothstep(0.3, 1.2, world_position.y)) * fleck;
+			colour = mix(colour, district_deposit * 0.55, splash * strength * 0.40);
+			district_wet = stain * ground * 0.22;
+		}
+	}
+
 	// Damp on the floors: darker patches with a wet sheen that catches the fires. Water stands in
 	// the joints between setts.
 	float wet = smoothstep(damp_cover, damp_cover + 0.08, big * 0.8 + fine * 0.35) * floor_up * damp;
+	wet = max(wet, district_wet);
 	wet = max(wet, joint * 0.35);
 	if (rain > 0.0) {
 		float puddle = smoothstep(0.5, 0.58, 1.0 - big) * floor_up;
