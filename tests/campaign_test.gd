@@ -659,9 +659,10 @@ func _upper_city() -> bool:
 	campaign.difficulty = &"sergeant"
 	campaign.notice = 2
 	_expect(campaign.raid_options(&"quays").extra_per_ambush == 0 and campaign.garrison_reason(&"quays") == "", "a quiet Waterside raid has its usual garrison")
-	_expect(campaign.raid_options(&"keep").extra_per_ambush == 1, "the Citadel adds one per ambush")
+	_expect(campaign.raid_options(&"keep").extra_per_ambush == 2 and campaign.raid_options(&"bourse").extra_per_ambush == 1,
+		"the Citadel adds two per ambush, the Terraces one")
 	campaign.notice = campaign.HEAVY_NOTICE
-	_expect(campaign.raid_options(&"keep").extra_per_ambush == 2 and campaign.garrison_reason(&"keep").begins_with("the Varn are hunting you"),
+	_expect(campaign.raid_options(&"keep").extra_per_ambush == 3 and campaign.garrison_reason(&"keep").begins_with("the Varn are hunting you"),
 		"high Notice adds another, and the briefing says why (%s)" % campaign.garrison_reason(&"keep"))
 	return true
 
