@@ -22,6 +22,10 @@ func _apply() -> void:
 	if raid == null or not DEPOSITS.has(StringName(raid.get("district"))):
 		set_process(false)
 		return
+	# Wait out the navmesh bake: swapping the meshes while the threaded bake reads them leaves
+	# the raid with no walkable ground at all (raid_test's cage locks caught it).
+	while raid.get("nav_ready") == false:
+		await get_tree().process_frame
 	var treatment: Array = DEPOSITS[StringName(raid.get("district"))]
 	_find_work_sites(raid)
 	_dress_tannery(raid)

@@ -20,6 +20,11 @@ func _run() -> void:
 		raid.raid_seed = 100
 		raid.show_card = false
 		root.add_child(raid)
+		# The dressing waits for the navmesh bake before it swaps any meshes.
+		for i in 600:
+			await process_frame
+			if raid.nav_ready and i > 1:
+				break
 		await process_frame
 		await process_frame
 		var dressing: Node = raid.get_node("DistrictSurfaces")
