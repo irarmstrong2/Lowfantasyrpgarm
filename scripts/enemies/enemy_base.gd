@@ -127,6 +127,10 @@ func _physics_process(delta: float) -> void:
 
 # --- Called by behavior tree tasks -------------------------------------------
 
+## How hard a killing blow throws the body back (m/s, bled off like any knockback).
+const KILL_THROW := 7.0
+
+
 func is_alive() -> bool:
 	return state != State.DEAD
 
@@ -227,6 +231,7 @@ func take_damage(amount: float, from_position: Vector3) -> void:
 	away.y = 0.0
 	away = away.normalized()
 	if health <= 0.0:
+		_knockback = away * KILL_THROW
 		_die()
 	else:
 		if poise <= 0.0:

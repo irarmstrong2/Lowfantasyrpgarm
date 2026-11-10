@@ -105,6 +105,7 @@ func _raid_page(column: VBoxContainer) -> void:
 	xp_line.add_child(UiTheme.text("Level %d: %d / %d" % [report.level, report.xp_now, report.xp_need], 20, UiTheme.DIM, "body", false))
 	if report.levelled:
 		xp_line.add_child(UiTheme.text("Level up", 20, UiTheme.OCHRE, "sc", false))
+		xp_line.add_child(UiTheme.text(level_gain(), 20, UiTheme.OCHRE, "body", false))
 	xp.add_child(xp_line)
 	xp.add_child(UiTheme.bar(float(report.xp_now) / report.xp_need, UiTheme.OCHRE, 520, 10))
 	_row(grid, report.member, xp)
@@ -246,3 +247,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		close()
 		return
 	super(event)
+
+
+## What a level is worth, for the report's level-up line.
+static func level_gain() -> String:
+	return "+%d%% damage, +%d health, 1 skill point" % [roundi(Campaign.DAMAGE_PER_LEVEL * 100.0), roundi(Campaign.HEALTH_PER_LEVEL)]

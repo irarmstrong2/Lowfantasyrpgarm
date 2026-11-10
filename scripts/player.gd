@@ -728,7 +728,8 @@ func _apply_hits() -> void:
 			wound.ticks = BLEED_TICKS
 			_bleeding[target] = wound
 		target.take_damage(damage, global_position)
-		if kill_stamina > 0.0 and target.has_method("is_alive") and not target.is_alive():
+		var killed: bool = target.has_method("is_alive") and not target.is_alive()
+		if killed and kill_stamina > 0.0:
 			stamina = minf(stamina + kill_stamina, max_stamina)
 			stamina_changed.emit(stamina, max_stamina)
 		var extra_poise: float = _swing.get("poise", 0.0) - damage
@@ -736,8 +737,8 @@ func _apply_hits() -> void:
 			target.break_poise(extra_poise)
 		if _swing.has("push") and target.has_method("knock_back"):
 			target.knock_back(_flat_direction_to(target) * float(_swing.push))
-		Fx.shake(0.55 if heavy or telling else 0.2)
-		_hitstop(0.1 if heavy or telling else 0.05)
+		Fx.shake(0.7 if killed else (0.55 if heavy or telling else 0.2))
+		_hitstop(0.12 if killed else (0.1 if heavy or telling else 0.05))
 
 
 ## Cleave: everyone the hitbox could strike within CLEAVE_REACH, in the half-circle ahead.
