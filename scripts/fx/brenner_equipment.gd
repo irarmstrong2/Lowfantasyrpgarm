@@ -92,8 +92,6 @@ static func apply(instance: Node, tier: int, armor_id: StringName = &"jack", ove
 	var parts := Node3D.new()
 	parts.name = "BrennerEquipment"
 	chest.add_child(parts)
-	if tier == 1 and armor_id != &"leathers":
-		_bandana(parts)
 	if tier >= 2 and armor_id != &"leathers":
 		_fitted_armor(parts, tier, overlay)
 	# Later shoulder pieces follow their arms instead of hanging rigidly from the chest.
@@ -191,28 +189,6 @@ static func _dress_shield(instance: Node, tier: int) -> void:
 				_box(detail, Vector3(0.035, 0.40, 0.012), Vector3(-0.10, 0.03, 0.18), chalk)
 				_box(detail, Vector3(0.22, 0.035, 0.012), Vector3(-0.005, 0.22, 0.18), chalk)
 				_box(detail, Vector3(0.025, 0.11, 0.012), Vector3(0.09, 0.15, 0.18), chalk)
-
-
-static func _bandana(parent: Node3D) -> void:
-	# A folded neckerchief lies over the jack, leaving Brenner's face uncovered.
-	var colour := Color("4a2523")
-	_box(parent, Vector3(0.34, 0.06, 0.04), Vector3(0, 0.24, 0.29), colour)
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([
-		Vector3(-0.17, 0.23, 0.315), Vector3(0.17, 0.23, 0.315),
-		Vector3(0.025, 0.075, 0.35)])
-	arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK, Vector3.BACK, Vector3.BACK])
-	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 2, 1])
-	var cloth := ArrayMesh.new()
-	cloth.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var piece := MeshInstance3D.new()
-	piece.name = "BrennerBandana"
-	piece.mesh = cloth
-	var material := _material(colour)
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	piece.material_override = material
-	parent.add_child(piece)
 
 
 static func _leather_skirt(parent: Node3D) -> void:
