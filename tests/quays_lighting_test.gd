@@ -1,5 +1,5 @@
 extends SceneTree
-## Check the Quays treatment, late-spawned enemies and isolation from other districts.
+## Check every raid palette, late-spawned enemies and the shared environment.
 
 var failures: Array[String] = []
 
@@ -30,19 +30,30 @@ func _run() -> void:
 	quays.queue_free()
 	await process_frame
 	await process_frame
-	var other := _raid(&"saltmarket")
-	root.add_child(other)
-	await process_frame
-	await process_frame
-	var other_world: WorldEnvironment = other.get_node("NightEnvironment/WorldEnvironment")
-	_expect(is_equal_approx(other_world.environment.ambient_light_energy, 0.5), "other districts retain their original environment")
-	_expect(not other.player.has_node("QuaysWarmFill"), "other districts do not receive Quays fill")
-	other.queue_free()
-	await process_frame
+	var palettes: Dictionary = load("res://scripts/fx/quays_lighting.gd").PALETTES
+	_expect(palettes.size() == DistrictData.DISTRICTS.size(), "every district has a palette")
+	for district: StringName in DistrictData.DISTRICTS:
+		_expect(palettes.has(district), "%s has a palette" % district)
+		if not palettes.has(district):
+			continue
+		var other := _raid(district)
+		root.add_child(other)
+		await process_frame
+		await process_frame
+		var other_world: WorldEnvironment = other.get_node("NightEnvironment/WorldEnvironment")
+		_expect(other_world.environment.ambient_light_color.is_equal_approx(palettes[district][0]), "%s uses its palette" % district)
+		var other_fill := other.player.get_node_or_null("QuaysWarmFill") as OmniLight3D
+		_expect(other_fill != null and other_fill.light_color.is_equal_approx(palettes[district][5]), "%s has its character fill" % district)
+		other.queue_free()
+		await process_frame
+	var shared: Node = load("res://scenes/night_environment.tscn").instantiate()
+	var shared_world: WorldEnvironment = shared.get_node("WorldEnvironment")
+	_expect(is_equal_approx(shared_world.environment.ambient_light_energy, 0.5), "shared night environment remains unchanged")
+	shared.free()
 	if FileAccess.file_exists(campaign.save_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
 	if failures.is_empty():
-		print("QUAYS LIGHTING TEST PASSED")
+		print("DISTRICT LIGHTING TEST PASSED")
 	else:
 		for failure in failures:
 			printerr("FAIL: " + failure)
