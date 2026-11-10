@@ -121,10 +121,18 @@ func _build() -> void:
 	var owner_node := get_parent()
 	while owner_node and not owner_node is CharacterBody3D:
 		owner_node = owner_node.get_parent()
-	if owner_node and owner_node.get("crew_id") == "brenner" and _wardrobe_look == &"brenner":
+	var current_crew: String = str(owner_node.get("crew_id")) if owner_node else ""
+	var ancestor := get_parent()
+	var in_memory := false
+	while ancestor:
+		if ancestor.get("is_memory") == true:
+			in_memory = true
+			break
+		ancestor = ancestor.get_parent()
+	if current_crew in ["brenner", "nell", "oddo", "ravel"] and not in_memory:
 		var weapon_art := CREW_WEAPON_ART.new()
 		weapon_art.wrapper = self
-		weapon_art.crew_id = "brenner"
+		weapon_art.crew_id = current_crew
 		instance.add_child(weapon_art)
 	_player = instance.find_child("AnimationPlayer", true, false)
 	var skeleton := instance.find_child("Skeleton3D", true, false)

@@ -18,6 +18,7 @@ All third-party content used in this project, with its license and source.
 | KayKit Character Pack: Adventurers 1.0 (Kay Lousberg) | CC0 | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 |
 | Character equipment and Oddo/Ravel portraits | Project-created | Equipment built on KayKit parts; portraits rendered from the in-game models |
 | Brenner's armor details and officer trophies | Project-created | Built on the existing KayKit character rig |
+| Crew alternate weapons | Project-created | Axe, cargo hooks, stake maul and sword-cane fitted to the existing KayKit character rigs |
 | KayKit Dungeon Remastered 1.0 (Kay Lousberg) | CC0 | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 |
 | Fantasy Town Kit 2.0 (Kenney) | CC0 | https://kenney.nl/assets/fantasy-town-kit |
 | Ultimate RPG Items Pack (Quaternius): rings, armour, glove, scroll, parchment, pouch, chalice, padlock in `assets/items`; armour also fitted to Brenner's rig | CC0 | https://opengameart.org/content/low-poly-rpg-pack |
