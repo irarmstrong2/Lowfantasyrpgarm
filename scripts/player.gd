@@ -47,12 +47,12 @@ const ISO_YAW := PI / 4.0
 ## push (knockback speed in m/s), carry (keeps the run's momentum through the wind-up) and
 ## brake (slowdown during recovery, m/s²).
 const COMBO := [
-	{"windup": 0.10, "active": 0.10, "recovery": 0.28, "damage": 12.0, "lunge": 3.0, "animation": "1H_Melee_Attack_Slice_Diagonal", "next": 1},
-	{"windup": 0.08, "active": 0.10, "recovery": 0.30, "damage": 14.0, "lunge": 3.5, "animation": "1H_Melee_Attack_Slice_Horizontal", "next": 2},
-	{"windup": 0.22, "active": 0.14, "recovery": 0.55, "damage": 26.0, "lunge": 6.0, "animation": "1H_Melee_Attack_Chop", "heavy": true},
+	{"windup": 0.10, "active": 0.10, "recovery": 0.28, "damage": 15.0, "lunge": 3.0, "animation": "1H_Melee_Attack_Slice_Diagonal", "next": 1},
+	{"windup": 0.08, "active": 0.10, "recovery": 0.30, "damage": 18.0, "lunge": 3.5, "animation": "1H_Melee_Attack_Slice_Horizontal", "next": 2},
+	{"windup": 0.22, "active": 0.14, "recovery": 0.55, "damage": 34.0, "lunge": 6.0, "animation": "1H_Melee_Attack_Chop", "heavy": true},
 ]
 ## Attacking out of a sprint: a running thrust that keeps the run's momentum.
-const SPRINT_THRUST := {"windup": 0.08, "active": 0.14, "recovery": 0.42, "damage": 18.0, "lunge": 9.0, "cost": 18.0,
+const SPRINT_THRUST := {"windup": 0.08, "active": 0.14, "recovery": 0.42, "damage": 22.0, "lunge": 9.0, "cost": 18.0,
 	"animation": "1H_Melee_Attack_Stab", "carry": true, "brake": 40.0, "next": 1}
 ## Shield shove: barely a wound, but it knocks the wind out of them and drives them back about 2 m.
 const SHOVE := {"windup": 0.12, "active": 0.12, "recovery": 0.36, "damage": 5.0, "poise": 25.0, "push": 10.0,

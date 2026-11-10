@@ -24,11 +24,11 @@ const CREW := {
 		# No shield: the catch's window and the recovery after it (seconds). Brenner has a shield.
 		"catch_window": 0.0, "catch_recovery": 0.0,
 		"combo": [
-			{"windup": 0.10, "active": 0.10, "recovery": 0.28, "damage": 12.0, "lunge": 3.0, "animation": "1H_Melee_Attack_Slice_Diagonal", "next": 1},
-			{"windup": 0.08, "active": 0.10, "recovery": 0.30, "damage": 14.0, "lunge": 3.5, "animation": "1H_Melee_Attack_Slice_Horizontal", "next": 2},
-			{"windup": 0.22, "active": 0.14, "recovery": 0.55, "damage": 26.0, "lunge": 6.0, "animation": "1H_Melee_Attack_Chop", "heavy": true},
+			{"windup": 0.10, "active": 0.10, "recovery": 0.28, "damage": 15.0, "lunge": 3.0, "animation": "1H_Melee_Attack_Slice_Diagonal", "next": 1},
+			{"windup": 0.08, "active": 0.10, "recovery": 0.30, "damage": 18.0, "lunge": 3.5, "animation": "1H_Melee_Attack_Slice_Horizontal", "next": 2},
+			{"windup": 0.22, "active": 0.14, "recovery": 0.55, "damage": 34.0, "lunge": 6.0, "animation": "1H_Melee_Attack_Chop", "heavy": true},
 		],
-		"thrust": {"windup": 0.08, "active": 0.14, "recovery": 0.42, "damage": 18.0, "lunge": 9.0, "cost": 18.0,
+		"thrust": {"windup": 0.08, "active": 0.14, "recovery": 0.42, "damage": 22.0, "lunge": 9.0, "cost": 18.0,
 			"animation": "1H_Melee_Attack_Stab", "carry": true, "brake": 40.0, "next": 1},
 		"f_move": {"windup": 0.12, "active": 0.12, "recovery": 0.36, "damage": 5.0, "poise": 25.0, "push": 10.0,
 			"lunge": 2.0, "cost": 20.0, "animation": "Block_Attack"},

@@ -58,7 +58,7 @@ func _run() -> void:
 	var items: Node = root.get_node("Items")
 	_expect(campaign.smith_upgrade("brenner") and items.wearing("brenner").weapon.tier == 1 and campaign.coin == 50, "the smith reforges for 40 coin")
 	var bonus: Dictionary = campaign.crew_bonus("brenner")
-	_expect(is_equal_approx(bonus.max_health, 108.0) and is_equal_approx(bonus.damage_mult, 1.04 * 1.09), "crew bonus reflects level and the Issue sword (%s)" % [bonus])
+	_expect(is_equal_approx(bonus.max_health, 112.0) and is_equal_approx(bonus.damage_mult, 1.1 * 1.2), "crew bonus reflects level and the Issue sword (%s)" % [bonus])
 	_expect(campaign.dressings_for_raid() == 2, "two dressings per raid without the apothecary")
 
 	# A failed raid wounds; quiet weeks heal.
@@ -228,7 +228,7 @@ func _raid_loadout() -> void:
 	await _frames(3)
 	var player: CharacterBody3D = raid.player
 	_expect(raid.district == &"tanners_row" and raid.raid_seed == 777, "the raid takes its district and seed from the run")
-	_expect(is_equal_approx(player.max_health, 108.0), "the crew member's health carries into the raid (%.0f)" % player.max_health)
+	_expect(is_equal_approx(player.max_health, 112.0), "the crew member's health carries into the raid (%.0f)" % player.max_health)
 	_expect(is_equal_approx(player.damage_taken_mult, 1.25), "the difficulty's damage taken carries into the raid (x%.2f on Veteran)" % player.damage_taken_mult)
 	campaign.difficulty = &"sergeant"
 	_expect(player.dressings == campaign.dressings_for_raid(), "the raid hands out the campaign's dressings")

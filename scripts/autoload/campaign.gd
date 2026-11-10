@@ -15,6 +15,9 @@ const START_HOLD := 3
 ## The uprising breaks when the people's spirits reach 0 while Varn notice is this high; it's
 ## warned of a week ahead, when spirits are low and Notice is near it.
 const BREAK_NOTICE := 8
+## What each level is worth: health, and a share more damage.
+const HEALTH_PER_LEVEL := 6.0
+const DAMAGE_PER_LEVEL := 0.05
 ## While you take the Council's coin and the people's spirits reach this, the Alderwoman gets
 ## nervous: once, Coss tells the Varn where you freed last (a reprisal there).
 const COUNCIL_SELLS_AT := 8
@@ -195,8 +198,8 @@ func crew_bonus(crew_id: String) -> Dictionary:
 	var skills := SkillData.effects(crew_id, member.get("skills", []))
 	var bonus := skills.duplicate()
 	bonus.merge({
-		"max_health": base.get("max_health", 100.0) + 4.0 * (level - 1) + gear.get("health", 0.0),
-		"damage_mult": (1.0 + 0.02 * (level - 1)) * (1.0 + gear.get("damage", 0.0)) * (1.0 + skills.get("damage", 0.0)),
+		"max_health": base.get("max_health", 100.0) + HEALTH_PER_LEVEL * (level - 1) + gear.get("health", 0.0),
+		"damage_mult": (1.0 + DAMAGE_PER_LEVEL * (level - 1)) * (1.0 + gear.get("damage", 0.0)) * (1.0 + skills.get("damage", 0.0)),
 		"damage_taken_mult": DIFFICULTIES[difficulty].damage_taken,
 		"max_stamina": base.get("max_stamina", 100.0) + gear.get("stamina", 0.0) + skills.get("max_stamina", 0.0),
 		"strongbox_coin": gear.get("strongbox_coin", 0.0) + skills.get("strongbox_coin", 0.0),

@@ -22,13 +22,13 @@ const ITEMS := {
 		"names": ["Rusted sword", "Issue sword", "Forged sword", "Masterwork sword"],
 		"model": "res://assets/weapons/sword_1handed.gltf",
 		"text": "A guardsman's arming sword. Every tier is a little less like a crowbar.",
-		"damage_per_tier": 0.09, "worth": [10, 30, 60, 120]},
+		"damage_per_tier": 0.2, "worth": [10, 30, 60, 120]},
 	&"jack": {"kind": "gear", "slot": "armour",
 		"names": ["Rusted jack", "Issue jack", "Forged mail", "Masterwork mail"],
 		"models": ["res://assets/items/armor_leather.fbx", "res://assets/items/armor_leather.fbx",
 			"res://assets/items/armor_metal.fbx", "res://assets/items/armor_metal2.fbx"],
 		"text": "Padding, then rings, then good rings. None of it stops a crossbow, but it helps.",
-		"health_per_tier": 10, "worth": [10, 30, 60, 120], "model_rot": [Vector3(-PI / 2, 0, 0), Vector3(-PI / 2, 0, 0), Vector3.ZERO, Vector3.ZERO]},
+		"health_per_tier": 15, "worth": [10, 30, 60, 120], "model_rot": [Vector3(-PI / 2, 0, 0), Vector3(-PI / 2, 0, 0), Vector3.ZERO, Vector3.ZERO]},
 	&"charm": {"kind": "gear", "slot": "trinket",
 		"names": ["Tin charm", "Pewter charm", "Silver charm", "Saint's charm"],
 		"model": "res://assets/items/necklace1.fbx",
@@ -101,14 +101,14 @@ const ITEMS := {
 		"names": ["Rusted knives", "Issue knives", "Forged knives", "Masterwork knives"],
 		"model": "res://assets/weapons/dagger.gltf",
 		"text": "A pair of short knives for close work. Every tier, a little less likely to snap off in somebody.",
-		"damage_per_tier": 0.09, "worth": [10, 30, 60, 120]},
+		"damage_per_tier": 0.2, "worth": [10, 30, 60, 120]},
 
 	# --- Gear: Oddo's weapon line --------------------------------------------------------
 	&"polearm": {"kind": "gear", "slot": "weapon",
 		"names": ["Rusted bill", "Issue bill", "Forged bill", "Masterwork bill"],
 		"model": "res://assets/weapons/sword_2handed.gltf",
 		"text": "A wall-guard's bill: an axe head, a hook and a spike on a long haft. Keeps them at arm's length, and then some.",
-		"damage_per_tier": 0.08, "worth": [12, 34, 66, 130]},
+		"damage_per_tier": 0.18, "worth": [12, 34, 66, 130]},
 
 	# --- Gear: Named pieces, one per tier-2 officer (Low Town) ----------------------------
 	&"sorns_apron": {"kind": "gear", "slot": "armour", "named": true,

@@ -34,8 +34,8 @@ func _data() -> void:
 	_expect(ItemData.display_name(ItemData.gear(&"strands_tally")) == "Strand's tally-stick", "Named pieces keep their own names")
 	_expect(ItemData.tier_of(ItemData.gear(&"vargas_penny")) == ItemData.NAMED, "Named pieces are their own tier")
 	_expect(ItemData.worth({"id": &"sword", "tier": 3}) == 120 and ItemData.worth(&"commission_seal") == 45, "worth by tier and by kind")
-	_expect(ItemData.summary({"id": &"sword", "tier": 2}) == "Damage +18%", "a Forged sword adds 18% (%s)" % ItemData.summary({"id": &"sword", "tier": 2}))
-	_expect(ItemData.summary({"id": &"jack", "tier": 1}) == "Health +10", "an Issue jack adds 10 health")
+	_expect(ItemData.summary({"id": &"sword", "tier": 2}) == "Damage +40%", "a Forged sword adds 40% (%s)" % ItemData.summary({"id": &"sword", "tier": 2}))
+	_expect(ItemData.summary({"id": &"jack", "tier": 1}) == "Health +15", "an Issue jack adds 15 health")
 	_expect(ItemData.named_for(&"saltmarket") == &"ferrens_bracer", "Ferren drops her bracer")
 	for id: StringName in ItemData.ITEMS:
 		var path := ItemData.model_path(id if not ItemData.is_gear(id) else ItemData.gear(id))
@@ -56,14 +56,14 @@ func _gear() -> void:
 	items.wear("brenner", 1)
 	_expect(worn.trinket.id == &"strands_tally" and items.spare.size() == 1, "an empty slot just takes the piece")
 	var bonus: Dictionary = items.bonus("brenner")
-	_expect(is_equal_approx(bonus.damage, 0.18) and is_equal_approx(bonus.get("strongbox_coin", 0.0), 0.25), "gear adds its damage and its trait (%s)" % [bonus])
+	_expect(is_equal_approx(bonus.damage, 0.4) and is_equal_approx(bonus.get("strongbox_coin", 0.0), 0.25), "gear adds its damage and its trait (%s)" % [bonus])
 	_expect(items.can_reforge("brenner", "weapon") and not items.can_reforge("brenner", "trinket"), "the smith reforges plain pieces, not Named ones")
 	items.reforge("brenner", "weapon")
 	_expect(worn.weapon.tier == 3 and not items.can_reforge("brenner", "weapon"), "Masterwork is as far as reforging goes")
 
 	# Nell's knives: a weapon line like the sword, and her starting gear, all Rusted.
 	_expect(ItemData.display_name({"id": &"knives", "tier": 0}) == "Rusted knives" and ItemData.display_name({"id": &"knives", "tier": 3}) == "Masterwork knives", "tiers name the knives")
-	_expect(ItemData.get_item(&"knives").slot == "weapon" and ItemData.summary({"id": &"knives", "tier": 2}) == "Damage +18%"
+	_expect(ItemData.get_item(&"knives").slot == "weapon" and ItemData.summary({"id": &"knives", "tier": 2}) == "Damage +40%"
 		and ItemData.worth({"id": &"knives", "tier": 1}) == 30, "the knives are a weapon line like the sword")
 	_expect(ItemData.model_path(ItemData.gear(&"knives")) == "res://assets/weapons/dagger.gltf", "the knives use the dagger model")
 	items.outfit("nell")
