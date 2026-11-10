@@ -67,6 +67,30 @@ func _run() -> void:
 	if root.find_children("*", "Label3D", true, false).is_empty():
 		failures.append("no damage number appeared")
 
+	# An opening: a blow on a staggered dummy does x1.5; a riposte (just after a parry) x2 on top.
+	if dummy.has_method("is_open"):
+		dummy.global_position = player.global_position + player._body_forward() * 1.0
+		var watching: bool = player.hitbox.monitoring
+		player.hitbox.monitoring = true
+		for i in 4:
+			await physics_frame
+		player._swing = {"damage": 4.0}
+		player._hit_this_swing.clear()
+		dummy.stagger(Vector3.ZERO, 3.0)
+		var before: float = dummy.health
+		player._apply_hits()
+		var opening: float = before - dummy.health
+		player._riposte_left = player.RIPOSTE_TIME
+		player._hit_this_swing.clear()
+		before = dummy.health
+		player._apply_hits()
+		var riposte: float = before - dummy.health
+		var unit: float = 4.0 * player.damage_mult
+		if not is_equal_approx(opening, unit * 1.5) or not is_equal_approx(riposte, unit * 3.0) or player._riposte_left > 0.0:
+			failures.append("an opening does x1.5 and a riposte x2 more, once (opening %.1f, riposte %.1f, unit %.1f)" % [opening, riposte, unit])
+		player.hitbox.monitoring = watching
+		player._swing = {}
+
 	Input.action_press("dodge")
 	await _frames(1)
 	Input.action_release("dodge")
@@ -424,9 +448,12 @@ func _nell(main: Node, player: CharacterBody3D, failures: Array[String]) -> void
 	await _frames(10)
 
 	# The chain: four cuts, the fourth the heavy one; each click lands while the cut before is still going.
+	# (Openings off while the base numbers are measured: the chain staggers him partway.)
 	foe.health = 500.0
 	player.stamina = player.max_stamina
+	player.opening_mult = 1.0
 	var clips: Array[String] = await _chain_cuts(player)
+	player.opening_mult = 1.5
 	var want: Array[String] = ["Dualwield_Melee_Attack_Slice", "Dualwield_Melee_Attack_Stab", "Dualwield_Melee_Attack_Slice", "Dualwield_Melee_Attack_Chop"]
 	if clips != want:
 		failures.append("Nell's chain played %s (want %s)" % [clips, want])
@@ -468,6 +495,7 @@ func _nell(main: Node, player: CharacterBody3D, failures: Array[String]) -> void
 	# The kick: a scratch, but it knocks the wind out of a footman and puts about a metre between you.
 	await _stand(foe, player, ahead * 1.3, true)
 	player.stamina = player.max_stamina
+	player._riposte_left = 0.0  # the catch just before would make the kick a riposte
 	var gap: float = player.global_position.distance_to(foe.global_position)
 	before = foe.health
 	await _tap("shove")
@@ -530,7 +558,10 @@ func _nell_skills(player: CharacterBody3D, foe: CharacterBody3D, ahead: Vector3,
 	await _frames(5)
 	foe.health = 500.0
 	player.stamina = player.max_stamina
+	player.opening_mult = 1.0
+	player._riposte_left = 0.0
 	await _chain_cuts(player)
+	player.opening_mult = 1.5
 	var want: float = base.combo.reduce(func(sum: float, cut: Dictionary) -> float: return sum + cut.damage, 0.0) + base.combo[3].damage
 	if absf((500.0 - foe.health) - want) > 0.01 or absf((player.max_stamina - player.stamina) - 4.0 * (base.attack_cost - 3.0)) > 1.0:
 		failures.append("with Nimble fingers and Flurry the chain did %.1f for %.1f stamina (want %.0f for %.0f)" % [500.0 - foe.health, player.max_stamina - player.stamina, want, 4.0 * (base.attack_cost - 3.0)])

@@ -131,6 +131,11 @@ func is_alive() -> bool:
 	return state != State.DEAD
 
 
+## Staggered: wide open, and the player's blows do more (Player.opening_mult).
+func is_open() -> bool:
+	return state == State.STAGGER
+
+
 func is_busy() -> bool:
 	return state == State.ACTION
 

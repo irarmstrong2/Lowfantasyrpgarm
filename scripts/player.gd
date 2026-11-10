@@ -49,7 +49,7 @@ const ISO_YAW := PI / 4.0
 const COMBO := [
 	{"windup": 0.10, "active": 0.10, "recovery": 0.28, "damage": 15.0, "lunge": 3.0, "animation": "1H_Melee_Attack_Slice_Diagonal", "next": 1},
 	{"windup": 0.08, "active": 0.10, "recovery": 0.30, "damage": 18.0, "lunge": 3.5, "animation": "1H_Melee_Attack_Slice_Horizontal", "next": 2},
-	{"windup": 0.22, "active": 0.14, "recovery": 0.55, "damage": 34.0, "lunge": 6.0, "animation": "1H_Melee_Attack_Chop", "heavy": true},
+	{"windup": 0.22, "active": 0.14, "recovery": 0.55, "damage": 34.0, "lunge": 6.0, "animation": "1H_Melee_Attack_Chop", "heavy": true, "poise": 45.0, "push": 4.0},
 ]
 ## Attacking out of a sprint: a running thrust that keeps the run's momentum.
 const SPRINT_THRUST := {"windup": 0.08, "active": 0.14, "recovery": 0.42, "damage": 22.0, "lunge": 9.0, "cost": 18.0,
@@ -111,6 +111,12 @@ var stamina := 0.0
 var state := State.FREE
 ## Raid modifiers from crew level, gear and Advantages.
 var damage_mult := 1.0
+## An opening: a blow on a staggered enemy does this much more.
+var opening_mult := 1.5
+## A riposte: the first blow to land within RIPOSTE_TIME of a parry (or a catch) does this much more.
+var riposte_mult := 2.0
+const RIPOSTE_TIME := 1.5
+var _riposte_left := 0.0
 var damage_taken_mult := 1.0
 var lock_target: Node3D
 var interact_target: Node3D
@@ -204,6 +210,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_state_time += delta
 	_parry_left = maxf(_parry_left - delta, 0.0)
+	_riposte_left = maxf(_riposte_left - delta, 0.0)
 	_parry_rearm_left -= delta
 	_free_block_left = maxf(_free_block_left - delta, 0.0)
 	if _flask_left > 0.0:
@@ -689,6 +696,15 @@ func _apply_hits() -> void:
 			continue
 		_hit_this_swing.append(target)
 		var damage: float = _swing.damage * damage_mult
+		var telling := false
+		# A staggered enemy is wide open; a blow straight after a parry is the riposte.
+		if target.has_method("is_open") and target.is_open():
+			damage *= opening_mult
+			telling = true
+		if _riposte_left > 0.0:
+			damage *= riposte_mult
+			_riposte_left = 0.0
+			telling = true
 		# From behind (or set up by Ghost): the blow they never saw.
 		if behind_mult > 1.0 and (_ghost_ready or _is_behind(target)):
 			damage *= behind_mult
@@ -705,8 +721,8 @@ func _apply_hits() -> void:
 			target.break_poise(extra_poise)
 		if _swing.has("push") and target.has_method("knock_back"):
 			target.knock_back(_flat_direction_to(target) * float(_swing.push))
-		Fx.shake(0.45 if heavy else 0.2)
-		_hitstop(0.09 if heavy else 0.05)
+		Fx.shake(0.55 if heavy or telling else 0.2)
+		_hitstop(0.1 if heavy or telling else 0.05)
 
 
 # --- Rolling ---------------------------------------------------------------------
@@ -797,6 +813,7 @@ func _take_on_shield(amount: float, from_position: Vector3, attacker: Node) -> v
 			attacker.break_poise(parry_poise)
 		if hold_the_line:
 			_free_block_left = 2.0
+		_riposte_left = RIPOSTE_TIME
 		blocked.emit(true)
 		_hitstop(0.07)
 		return
@@ -870,6 +887,7 @@ func _catch_blow(from_position: Vector3, attacker: Node) -> void:
 	model.play_action("Block", 0.3)
 	if attacker and attacker.has_method("break_poise"):
 		attacker.break_poise(parry_poise)
+	_riposte_left = RIPOSTE_TIME
 	blocked.emit(true)
 	_hitstop(0.07)
 
