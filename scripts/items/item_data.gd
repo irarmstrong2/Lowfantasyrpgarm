@@ -91,6 +91,11 @@ const ITEMS := {
 		"text": "A Commission file: the treasury's night clerk, questioned a week after the city fell. He spent the Night of the Gate under a counting table, and kept his eyes open.",
 		"quote": "At the second bell a sergeant of the palace guard came in alone and filled his coat with coin. The doors stood open. Nobody stopped him, least of all me."},
 
+	&"postern_orders": {"kind": "keepsake", "name": "The scouts' orders", "model": "res://assets/items/scroll.fbx",
+		"evidence": &"postern_orders", "source": "From a Varn officer's coat",
+		"text": "Orders for the scouts who came over the sea wall on the Night of the Gate, kept by an officer who was one of them.",
+		"quote": "Midnight, the sea-wall postern. The girl lifts the bar from inside. Promise her the brother. Leave nobody at the door."},
+
 	# --- Gear: Nell's weapon line ------------------------------------------------------
 	&"knives": {"kind": "gear", "slot": "weapon",
 		"names": ["Rusted knives", "Issue knives", "Forged knives", "Masterwork knives"],

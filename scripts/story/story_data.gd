@@ -203,6 +203,11 @@ const EVIDENCE := {
 		"text": "\"Second bell. A sergeant of the palace guard, filling his coat with coin.\"",
 		"at": Vector2(708, 252), "tilt": -1.5, "width": 360,
 		"board_note": "A sergeant of the palace guard in the treasury at the second bell, filling his coat. Brenner says he was on the stair. Once he's told it his way, Remember it as it was on the case board or by the Old Baths fire."},
+	&"postern_orders": {"title": "The scouts' orders", "source": "A Varn officer's coat, Low Town or higher",
+		"text": "\"Midnight. The girl lifts the postern bar from inside. Promise her the brother. Leave nobody at the door.\"",
+		# Not pinned up: you take it to Nell at the Old Baths (dialogue/nell.dialogue).
+		"off_board": true,
+		"board_note": "The scouts were told a girl would lift the postern bar from inside. Nell says it was off when she got there. Show her at the Old Baths."},
 	&"arlan_account": {"title": "Arlan's account", "source": "What he told you at the Old Baths",
 		"text": "\"The sergeant told me to hold the stair. He never came back.\"",
 		"at": Vector2(746, 36), "tilt": 1.5},
@@ -237,6 +242,12 @@ const FLASHBACKS := {
 		"scene": "res://scenes/flashback/postern.tscn", "xp": 150,
 		"closing": "\"The bar was off when I got there. I never touched it. I went through to find Tam.\"",
 		"verdict": "That's how she tells it."},
+	&"postern_honest": {"title": "The postern", "crew": "nell", "button": "Hear it as it was",
+		"telling": "The Night of the Gate, as it was",
+		"needs": [&"nell_account", &"postern", &"postern_orders"], "needs_told": [&"postern"],
+		"scene": "res://scenes/flashback/postern_honest.tscn", "xp": 150, "look": "cold",
+		"closing": "\"I lifted the bar. They said Tam would walk off a Varn ship at dawn. I waited on the quay until the sun was up.\"",
+		"verdict": "That's how it was."},
 }
 
 ## How the campaign ends: the verdict named at the trial (dialogue/trial.dialogue), shown on the

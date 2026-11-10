@@ -164,10 +164,12 @@ Only Strand drops his duty roster and Named piece. Failed raids repeat the curre
 
 **Nell's memory, the postern:** once her account is pinned, the next harbour strongbox holds the watch log ("a dock girl seen running from it"). The two cards are stamped "She was there", and Hear Nell tell it plays the memory as Nell: two waves of Varn scouts at the unbarred postern, then through it to find Tam's boat. Closing card: "That's how she tells it." 150 experience the first time.
 
+**Nell's memory, as it was:** once she has told it her way, the next officer from Low Town up carries the scouts' orders ("The girl lifts the postern bar from inside. Promise her the brother. Leave nobody at the door."). It isn't pinned up: talk to Nell at the Old Baths, and she tells it as it was, in the cold look (`postern.gd` with `honest`, `scenes/flashback/postern_honest.tscn`). She lifts the bar herself, the scouts she let in turn on her, the blows land as hard as they did, and she ends on the quay waiting for a boat that never comes. 150 experience the first time.
+
 ## Fifth cycle: the whole city
 - **Tiers 3 and 4:** Goldsmiths' Walk, the Bourse and Lindenhall Gardens, then the Outer Ward, the Treasury and the Keep, built from the existing section templates, each with a named officer and a service (see above). The Keep opens once the Outer Ward and the Treasury are free. Main quests: The Terraces (free the Bourse), The Citadel (Outer Ward, Treasury, Keep).
 - **The Keep's last raid:** Marshal Haldt with a shock trooper, a footman and a crossbowman, giving orders like Strand.
-- **The trial:** freeing the Keep opens it at the Old Baths. The Council or Brenner can always be named; Nell once she's crew; the Varn once the honest keep stair is told; the heir once Ravel joins. Each verdict ends the campaign on its card and returns to the title.
+- **The trial:** freeing the Keep opens it at the Old Baths. The Council or Brenner can always be named; Nell once she's told the postern as it was; the Varn once the honest keep stair is told; the heir once Ravel joins. Each verdict ends the campaign on its card and returns to the title.
 - **Losing:** the people's spirits at 0 with Notice 8 or more breaks the uprising ("Corvasse stays Varn"); spirits at 2 or less with Notice 7 or more warns first.
 - **Escalation:** one more Varn per ambush from Notice 6, and one more in the Citadel; the briefing says why.
 - **Hangings with stakes:** from Notice 7 the Commission hangs someone you know instead of a stranger (Hedda, Col, old Barret, Jory, by who you've met), once each: the Gazette, the week's report, the people −1, and a word from Pell.
@@ -175,4 +177,4 @@ Only Strand drops his duty roster and Named piece. Failed raids repeat the curre
 - **Flavour:** every enemy type shouts (ambush, hurt, a comrade down), each officer has words as you enter the yard, the crew remarks on each district, fallen officers sometimes carry letters home, and Pell, the smith and Nell talk about each new tier.
 - **Balance:** the bot plays each tier at a player's level there (`--level`); officers and shock troopers hit softer, and the upper city has fewer shock troopers.
 
-**Next cycle:** Oddo Lenk and Master Ravel join the crew, Nell's honest memory of the postern, the Council selling you out, and Continue opening on your current quest.
+**Next cycle:** the Council selling you out, and Continue opening on your current quest.

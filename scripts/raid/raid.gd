@@ -397,6 +397,12 @@ func _officer_drops() -> void:
 		var statement: UiScreen = load("res://scripts/ui/inspect_view.gd").new()
 		add_child(statement)
 		statement.open(&"treasury_statement", Campaign.week)
+	# Once Nell has told the postern her way, an officer from Low Town up has the scouts' orders.
+	if Story.flashback_done(&"postern") and data.get("tier", 1) >= 2 and &"postern_orders" not in Items.keepsakes:
+		Items.take_keepsake(&"postern_orders")
+		var orders: UiScreen = load("res://scripts/ui/inspect_view.gd").new()
+		add_child(orders)
+		orders.open(&"postern_orders", Campaign.week)
 	var named := ItemData.named_for(district)
 	if named != &"" and district not in Items.named_dropped:
 		var piece := ItemData.gear(named)

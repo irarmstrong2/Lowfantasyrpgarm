@@ -339,6 +339,8 @@ func _build_board() -> void:
 	_card(board, StoryData.BOARD_CENTRE.title, "", StoryData.BOARD_CENTRE.text, centre_at, -1.5, 320, true)
 	for id: StringName in StoryData.EVIDENCE:
 		var item: Dictionary = StoryData.EVIDENCE[id]
+		if item.get("off_board", false):
+			continue
 		var at: Vector2 = item.at
 		if Story.has_evidence(id):
 			var width: float = item.get("width", 300)

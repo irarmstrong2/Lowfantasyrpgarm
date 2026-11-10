@@ -78,6 +78,22 @@ func _statement() -> void:
 	raid._officer_drops()
 	await _frames(2)
 	_expect(_close_ups(raid, &"treasury_statement").is_empty(), "only the first time he falls")
+	# The scouts' orders: only once Nell has told the postern her way, and only from Low Town up.
+	campaign.flags["flashback_postern"] = true
+	raid._officer_drops()
+	await _frames(2)
+	_expect(&"postern_orders" not in items.keepsakes, "Varga (Tanners' Row, the Low Quarter) has no scouts' orders")
+	raid.district = &"shambles"
+	raid._officer_drops()
+	await _frames(2)
+	views = _close_ups(raid, &"postern_orders")
+	_expect(views.size() == 1 and story.has_evidence(&"postern_orders"), "a Low Town officer carries the scouts' orders, with its close-up")
+	for view in views:
+		view.close()
+	campaign.flags.erase("flashback_postern")
+	items.keepsakes.erase(&"postern_orders")
+	story.evidence.erase(&"postern_orders")
+	raid.district = &"tanners_row"
 	raid_state.end()
 
 	items.keepsakes.erase(&"treasury_statement")

@@ -123,6 +123,35 @@ func _run() -> void:
 		card.leave()
 	await _scene("OldBaths")
 
+	# The scouts' orders: shown to Nell at the Old Baths, the postern as it was, in the cold look.
+	_expect(not story.flashback_ready(&"postern_honest"), "no honest postern before the scouts' orders")
+	story.add_evidence("postern_orders")
+	_expect(story.flashback_ready(&"postern_honest"), "the scouts' orders open the postern as it was")
+	hub = current_scene
+	hub.talk(&"nell")
+	await _talk_through(await _dialogue(hub), "Nell is shown the orders and tells it")
+	await _scene("PosternHonest")
+	scene = current_scene
+	_expect(scene.honest and scene.overlay.look == "cold" and scene.player.damage_taken_mult >= 0.99,
+		"the postern as it was: cold, and the blows land as hard as they did")
+	await _wait(func() -> bool: return scene.bar.can_interact(), 2000)
+	_expect(scene.bar.can_interact() and not scene.door.visible, "she lifts the bar herself before anyone comes through")
+	scene.bar.interact(scene.player)
+	for index in 2:
+		await _wait(func() -> bool: return scene.wave == index and scene._alive > 0, 3000)
+		_expect(scene._alive == scene.HONEST_WAVES[index].enemies.size(), "the ones she let in, wave %d (%d)" % [index + 1, scene._alive])
+		_clear(scene)
+	await _wait(func() -> bool: return scene.door.visible, 2000)
+	_expect(scene.door.can_interact() and scene.door.prompt == "Go down to the quay", "then down to the quay to wait for Tam")
+	nell_xp = campaign.crew.nell.xp + _xp_in_levels(campaign.crew.nell.level)
+	scene.door.interact(scene.player)
+	card = await _card(scene)
+	_expect(card != null and story.flashback_done(&"postern_honest") and not campaign.flags.has("flashback_bar"), "it ends on her cold card")
+	_expect(campaign.crew.nell.xp + _xp_in_levels(campaign.crew.nell.level) == nell_xp + 150, "the honest telling gives her 150 experience")
+	if card:
+		card.leave()
+	await _scene("OldBaths")
+
 	Engine.time_scale = 1.0
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
 	if failures.is_empty():

@@ -6,7 +6,7 @@ Pell: You held the stair, didn't you? Or you didn't. Either way, they'll listen 
 - The Old Council. Orlo dined with the Varn while we starved. [#ending=council]
 	do Campaign.end_campaign("council")
 	Pell: The square will cheer. The harbour won't. Money doesn't stay where it's been hanged.
-- Nell opened the postern. [#ending=nell] [if Campaign.crew.has("nell") /]
+- Nell opened the postern. [#ending=nell] [if Story.flashback_done("postern_honest") /]
 	do Campaign.end_campaign("nell")
 	Pell: She'll not look at you. Nobody in the crew will. The Varn will call it closure.
 - I did. I filled my coat in the treasury while the duke died on the stair. [#ending=brenner]

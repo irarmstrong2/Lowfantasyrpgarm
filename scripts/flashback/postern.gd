@@ -4,8 +4,13 @@ extends Node3D
 ## the dark and goes through to find Tam's boat. Same telling as the keep stair (keep_stair.gd):
 ## the memory look, her narration, the closing card ("That's how she tells it."). Falling
 ## tells the wave again; Esc offers "Leave the memory".
+## With `honest` (scenes/flashback/postern_honest.tscn) it's the postern as it was, in the cold
+## look: she lifts the bar herself for the go-between's promise, the scouts she let in turn on
+## her, the blows land as hard as they did, and she ends on the quay waiting for a boat.
+## That telling is "postern_honest" in StoryData.FLASHBACKS.
 
-const ID := &"postern"
+@export var honest := false
+var id := &"postern"
 const TEMPLATES := preload("res://scripts/flashback/postern_templates.gd")
 const OVERLAY := preload("res://scripts/flashback/memory_overlay.gd")
 const CARD := "res://scripts/ui/memory_card.gd"
@@ -27,6 +32,14 @@ const WAVES := [
 		"start": "More behind them. Scouts, feeling their way along the wall with crossbows.",
 		"clear": "That was all of them. That I saw."},
 ]
+const HONEST_WAVES := [
+	{"enemies": [&"footman", &"footman"],
+		"start": "They came through one at a time, quiet. The last one looked at me and drew.",
+		"clear": "Tam was the price, the man had said. Nobody was ever going to pay it."},
+	{"enemies": [&"footman", &"crossbowman", &"footman"],
+		"start": "Then the rest, with crossbows. They'd been told about me too.",
+		"clear": "I could have shouted for the watch. I didn't. I went down to wait for the boat."},
+]
 
 var sections: Array = []
 var nav_ready := false
@@ -34,6 +47,8 @@ var wave := 0
 var is_memory := true
 var ending := false
 var door: Node3D
+## The honest telling's postern bar: she lifts it herself.
+var bar: Node3D
 var overlay: Node
 
 var _alive := 0
@@ -46,6 +61,8 @@ var _closing := false
 
 func _ready() -> void:
 	get_tree().paused = false
+	if honest:
+		id = &"postern_honest"
 	var cells := [
 		{"pos": Vector2i(0, -1), "kind": "combat", "template": &"seawall", "links": [S], "enemies": []},
 		{"pos": Vector2i(0, 0), "kind": "start", "template": &"quay", "links": [N], "enemies": []},
@@ -65,7 +82,8 @@ func _ready() -> void:
 	player.set_crew("nell")
 	if Campaign.crew.has("nell"):
 		player.apply_loadout(Campaign.crew_bonus("nell"))
-	player.damage_taken_mult *= TELLING
+	if not honest:
+		player.damage_taken_mult *= TELLING
 	player.died.connect(_on_died)
 	wave = int(Campaign.flags.get("flashback_wave", 0))
 	player.global_position = built.start
@@ -76,11 +94,17 @@ func _ready() -> void:
 	Music.ambience([&"wind", &"harbour"])
 	overlay = OVERLAY.new()
 	add_child(overlay)
-	var data: Dictionary = StoryData.FLASHBACKS[ID]
-	overlay.open(data.title, data.telling)
-	overlay.set_tracker("Get to the postern", "Tam's boat is past the sea wall")
+	var data: Dictionary = StoryData.FLASHBACKS[id]
+	overlay.open(data.title, data.telling, data.get("look", "warm"))
+	if honest:
+		overlay.set_tracker("Lift the bar", "Tam walks free at dawn")
+	else:
+		overlay.set_tracker("Get to the postern", "Tam's boat is past the sea wall")
 	var marker: CanvasLayer = load("res://scripts/ui/exit_marker.gd").new()
-	marker.goal = func() -> Array: return [door, "The postern"] if door.visible else []
+	marker.goal = func() -> Array:
+		if bar.visible:
+			return [bar, "The postern bar"]
+		return [door, "The quay" if honest else "The postern"] if door.visible else []
 	add_child(marker)
 	var tips: CanvasLayer = load("res://scripts/ui/tip_card.gd").new()
 	tips.at = Vector2(515, 140)
@@ -106,18 +130,32 @@ func _build_postern() -> void:
 	add_child(light)
 	door = Node3D.new()
 	door.set_script(load("res://scripts/one_shot_interactable.gd"))
-	door.prompt = "Slip through the postern"
+	door.prompt = "Go down to the quay" if honest else "Slip through the postern"
 	door.position = at
 	door.visible = false
 	add_child(door)
 	door.used.connect(func(_node: Node3D) -> void: _end())
+	bar = Node3D.new()
+	bar.set_script(load("res://scripts/one_shot_interactable.gd"))
+	bar.prompt = "Lift the bar"
+	bar.position = at
+	bar.visible = false
+	add_child(bar)
+	bar.used.connect(func(_node: Node3D) -> void: _lift())
 
 
 # --- The telling ----------------------------------------------------------------------
 
 func _opening() -> void:
 	Story.show_tip(&"memory")
-	if wave == 0:
+	if honest and not Campaign.flags.has("flashback_bar"):
+		await overlay.say("The Night of the Gate, as it was. A man in a Varn coat found me on the docks a week before.")
+		await overlay.say("Lift the postern bar at midnight, he said, and Tam walks off a Varn ship at dawn.")
+		bar.visible = true
+		return
+	if honest:
+		await get_tree().create_timer(1.0, false).timeout
+	elif wave == 0:
 		await overlay.say("The Night of the Gate. Tam's boat was moored past the sea wall, and after curfew the postern's the only way out.")
 		await overlay.say("Nowhere near the sea wall. Well. Near it.", 2.4)
 	else:
@@ -127,12 +165,30 @@ func _opening() -> void:
 	_start_wave(wave)
 
 
+## The honest telling: she lifts the bar, and the ones she let in come for her.
+func _lift() -> void:
+	bar.visible = false
+	Campaign.flags["flashback_bar"] = true
+	await overlay.say("I lifted it myself. Nobody had to make me.", 2.6)
+	while not nav_ready:
+		await get_tree().process_frame
+	_start_wave(0)
+
+
+func _waves() -> Array:
+	return HONEST_WAVES if honest else WAVES
+
+
 func _start_wave(index: int) -> void:
 	wave = index
 	Campaign.flags["flashback_wave"] = index
-	overlay.set_tracker("Deal with the scouts", "Strike from behind", "wave %d of %d" % [index + 1, WAVES.size()])
+	var count := "wave %d of %d" % [index + 1, _waves().size()]
+	if honest:
+		overlay.set_tracker("The ones you let in", "They were told about you", count)
+	else:
+		overlay.set_tracker("Deal with the scouts", "Strike from behind", count)
 	var points: Array[Vector3] = sections[0].spawns
-	var ids: Array = WAVES[index].enemies
+	var ids: Array = _waves()[index].enemies
 	for i in ids.size():
 		var enemy: EnemyBase = load(ENEMIES[ids[i]]).instantiate()
 		enemy.respawn_time = 0.0
@@ -141,7 +197,7 @@ func _start_wave(index: int) -> void:
 		enemy.reset_physics_interpolation()
 		enemy.defeated.connect(_on_enemy_defeated)
 		_alive += 1
-	await overlay.say(WAVES[index].start)
+	await overlay.say(_waves()[index].start)
 
 
 func _on_enemy_defeated(_enemy: EnemyBase) -> void:
@@ -154,14 +210,18 @@ func _on_wave_cleared() -> void:
 	if not player.is_alive():
 		return
 	player.heal(BREATHER)
-	await overlay.say(WAVES[wave].clear)
+	await overlay.say(_waves()[wave].clear)
 	if not player.is_alive():
 		return
-	if wave + 1 < WAVES.size():
+	if wave + 1 < _waves().size():
 		_start_wave(wave + 1)
 		return
 	ending = true
 	door.visible = true
+	if honest:
+		overlay.set_tracker("Wait for Tam's boat", "Dawn")
+		await overlay.say("Behind me the scouts were opening the Harbour Gate. I watched the water.")
+		return
 	overlay.set_tracker("Slip through the postern", "Tam's boat is on the other side")
 	await overlay.say("All I wanted was the boat. All I ever wanted was the boat.")
 
@@ -182,15 +242,16 @@ func _end() -> void:
 			still = ImageTexture.create_from_image(image)
 	await overlay.fade_out(1.6)
 	Campaign.flags.erase("flashback_wave")
-	var result := Campaign.finish_flashback(ID)
+	Campaign.flags.erase("flashback_bar")
+	var result := Campaign.finish_flashback(id)
 	var card: UiScreen = load(CARD).new()
 	add_child(card)
-	card.open(ID, result, still)
+	card.open(id, result, still)
 
 
 func _on_died() -> void:
 	(hud.get_node("DeathText") as Label).set_deferred("visible", false)
-	await overlay.say("No. That's not how it went.", 2.0)
+	await overlay.say("No. It went like that. Again." if honest else "No. That's not how it went.", 2.0)
 	Campaign.flags["flashback_wave"] = wave
 	get_tree().reload_current_scene()
 
@@ -198,5 +259,6 @@ func _on_died() -> void:
 ## From the pause screen: "Leave the memory". Back to the Old Baths; nothing gained or lost.
 func abandon(go_to_hub := true) -> void:
 	Campaign.flags.erase("flashback_wave")
+	Campaign.flags.erase("flashback_bar")
 	if go_to_hub:
 		get_tree().change_scene_to_file(HUB)
