@@ -3,7 +3,10 @@ Pell: They've cleared the Citadel hall. The whole city's in it, or trying to get
 Pell: Dorrow's gone. Haldt's dead. Somebody has to answer for the Night of the Gate, and they want you to say who.
 Brenner: Me.
 Pell: You held the stair, didn't you? Or you didn't. Either way, they'll listen to you.
-- The Old Council. Orlo dined with the Varn while we starved. [#ending=council]
+- The Old Council. Oddo saw their signal fire on the Night of the Gate. [#ending=council] [if Story.flashback_done("signal_fire") /]
+	do Campaign.end_campaign("council")
+	Pell: A fire on a Council roof. The hall's on its feet. Orlo won't see Friday.
+- The Old Council. Orlo dined with the Varn while we starved. [#ending=council] [if not Story.flashback_done("signal_fire") /]
 	do Campaign.end_campaign("council")
 	Pell: The square will cheer. The harbour won't. Money doesn't stay where it's been hanged.
 - Nell opened the postern. [#ending=nell] [if Story.flashback_done("postern_honest") /]

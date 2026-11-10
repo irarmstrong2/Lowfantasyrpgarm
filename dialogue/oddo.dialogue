@@ -22,10 +22,33 @@ Oddo: Give me a long haft and a bit of floor. I'll keep them off you.
 => END
 
 ~ chat
+if Story.flashback_done("signal_fire")
+	Oddo: A fire on a Council roof, and the gate opening. Say it in the hall. I'll stand behind you this time.
+	=> END
+if Story.flashback_done("postern")
+	=> the_wall
 if Campaign.tier_open(4)
 	Oddo: The Citadel walls. I know how walls fall now. Someone opens them.
 elif Campaign.notice >= 5
 	Oddo: The levy wagons are out again. Every lad over fifteen. You'd better win soon.
 else
 	Oddo: Bread's better here than in the conscripts' yard. Don't tell Pell I said so; she'll want more for it.
+=> END
+
+~ the_wall
+if not Story.has_evidence("signal_fire")
+	Brenner: Nell says Varn scouts came through the sea-wall postern at midnight. You were on that wall.
+	Oddo: ...
+	Oddo: I didn't fight on it till it fell. Nobody did. I saw them come along the wall-walk, and I saw the fire.
+	Brenner: What fire?
+	Oddo: On a warehouse roof by the harbour. Council colours on the gable. Then the Harbour Gate opened.
+	do Story.add_evidence("signal_fire")
+	do Story.remember("oddo", "He ran from the wall. He saw a signal fire on a Council warehouse.", true)
+else
+	Oddo: The wall again. All right.
+- Tell me how it was.
+	Oddo: Sit down, sergeant. You'll want to have been sitting.
+	do Campaign.start_flashback("signal_fire")
+- Not tonight.
+	Oddo: It'll keep. It's kept a year.
 => END

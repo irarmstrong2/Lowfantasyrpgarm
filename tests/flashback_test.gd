@@ -152,6 +152,34 @@ func _run() -> void:
 		card.leave()
 	await _scene("OldBaths")
 
+	# Oddo, once Nell's postern is out: he ran from the wall, and saw the signal fire.
+	campaign.add_crew("oddo")
+	campaign.flags["oddo_freed"] = true
+	change_scene_to_file("res://scenes/old_baths.tscn")
+	await _scene("OldBaths")
+	hub = current_scene
+	_expect(not story.has_evidence(&"signal_fire"), "no signal fire card before Oddo's asked")
+	hub.talk(&"oddo")
+	await _talk_through(await _dialogue(hub), "Oddo tells you about the wall")
+	_expect(story.has_evidence(&"signal_fire"), "his account pins the signal fire card")
+	await _scene("SignalFire")
+	scene = current_scene
+	_expect(scene.player.crew_id == "oddo" and scene.overlay.look == "cold", "the sea wall, as it was, played as Oddo")
+	var oddo_xp: int = campaign.crew.oddo.xp + _xp_in_levels(campaign.crew.oddo.level)
+	for index in 2:
+		await _wait(func() -> bool: return scene.wave == index and scene._alive > 0, 3000)
+		_expect(scene._alive == scene.WAVES[index].enemies.size(), "scouts on the wall-walk, wave %d" % [index + 1])
+		_clear(scene)
+	await _wait(func() -> bool: return scene.door.visible, 2000)
+	_expect(scene.fire.light_energy > 0.0 and scene.door.can_interact(), "the signal fire burns, and he can run")
+	scene.door.interact(scene.player)
+	card = await _card(scene)
+	_expect(card != null and story.flashback_done(&"signal_fire"), "it ends on his card")
+	_expect(campaign.crew.oddo.xp + _xp_in_levels(campaign.crew.oddo.level) == oddo_xp + 150, "his telling gives him 150 experience")
+	if card:
+		card.leave()
+	await _scene("OldBaths")
+
 	Engine.time_scale = 1.0
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
 	if failures.is_empty():
