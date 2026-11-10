@@ -305,6 +305,9 @@ func _raid_loadout() -> void:
 ## Difficulty: Sergeant unless chosen. Recruit softens blows and lengthens wind-ups; Veteran hits
 ## harder and adds an enemy to every ambush on the same map. It saves; older saves play on Sergeant.
 func _difficulty() -> bool:
+	# Week 1 is always quiet: a curfew week would add its own patrol (Campaign.week_condition).
+	var week_was: int = campaign.week
+	campaign.week = 1
 	_expect(campaign.difficulty == &"sergeant", "campaigns play on Sergeant unless chosen (%s)" % campaign.difficulty)
 	_expect(is_equal_approx(campaign.crew_bonus("brenner").damage_taken_mult, 1.0) and is_equal_approx(_windup_mult(), 1.0)
 		and campaign.raid_options().extra_per_ambush == 0, "Sergeant changes nothing")
@@ -345,6 +348,7 @@ func _difficulty() -> bool:
 		one_more = one_more and a.pos == b.pos and a.template == b.template and a.links == b.links \
 			and b.enemies.size() == a.enemies.size() + extra and b.enemies.slice(0, a.enemies.size()) == a.enemies
 	_expect(one_more, "Veteran adds one enemy to every ambush and leaves the map alone")
+	campaign.week = week_was
 	_expect(var_to_str(plain) == var_to_str(RaidGenerator.generate(321, &"saltmarket", {"extra_per_ambush": 0})), "no extra enemies, no change to the layout")
 
 	campaign.difficulty = &"warlord"
@@ -438,7 +442,7 @@ func _nell() -> bool:
 	nell.skills = [&"nell_keen_edge", &"nell_soft_feet", &"nell_long_roll", &"nell_third_roll", &"nell_quick_catch", &"nell_light_purse"]
 	bonus = campaign.crew_bonus("nell")
 	_expect(is_equal_approx(bonus.damage_mult, 1.1) and is_equal_approx(bonus.dodge_cost, base.dodge_cost - 4.0) and is_equal_approx(bonus.dodge_reach, 1.2)
-		and bonus.dodge_charges == 3 and is_equal_approx(bonus.catch_window, base.catch_window + 0.05) and is_equal_approx(bonus.strongbox_coin, 0.2),
+		and bonus.dodge_charges == 3 and is_equal_approx(bonus.catch_window, base.catch_window + 0.05) and is_equal_approx(bonus.strongbox_coin, 0.2 + (0.25 if campaign.week_condition() == &"curfew" else 0.0)),
 		"Nell's skills fold into her crew bonus (%s)" % [bonus])
 
 	# Sent on a raid: the raid puts her on the player, with her loadout and dressings.
@@ -707,6 +711,7 @@ func _upper_city() -> bool:
 	# Escalation: one more Varn per ambush at high Notice, and one more in the Citadel.
 	campaign.difficulty = &"sergeant"
 	campaign.notice = 2
+	campaign.week = 1  # a quiet week: no curfew patrol on top
 	_expect(campaign.raid_options(&"quays").extra_per_ambush == 0 and campaign.garrison_reason(&"quays") == "", "a quiet Waterside raid has its usual garrison")
 	_expect(campaign.raid_options(&"keep").extra_per_ambush == 2 and campaign.raid_options(&"bourse").extra_per_ambush == 2
 		and campaign.raid_options(&"shambles").extra_per_ambush == 1, "the Citadel and the Terraces add two per ambush, Low Town one")
