@@ -29,6 +29,9 @@ uniform float cobble_size = 0.42;                          // metres across a st
 // Wet weather (scripts/fx/weather.gd through grim_surfaces.gd): floors wet all over with puddles
 // in the low places, walls darkened and glossy in streaks.
 uniform float rain : hint_range(0.0, 1.0) = 0.0;
+// Optional district-specific deposits on walkable ground; zero leaves the shared look unchanged.
+uniform vec3 district_deposit : source_color = vec3(1.0);
+uniform float district_deposit_strength : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 world_position;
 varying vec3 world_normal;
@@ -118,6 +121,11 @@ void fragment() {
 		vec3 sett = colour * (0.78 + 0.34 * stone.y) * (0.88 + 0.16 * crown);
 		colour = mix(colour, mix(sett, colour * 0.32, joint), street);
 	}
+	// Work residue collects irregularly on the ground, without covering the whole floor.
+	float deposit_noise = fbm(world_position * vec3(0.48, 0.0, 0.48) + vec3(8.2, 2.0, 5.4));
+	float deposit = smoothstep(0.43, 0.62, deposit_noise) * floor_up
+		* (1.0 - smoothstep(0.12, 0.4, world_position.y)) * district_deposit_strength;
+	colour = mix(colour, district_deposit, deposit);
 
 	// Soot and grime creeping up the walls from the floor line, ragged along the top.
 	float wall = 1.0 - smoothstep(0.35, 0.8, abs(world_normal.y));

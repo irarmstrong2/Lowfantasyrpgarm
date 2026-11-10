@@ -116,6 +116,7 @@ Only Strand drops his duty roster and Named piece. Failed raids repeat the curre
 ## Art direction
 - **Palette:** soot-black, wet stone, bruised blue night, with fire as the only warm colour. Blood is dark, not bright.
 - **Lighting:** cold moonlight, hot fires, heavy fog. Each raid district has a restrained night palette and warm character fill for visibility: cool walls in the Citadel, smoky warmth in Low Town, and softer tones on the Terraces. Interiors are lit only by fires and candles.
+- **District wear:** Saltmarket has pale salt deposits, Tanners' Row has dark runoff and drying cloth on suitable outer walls, and the Shambles has dark butcher-yard stains. The existing raid geometry and paths stay in place.
 - **Models:** low-poly CC0 kits, darkened and desaturated with material overrides. The Varn wear **ochre and grey**, Corvasse wears **faded teal**, and the gangs wear mismatched leather.
 - **Brenner:** already a battle-hardened leader, he starts in prison-worn gear. Recovered armour gives him heavier shoulders and shields, a short mantle that becomes a worn red rebel mantle, and a rebel strip; his sword changes independently with its own tier. The existing model and rig stay in use. Named armour uses an Issue-level look. His keep-stair memories keep the old guard appearance.
 - **UI:** muted parchment and iron. A serif display font (OFL).

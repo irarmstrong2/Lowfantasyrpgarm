@@ -1,0 +1,51 @@
+extends SceneTree
+## District residue is local to selected raids and follows the existing rain setting.
+
+var failures: Array[String] = []
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var campaign: Node = root.get_node("Campaign")
+	campaign.save_path = "user://district_surfaces_test_%d.json" % Time.get_ticks_usec()
+	campaign.new_campaign()
+	root.get_node("Raid").end()
+	var grim := load("res://scripts/fx/grim_surfaces.gd")
+	for district: StringName in [&"saltmarket", &"tanners_row", &"shambles", &"quays"]:
+		var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
+		raid.district = district
+		raid.raid_seed = 100
+		raid.show_card = false
+		root.add_child(raid)
+		await process_frame
+		await process_frame
+		var dressing: Node = raid.get_node("DistrictSurfaces")
+		if district == &"quays":
+			_expect(dressing._materials.is_empty(), "other districts have no added surface treatment")
+		else:
+			_expect(not dressing._materials.is_empty(), "%s receives its own materials" % district)
+			for material: ShaderMaterial in dressing._materials.values():
+				_expect(material.get_shader_parameter("district_deposit_strength") > 0.0, "%s residue is enabled" % district)
+			grim.set_rain(1.0)
+			dressing._process(0.0)
+			for material: ShaderMaterial in dressing._materials.values():
+				_expect(is_equal_approx(material.get_shader_parameter("rain"), 1.0), "%s surfaces follow rain" % district)
+			grim.set_rain(0.0)
+		raid.queue_free()
+		await process_frame
+	if FileAccess.file_exists(campaign.save_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
+	if failures.is_empty():
+		print("DISTRICT SURFACES TEST PASSED")
+	else:
+		for failure in failures:
+			printerr("FAIL: " + failure)
+	quit(0 if failures.is_empty() else 1)
+
+
+func _expect(ok: bool, message: String) -> void:
+	if not ok:
+		failures.append(message)
