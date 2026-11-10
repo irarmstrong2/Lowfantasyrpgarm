@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/raid/raid.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/night_environment.tscn" id="2_env"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="3_rig"]
+[ext_resource type="Script" path="res://scripts/fx/quays_lighting.gd" id="4_quays_light"]
 
 [sub_resource type="NavigationMesh" id="NavMesh"]
 resource_local_to_scene = true
@@ -18,6 +19,9 @@ agent_radius = 0.5
 script = ExtResource("1_script")
 
 [node name="NightEnvironment" parent="." instance=ExtResource("2_env")]
+
+[node name="QuaysLighting" type="Node" parent="."]
+script = ExtResource("4_quays_light")
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
 navigation_mesh = SubResource("NavMesh")

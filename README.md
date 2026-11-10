@@ -31,6 +31,9 @@ A year ago the harbour city of Corvasse fell to the Varn in a single night, and 
 Esc → Settings rebinds every action above except Esc and the conversation keys, and has volume, fullscreen, screen shake, damage numbers, and amber attack telegraphs for colour-blind players. The title screen has the same settings.
 
 ## The loop
+
+The Quays use cool night lighting and a warm character fill to keep figures readable in the rain.
+
 **The Quays operation:** its three victories now have different jobs. At Hold 3, burn the three supply stacks and clear the cellar rearguard. At Hold 2, seize Strand's dispatch chest in the counting house, hold for fifteen seconds and defeat the three-soldier counterattack, then clear the rearguard. At Hold 1, break the customs checkpoint and fight Strand with his footman and crossbowman in the customs yard. His telegraphed orders coordinate his idle guards; a shield shove interrupts an order, and he is exposed while calling it and recovering. Kill his guards and he loses that command. The whole squad must fall before extraction. Strand's duty roster and Named gear come from this final fight; successful extraction frees the Quays and later reprisals use replacement troops. Losses repeat the same stage. Later raids pass the burned-out stores.
 
 0. **The opening:** five narrated cards, then "Thursday", the breakout from the customs house cells. Each room teaches one thing: moving (the cell), striking and reading a blow (the guardroom), locking on and the crossbow's line (the archive, where Brenner takes his own case file), then a free fight with dressings, sprint and the shield (the yard). Blows land softer here, and dying restarts the room you were in.

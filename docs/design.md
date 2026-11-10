@@ -115,7 +115,7 @@ Only Strand drops his duty roster and Named piece. Failed raids repeat the curre
 
 ## Art direction
 - **Palette:** soot-black, wet stone, bruised blue night, with fire as the only warm colour. Blood is dark, not bright.
-- **Lighting:** cold moonlight, hot fires, heavy fog. Interiors are lit only by fires and candles.
+- **Lighting:** cold moonlight, hot fires, heavy fog. The Quays lift the cool night light for visibility and add a warm fill around characters. Interiors are lit only by fires and candles.
 - **Models:** low-poly CC0 kits, darkened and desaturated with material overrides. The Varn wear **ochre and grey**, Corvasse wears **faded teal**, and the gangs wear mismatched leather.
 - **Brenner:** already a battle-hardened leader, he starts in prison-worn gear. Recovered armour gives him heavier shoulders and shields, a short mantle that becomes a worn red rebel mantle, and a rebel strip; his sword changes independently with its own tier. The existing model and rig stay in use. Named armour uses an Issue-level look. His keep-stair memories keep the old guard appearance.
 - **UI:** muted parchment and iron. A serif display font (OFL).
