@@ -75,6 +75,9 @@ const CHOICES := {
 	&"wick_end": {"envoy": &"wick", "end_deal": &"tallow", "tallow": -2, "flag": "tallow_grudge", "note": "They'll hold a grudge"},
 }
 
+## The bread line, the week the Tallow Men's grudge begins (Campaign.tallow_hunting).
+const GRUDGE_RUMOUR := "Mother Grist has put coin on the Old Baths crew. Her lads are asking after you on every corner from the Quays to Candle Lane."
+
 ## What the Varn come back for in each district: "what" on the City page and the report,
 ## "notice" in the Gazette (the Commission words it its own way), and the bread line's rumour
 ## while the district is contested. Districts not listed use their names.

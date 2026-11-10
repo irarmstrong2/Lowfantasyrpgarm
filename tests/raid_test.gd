@@ -217,6 +217,16 @@ func _check_pens_layouts() -> void:
 		if not same:
 			failures.append("saltmarket/%d: the pens job changed the map" % seed)
 			return
+	# The Tallow grudge: two more gang toughs, all in one fight that isn't the yard.
+	var plain := RaidGenerator.generate(7, &"saltmarket", {})
+	var grudged := RaidGenerator.generate(7, &"saltmarket", {"tallow_toughs": 2})
+	var grown: Array = []
+	for i in plain.cells.size():
+		var more: int = grudged.cells[i].enemies.size() - plain.cells[i].enemies.size()
+		if more != 0:
+			grown.append([more, grudged.cells[i].kind, grudged.cells[i].enemies.slice(-2)])
+	_expect_true(grown.size() == 1 and grown[0][0] == 2 and grown[0][1] != "officer" and grown[0][2] == [&"gang_tough", &"gang_tough"],
+		"the Tallow grudge puts two toughs in one fight (%s)" % [grown])
 	# Going quiet: one fewer in every ambush of two or more; the officer's yard as it was.
 	var loud := RaidGenerator.generate(7, &"saltmarket", {})
 	var hushed := RaidGenerator.generate(7, &"saltmarket", {"quiet": true})

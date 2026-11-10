@@ -30,7 +30,8 @@ extends SceneTree
 ## --gear=N (the tier of gear worn; by default the district's tier less one: the best found the
 ## part of the city before), --weeks=off (every raid in a quiet week; by default each raid falls in
 ## a week drawn from its seed, with that week's condition), --calls=off (no call-in; by default
-## the whole crew is at home and the bot calls when hurt with men close, or with three on it).
+## the whole crew is at home and the bot calls when hurt with men close, or with three on it),
+## --grudge=on (the Tallow Men's grudge: two of their lads in one fight, Waterside and Low Town).
 ## A grenadier's pot is read like a blow: the bot steps out of its ring, or rolls out as it lands.
 ## Traces: BOT_DEBUG=1 (every 2 s), BOT_PATH=T (the path and what the player touches, each second
 ## from game time T), BOT_GUARD=1 (each shield press, roll and hit, with what the bot
@@ -123,7 +124,7 @@ func _run() -> void:
 	items = root.get_node("Items")
 	var options := {"seeds": "6", "first": "1", "districts": "quays,saltmarket,tanners_row", "scale": "1.0",
 		"difficulty": "sergeant", "objective": "", "crew": "brenner", "encounter": "", "level": "1",
-		"gear": "-1", "weeks": "on", "calls": "on"}
+		"gear": "-1", "weeks": "on", "calls": "on", "grudge": "off"}
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--") and "=" in arg:
 			options[arg.substr(2, arg.find("=") - 2)] = arg.substr(arg.find("=") + 1)
@@ -145,6 +146,8 @@ func _run() -> void:
 		for id: String in CrewData.CREW:
 			campaign.add_crew(id)
 	campaign.rng_seed = 1
+	if options.grudge == "on":
+		campaign.flags["tallow_grudge"] = true
 	var difficulties: Array[StringName] = []
 	for name in options.difficulty.split(","):
 		if not campaign.DIFFICULTIES.has(StringName(name)):

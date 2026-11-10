@@ -276,7 +276,18 @@ func crew_bonus(crew_id: String) -> Dictionary:
 ## the Citadel.
 func raid_options(district: StringName = &"") -> Dictionary:
 	var curfew := 1 if week_condition() == &"curfew" else 0
-	return {"extra_per_ambush": DIFFICULTIES[difficulty].extra_per_ambush + garrison_extra(district) + curfew}
+	return {"extra_per_ambush": DIFFICULTIES[difficulty].extra_per_ambush + garrison_extra(district) + curfew,
+		"tallow_toughs": GRUDGE_TOUGHS if tallow_hunting(district) else 0}
+
+
+## The Tallow Men's grudge (an insult to Wick, or a deal ended): Mother Grist's lads join one
+## fight in every raid in Waterside and Low Town, their streets.
+const GRUDGE_TOUGHS := 2
+const GRUDGE_TIERS := 2
+
+
+func tallow_hunting(district: StringName) -> bool:
+	return bool(flags.get("tallow_grudge", false)) and district != &"" 		and int(DistrictData.get_district(district).get("tier", 1)) <= GRUDGE_TIERS
 
 
 ## This week's condition (CONDITIONS key, or &"" for a quiet week), from the campaign's seed, so
@@ -307,6 +318,8 @@ func garrison_reason(district: StringName) -> String:
 	var why: Array[String] = []
 	if notice >= HEAVY_NOTICE:
 		why.append("the Varn are hunting you")
+	if tallow_hunting(district):
+		why.append("Mother Grist's lads are out for you, two of them in one fight")
 	var tier := int(DistrictData.get_district(district).tier)
 	if tier >= 4:
 		why.append("the Citadel is their last stand")
@@ -1086,6 +1099,10 @@ func _week_news(report: Dictionary) -> void:
 	var coming: StringName = week_condition(week + 1)
 	if coming != &"":
 		rumours.push_front(CONDITIONS[coming].rumour)
+	# The grudge, the first week it's held.
+	if flags.get("tallow_grudge", false) and not flags.get("grudge_told", false):
+		flags["grudge_told"] = true
+		rumours.push_front(FactionData.GRUDGE_RUMOUR)
 	report.gazette.rumours = rumours.slice(0, 3)
 	news.append_array(_deals_week(report))
 	news.append_array(_envoys_week(report))
