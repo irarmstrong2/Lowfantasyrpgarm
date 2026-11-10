@@ -57,6 +57,9 @@ func _refresh() -> void:
 		var weapon := Node3D.new()
 		weapon.name = "CrewWeaponArt"
 		weapon.transform = original.transform
+		if crew_id in ["brenner", "nell"]:
+			# Turn the blade and hook inward while retaining the hand's grip along the haft.
+			weapon.transform.basis = weapon.transform.basis * Basis(Vector3.UP, PI)
 		original.get_parent().add_child(weapon)
 		match crew_id:
 			"brenner": _axe(weapon, tier)
