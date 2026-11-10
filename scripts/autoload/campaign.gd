@@ -17,6 +17,9 @@ const START_HOLD := 3
 const BREAK_NOTICE := 8
 ## What each level is worth: health, and a share more damage.
 const HEALTH_PER_LEVEL := 6.0
+## Each point of armour weight: rolls cost this much more stamina, and the run this much slower.
+const WEIGHT_DODGE := 3.0
+const WEIGHT_SLOW := 0.03
 const DAMAGE_PER_LEVEL := 0.05
 ## While you take the Council's coin and the people's spirits reach this, the Alderwoman gets
 ## nervous: once, Coss tells the Varn where you freed last (a reprisal there).
@@ -205,7 +208,12 @@ func crew_bonus(crew_id: String) -> Dictionary:
 		"strongbox_coin": gear.get("strongbox_coin", 0.0) + skills.get("strongbox_coin", 0.0),
 		"free_bolt_blocks": gear.get("free_bolt_blocks", false),
 		# Skills that add to the crew member's own numbers (Third roll, Quick catch).
-		"dodge_charges": int(base.get("dodge_charges", 1)) + int(skills.get("dodge_charges", 0)),
+		"dodge_charges": int(base.get("dodge_charges", 1)) + int(skills.get("dodge_charges", 0)) + int(gear.get("dodge_charges", 0)),
+		# Rolls in a row come back after a breath (a lone roll comes back at once).
+		"dodge_refill": maxf(base.get("dodge_refill", 0.0), 0.8 if int(gear.get("dodge_charges", 0)) > 0 else 0.0),
+		# Weight: mail and plate make rolls dearer and the run slower.
+		"dodge_cost": skills.get("dodge_cost", base.get("dodge_cost", 25.0)) + WEIGHT_DODGE * int(gear.get("weight", 0)),
+		"speed_mult": 1.0 - WEIGHT_SLOW * int(gear.get("weight", 0)),
 		"catch_window": base.get("catch_window", 0.0) + skills.get("catch_window", 0.0),
 		# Low Town's Named pieces: Sorn's apron, Vane's thimble, Dask's tallow stub.
 		"burn_taken_mult": 1.0 - gear.get("burn_resist", 0.0),
@@ -217,7 +225,7 @@ func crew_bonus(crew_id: String) -> Dictionary:
 		"riposte_mult": maxf(skills.get("riposte_mult", 2.0), gear.get("riposte_mult", 2.0)),
 		"call_ins": 1 + int(gear.get("call_ins", 0)),
 		# The hanged man come back: in Defaced plate, the garrison knows who he is.
-		"dread": crew_id == "brenner" and Items.armour_stage(crew_id) == 3,
+		"dread": crew_id == "brenner" and Items.armour_stage(crew_id) == 3 and Items.wearing(crew_id).armour.get("id", &"") != &"leathers",
 	}, true)
 	return bonus
 

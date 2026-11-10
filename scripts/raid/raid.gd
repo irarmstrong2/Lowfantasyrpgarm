@@ -429,6 +429,8 @@ func _officer_drops() -> void:
 		var top := clampi(int(data.get("tier", 1)), 1, 3)
 		var tier := clampi(randi_range(top - 1, top) + int(_crew_bonus().get("officer_tier", 0)), 0, 3)
 		var line: StringName = [&"sword", &"jack", &"charm"].pick_random()
+		if line == &"jack" and randf() < 0.4:
+			line = &"leathers"
 		var piece := ItemData.gear(Campaign.weapon_drop() if line == &"sword" else line, tier)
 		piece.from = from
 		Items.pick_up(piece)
@@ -441,6 +443,8 @@ func _officer_drops() -> void:
 func _trooper_drops() -> void:
 	if randf() < TROOPER_DROP * _crew_bonus().get("trooper_drops", 1.0):
 		var line: StringName = [&"sword", &"jack"].pick_random()
+		if line == &"jack" and randf() < 0.4:
+			line = &"leathers"
 		var top := clampi(int(DistrictData.get_district(district).get("tier", 1)), 1, 3)
 		var piece := ItemData.gear(Campaign.weapon_drop() if line == &"sword" else line, randi_range(maxi(top - 2, 0), maxi(top - 1, 1)))
 		piece.from = "Off a shock trooper, week %d" % Campaign.week

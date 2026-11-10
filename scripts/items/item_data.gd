@@ -28,7 +28,13 @@ const ITEMS := {
 		"models": ["res://assets/items/armor_leather.fbx", "res://assets/items/armor_leather.fbx",
 			"res://assets/items/armor_metal.fbx", "res://assets/items/armor_metal2.fbx"],
 		"text": "Prison padding, then kit off the Varn dead, then mail blacked with pitch, then an officer's plate with his crest hacked off. None of it shines.",
-		"health_per_tier": 15, "worth": [10, 30, 60, 120], "model_rot": [Vector3(-PI / 2, 0, 0), Vector3(-PI / 2, 0, 0), Vector3.ZERO, Vector3.ZERO]},
+		"health_per_tier": 15, "weight": [0, 0, 1, 2], "worth": [10, 30, 60, 120], "model_rot": [Vector3(-PI / 2, 0, 0), Vector3(-PI / 2, 0, 0), Vector3.ZERO, Vector3.ZERO]},
+	# The light line: less health than the jack, but a second roll, and never any weight.
+	&"leathers": {"kind": "gear", "slot": "armour",
+		"names": ["Cutpurse's leathers", "Outlaw's leathers", "Smuggler's leathers", "Night leathers"],
+		"model": "res://assets/items/armor_leather.fbx", "model_rot": [Vector3(-PI / 2, 0, 0), Vector3(-PI / 2, 0, 0), Vector3(-PI / 2, 0, 0), Vector3(-PI / 2, 0, 0)],
+		"text": "Oiled leather, dark and quiet. It won't stop much, but you won't be there when the blow lands.",
+		"health_per_tier": 7, "dodge_charges": 1, "worth": [10, 30, 60, 120]},
 	&"charm": {"kind": "gear", "slot": "trinket",
 		"names": ["Tin charm", "Pewter charm", "Silver charm", "Saint's charm"],
 		"model": "res://assets/items/necklace1.fbx",
@@ -228,8 +234,11 @@ static func stats(entry) -> Dictionary:
 		out.health = data.health_per_tier * tier
 	if data.has("stamina_per_tier"):
 		out.stamina = data.stamina_per_tier * tier
+	# Weight (mail and plate): each point, rolls cost 3 more and the run is 3% slower.
+	if data.has("weight") and tier < data.weight.size() and int(data.weight[tier]) > 0:
+		out.weight = int(data.weight[tier])
 	for key in ["health", "strongbox_coin", "free_bolt_blocks", "dressings", "burn_resist", "belt_slots", "dressing_heal",
-			"valuable_price", "officer_valuables", "riposte_mult", "shove_poise", "call_ins"]:
+			"valuable_price", "officer_valuables", "riposte_mult", "shove_poise", "call_ins", "dodge_charges"]:
 		if data.has(key):
 			out[key] = data[key]
 	return out
@@ -246,6 +255,10 @@ static func summary(entry) -> String:
 	if s.has("damage"):
 		return "Damage +%d%%" % roundi(s.damage * 100.0)
 	if s.has("health"):
+		if s.has("dodge_charges"):
+			return "Health +%d · a second roll" % s.health
+		if s.has("weight"):
+			return "Health +%d · heavy" % s.health
 		return "Health +%d" % s.health
 	if s.has("stamina"):
 		return "Stamina +%d" % s.stamina

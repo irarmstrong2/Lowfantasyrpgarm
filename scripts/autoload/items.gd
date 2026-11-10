@@ -103,7 +103,7 @@ func armour_stage(crew_id: String) -> int:
 
 func _note_stage(crew_id: String) -> void:
 	var piece: Dictionary = wearing(crew_id).get("armour", {})
-	if not piece.is_empty() and not ItemData.is_named(piece.id):
+	if not piece.is_empty() and piece.id == &"jack":
 		stage[crew_id] = maxi(int(stage.get(crew_id, 0)), int(piece.get("tier", 0)))
 
 

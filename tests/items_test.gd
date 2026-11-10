@@ -41,6 +41,8 @@ func _data() -> void:
 	_expect(ItemData.worth({"id": &"sword", "tier": 3}) == 120 and ItemData.worth(&"commission_seal") == 45, "worth by tier and by kind")
 	_expect(ItemData.summary({"id": &"sword", "tier": 2}) == "Damage +40%", "a Forged sword adds 40% (%s)" % ItemData.summary({"id": &"sword", "tier": 2}))
 	_expect(ItemData.summary({"id": &"jack", "tier": 1}) == "Health +15", "an Issue jack adds 15 health")
+	_expect(ItemData.summary({"id": &"jack", "tier": 3}) == "Health +45 · heavy" and ItemData.summary({"id": &"leathers", "tier": 1}) == "Health +7 · a second roll",
+		"the summary says what weighs and what rolls (%s / %s)" % [ItemData.summary({"id": &"jack", "tier": 3}), ItemData.summary({"id": &"leathers", "tier": 1})])
 	_expect(ItemData.named_for(&"saltmarket") == &"ferrens_bracer", "Ferren drops her bracer")
 	for id: StringName in ItemData.ITEMS:
 		var path := ItemData.model_path(id if not ItemData.is_gear(id) else ItemData.gear(id))

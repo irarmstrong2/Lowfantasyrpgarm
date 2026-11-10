@@ -60,6 +60,16 @@ func _run() -> void:
 	var bonus: Dictionary = campaign.crew_bonus("brenner")
 	_expect(is_equal_approx(bonus.max_health, 112.0) and is_equal_approx(bonus.damage_mult, 1.1 * 1.2), "crew bonus reflects level and the Issue sword (%s)" % [bonus])
 	_expect(campaign.dressings_for_raid() == 2, "two dressings per raid without the apothecary")
+	# Weight: Defaced plate costs on rolls and the run; leathers give a second roll instead.
+	var armour_before: Dictionary = items.wearing("brenner").armour
+	items.wearing("brenner").armour = ItemData.gear(&"jack", 3)
+	var plate: Dictionary = campaign.crew_bonus("brenner")
+	_expect(is_equal_approx(plate.dodge_cost, 25.0 + 6.0) and is_equal_approx(plate.speed_mult, 0.94), "Defaced plate: rolls cost 6 more, the run 6%% slower (%s, %s)" % [plate.dodge_cost, plate.speed_mult])
+	items.wearing("brenner").armour = ItemData.gear(&"leathers", 3)
+	var light: Dictionary = campaign.crew_bonus("brenner")
+	_expect(int(light.dodge_charges) == 2 and light.dodge_refill > 0.0 and is_equal_approx(light.speed_mult, 1.0) and not light.dread,
+		"Night leathers: two rolls, no weight, no dread (%s)" % [light])
+	items.wearing("brenner").armour = armour_before
 	var trinket: Dictionary = items.wearing("brenner").trinket
 	items.wearing("brenner").trinket = ItemData.gear(&"vants_keyring")
 	_expect(int(campaign.crew_bonus("brenner").call_ins) == 2, "Vant's keyring: the call-in answers twice")

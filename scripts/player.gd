@@ -416,9 +416,12 @@ func apply_loadout(bonus: Dictionary) -> void:
 	stamina = max_stamina
 	# Skills that set a stat outright (scripts/story/skill_data.gd).
 	for key in ["block_cost", "parry_window", "guard_break_time", "dodge_cost", "bind_time", "hurt_time",
-			"dodge_charges", "catch_window", "behind_mult", "dodge_reach"]:
+			"dodge_charges", "catch_window", "behind_mult", "dodge_reach", "dodge_refill"]:
 		if bonus.has(key):
 			set(key, bonus[key])
+	# Armour weight slows the run (Campaign.crew_bonus "speed_mult").
+	move_speed = _base_speed * float(CrewData.get_crew(crew_id).get("speed_mult", 1.0)) * float(bonus.get("speed_mult", 1.0)) if _base_speed > 0.0 else move_speed
+	model.run_speed = move_speed
 	shove_poise_bonus = bonus.get("shove_poise", 0.0)
 	hold_the_line = bonus.get("hold_the_line", false)
 	second_wind = bonus.get("second_wind", false)
