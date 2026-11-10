@@ -717,6 +717,7 @@ func _apply_hits() -> void:
 		if target.has_method("is_open") and target.is_open():
 			damage *= opening_mult
 			telling = true
+			_tip(&"opening")
 		if _riposte_left > 0.0:
 			damage *= riposte_mult
 			_riposte_left = 0.0
@@ -743,6 +744,13 @@ func _apply_hits() -> void:
 			target.knock_back(_flat_direction_to(target) * float(_swing.push))
 		Fx.shake(0.7 if killed else (0.55 if heavy or telling else 0.2))
 		_hitstop(0.12 if killed else (0.1 if heavy or telling else 0.05))
+
+
+## A tip card the first time something happens (StoryData.TIPS), when the story is running.
+func _tip(id: StringName) -> void:
+	var story := get_node_or_null("/root/Story")
+	if story:
+		story.show_tip(id)
 
 
 ## Cleave: everyone the hitbox could strike within CLEAVE_REACH, in the half-circle ahead.
@@ -851,6 +859,7 @@ func _take_on_shield(amount: float, from_position: Vector3, attacker: Node) -> v
 		if hold_the_line:
 			_free_block_left = 2.0
 		_riposte_left = RIPOSTE_TIME
+		_tip(&"riposte")
 		blocked.emit(true)
 		_hitstop(0.07)
 		return
@@ -925,6 +934,7 @@ func _catch_blow(from_position: Vector3, attacker: Node) -> void:
 	if attacker and attacker.has_method("break_poise"):
 		attacker.break_poise(parry_poise)
 	_riposte_left = RIPOSTE_TIME
+	_tip(&"riposte")
 	blocked.emit(true)
 	_hitstop(0.07)
 

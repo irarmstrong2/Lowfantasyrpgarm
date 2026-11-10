@@ -3,6 +3,9 @@ extends CanvasLayer
 ## a blow there counts for more. It's a lesson, so it fades for good once she's landed a handful
 ## of them (counted in the campaign's flags, so it stays learned). Only for a crew member whose
 ## blows from behind do more (Player.behind_mult); Brenner never sees it.
+## It also tells anyone what's live right now, and those never fade: "Riposte ×2" over the
+## nearest enemy while a riposte is ready (after a parry or a catch), and "Open ×1.5" over the
+## nearest staggered one.
 
 const HANDFUL := 5
 const SHOWN := 0.72
@@ -39,10 +42,21 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	var target := _target() if _wanted() else null
+	var target: Node3D = null
+	if is_instance_valid(player) and player.is_alive() and float(player.get("_riposte_left")) > 0.0:
+		target = _nearest(func(_enemy: Node3D) -> bool: return true)
+		if target:
+			_words.text = "Riposte ×%s" % String.num(player.riposte_mult, 2)
+	if target == null and is_instance_valid(player) and player.is_alive() and player.get("opening_mult") != null:
+		target = _nearest(func(enemy: Node3D) -> bool: return enemy.has_method("is_open") and enemy.is_open())
+		if target:
+			_words.text = "Open ×%s" % String.num(player.opening_mult, 2)
+	if target == null and _wanted():
+		target = _target()
+		if target:
+			_words.text = "From behind ×%s" % String.num(player.behind_mult, 2)
 	if target:
 		_over = target
-		_words.text = "From behind ×%s" % String.num(player.behind_mult, 2)
 	_alpha = move_toward(_alpha, SHOWN if target else 0.0, delta * 3.0)
 	_box.visible = _alpha > 0.01 and is_instance_valid(_over)
 	if not _box.visible:
@@ -79,6 +93,20 @@ func _target() -> Node3D:
 			continue
 		var distance := enemy.global_position.distance_to(player.global_position)
 		if distance < best_distance and player.is_behind(enemy):
+			best = enemy
+			best_distance = distance
+	return best
+
+
+## The nearest living enemy within RANGE that `test` accepts.
+func _nearest(test: Callable) -> Node3D:
+	var best: Node3D = null
+	var best_distance := RANGE
+	for enemy: Node3D in get_tree().get_nodes_in_group("enemies"):
+		if not enemy.is_alive() or not test.call(enemy):
+			continue
+		var distance := enemy.global_position.distance_to(player.global_position)
+		if distance < best_distance:
 			best = enemy
 			best_distance = distance
 	return best

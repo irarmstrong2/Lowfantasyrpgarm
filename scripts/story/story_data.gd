@@ -333,6 +333,8 @@ const TIPS := {
 	&"memory": {"title": "A memory", "text": "This is the night as Brenner remembers it. If he falls, he tells it again from the last wave. Esc lets you leave the memory and lose nothing."},
 	&"sprint": {"title": "Running", "text": "Hold Shift to run flat out. It eats stamina; strike out of a run for a running thrust.", "needs": "sprint"},
 	&"block": {"title": "The shield", "text": "Hold right mouse to raise the shield: a blow costs stamina instead of blood. Raise it just as the blow lands to turn it aside.", "needs": "block"},
+	&"opening": {"title": "An opening", "text": "A man who's reeling is wide open: your blows on him do half as much again. A shove, a parry or the heavy third blow sets him reeling."},
+	&"riposte": {"title": "The riposte", "text": "You turned that blow aside. Strike in the next moment and it lands twice as hard; \"Riposte\" shows over them while it's ready."},
 	&"journal": {"title": "The journal", "text": "J opens the journal: your quests, the case board, the people you've met and the city.", "needs": "journal"},
 	&"map": {"title": "Finding your way", "text": "Tab shows what you've seen of the district: cleared ambushes, the stores and the officer's yard.", "needs": "raid_map"},
 	&"grenadier": {"title": "The grenadier's pot", "text": "A ring on the ground shows where the pot will land. Its middle fills as the pot drops. Be somewhere else when it's full."},

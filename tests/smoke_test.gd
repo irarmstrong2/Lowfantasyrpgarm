@@ -88,6 +88,20 @@ func _run() -> void:
 		var unit: float = 4.0 * player.damage_mult
 		if not is_equal_approx(opening, unit * 1.5) or not is_equal_approx(riposte, unit * 3.0) or player._riposte_left > 0.0:
 			failures.append("an opening does x1.5 and a riposte x2 more, once (opening %.1f, riposte %.1f, unit %.1f)" % [opening, riposte, unit])
+		# The label over him says what's live: a riposte ready, then him reeling.
+		var labels: Array = root.find_children("*", "CanvasLayer", true, false).filter(func(n: Node) -> bool: return n.has_method("_nearest"))
+		player._riposte_left = 1.0
+		await process_frame
+		await process_frame
+		var says_riposte: bool = not labels.is_empty() and labels[0]._words.text == "Riposte ×2"
+		player._riposte_left = 0.0
+		dummy.stagger(Vector3.ZERO, 2.0)
+		await process_frame
+		await process_frame
+		var says_open: bool = not labels.is_empty() and labels[0]._words.text == "Open ×1.5"
+		if not says_riposte or not says_open:
+			failures.append("the label shows a ready riposte and an opening (riposte %s, open %s)" % [says_riposte, says_open])
+
 		# Cleave: the heavy blow reaches a man off to the side, outside the sword's own reach.
 		var side: Vector3 = player._body_forward().rotated(Vector3.UP, deg_to_rad(70.0))
 		dummy.global_position = player.global_position + side * 1.9
@@ -493,7 +507,8 @@ func _nell(main: Node, player: CharacterBody3D, failures: Array[String]) -> void
 		failures.append("the From behind label was not shown or the strike not counted (shown %s, counted %s)" % [shown, campaign.flags.get("behind_strikes", 0)])
 	campaign.flags["behind_strikes"] = 5
 	await _frames(30)
-	if labels.is_empty() or labels[0]._box.visible:
+	# (It may still say "Open" or "Riposte" over him: those are live, not a lesson.)
+	if labels.is_empty() or (labels[0]._box.visible and labels[0]._words.text.begins_with("From behind")):
 		failures.append("the From behind label still shows after a handful of strikes")
 	await _stand(foe, player, ahead * 1.3, true)
 	before = foe.health
