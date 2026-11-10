@@ -69,11 +69,10 @@ const CREW := {
 		"fights": "Paired knives. Rolls twice. No shield: right mouse catches a blade instead.",
 		"start_points": 3, "pronoun": "she",
 	},
-	# Oddo Lenk, a conscript of the wall: a polearm (the Barbarian model's two-handed axe stands
-	# in for his bill until Codex dresses him). Long reach, slow to recover, sweeps.
+	# Oddo Lenk, a conscript of the wall: a bill polearm. Long reach, slow to recover, sweeps.
 	"oddo": {
-		"name": "Oddo Lenk", "short": "Oddo", "portrait": "",
-		"model": "res://assets/characters/Barbarian.glb", "gear": ["2H_Axe"],
+		"name": "Oddo Lenk", "short": "Oddo", "portrait": "oddo",
+		"model": "res://assets/costumes/oddo/Barbarian.tscn", "gear": ["2H_Axe"],
 		"hidden": ["Barbarian_Hat"], "tint": Color(0.7, 0.68, 0.62, 1),
 		"max_health": 115.0, "max_stamina": 100.0, "speed_mult": 0.94,
 		"has_shield": false, "attack_cost": 16.0, "dodge_cost": 24.0,
@@ -102,10 +101,9 @@ const CREW := {
 		"start_points": 2, "pronoun": "he",
 	},
 	# Master Ravel, the palace physician: a bone saw up close, and his own fire pots and flasks.
-	# (The Mage model's wand stands in for the saw until Codex dresses him.)
 	"ravel": {
-		"name": "Master Ravel", "short": "Ravel", "portrait": "",
-		"model": "res://assets/characters/Mage.glb", "gear": ["1H_Wand"],
+		"name": "Master Ravel", "short": "Ravel", "portrait": "ravel",
+		"model": "res://assets/costumes/ravel/Mage.tscn", "gear": ["1H_Wand"],
 		"hidden": ["Mage_Hat"], "tint": Color(0.68, 0.66, 0.6, 1),
 		"max_health": 85.0, "max_stamina": 100.0, "speed_mult": 1.0,
 		"has_shield": false, "attack_cost": 11.0, "dodge_cost": 20.0,
