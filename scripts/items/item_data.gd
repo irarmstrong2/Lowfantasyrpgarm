@@ -119,12 +119,33 @@ const ITEMS := {
 		"text": "A pair of short knives for close work. Every tier, a little less likely to snap off in somebody.",
 		"damage_per_tier": 0.2, "worth": [10, 30, 60, 120]},
 
+	# Nell's second line: slower than the knives, but every cut drags a guard down.
+	&"hooks": {"kind": "gear", "slot": "weapon",
+		"names": ["Rusted cargo hooks", "Docker's hooks", "Forged hooks", "Masterwork hooks"],
+		"model": "res://assets/weapons/dagger.gltf",
+		"text": "A pair of bale hooks off the Quays. Slower than knives, but every cut hooks a guard and drags it down.",
+		"damage_per_tier": 0.2, "worth": [10, 30, 60, 120]},
+
 	# --- Gear: Oddo's weapon line --------------------------------------------------------
 	&"polearm": {"kind": "gear", "slot": "weapon",
 		"names": ["Rusted bill", "Issue bill", "Forged bill", "Masterwork bill"],
 		"model": "res://assets/weapons/sword_2handed.gltf",
 		"text": "A wall-guard's bill: an axe head, a hook and a spike on a long haft. Keeps them at arm's length, and then some.",
 		"damage_per_tier": 0.18, "worth": [12, 34, 66, 130]},
+
+	# Oddo's second line: a stake maul from the wall. Slow, blunt, and it puts men on their backs.
+	&"maul": {"kind": "gear", "slot": "weapon",
+		"names": ["Rusted maul", "Stake maul", "Forged maul", "Masterwork maul"],
+		"model": "res://assets/weapons/sword_2handed.gltf",
+		"text": "The wall-guard's maul for driving stakes. Nobody parries it: they get out of the way or get knocked down.",
+		"damage_per_tier": 0.18, "worth": [12, 34, 66, 130]},
+
+	# Ravel's second line: a sword-cane. Quick, light thrusts that cost him little wind.
+	&"cane": {"kind": "gear", "slot": "weapon",
+		"names": ["Cracked cane", "Physician's cane", "Sword-cane", "Masterwork sword-cane"],
+		"model": "res://assets/weapons/sword_1handed.gltf",
+		"text": "A gentleman's walking cane with a thin blade inside. Quick little thrusts, and they hardly tire him.",
+		"damage_per_tier": 0.2, "worth": [10, 30, 60, 120]},
 
 	# --- Gear: Named pieces, one per tier-2 officer (Low Town) ----------------------------
 	&"sorns_apron": {"kind": "gear", "slot": "armour", "named": true,

@@ -71,6 +71,12 @@ const CREW := {
 			"lunge": 1.5, "cost": 15.0, "animation": "Unarmed_Melee_Attack_Kick", "blunt": true},
 		"tree": "nell",
 		"start_gear": {"weapon": &"knives", "armour": &"jack", "trinket": &"charm"},
+		# The hooks: three slower cuts that break a guard (an opening for her blows from behind).
+		"lines": {&"hooks": {"attack_cost": 11.0, "combo": [
+			{"windup": 0.09, "active": 0.1, "recovery": 0.28, "damage": 12.0, "poise": 20.0, "lunge": 3.0, "animation": "Dualwield_Melee_Attack_Slice", "next": 1},
+			{"windup": 0.08, "active": 0.1, "recovery": 0.28, "damage": 12.0, "poise": 20.0, "lunge": 3.0, "animation": "Dualwield_Melee_Attack_Stab", "next": 2},
+			{"windup": 0.2, "active": 0.12, "recovery": 0.5, "damage": 24.0, "poise": 55.0, "push": 3.0, "lunge": 4.0, "animation": "Dualwield_Melee_Attack_Chop", "heavy": true, "finisher": true},
+		]}},
 		"role": "Dock thief, out of the pens",
 		"chips": ["Paired knives", "Double roll", "No shield"],
 		"fights": "Paired knives. Rolls twice. No shield: right mouse catches a blade instead.",
@@ -102,6 +108,12 @@ const CREW := {
 			"lunge": 1.0, "cost": 16.0, "animation": "2H_Melee_Attack_Spinning", "blunt": true},
 		"tree": "oddo",
 		"start_gear": {"weapon": &"polearm", "armour": &"jack"},
+		# The maul: slow, heavy blows that break a guard and throw men back.
+		"lines": {&"maul": {"attack_cost": 20.0, "combo": [
+			{"windup": 0.22, "active": 0.14, "recovery": 0.5, "damage": 20.0, "poise": 35.0, "push": 3.0, "lunge": 2.0, "animation": "2H_Melee_Attack_Chop", "next": 1},
+			{"windup": 0.24, "active": 0.14, "recovery": 0.55, "damage": 22.0, "poise": 38.0, "push": 4.0, "lunge": 2.0, "animation": "2H_Melee_Attack_Slice", "next": 2},
+			{"windup": 0.36, "active": 0.18, "recovery": 0.8, "damage": 40.0, "poise": 80.0, "push": 7.0, "lunge": 2.0, "animation": "2H_Melee_Attack_Spin", "heavy": true, "finisher": true},
+		]}},
 		"role": "Conscript of the wall, out of Tanners' Row",
 		"chips": ["Polearm", "Long reach", "No shield"],
 		"fights": "A polearm. Long reach and wide sweeps, slow to recover. No shield: right mouse turns a blade with the haft.",
@@ -133,6 +145,13 @@ const CREW := {
 			"lunge": 0.5, "cost": 15.0, "animation": "Throw", "blunt": true},
 		"tree": "ravel",
 		"start_gear": {"weapon": &"sword", "armour": &"jack"},
+		# The sword-cane: four quick, cheap thrusts, the last a long lunge.
+		"lines": {&"cane": {"attack_cost": 7.0, "combo": [
+			{"windup": 0.06, "active": 0.08, "recovery": 0.2, "damage": 8.0, "lunge": 3.0, "animation": "1H_Melee_Attack_Stab", "next": 1},
+			{"windup": 0.06, "active": 0.08, "recovery": 0.2, "damage": 8.0, "lunge": 3.0, "animation": "1H_Melee_Attack_Stab", "next": 2},
+			{"windup": 0.06, "active": 0.08, "recovery": 0.22, "damage": 8.0, "lunge": 3.0, "animation": "1H_Melee_Attack_Stab", "next": 3},
+			{"windup": 0.14, "active": 0.12, "recovery": 0.4, "damage": 18.0, "lunge": 7.0, "animation": "1H_Melee_Attack_Stab", "heavy": true, "finisher": true},
+		]}},
 		"role": "Palace physician, in hiding",
 		"chips": ["Bone saw", "Two more belt slots", "Brews a pot and a flask"],
 		"fights": "A bone saw and a belt full of bottles. He brews a fire pot and a flask before every raid. No shield: right mouse catches a blade.",

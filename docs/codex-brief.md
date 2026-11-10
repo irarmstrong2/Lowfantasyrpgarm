@@ -98,3 +98,11 @@ Brenner has a second weapon line, `&"axe"` (Rusted hatchet, Dead man's axe, Blac
 
 ## 11. The Commission's hunter, Inquirer Morrow (wired; needs the look)
 From high Notice, Inquirer Morrow can join one fight in a raid (`Campaign.HUNTER`). He uses the officer scene with `hunter == true` on the instance, so for now he looks like whichever district officer the scene shows. He's a Commission man, not garrison: a long dark travelling coat, a wide-brimmed hat, a short sword, a satchel of papers, and no unit colours. Each raid he lives through, he comes back tougher (`Campaign.hunter_marks()`, 0 to 3). If you can, add one more sign of wear for each mark: a bandaged hand, a limp-stiff leg brace, a scarred cheek. Key the look on `hunter`; the mark count is in `Campaign.hunter_marks()`. His drop, **Morrow's warrant** (`&"morrows_warrant"`), uses `assets/items/scroll.fbx` for now. A sealed, ribboned warrant would be better. Stills first.
+
+## 12. The crew's second weapons (wired; need the looks)
+Like Brenner's axe (part 10), each of the others now has a second weapon line with its own moves (`"lines"` in `scripts/story/crew_data.gd`). They show their usual weapon while carrying it. Key each look on `Items.wearing(<id>).weapon.id`, growing heavier and darker with the tier:
+- **Nell, `&"hooks"`:** a pair of cargo bale hooks off the Quays (Rusted cargo hooks, Docker's hooks, Forged hooks, Masterwork hooks), held like her knives.
+- **Oddo, `&"maul"`:** a two-handed stake maul from the wall (Rusted maul, Stake maul, Forged maul, Masterwork maul), in place of the bill.
+- **Ravel, `&"cane"`:** a gentleman's walking cane with a thin blade inside (Cracked cane, Physician's cane, Sword-cane, Masterwork sword-cane), in place of the bone saw.
+
+The item models are placeholders for now (dagger, two-handed sword, sword). Stills first.
