@@ -217,6 +217,14 @@ func _check_pens_layouts() -> void:
 		if not same:
 			failures.append("saltmarket/%d: the pens job changed the map" % seed)
 			return
+	# Going quiet: one fewer in every ambush of two or more; the officer's yard as it was.
+	var loud := RaidGenerator.generate(7, &"saltmarket", {})
+	var hushed := RaidGenerator.generate(7, &"saltmarket", {"quiet": true})
+	var fewer := true
+	for i in loud.cells.size():
+		var want: int = loud.cells[i].enemies.size() - (1 if loud.cells[i].enemies.size() > 1 and loud.cells[i].kind != "officer" else 0)
+		fewer = fewer and hushed.cells[i].enemies.size() == want
+	_expect_true(fewer, "going quiet takes one man from every ambush of two or more")
 	var veteran := RaidGenerator.generate(7, &"saltmarket", {"objective": "pens", "extra_per_ambush": 1})
 	var wave: Array = veteran.cells.filter(func(c: Dictionary) -> bool: return c.kind == "objective")[0].wave
 	if wave.size() != RaidGenerator.PENS_WAVE + 1:

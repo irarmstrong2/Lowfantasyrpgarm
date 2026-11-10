@@ -142,6 +142,11 @@ static func generate(seed: int, district: StringName, raid_options := {}) -> Dic
 				if placed:
 					middle.erase(i)
 					break
+		# Going quiet: one fewer in every ambush of two or more (never the officer's yard or a squad).
+		if raid_options.get("quiet", false):
+			for cell: Dictionary in cells:
+				if cell.enemies.size() > 1 and cell.kind != "officer" and not SQUADS.has(cell.get("encounter", "")):
+					cell.enemies.pop_back()
 		# Drawn after everything else, so the extra enemies leave the map as it was.
 		for extra in int(raid_options.get("extra_per_ambush", 0)):
 			for cell: Dictionary in cells:

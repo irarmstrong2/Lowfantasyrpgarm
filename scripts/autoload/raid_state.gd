@@ -21,6 +21,8 @@ var coins := 0
 var coin_boxes := 0
 var coin_bodies := 0
 var elites := 0
+## Going quiet (the briefing's choice): fewer men, strikes from behind count, less coin, no Notice.
+var quiet := false
 
 
 func begin(new_district: StringName, new_crew_id: String, new_seed: int) -> void:
@@ -28,6 +30,7 @@ func begin(new_district: StringName, new_crew_id: String, new_seed: int) -> void
 	district = new_district
 	crew_id = new_crew_id
 	raid_seed = new_seed
+	quiet = false
 	advantages.clear()
 	coins = 0
 	coin_boxes = 0

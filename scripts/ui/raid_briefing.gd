@@ -17,6 +17,12 @@ var _note: Label
 var _send: Button
 ## Who answers the call-in for whoever's going (scripts/raid/crew_call.gd).
 var _call_line: Label
+## Going quiet or loud (Raid.quiet), and its button and line.
+var _quiet := false
+var _quiet_button: Button
+var _quiet_line: Label
+const QUIET_SAYS := "Quiet: one fewer man in every ambush, strikes from behind x1.5, no Notice. Strongboxes hold a third less."
+const LOUD_SAYS := "Loud: the raid as it comes."
 var _kit_row: HBoxContainer
 ## What goes on the belt: one kit id per slot, &"" for an empty slot (frame 6).
 var _belt: Array[StringName] = []
@@ -207,11 +213,15 @@ func open(id: StringName) -> void:
 	_call_line = UiTheme.text("", 19, UiTheme.OCHRE, "italic")
 	right.add_child(_call_line)
 	_refresh_call()
+	_quiet_line = UiTheme.text(LOUD_SAYS, 19, UiTheme.DIM, "italic")
+	right.add_child(_quiet_line)
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	buttons.add_theme_constant_override("separation", 16)
 	right.add_child(buttons)
 	buttons.add_child(UiTheme.key_button("Esc", "Not yet", close))
+	_quiet_button = UiTheme.key_button("Q", "Go quiet", toggle_quiet)
+	buttons.add_child(_quiet_button)
 	if _crew_id == "":
 		buttons.add_child(UiTheme.key_button("", "Lie low for a week", _lie_low))
 	var who: String = CrewData.short_name(_crew_id) if _crew_id != "" else "nobody"
@@ -354,6 +364,16 @@ func _card_line(words: String, size: int, colour: Color, face: String) -> Label:
 	return label
 
 
+## Quiet or loud: the button says what you'd switch to, the line what you've chosen.
+func toggle_quiet() -> void:
+	_quiet = not _quiet
+	_quiet_line.text = QUIET_SAYS if _quiet else LOUD_SAYS
+	_quiet_line.add_theme_color_override("font_color", UiTheme.OCHRE if _quiet else UiTheme.DIM)
+	var words := _quiet_button.find_children("*", "Label", true, false)
+	if not words.is_empty():
+		(words[-1] as Label).text = "Go loud" if _quiet else "Go quiet"
+
+
 func _refresh_call() -> void:
 	if _call_line:
 		_call_line.text = load("res://scripts/raid/crew_call.gd").brief(_crew_id, Campaign.crew) if _crew_id != "" else ""
@@ -415,7 +435,7 @@ func _go() -> void:
 	var id := district
 	Items.fill_belt(_belt)
 	close()
-	Campaign.start_raid(id, crew_id)
+	Campaign.start_raid(id, crew_id, 0, _quiet)
 
 
 # --- The belt ---------------------------------------------------------------------------
@@ -559,6 +579,10 @@ func _kit_tile(id: StringName, label: String, count: int, on_press) -> Control:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).physical_keycode == KEY_Q:
+		toggle_quiet()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_accept") and not _send.disabled:
 		get_viewport().set_input_as_handled()
 		_go()

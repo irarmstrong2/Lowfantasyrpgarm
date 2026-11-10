@@ -886,6 +886,13 @@ func _reprisals() -> bool:
 	page.close()
 	await _frames(2)
 
+	# A quiet raid leaves the Commission nothing to count.
+	raid_state.begin(&"quays", "brenner", 303)
+	raid_state.quiet = true
+	var notice_was: int = campaign.notice
+	campaign.finish_raid(false, 0, 0, false)
+	_expect(campaign.notice == notice_was, "a quiet raid adds no Notice")
+
 	# A lost raid on the contested Quays leaves them there.
 	raid_state.begin(&"quays", "brenner", 302)
 	campaign.notice = 0

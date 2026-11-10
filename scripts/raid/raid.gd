@@ -60,6 +60,7 @@ func _ready() -> void:
 	if raid_seed == 0:
 		raid_seed = randi_range(1, 2_000_000_000)
 	var options := Campaign.raid_options(district)
+	options.quiet = Raid.active and Raid.quiet
 	if Raid.active and district == &"quays" and objective == &"":
 		operation = Campaign.quays_operation()
 		options.objective = operation.objective
@@ -348,7 +349,7 @@ func _on_quiet_corner_used(_corner: Node3D) -> void:
 
 func _on_cache_opened(cache: Node3D) -> void:
 	var bonus := _crew_bonus()
-	var found := roundi(randi_range(15, 35) * (1.0 + bonus.get("strongbox_coin", 0.0)))
+	var found := roundi(randi_range(15, 35) * (1.0 + bonus.get("strongbox_coin", 0.0)) * (Campaign.QUIET_COIN if Raid.quiet else 1.0))
 	_add_coins(found, true)
 	Sfx.play("coins", cache.global_position)
 	if Raid.active:
@@ -421,6 +422,9 @@ func _apply_condition() -> void:
 		player.behind_mult = maxf(player.behind_mult, 1.5)
 	if condition != &"":
 		hud.show_message(Campaign.CONDITIONS[condition].brief, 5.0)
+	# Going quiet: every blow from behind counts.
+	if Raid.quiet:
+		player.behind_mult = maxf(player.behind_mult, 1.5)
 
 
 ## What an officer drops: their Named piece the first time they fall, otherwise a piece of

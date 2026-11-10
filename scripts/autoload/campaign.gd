@@ -48,6 +48,8 @@ const SCARS := {
 		"damage": -0.04, "burn_resist": 0.25},
 }
 const MAX_SCARS := 3
+## Going quiet: strongboxes hold this share of their coin.
+const QUIET_COIN := 0.67
 
 ## Building out the Old Baths (bought from Pell, dialogue/pell.dialogue): once each, for coin.
 const IMPROVEMENTS := {
@@ -412,8 +414,9 @@ func smith_cost(crew_id: String, slot := "weapon") -> int:
 
 # --- Actions --------------------------------------------------------------------
 
-func start_raid(district: StringName, crew_id: String, raid_seed := 0) -> void:
+func start_raid(district: StringName, crew_id: String, raid_seed := 0, quiet := false) -> void:
 	Raid.begin(district, crew_id, raid_seed if raid_seed != 0 else randi_range(1, 2_000_000_000))
+	Raid.quiet = quiet
 	get_tree().change_scene_to_file(RAID_SCENE)
 
 
@@ -480,7 +483,9 @@ func finish_raid(won: bool, coins: int, elites: int, go_to_hub := true) -> Dicti
 		report.coin_note = "Lost with the raid."
 	report.hold_after = hold[district]
 
-	notice = mini(notice + 1, 10)
+	# A quiet raid leaves the Commission nothing to count.
+	if not Raid.quiet:
+		notice = mini(notice + 1, 10)
 	report.notice_after = notice
 	report.quests = Story.raid_finished(district, won)
 	report.loot = Items.raid_finished(won)
