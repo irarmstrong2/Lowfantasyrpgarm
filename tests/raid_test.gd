@@ -543,7 +543,7 @@ func _check_quays_operation() -> void:
 	_expect_true(line.call().step == "Clear the cellar rearguard" and raid.current_goal()[1] == "The yard", "then the rearguard's yard (%s)" % [line.call()])
 	raid.exit.active = true
 	await _idle(2)
-	_expect_true(line.call().step == "Get out through the cellar grate" and raid.current_goal()[1] == "Cellar exit", "then the way out")
+	_expect_true(line.call().step == "Get out through the cellar hatch" and raid.current_goal()[1] == "Cellar exit", "then the way out")
 	raid.queue_free()
 	await _frames(3)
 	_expect_true(story.tracker_entries().all(func(e: Dictionary) -> bool: return e.id != &"raid"), "the raid's line goes with the raid")

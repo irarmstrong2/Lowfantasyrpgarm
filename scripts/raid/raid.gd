@@ -210,7 +210,7 @@ func _on_section_entered(section: Node3D) -> void:
 func _add_screens() -> void:
 	toasts = load("res://scripts/ui/item_toasts.gd").new()
 	add_child(toasts)
-	# Where to go next: the nearest unfired store, the yard, then the cellar grate.
+	# Where to go next: the nearest unfired store, the yard, then the cellar hatch.
 	var way_on: CanvasLayer = load("res://scripts/ui/exit_marker.gd").new()
 	way_on.goal = current_goal
 	add_child(way_on)
@@ -237,7 +237,7 @@ func _update_raid_line() -> void:
 	var text := ""
 	var progress := ""
 	if exit.active:
-		text = "Get out through the cellar grate"
+		text = "Get out through the cellar hatch"
 	elif objective_done():
 		match operation.get("encounter", ""):
 			"strand":
@@ -270,7 +270,7 @@ func _update_raid_line() -> void:
 
 
 ## Where the marker points now, as [node, words]: the nearest unfired store, the officer's yard
-## until you're in it, or the cellar grate. Empty while the pens' own marks show the way.
+## until you're in it, or the cellar hatch. Empty while the pens' own marks show the way.
 func current_goal() -> Array:
 	if exit.active:
 		return [exit, "Cellar exit"]
@@ -575,7 +575,7 @@ func _on_enemy_defeated(enemy: EnemyBase) -> void:
 		exit.active = true
 		_update_raid_line()
 		Music.play(&"raid")
-		hud.show_message("%s is down.  Get out through the cellar grate (marked)." % DistrictData.get_district(district).officer, 8.0)
+		hud.show_message("%s is down.  Get out through the cellar hatch (marked)." % DistrictData.get_district(district).officer, 8.0)
 
 
 ## A breather after each ambush: a little health back.
@@ -588,7 +588,7 @@ func _on_section_cleared(section: Node3D) -> void:
 			hud.show_message("%s is broken. %s." % [DistrictOperation.label(DistrictOperation.place(operation)), _yard_order()], 7.0)
 		if section.kind == "officer" and objective_done():
 			exit.active = true
-			hud.show_message("The yard is clear. Escape through the marked cellar grate.", 6.0)
+			hud.show_message("The yard is clear. Escape through the cellar hatch.", 6.0)
 			if operation.get("encounter", "") == "rearguard" and Raid.active:
 				Items.pick_up(ItemData.gear(&"sword", randi_range(0, 1)))
 	if section.enemy_ids.is_empty() or not player.is_alive():

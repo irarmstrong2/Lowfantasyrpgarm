@@ -36,6 +36,10 @@ const CACHE_SCENE := "res://scenes/raid/cache_chest.tscn"
 const PEN_SCRIPT := "res://scripts/raid/pen.gd"
 ## Torches, street lamps and floor clutter; its own random numbers, no colliders.
 const DECOR_SCRIPT := "res://scripts/raid/raid_decor.gd"
+## The cellar hatch's front edge, this far in from the yard's back edge (further when the template
+## has a building block on that edge's middle tiles).
+const EXIT_INSET := 1.6
+const EXIT_INSET_WALLED := 4.6
 ## The pens' wave: how many come in from the yard side while the prisoners run.
 const PENS_WAVE := 4
 
@@ -330,8 +334,12 @@ static func _build_cell(cell: Dictionary, template: Dictionary, section: Node3D,
 						"start":
 							result.start = center + local
 						"officer":
+							# The cellar hatch goes against the yard's back wall, facing the way in.
 							var exit: Node3D = load(EXIT_SCENE).instantiate()
-							exit.position = local
+							var back: Vector2i = -cell.links[0] if not cell.links.is_empty() else NORTH
+							var blocked := _back_blocked(template, back)
+							exit.position = Vector3(back.x, 0, back.y) * (CELL * 0.5 - (EXIT_INSET_WALLED if blocked else EXIT_INSET))
+							exit.rotation.y = atan2(-back.x, -back.y)
 							section.add_child(exit)
 							result.exit = exit
 						"quiet", "cache":
@@ -396,6 +404,22 @@ static func _build_edge(pos: Vector2i, dir: Vector2i, linked: bool, tall: bool, 
 	gate.rotation.y = yaw
 	raid.add_child(gate)
 	return gate
+
+
+## Whether the template's middle tiles on the `back` edge are building blocks ('#' or 'H').
+static func _back_blocked(template: Dictionary, back: Vector2i) -> bool:
+	var tiles := []
+	for i in [3, 4]:
+		match back:
+			NORTH:
+				tiles.append(template.rows[0][i])
+			SOUTH:
+				tiles.append(template.rows[TILES - 1][i])
+			EAST:
+				tiles.append(template.rows[i][TILES - 1])
+			WEST:
+				tiles.append(template.rows[i][0])
+	return tiles.any(func(t: String) -> bool: return t in ["#", "H"])
 
 
 static func _box(body: StaticBody3D, size: Vector3, at: Vector3) -> void:

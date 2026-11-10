@@ -123,8 +123,9 @@ func _stage(stage: int) -> void:
 	check(raid.objective_done(), "stage %d objective completes" % stage)
 	check(yard.gates.all(func(g: Node3D) -> bool: return not g.is_closed()), "objective opens the yard")
 	yard._on_body_entered(raid.player)
-	# Plus any the week adds (a curfew patrol: Campaign.raid_options).
-	check(yard.enemies.size() == 3 + int(campaign.raid_options(&"quays").extra_per_ambush), "three soldiers in the final encounter (%d)" % yard.enemies.size())
+	# Plus any the week adds (a curfew patrol: Campaign.raid_options), except to Strand's squad.
+	var extra := 0 if stage == 2 else int(campaign.raid_options(&"quays").extra_per_ambush)
+	check(yard.enemies.size() == 3 + extra, "three soldiers in the final encounter (%d, stage %d)" % [yard.enemies.size(), stage])
 	var officers: Array = yard.enemies.filter(func(e: CharacterBody3D) -> bool: return e.scene_file_path.ends_with("officer.tscn"))
 	check(officers.size() == (1 if stage == 2 else 0), "Strand only appears in the final raid")
 	if stage == 2 and not officers.is_empty():
