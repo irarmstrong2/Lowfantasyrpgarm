@@ -82,6 +82,8 @@ func open(id: StringName) -> void:
 	name_box.add_child(hold_row)
 	left.add_child(UiTheme.text("Garrison", 19, UiTheme.DIM, "sc", false))
 	left.add_child(UiTheme.text("%s. %s" % [data.officer, data.officer_line], 23))
+	if data.has("officer_signature"):
+		left.add_child(UiTheme.text(data.officer_signature.brief, 20, UiTheme.OCHRE))
 	left.add_child(UiTheme.text("Expect", 19, UiTheme.DIM, "sc", false))
 	var chips := HFlowContainer.new()
 	chips.add_theme_constant_override("h_separation", 8)

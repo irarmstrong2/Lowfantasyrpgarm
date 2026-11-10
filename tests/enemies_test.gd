@@ -14,6 +14,7 @@ func _run() -> void:
 	await _butcher()
 	await _clerk()
 	await _skirmisher()
+	await _officers()
 	_flavour()
 	if failures.is_empty():
 		print("ENEMIES TEST PASSED")
@@ -126,6 +127,45 @@ func _skirmisher() -> void:
 
 ## Every enemy type has its shouts, every district its officer's line and arrival lines, and
 ## every letter names its officer.
+## Officers from the Terraces up: the charge, wrath at half health, and reinforcements.
+func _officers() -> void:
+	var path := "res://scenes/enemies/officer.tscn"
+	var charger: Node3D = load(path).instantiate()
+	charger.signature = DistrictData.get_district(&"outer_ward").officer_signature
+	charger.respawn_time = 0.0
+	root.add_child(charger)
+	await _frames(2)
+	_expect(float(charger.melee_actions[&"lunge"].damage) == 28.0 and float(charger.melee_actions[&"lunge"].marker) == 8.0, "Kask's lunge is a charge")
+	charger.queue_free()
+
+	var duellist = await _spawn(path)
+	duellist.signature = DistrictData.get_district(&"lindenhall").officer_signature
+	var windup: float = duellist.melee_actions[&"sweep"].windup
+	duellist.take_damage(duellist.max_health * 0.3, duellist.global_position + Vector3.FORWARD)
+	_expect(not duellist.roused, "no wrath above half health")
+	duellist.take_damage(duellist.max_health * 0.25, duellist.global_position + Vector3.FORWARD)
+	_expect(duellist.roused and is_equal_approx(float(duellist.melee_actions[&"sweep"].windup), windup * 0.7), "Aster's wrath at half health: everything comes quicker")
+	duellist.queue_free()
+
+	var caller = await _spawn(path)
+	caller.signature = DistrictData.get_district(&"treasury").officer_signature
+	var yard := _YardStub.new()
+	caller.section = yard
+	caller.take_damage(caller.max_health * 0.6, caller.global_position + Vector3.FORWARD)
+	_expect(yard.called == [&"shock_trooper"], "Vant lets a shock trooper out when he's hurt (%s)" % [yard.called])
+	caller.take_damage(caller.max_health * 0.1, caller.global_position + Vector3.FORWARD)
+	_expect(yard.called.size() == 1, "only once")
+	caller.queue_free()
+	await _frames(2)
+
+
+class _YardStub extends Node:
+	var spawns: Array[Vector3] = [Vector3.ZERO]
+	var called: Array = []
+	func spawn_wave(ids: Array[StringName], _points: Array[Vector3]) -> void:
+		called.append_array(ids)
+
+
 func _flavour() -> void:
 	var barks := load("res://scripts/story/bark_data.gd")
 	var sections := load("res://scripts/raid/raid_section.gd")

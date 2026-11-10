@@ -38,6 +38,7 @@ const DISTRICTS := {
 		"pool": {&"gang_tough": 3, &"footman": 3, &"shock_trooper": 1, &"crossbowman": 1, &"butcher": 1},
 	},
 	# Low Town's officers are a little tougher: "officer_health" scales the officer's health.
+	# From the Terraces up, "officer_signature" gives the officer a trick of their own (officer.gd).
 	&"shambles": {
 		"name": "The Shambles", "tier": 2, "service": &"informants",
 		"officer": "Captain Aurek Sorn",
@@ -86,6 +87,7 @@ const DISTRICTS := {
 		"sections": [&"market_square", &"harbour_street", &"chapel_lane"],
 		"pool": {&"footman": 3, &"crossbowman": 2, &"shock_trooper": 1, &"grenadier": 1, &"skirmisher": 1},
 		"officer_health": 1.1,
+		"officer_signature": {"move": "reinforce", "men": [&"footman", &"footman"], "line": "Guards! Earn your keep!", "brief": "Hurt him and he calls his guards."},
 	},
 	&"bourse": {
 		"name": "The Bourse", "tier": 3, "service": &"agitators",
@@ -98,6 +100,7 @@ const DISTRICTS := {
 		"sections": [&"harbour_warehouse", &"market_square", &"dispatches"],
 		"pool": {&"footman": 3, &"crossbowman": 4, &"shock_trooper": 1, &"grenadier": 1, &"clerk": 1},
 		"officer_health": 1.1,
+		"officer_signature": {"move": "reinforce", "men": [&"crossbowman", &"crossbowman"], "line": "A month's pay to whoever drops him!", "brief": "Hurt her and she pays for crossbows."},
 	},
 	&"lindenhall": {
 		"name": "Lindenhall Gardens", "tier": 3, "service": &"physician",
@@ -110,6 +113,7 @@ const DISTRICTS := {
 		"sections": [&"market_square", &"chapel_lane", &"tannery_yard"],
 		"pool": {&"footman": 2, &"crossbowman": 2, &"grenadier": 2, &"shock_trooper": 1, &"gang_tough": 1, &"skirmisher": 1},
 		"officer_health": 1.15,
+		"officer_signature": {"move": "wrath", "line": "Enough fencing.", "brief": "An old duellist: hurt, he stops fencing and gets quick."},
 	},
 	&"outer_ward": {
 		"name": "The Outer Ward", "tier": 4, "service": &"armoury",
@@ -122,6 +126,7 @@ const DISTRICTS := {
 		"sections": [&"checkpoint", &"harbour_street", &"lowtown_alley"],
 		"pool": {&"footman": 4, &"crossbowman": 3, &"shock_trooper": 1, &"grenadier": 1, &"shieldman": 1},
 		"officer_health": 1.25,
+		"officer_signature": {"move": "charge", "line": "Shields! With me!", "brief": "Her lunge is a charge: it comes from twice as far and hits harder."},
 	},
 	&"treasury": {
 		"name": "The Treasury", "tier": 4, "service": &"treasury",
@@ -134,6 +139,7 @@ const DISTRICTS := {
 		"sections": [&"harbour_warehouse", &"dispatches", &"checkpoint"],
 		"pool": {&"footman": 3, &"crossbowman": 3, &"shock_trooper": 1, &"grenadier": 2, &"clerk": 1},
 		"officer_health": 1.25,
+		"officer_signature": {"move": "reinforce", "men": [&"shock_trooper"], "line": "Open the cells. Let the big one out.", "brief": "Hurt him and he lets a shock trooper out of the cells."},
 	},
 	&"keep": {
 		"name": "The Keep", "tier": 4, "service": &"keep",
@@ -148,6 +154,7 @@ const DISTRICTS := {
 		"sections": [&"checkpoint", &"harbour_warehouse", &"market_square"],
 		"pool": {&"footman": 4, &"crossbowman": 3, &"shock_trooper": 2, &"grenadier": 2, &"skirmisher": 1},
 		"officer_health": 1.4,
+		"officer_signature": {"move": "wrath", "line": "I'll finish this myself.", "brief": "The Marshal: hurt, he throws off his guard and comes for you."},
 	},
 }
 

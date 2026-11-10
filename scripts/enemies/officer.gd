@@ -1,6 +1,10 @@
 extends EnemyBase
 ## Garrison officer: the elite at the end of every raid. Calls out his attacks: a wide sweep
 ## up close, and a long lunge that covers ground when you keep your distance.
+## From the Terraces up each has a trick of their own (`signature`, DistrictData
+## "officer_signature"): "charge" (the lunge becomes a long, hard charge), "wrath" (hurt to half,
+## he refills his guard and everything comes quicker), "reinforce" (hurt to half, he calls
+## "men" into the yard through his section's spawn_wave).
 
 const ORDER_WINDUP := 1.8
 const ORDER_RECOVERY := 1.6
@@ -8,6 +12,13 @@ const ORDER_COOLDOWN := 8.0
 const BROKEN_ORDER_HESITATION := 0.8
 const STRAND_HEALTH_MULT := 0.9
 var commands_enabled := false
+var signature := {}
+## Set by the raid section that spawned him (reinforcements come through it).
+var section: Node
+## Half health has brought out his trick (once).
+var roused := false
+const ROUSE_AT := 0.5
+const WRATH_PACE := 0.7
 var escort: Array[EnemyBase] = []
 var order_cooldown := 2.0
 var orders_issued := 0
@@ -28,7 +39,30 @@ func _ready() -> void:
 		melee_actions[&"sweep"].merge({"windup": 0.75, "recovery": 0.9}, true)
 		melee_actions[&"lunge"].merge({"windup": 0.95, "recovery": 1.1}, true)
 		_build_order_tell()
+	if signature.get("move", "") == "charge":
+		melee_actions = melee_actions.duplicate(true)
+		melee_actions[&"lunge"].merge({"windup": 1.0, "lunge": 22.0, "marker": 8.0, "damage": 28.0, "width": 1.6,
+			"bark": [signature.get("line", "Charge!")]}, true)
 	super()
+
+
+## Hurt to half: the trick comes out, once.
+func _on_damaged() -> void:
+	super()
+	if roused or health > max_health * ROUSE_AT or not signature.get("move", "") in ["wrath", "reinforce"]:
+		return
+	roused = true
+	bark("", signature.get("line", ""))
+	if signature.move == "wrath":
+		poise = max_poise
+		melee_actions = melee_actions.duplicate(true)
+		for action: Dictionary in melee_actions.values():
+			action.windup = float(action.windup) * WRATH_PACE
+			action.recovery = float(action.recovery) * WRATH_PACE
+	elif is_instance_valid(section) and section.has_method("spawn_wave"):
+		var men: Array[StringName] = []
+		men.assign(signature.get("men", []))
+		section.spawn_wave(men, section.spawns)
 
 
 func _build_order_tell() -> void:

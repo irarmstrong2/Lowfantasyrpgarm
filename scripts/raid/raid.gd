@@ -130,6 +130,7 @@ func _ready() -> void:
 		section.entered.connect(_on_section_entered)
 		section.cleared.connect(_on_section_cleared)
 		section.officer_health = data.get("officer_health", 1.0)
+		section.officer_signature = data.get("officer_signature", {})
 		section.officer_words = BarkData.OFFICERS.get(district, "")
 		if section.kind == "officer":
 			for gate in section.gates:

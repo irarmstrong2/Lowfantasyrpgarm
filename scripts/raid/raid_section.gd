@@ -36,6 +36,8 @@ var enemies: Array[EnemyBase] = []
 var state := State.DORMANT
 ## The district's officer health (Low Town's are a little tougher); the raid sets it.
 var officer_health := 1.0
+## The officer's own trick from the Terraces up (DistrictData "officer_signature"); the raid sets it.
+var officer_signature := {}
 ## What the officer says as you come into the yard (BarkData.OFFICERS); the raid sets it.
 var officer_words := ""
 ## Quays operation: the captain fights only in the final liberation raid.
@@ -109,6 +111,7 @@ func _spawn(id: StringName, at: Vector3) -> void:
 	enemy.respawn_time = 0.0
 	if id == &"officer":
 		enemy.max_health *= officer_health
+		enemy.signature = officer_signature
 		if encounter in ["strand", "haldt"]:
 			enemy.commands_enabled = true
 	get_parent().get_node("Enemies").add_child(enemy)
