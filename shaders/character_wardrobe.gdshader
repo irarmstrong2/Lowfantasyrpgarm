@@ -14,6 +14,7 @@ uniform vec4 skin : source_color = vec4(0.7, 0.58, 0.48, 1.0);
 uniform vec4 hair : source_color = vec4(0.27, 0.23, 0.18, 1.0);
 uniform bool scar_enabled = false;
 uniform bool sash_enabled = false;
+uniform int armor_stage = 0;
 uniform vec4 sash_colour : source_color = vec4(0.58, 0.35, 0.30, 1.0);
 varying vec3 model_position;
 
@@ -67,6 +68,12 @@ void fragment() {
 		else if (y == 0 && x == 3) { dye = steel.rgb; metal = 0.25; }
 		else if (y == 2 && x == 7) { dye = linen.rgb; }
 		else if ((y == 1 && x == 2) || part == 6) { dye = leather.rgb; }
+	}
+	// Defaced plate is dyed onto the existing shaped torso, keeping its fitted silhouette.
+	if (armor_stage >= 3 && part == 0 && abs(model_position.z) > 0.24
+			&& model_position.y > 0.72 && model_position.y < 1.20 && abs(model_position.x) < 0.32) {
+		dye = steel.rgb * (model_position.x < 0.0 ? 0.86 : 1.04);
+		metal = 0.25;
 	}
 	// A scar and the rebel strip are pigment on Brenner's existing face and jack.
 	if (scar_enabled && part == 1 && y == 0 && x == 0 && model_position.z > 0.30

@@ -2,8 +2,8 @@ extends Node3D
 ## Small equipment details, fitted at the anchor named by brenner_trophies.gd.
 
 @export var trophy_id: StringName
-const IRON := Color("696a61")
-const BRASS := Color("a08a5a")
+const IRON := Color("595a53")
+const BRASS := Color("89754f")
 const ROPE := Color("86745b")
 const RED := Color("783c39")
 
@@ -14,8 +14,8 @@ func _ready() -> void:
 			_cylinder(Vector3(0, 0.02, 0.40), 0.025, 0.11, BRASS)
 			_box(Vector3(0.015, 0.12, 0.015), Vector3(0, 0.12, 0.39), ROPE)
 		&"saltmarket": # two stamped lead salt tags
-			for x in [0.22, 0.30]:
-				_box(Vector3(0.065, 0.14, 0.025), Vector3(x, -0.03, 0.39), IRON)
+			for x in [0.24, 0.30]:
+				_box(Vector3(0.045, 0.10, 0.018), Vector3(x, 0.0, 0.36), IRON)
 		&"tanners_row": # braided shoulder-knot nailed to shield
 			_ring(Vector3(0.0, 0.18, 0.15), 0.075, ROPE)
 		&"shambles": # butcher's hook on the belt
@@ -30,12 +30,12 @@ func _ready() -> void:
 		&"goldsmiths_walk":
 			_ring(Vector3(0.09, 0.17, 0.42), 0.045, BRASS)
 		&"bourse":
-			_box(Vector3(0.16, 0.12, 0.04), Vector3(-0.17, -0.01, 0.39), Color("a09275"))
+			_box(Vector3(0.095, 0.075, 0.025), Vector3(-0.17, 0.0, 0.36), Color("716653"))
 		&"lindenhall": # snapped plume on shield rim
 			var feather := _box(Vector3(0.08, 0.30, 0.025), Vector3(0.37, 0.30, 0.22), Color("272a2b"))
 			feather.rotation.z = -0.35
 		&"outer_ward":
-			_box(Vector3(0.40, 0.09, 0.08), Vector3(0.0, 0.25, 0.33), IRON)
+			_ring(Vector3(0.0, 0.24, 0.0), 0.23, IRON, Vector3.ZERO)
 		&"treasury":
 			_ring(Vector3(0.34, -0.06, 0.38), 0.065, IRON)
 			for x in [0.29, 0.35, 0.41]:

@@ -157,6 +157,7 @@ func _configure_brenner_gear() -> void:
 	if cape and "Knight_Cape" not in hidden_parts:
 		cape.visible = _wardrobe_tiers.x >= 1
 		cape.scale = WARDROBE.CAPE_SCALE[_wardrobe_tiers.x]
+		BRENNER_EQUIPMENT.mantle(cape, _wardrobe_tiers.x)
 
 
 func _refresh_wardrobe() -> void:

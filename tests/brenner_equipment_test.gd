@@ -34,6 +34,12 @@ func _run() -> void:
 	var badge := model.find_child("Badge_Shield", true, false)
 	_expect(badge.visible and badge.find_child("Trophy_tanners_row", true, false) != null, "the upgraded shield carries Varga's knot")
 	_expect(model.find_child("BrennerEquipment", true, false) != null, "the spiked armor stays attached")
+	var shoulders := model.find_children("BrennerShoulder", "", true, false)
+	_expect(shoulders.size() == 2, "the late armor has one shoulder piece per arm")
+	for shoulder: Node in shoulders:
+		_expect(shoulder.get_parent() is BoneAttachment3D, "each shoulder follows its arm bone")
+	var cape: MeshInstance3D = model.find_child("Knight_Cape", true, false)
+	_expect(cape.mesh != cape.get_meta("brenner_original_mantle"), "the late mantle uses the worn silhouette")
 	var sword: MeshInstance3D = model.find_child("1H_Sword", true, false)
 	var early_blade: Mesh = sword.mesh
 	var armor_parts: Node = model.find_child("BrennerEquipment", true, false)

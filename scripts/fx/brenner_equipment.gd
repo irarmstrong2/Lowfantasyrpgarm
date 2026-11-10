@@ -1,11 +1,41 @@
 extends RefCounted
 ## Equipment fitted to the existing animated Knight rig; no gameplay shapes are changed.
 
-const IRON := Color("666a65")
-const LEATHER := Color("4b3730")
-const RED := Color("633632")
+const IRON := Color("53534e")
+const LEATHER := Color("655448")
 const WOOD := Color("63503b")
 static var _blades := {}
+static var _capes := {}
+
+
+static func mantle(cape: MeshInstance3D, tier: int) -> void:
+	if not cape.has_meta("brenner_original_mantle"):
+		cape.set_meta("brenner_original_mantle", cape.mesh)
+	var original := cape.get_meta("brenner_original_mantle") as ArrayMesh
+	if original == null:
+		return
+	if tier < 2:
+		cape.mesh = original
+		return
+	var key := [original, tier]
+	if not _capes.has(key):
+		var copy := ArrayMesh.new()
+		for surface in original.get_surface_count():
+			var arrays := original.surface_get_arrays(surface)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			for i in vertices.size():
+				var vertex := vertices[i]
+				if vertex.y < -0.83:
+					# Irregular notches along the existing hem, keeping all original skin weights.
+					var edge := smoothstep(0.83, 1.08, -vertex.y)
+					var notch := 0.5 + 0.5 * cos(vertex.x * 25.0 + 0.7)
+					vertex.y += edge * notch * (0.15 if tier == 2 else 0.25)
+				vertices[i] = vertex
+			arrays[Mesh.ARRAY_VERTEX] = vertices
+			copy.add_surface_from_arrays(original.surface_get_primitive_type(surface), arrays, [], {}, original.surface_get_format(surface) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
+			copy.surface_set_material(surface, original.surface_get_material(surface))
+		_capes[key] = copy
+	cape.mesh = _capes[key]
 
 
 static func blade(sword: MeshInstance3D, tier: int) -> void:
@@ -39,7 +69,7 @@ static func apply(instance: Node, tier: int) -> void:
 	if skeleton == null:
 		return
 	# Trophy anchors follow the actual bones, including when a weapon or shield moves.
-	for bone in ["spine", "upperarm.r", "wrist.r"]:
+	for bone in ["spine", "upperarm.l", "upperarm.r", "wrist.r"]:
 		_anchor(skeleton, bone)
 	var wrist := _anchor(skeleton, "wrist.r")
 	if wrist:
@@ -61,8 +91,27 @@ static func apply(instance: Node, tier: int) -> void:
 	var parts := Node3D.new()
 	parts.name = "BrennerEquipment"
 	chest.add_child(parts)
+	# Later shoulder pieces follow their arms instead of hanging rigidly from the chest.
+	for side in [-1.0, 1.0]:
+		var bone_name := "upperarm.r" if side < 0.0 else "upperarm.l"
+		var arm := _anchor(skeleton, bone_name)
+		if arm == null:
+			continue
+		var old_shoulder := arm.get_node_or_null("BrennerShoulder")
+		if old_shoulder:
+			old_shoulder.free()
+		if tier >= 2:
+			var shoulder_root := Node3D.new()
+			shoulder_root.name = "BrennerShoulder"
+			arm.add_child(shoulder_root)
+			var arm_rest := skeleton.get_bone_global_rest(skeleton.find_bone(bone_name))
+			var chest_rest := skeleton.get_bone_global_rest(skeleton.find_bone("chest"))
+			shoulder_root.transform = arm_rest.affine_inverse() * chest_rest
+			_late_shoulder(shoulder_root, side, tier)
 	if tier >= 1:
 		for side in [-1.0, 1.0]:
+			if tier >= 2:
+				continue
 			if tier == 1 and side > 0.0:
 				continue
 			var shoulder := _pauldron(parts, Vector3(0.35 + tier * 0.09, 0.20 + tier * 0.03, 0.48), Vector3(side * 0.44, 0.17, 0))
@@ -70,17 +119,12 @@ static func apply(instance: Node, tier: int) -> void:
 			for i in tier:
 				var spike := _spike(parts, 0.20 + 0.09 * tier, 0.07, Vector3(side * (0.54 + i * 0.075), 0.32, -0.12 + i * 0.11), IRON)
 				spike.rotation.z = -side * 0.28
-	if tier >= 2:
-		_box(parts, Vector3(0.54, 0.08, 0.055), Vector3(0.0, -0.20, 0.37), RED)
-		_apron(parts)
 	if tier >= 3:
-		for side in [-1.0, 1.0]:
-			var plate := _box(parts, Vector3(0.20, 0.48, 0.08), Vector3(side * 0.30, -0.35, 0.34), IRON)
-			plate.rotation.z = side * 0.12
-		# A short length of rope across his collar, kept clear of the face.
-		var rope := _box(parts, Vector3(0.46, 0.065, 0.07), Vector3(0.0, 0.25, 0.31), Color("81705a"))
-		rope.rotation.z = -0.16
-		_ring(parts, 0.085, Vector3(0.0, 0.11, 0.38), Vector3(PI * 0.5, 0, 0))
+		_leather_skirt(parts)
+		# A thin cord sits against the collar and terminates in the old noose loop.
+		_cord(parts, Vector3(-0.19, 0.22, 0.29), Vector3(0.01, 0.10, 0.39))
+		_cord(parts, Vector3(0.19, 0.22, 0.29), Vector3(0.01, 0.10, 0.39))
+		_ring(parts, 0.055, Vector3(0.01, 0.045, 0.39), Vector3(PI * 0.5, 0, 0), Color("81705a"))
 	_dress_shield(instance, tier)
 
 
@@ -119,6 +163,36 @@ static func _dress_shield(instance: Node, tier: int) -> void:
 			for y in [-0.25, 0.0, 0.25]:
 				var edge := _spike(detail, 0.17 + tier * 0.035, 0.055, Vector3(0.43, y, 0.03), IRON)
 				edge.rotation.z = -PI * 0.5
+			if tier >= 3 and shield_name == "Badge_Shield":
+				# A scratched gallows mark on the shield, kept separate from trophies.
+				var chalk := Color("837b6d")
+				_box(detail, Vector3(0.035, 0.40, 0.012), Vector3(-0.10, 0.03, 0.18), chalk)
+				_box(detail, Vector3(0.22, 0.035, 0.012), Vector3(-0.005, 0.22, 0.18), chalk)
+				_box(detail, Vector3(0.025, 0.11, 0.012), Vector3(0.09, 0.15, 0.18), chalk)
+
+
+static func _leather_skirt(parent: Node3D) -> void:
+	# Two individually cut panels follow the belt and leave the legs readable.
+	for side in [-1.0, 1.0]:
+		var left := 0.035 if side > 0.0 else -0.27
+		var right := 0.27 if side > 0.0 else -0.035
+		var vertices := PackedVector3Array([
+			Vector3(left, -0.26, 0.36), Vector3(right, -0.26, 0.36),
+			Vector3(left - 0.02, -0.52, 0.34), Vector3((left + right) * 0.5, -0.58, 0.34),
+			Vector3(right + 0.02, -0.53, 0.34)])
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK, Vector3.BACK, Vector3.BACK, Vector3.BACK, Vector3.BACK])
+		arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 2, 3, 0, 3, 1, 1, 3, 4])
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var panel := MeshInstance3D.new()
+		panel.mesh = mesh
+		var material := _material(LEATHER)
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		panel.material_override = material
+		parent.add_child(panel)
 
 
 static func _material(colour: Color) -> StandardMaterial3D:
@@ -128,23 +202,28 @@ static func _material(colour: Color) -> StandardMaterial3D:
 	return material
 
 
-static func _apron(parent: Node3D) -> void:
-	# A tapered leather panel follows the body instead of a rectangular block.
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([
-		Vector3(-0.19, -0.22, 0.37), Vector3(0.19, -0.22, 0.37),
-		Vector3(-0.25, -0.62, 0.35), Vector3(0.25, -0.62, 0.35)])
-	arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.FORWARD, Vector3.FORWARD, Vector3.FORWARD, Vector3.FORWARD])
-	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 2, 1, 1, 2, 3])
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var material := _material(LEATHER)
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+static func _late_shoulder(parent: Node3D, side: float, tier: int) -> void:
+	var shoulder := _pauldron(parent, Vector3(0.48 + 0.04 * (tier - 2), 0.18, 0.42), Vector3(side * 0.47, 0.18, 0))
+	shoulder.rotation.z = -side * 0.22
+	var rim := _pauldron(parent, Vector3(0.32, 0.09, 0.40), Vector3(side * 0.49, 0.10, 0))
+	rim.rotation.z = -side * 0.22
+	for i in (2 if tier == 2 else 3):
+		var spike := _spike(parent, 0.18 + 0.025 * i + 0.035 * (tier - 2), 0.045, Vector3(side * (0.51 + 0.05 * i), 0.31, -0.10 + i * 0.10), IRON)
+		spike.rotation.z = -side * (0.20 + 0.08 * i)
+
+
+static func _cord(parent: Node3D, from: Vector3, to: Vector3) -> void:
+	var delta := to - from
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.014
+	mesh.bottom_radius = 0.014
+	mesh.height = delta.length()
+	mesh.radial_segments = 6
 	var part := MeshInstance3D.new()
-	part.name = "LeatherApron"
 	part.mesh = mesh
-	part.material_override = material
+	part.material_override = _material(Color("81705a"))
+	part.position = (from + to) * 0.5
+	part.quaternion = Quaternion(Vector3.UP, delta.normalized())
 	parent.add_child(part)
 
 
@@ -188,7 +267,7 @@ static func _spike(parent: Node3D, length: float, radius: float, at: Vector3, co
 	return part
 
 
-static func _ring(parent: Node3D, radius: float, at: Vector3, turn: Vector3) -> void:
+static func _ring(parent: Node3D, radius: float, at: Vector3, turn: Vector3, colour := IRON) -> void:
 	var mesh := TorusMesh.new()
 	mesh.inner_radius = radius * 0.65
 	mesh.outer_radius = radius
@@ -196,7 +275,7 @@ static func _ring(parent: Node3D, radius: float, at: Vector3, turn: Vector3) -> 
 	mesh.ring_segments = 6
 	var part := MeshInstance3D.new()
 	part.mesh = mesh
-	part.material_override = _material(IRON)
+	part.material_override = _material(colour)
 	part.position = at
 	part.rotation = turn
 	parent.add_child(part)

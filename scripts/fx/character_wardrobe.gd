@@ -17,7 +17,7 @@ const BRENNER_CLOTH := ["847c6d", "665a4d", "454740", "343735"]
 const BRENNER_STEEL := ["514b41", "514b43", "424644", "353b39"]
 const BRENNER_CAPE := ["66594d", "50463d", "3d3b39", "303332"]
 const REBEL_SASH := "713c38"
-const SHOULDER_BULK := [0.25, 0.90, 1.10, 1.35]
+const SHOULDER_BULK := [0.25, 0.90, 0.98, 1.10]
 const SHIELD_SCALE := [1.0, 1.16, 1.14, 1.28]
 const CAPE_SCALE := [Vector3.ONE, Vector3(0.82, 0.58, 1.0), Vector3(1.02, 0.82, 1.0), Vector3(1.20, 1.12, 1.0)]
 const SWORD_SCALE := [1.0, 1.05, 1.10, 1.16]
@@ -139,6 +139,7 @@ static func material(source: Material, mesh: MeshInstance3D, model_path: String,
 		for i in KEYS.size():
 			result.set_shader_parameter(KEYS[i], Color.html(LOOKS[look][i]))
 		if look == &"brenner":
+			result.set_shader_parameter("armor_stage", armour_tier)
 			result.set_shader_parameter("cloth", Color.html(BRENNER_CAPE[armour_tier] if part == 2 else BRENNER_CLOTH[armour_tier]))
 			result.set_shader_parameter("steel", Color.html(BRENNER_STEEL[weapon_tier if part == 3 else armour_tier]))
 			result.set_shader_parameter("scar_enabled", part == 1)
