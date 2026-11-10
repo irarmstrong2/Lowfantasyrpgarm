@@ -172,12 +172,12 @@ static func paint_head(mesh: MeshInstance3D, look: StringName) -> void:
 				var height := (vertex.y - box.position.y) / box.size.y
 				var front := (vertex.z - box.position.z) / box.size.z
 				var side := absf(vertex.x - box.get_center().x) / (box.size.x * 0.5)
-				var jaw := (1.0 - smoothstep(0.36, 0.49, height)) * smoothstep(0.42, 0.72, front)
+				var jaw := (1.0 - smoothstep(0.40, 0.57, height)) * smoothstep(0.40, 0.70, front)
 				var temples := smoothstep(0.52, 0.85, side) * (1.0 - smoothstep(0.66, 0.88, height))
 				colours.append(Color(1, jaw, temples, 1))
-				# Bring the inner brows down and taper the jaw, without replacing the face.
+				# Keep the brow nearly level: he is weathered, not permanently scowling.
 				if i < uv.size() and floori(uv[i].x * 8.0) == 1 and floori(uv[i].y * 4.0) == 0 and vertex.z > 0.32 and vertex.y > 1.65 and vertex.y < 1.82 and absf(vertex.x) < 0.4:
-					vertex.y -= 0.075 * (1.0 - smoothstep(0.08, 0.36, absf(vertex.x)))
+					vertex.y -= 0.012 * (1.0 - smoothstep(0.08, 0.36, absf(vertex.x)))
 				var jaw_taper := 1.0 - smoothstep(1.43, 1.72, vertex.y)
 				vertex.x *= 0.70 * (1.0 - 0.14 * jaw_taper)
 				vertex.y = 1.241425 + (vertex.y - 1.241425) * 0.80

@@ -77,9 +77,9 @@ void fragment() {
 	}
 	// A scar and the rebel strip are pigment on Brenner's existing face and jack.
 	if (scar_enabled && part == 1 && y == 0 && x == 0 && model_position.z > 0.30
-			&& model_position.y > 1.42 && model_position.y < 1.73
-			&& abs(model_position.x - (-0.32 + 0.25 * (model_position.y - 1.56))) < 0.014) {
-		dye = mix(dye, vec3(0.25, 0.16, 0.14), 0.55);
+			&& model_position.y > 1.48 && model_position.y < 1.69
+			&& abs(model_position.x - (-0.20 + 0.18 * (model_position.y - 1.56))) < 0.009) {
+		dye = mix(dye, vec3(0.25, 0.16, 0.14), 0.35);
 	}
 	if (sash_enabled && part == 0 && abs(model_position.z) > 0.24
 			&& abs(model_position.y - (0.98 - 0.48 * model_position.x)) < 0.035
