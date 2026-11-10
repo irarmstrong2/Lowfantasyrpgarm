@@ -38,3 +38,23 @@ New enemies built on placeholder KayKit parts; give each a look that reads at th
 - `scenes/enemies/skirmisher.tscn`: a hooded Varn skirmisher with a long knife who circles behind you (placeholder: Rogue_Hooded, knife, blue-grey tint).
 - Oddo Lenk (`scripts/story/crew_data.gd` "oddo", and his Old Baths figure in `scripts/old_baths.gd`): a conscript of the wall with a polearm (placeholder: Barbarian with the two-handed axe, no hat). He needs a bill (axe head, hook, spike on a long haft) and a portrait in `assets/ui/portraits/oddo.jpg`.
 - Master Ravel (`scripts/story/crew_data.gd` "ravel", and his Old Baths figure in `scripts/old_baths.gd`): the palace physician with a bone saw and a belt of bottles (placeholder: Mage with the wand, no hat). He needs a saw and a portrait in `assets/ui/portraits/ravel.jpg`.
+
+## 5. Brenner: from condemned man to the hanged man come back (approved by the user)
+**The problem.** The current wardrobe pass recolours and scales the stock Knight per tier, so Brenner still reads as a tidy knight, and better tiers look *promoted*. He must never get shinier. Each tier makes him heavier, darker, more scarred and more trophied: hunted at first, the hunter by the end. The colour runs rust → grime-brown → soot-black, with one blood-red accent (the rebel sash, kept throughout). His face stays bare all the way: his revenge is personal, and he must be recognisable at the raid camera.
+
+**Four stages, keyed to his armour tier** (`Items.wearing("brenner").armour.tier`, 0–3; Named pieces use the Issue look, as `character_wardrobe.gd` already does). The weapon tier drives the blade.
+
+| Tier | Item names (in game now) | Body | Shield / blade |
+|---|---|---|---|
+| 0 | Condemned's jerkin, Gaoler's sword | Prison shirt and padding, a broken shackle and chain on one wrist, bare head, stubble | A plank from a cell door with the bolt still in it; a rusty guard sword with the palace crest scratched off |
+| 1 | Dead man's jack, Dead man's sword | Varn pieces stripped off the dead, crests burned off: one Varn pauldron, a jack, bandages | A Varn shield with its badge hacked out |
+| 2 | Pitch-black mail, Blackened blade | Mail blacked with pitch so it never shines; a torn hooded mantle instead of a knight's cape | Shield with a Commission seal nailed to it; a blackened blade |
+| 3 | Defaced plate, Headsman's falchion | Heavy plate taken from Varn officers, blackened, broader and hunched; the noose from the Thursday he escaped, knotted at his neck or worn as a sash | Shield painted with the gallows mark; a heavy falchion |
+
+**How:** build it in your costume-parts system (`assets/costumes/costume_parts.gd`): parts on the existing rig's bones, not another recolour. Before building, show the user all four stages at the raid camera and one close-up, and wait for a yes.
+
+**Trophies (wired already):** every officer Brenner kills leaves something on him. `scripts/fx/brenner_trophies.gd` hangs `res://assets/costumes/brenner/trophies/<district>.tscn` on the node named in its `TROPHIES` table: a bone such as `chest` or `spine`, or the `Round_Shield` mesh. Each entry's `look` says what the prop is (Strand's whistle on a cord, Sorn's meat hook on the belt, Aster's snapped plume on the shield rim, and so on). Make each as a small scene with its origin where it attaches. A missing prop is simply skipped, so add them one at a time. If a stage's shield replaces `Round_Shield`, keep that node name or tell Claude to change the table.
+
+**Menace (wired already):** in Defaced plate the garrison shouts "It's him. The one they hanged." Nothing is needed from you here.
+
+**Checks:** `wardrobe`, `smoke` and `items` suites; stills of all four stages; credit any new assets in CREDITS.

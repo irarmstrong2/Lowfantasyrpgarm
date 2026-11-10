@@ -24,7 +24,7 @@ func is_frightened() -> bool:
 
 
 func _on_damaged() -> void:
-	if not fleeing and health < max_health * flee_below:
+	if not fleeing and health < max_health * flee_below * (1.6 if dread else 1.0):
 		fleeing = true
 		_flee_left = flee_time
 		Fx.bark(global_position + Vector3.UP * 2.2, PLEAS.pick_random())

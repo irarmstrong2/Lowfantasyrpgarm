@@ -71,6 +71,9 @@ const LETTERS := [
 ]
 
 ## What the crew says as a raid begins, per district.
+## When Brenner comes in Defaced plate: the garrison knows who he is.
+const DREAD := ["It's him. The one they hanged.", "That's the Thursday man!", "He came back for us...", "Hold! HOLD!"]
+
 const ARRIVALS := {
 	&"quays": ["Smells of fish and Varn boots.", "The customs boats are in. Quiet now."],
 	&"saltmarket": ["Salt in the air. And something worse.", "The pens are up past the market."],

@@ -30,7 +30,7 @@ func _run() -> void:
 
 
 func _data() -> void:
-	_expect(ItemData.display_name({"id": &"sword", "tier": 2}) == "Forged sword", "tiers name the sword")
+	_expect(ItemData.display_name({"id": &"sword", "tier": 2}) == "Blackened blade", "tiers name the sword")
 	_expect(ItemData.display_name(ItemData.gear(&"strands_tally")) == "Strand's tally-stick", "Named pieces keep their own names")
 	_expect(ItemData.tier_of(ItemData.gear(&"vargas_penny")) == ItemData.NAMED, "Named pieces are their own tier")
 	_expect(ItemData.worth({"id": &"sword", "tier": 3}) == 120 and ItemData.worth(&"commission_seal") == 45, "worth by tier and by kind")
@@ -69,7 +69,7 @@ func _gear() -> void:
 	items.outfit("nell")
 	var hers: Dictionary = items.wearing("nell")
 	var names: Array = ItemData.SLOTS.map(func(slot: String) -> String: return ItemData.display_name(hers[slot]))
-	_expect(names == ["Rusted knives", "Rusted jack", "Tin charm"] and ItemData.SLOTS.all(func(slot: String) -> bool: return hers[slot].tier == 0),
+	_expect(names == ["Rusted knives", "Condemned's jerkin", "Tin charm"] and ItemData.SLOTS.all(func(slot: String) -> bool: return hers[slot].tier == 0),
 		"Nell starts in Rusted knives, a Rusted jack and the first charm (%s)" % [names])
 	_expect(is_equal_approx(items.bonus("nell").damage, 0.0) and items.can_reforge("nell", "weapon"), "her Rusted knives add nothing yet, and can be reforged")
 	_expect(items.wearing("brenner").weapon.id == &"sword", "outfitting Nell leaves Brenner's sword alone")
@@ -136,6 +136,18 @@ func _skills() -> void:
 	_expect(sword.id == "sword" and sword.nodes.map(func(n: Dictionary) -> StringName: return n.id) == [&"edge", &"riposte", &"cleave", &"butchers_work", &"momentum"],
 		"Brenner's third branch is the sword")
 	_expect(SkillData.points(2, 0, learned) == 0 and not SkillData.can_learn("brenner", learned, &"quick_hands", 0), "no points, no learning")
+
+	# Brenner's trophies hang where their entry says, and only those with a prop.
+	var rig := Node3D.new()
+	var chest := Node3D.new()
+	chest.name = "chest"
+	rig.add_child(chest)
+	var prop := PackedScene.new()
+	prop.pack(Node3D.new())
+	var trophies: GDScript = load("res://scripts/fx/brenner_trophies.gd")
+	_expect(trophies.dress(rig, [&"quays", &"saltmarket", &"nowhere"], {&"quays": prop}) == 1 and chest.get_node_or_null("Trophy_quays") != null,
+		"Strand's whistle hangs at his chest; trophies with no prop yet are skipped")
+	rig.free()
 
 	# Nell's tree: three branches of five, ids shared with nobody, and her effects.
 	var hers: Array = SkillData.branches("nell")

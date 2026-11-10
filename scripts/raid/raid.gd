@@ -100,6 +100,7 @@ func _ready() -> void:
 		player.set_crew(Raid.crew_id)
 		var bonus := Campaign.crew_bonus(Raid.crew_id)
 		player.apply_loadout(bonus)
+		EnemyBase.dread = bonus.get("dread", false)
 		player.set_dressings(Campaign.dressings_for_raid(Raid.crew_id))
 		apply_traits(bonus)
 		Story.begin_raid_tracking(district)

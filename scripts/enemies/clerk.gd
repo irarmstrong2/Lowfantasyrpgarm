@@ -46,7 +46,7 @@ func _physics_process(delta: float) -> void:
 			_keep_away(player, away)
 		return
 	_keep_away(player, away)
-	whistle_left -= delta
+	whistle_left -= delta * (0.6 if dread else 1.0)  # in dread, his lips won't hold the whistle
 	if whistle_left <= 0.0:
 		_whistle()
 

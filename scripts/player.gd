@@ -116,6 +116,7 @@ var opening_mult := 1.5
 ## A riposte: the first blow to land within RIPOSTE_TIME of a parry (or a catch) does this much more.
 var riposte_mult := 2.0
 const RIPOSTE_TIME := 1.5
+const TROPHIES := preload("res://scripts/fx/brenner_trophies.gd")
 var _riposte_left := 0.0
 var damage_taken_mult := 1.0
 var lock_target: Node3D
@@ -363,6 +364,9 @@ func set_crew(id: String) -> void:
 	model.run_speed = move_speed
 	health_changed.emit(health, max_health)
 	stamina_changed.emit(stamina, max_stamina)
+	# Brenner wears what he took off the officers he killed; not in a memory, that's before it.
+	if id == "brenner" and get_tree().current_scene and get_tree().current_scene.get("is_memory") != true:
+		TROPHIES.dress.call_deferred(model, Campaign.trophies())
 	crew_changed.emit(id)
 
 

@@ -60,6 +60,16 @@ func _run() -> void:
 	var bonus: Dictionary = campaign.crew_bonus("brenner")
 	_expect(is_equal_approx(bonus.max_health, 112.0) and is_equal_approx(bonus.damage_mult, 1.1 * 1.2), "crew bonus reflects level and the Issue sword (%s)" % [bonus])
 	_expect(campaign.dressings_for_raid() == 2, "two dressings per raid without the apothecary")
+	# Defaced plate: the garrison knows him. Trophies follow the order the officers fell.
+	var worn_armour: Dictionary = items.wearing("brenner").armour
+	items.wearing("brenner").armour = {"id": &"jack", "tier": 3}
+	_expect(campaign.crew_bonus("brenner").dread and not campaign.crew_bonus("nell").get("dread", false), "Defaced plate brings dread, for Brenner")
+	items.wearing("brenner").armour = worn_armour
+	_expect(not campaign.crew_bonus("brenner").dread, "lesser armour doesn't")
+	var fell_before: Dictionary = campaign.freed_week.duplicate()
+	campaign.freed_week = {&"saltmarket": 5, &"quays": 2}
+	_expect(campaign.trophies() == [&"quays", &"saltmarket"], "trophies in the order the officers fell")
+	campaign.freed_week = fell_before
 
 	# A failed raid wounds; quiet weeks heal.
 	raid_state.begin(&"saltmarket", "brenner", 200)

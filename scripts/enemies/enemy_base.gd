@@ -42,6 +42,9 @@ static var windup_mult := 1.0
 
 ## Shared across enemies: the last time any of them barked (msec), and the gap between.
 static var _last_bark := -100000
+## Brenner in Defaced plate (Campaign.crew_bonus "dread"): gang toughs run sooner, clerks lose
+## their nerve, and the garrison says who he is. Set by the raid at its start.
+static var dread := false
 const BARK_GAP_MS := 2500
 
 var health := 0.0
@@ -208,6 +211,8 @@ func bark(kind: String, text := "") -> void:
 	if state == State.DEAD or now - _last_bark < BARK_GAP_MS:
 		return
 	var words := text if text != "" else BarkData.line(StringName(scene_file_path.get_file().get_basename()), kind)
+	if dread and kind == "spot" and text == "" and randf() < 0.5:
+		words = BarkData.DREAD.pick_random()
 	if words == "":
 		return
 	_last_bark = now

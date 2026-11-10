@@ -211,6 +211,8 @@ func crew_bonus(crew_id: String) -> Dictionary:
 		"burn_taken_mult": 1.0 - gear.get("burn_resist", 0.0),
 		"belt_slots": int(base.get("belt_slots", 0) + gear.get("belt_slots", 0.0) + skills.get("belt_slots", 0.0)),
 		"dressing_heal": gear.get("dressing_heal", 0.0) + skills.get("dressing_heal", 0.0),
+		# The hanged man come back: in Defaced plate, the garrison knows who he is.
+		"dread": crew_id == "brenner" and int(Items.wearing(crew_id).armour.get("tier", 0)) == 3,
 	}, true)
 	return bonus
 
@@ -372,6 +374,14 @@ func _add_xp(member: Dictionary, xp: int) -> bool:
 		member.level += 1
 		levelled = true
 	return levelled
+
+
+## Districts whose officer has fallen (freed at least once), in the order they fell: Brenner's
+## trophies (scripts/fx/brenner_trophies.gd).
+func trophies() -> Array:
+	var fallen := freed_week.keys()
+	fallen.sort_custom(func(a, b) -> bool: return int(freed_week[a]) < int(freed_week[b]))
+	return fallen
 
 
 ## The campaign ends (StoryData.ENDINGS): a verdict at the trial, or the uprising broken.
