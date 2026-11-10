@@ -60,6 +60,13 @@ func _run() -> void:
 	var bonus: Dictionary = campaign.crew_bonus("brenner")
 	_expect(is_equal_approx(bonus.max_health, 112.0) and is_equal_approx(bonus.damage_mult, 1.1 * 1.2), "crew bonus reflects level and the Issue sword (%s)" % [bonus])
 	_expect(campaign.dressings_for_raid() == 2, "two dressings per raid without the apothecary")
+	var trinket: Dictionary = items.wearing("brenner").trinket
+	items.wearing("brenner").trinket = ItemData.gear(&"vants_keyring")
+	_expect(int(campaign.crew_bonus("brenner").call_ins) == 2, "Vant's keyring: the call-in answers twice")
+	items.wearing("brenner").trinket = ItemData.gear(&"asters_gloves")
+	_expect(is_equal_approx(campaign.crew_bonus("brenner").riposte_mult, 2.5), "Aster's gloves: ripostes x2.5")
+	items.wearing("brenner").trinket = trinket
+	_expect(int(campaign.crew_bonus("brenner").call_ins) == 1 and is_equal_approx(campaign.crew_bonus("brenner").riposte_mult, 2.0), "and back without them")
 	# Defaced plate: the garrison knows him. Trophies follow the order the officers fell.
 	var worn_armour: Dictionary = items.wearing("brenner").armour
 	items.wearing("brenner").armour = {"id": &"jack", "tier": 3}

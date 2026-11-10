@@ -211,6 +211,11 @@ func crew_bonus(crew_id: String) -> Dictionary:
 		"burn_taken_mult": 1.0 - gear.get("burn_resist", 0.0),
 		"belt_slots": int(base.get("belt_slots", 0) + gear.get("belt_slots", 0.0) + skills.get("belt_slots", 0.0)),
 		"dressing_heal": gear.get("dressing_heal", 0.0) + skills.get("dressing_heal", 0.0),
+		# The upper city's Named pieces add to the same numbers as skills.
+		"shove_poise": skills.get("shove_poise", 0.0) + gear.get("shove_poise", 0.0),
+		"officer_valuables": skills.get("officer_valuables", 0.0) + gear.get("officer_valuables", 0.0),
+		"riposte_mult": maxf(skills.get("riposte_mult", 2.0), gear.get("riposte_mult", 2.0)),
+		"call_ins": 1 + int(gear.get("call_ins", 0)),
 		# The hanged man come back: in Defaced plate, the garrison knows who he is.
 		"dread": crew_id == "brenner" and Items.armour_stage(crew_id) == 3,
 	}, true)
@@ -276,6 +281,7 @@ func valuable_price_bonus() -> float:
 	var total := 0.0
 	for id: String in crew:
 		total += SkillData.effects(id, crew[id].get("skills", [])).get("valuable_price", 0.0)
+		total += Items.bonus(id).get("valuable_price", 0.0)
 	return total
 
 

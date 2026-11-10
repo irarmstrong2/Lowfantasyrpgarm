@@ -33,6 +33,11 @@ func _data() -> void:
 	_expect(ItemData.display_name({"id": &"sword", "tier": 2}) == "Blackened blade", "tiers name the sword")
 	_expect(ItemData.display_name(ItemData.gear(&"strands_tally")) == "Strand's tally-stick", "Named pieces keep their own names")
 	_expect(ItemData.tier_of(ItemData.gear(&"vargas_penny")) == ItemData.NAMED, "Named pieces are their own tier")
+	for district: StringName in [&"goldsmiths_walk", &"bourse", &"lindenhall", &"outer_ward", &"treasury"]:
+		var named := ItemData.named_for(district)
+		_expect(named != &"" and ItemData.get_item(named).has("trait") and ItemModel.build(named) != null, "%s's officer drops a Named piece with a trait and a model" % district)
+	_expect(is_equal_approx(ItemData.stats(ItemData.gear(&"asters_gloves")).riposte_mult, 2.5) and int(ItemData.stats(ItemData.gear(&"vants_keyring")).call_ins) == 1,
+		"Aster's gloves and Vant's keyring carry their traits")
 	_expect(ItemData.worth({"id": &"sword", "tier": 3}) == 120 and ItemData.worth(&"commission_seal") == 45, "worth by tier and by kind")
 	_expect(ItemData.summary({"id": &"sword", "tier": 2}) == "Damage +40%", "a Forged sword adds 40% (%s)" % ItemData.summary({"id": &"sword", "tier": 2}))
 	_expect(ItemData.summary({"id": &"jack", "tier": 1}) == "Health +15", "an Issue jack adds 15 health")

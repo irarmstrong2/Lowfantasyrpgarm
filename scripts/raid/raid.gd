@@ -107,6 +107,7 @@ func _ready() -> void:
 		var call: Node = load("res://scripts/raid/crew_call.gd").new()
 		call.player = player
 		call.helper = call.pick(Raid.crew_id, Campaign.crew)
+		call.left = int(bonus.get("call_ins", 1))
 		add_child(call)
 		if call.helper != "":
 			Story.show_tip(&"call_in")

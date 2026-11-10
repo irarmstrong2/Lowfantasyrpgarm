@@ -24,6 +24,8 @@ const BRENNER_HEAL := 35.0
 var player: Node3D
 var helper := ""
 var used := false
+## Calls left this raid (Vant's keyring makes it two).
+var left := 1
 
 signal called(who: String)
 
@@ -53,7 +55,8 @@ func _process(_delta: float) -> void:
 func call_in() -> bool:
 	if used or helper == "" or not is_instance_valid(player) or not player.is_alive():
 		return false
-	used = true
+	left -= 1
+	used = left <= 0
 	match helper:
 		"nell":
 			for enemy in _near(NELL_REACH):

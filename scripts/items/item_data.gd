@@ -127,6 +127,28 @@ const ITEMS := {
 		"name": "Dask's tallow stub", "model": "res://assets/dungeon/candle_melted.gltf.glb", "officer": &"candle_lane",
 		"text": "The end of a cheap candle, kept in a captain's pocket. Dask never let anything burn down to waste.",
 		"trait": "Field dressings heal 10 more", "dressing_heal": 10, "worth": 50},
+
+	# --- Named pieces: the Terraces and the Citadel (Haldt's falls as the trial begins) -----
+	&"halms_signet": {"kind": "gear", "slot": "trinket", "named": true,
+		"name": "Halm's signet", "model": "res://assets/items/ring3.fbx", "officer": &"goldsmiths_walk",
+		"text": "A commissary's seal ring, heavy enough to dent a ledger. Halm weighed every ring twice and kept the best for himself.",
+		"trait": "Valuables sell for a fifth more", "valuable_price": 0.2, "worth": 110, "tint": Color(0.85, 0.7, 0.35)},
+	&"corbels_purse": {"kind": "gear", "slot": "trinket", "named": true,
+		"name": "Corbel's pay purse", "model": "res://assets/items/pouch.fbx", "officer": &"bourse",
+		"text": "The paymaster's own purse, stitched with the Confederacy's mark. It was never empty and never hers.",
+		"trait": "Officers carry one more valuable", "officer_valuables": 1, "worth": 100},
+	&"asters_gloves": {"kind": "gear", "slot": "trinket", "named": true,
+		"name": "Aster's duelling gloves", "model": "res://assets/items/glove.fbx", "officer": &"lindenhall",
+		"text": "Fine kid gloves, bloodied at the cuff. The colonel apologised to everyone he killed in them.",
+		"trait": "The blow after a parry does x2.5", "riposte_mult": 2.5, "worth": 100, "tint": Color(0.82, 0.78, 0.7)},
+	&"kasks_wall_coat": {"kind": "gear", "slot": "armour", "named": true,
+		"name": "Kask's wall-coat", "model": "res://assets/items/armor_metal.fbx", "officer": &"outer_ward",
+		"text": "A heavy scaled coat, scraped grey by a year of leaning on the Outer Ward's stones.",
+		"trait": "A shove breaks 15 more guard", "shove_poise": 15.0, "health": 40, "worth": 120},
+	&"vants_keyring": {"kind": "gear", "slot": "trinket", "named": true,
+		"name": "Vant's keyring", "model": "res://assets/items/padlock.fbx", "officer": &"treasury",
+		"text": "Every key to every vault, and to the cells under them. The warden counted them each night, like the gold.",
+		"trait": "Your call-in answers twice a raid", "call_ins": 1, "worth": 90},
 }
 
 
@@ -206,7 +228,8 @@ static func stats(entry) -> Dictionary:
 		out.health = data.health_per_tier * tier
 	if data.has("stamina_per_tier"):
 		out.stamina = data.stamina_per_tier * tier
-	for key in ["health", "strongbox_coin", "free_bolt_blocks", "dressings", "burn_resist", "belt_slots", "dressing_heal"]:
+	for key in ["health", "strongbox_coin", "free_bolt_blocks", "dressings", "burn_resist", "belt_slots", "dressing_heal",
+			"valuable_price", "officer_valuables", "riposte_mult", "shove_poise", "call_ins"]:
 		if data.has(key):
 			out[key] = data[key]
 	return out
