@@ -37,7 +37,11 @@ func _run() -> void:
 	# The guard's taunt, then the riot: the door gives.
 	await _talk_through(await _dialogue(scene), "the guard talks at the cell door")
 	await _frames(2)
-	_expect(not door.is_closed(), "the riot opens the cell door")
+	_expect(not player.has_shield and String(player.combo[0].animation).begins_with("Unarmed"), "Brenner starts with nothing but his shackle's chain")
+	_expect(door.is_closed() and scene.bar.can_interact(), "after the riot, the cell door's bar can be worked loose")
+	scene.bar.interact(player)
+	await _frames(2)
+	_expect(not door.is_closed(), "working the bar loose opens the cell door")
 	_expect(&"move" in tips, "the moving tip shows in the cell")
 
 	# The guardroom: one footman.
@@ -46,6 +50,15 @@ func _run() -> void:
 	_expect(&"attack" in tips, "the striking tip shows in the guardroom")
 	_expect(scene.sections[1].enemies.size() == 1, "one footman waits in the guardroom")
 	await _clear(scene, 1)
+	var armed_door: Node3D = scene._gate_between(1, 2)
+	_expect(armed_door.is_closed() and scene.sword.can_interact() and scene.plank.can_interact(), "the gaoler's sword and the door plank wait; the archive door is shut till he has both")
+	scene.sword.interact(player)
+	await _talk_through(await _dialogue(scene), "Brenner takes the gaoler's sword")
+	_expect(player.combo[0].animation == "1H_Melee_Attack_Slice_Diagonal" and not player.has_shield, "the sword is in his hand; no shield yet")
+	scene.plank.interact(player)
+	await _talk_through(await _dialogue(scene), "Brenner tears a plank off the cell door")
+	await _frames(2)
+	_expect(player.has_shield and not armed_door.is_closed(), "sword and plank: the archive door opens")
 
 	# The archive: a crossbowman, then the case file, which holds the far door.
 	await _enter(scene, 2)
@@ -79,6 +92,8 @@ func _run() -> void:
 	_expect(player.global_position.distance_to(scene.sections[2].global_position) < 12.0, "dying in the archive restarts in the archive")
 	_expect(scene.sections[1].state == scene.sections[1].State.CLEARED, "rooms behind you stay cleared")
 	_expect(not scene.case_file.can_interact() and not scene._gate_between(2, 3).is_closed(), "the file stays taken and the far door open")
+	await _frames(2)
+	_expect(scene.player.has_shield, "he keeps his sword and plank after dying")
 	await _frames(70)
 	_expect(not story.is_step(&"thursday", 0), "no second guard talk after a checkpoint (%s)" % [story.quests.get(&"thursday", {})])
 	_expect(not UiScreen.any_open(), "no dialogue opens after a checkpoint")

@@ -9,6 +9,15 @@ Guard: Stay here. Don't go anywhere.
 Brenner: Wouldn't dream of it.
 => END
 
+~ sword
+Brenner: Rusty. Chipped. The palace crest scratched off the guard.
+Brenner: It'll do.
+=> END
+
+~ plank
+Brenner: They built the door to keep me in. It'll do the same for crossbow bolts.
+=> END
+
 ~ case_file
 Brenner: My own file. "Hask Brenner. Opened the Harbour Gate." Neat hand.
 Brenner: A ducal signet ring, found in my coat. They kept that, did they.

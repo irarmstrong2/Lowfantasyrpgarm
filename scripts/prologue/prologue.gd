@@ -4,6 +4,9 @@ extends Node3D
 ## the crossbow's line (the archive, where Brenner takes his own case file), a free fight with
 ## dressings, running and the shield (the yard), then out through the gate to the Old Baths.
 ## Built from a fixed layout with RaidGenerator. Dying restarts the room you were in.
+## Brenner starts with nothing but his shackle's chain: he works the cell's bar loose, fights the
+## gaoler with the chain, takes the gaoler's sword and tears a plank off his own cell door for a
+## shield before the archive door opens.
 
 const TEMPLATES := preload("res://scripts/prologue/prologue_templates.gd")
 const DIALOGUE := "res://dialogue/prologue.dialogue"
@@ -19,6 +22,10 @@ var sections: Array = []
 var exit: Node3D
 var nav_ready := false
 var case_file: Node3D
+## The cell's loose bar, the gaoler's sword and the cell-door plank (one-shot interactables).
+var bar: Node3D
+var sword: Node3D
+var plank: Node3D
 
 var _checkpoint := 0
 var _start := Vector3.ZERO
@@ -74,7 +81,9 @@ func _ready() -> void:
 		section.cleared.connect(_on_cleared)
 	# The cell door stays shut until the riot; the archive's far door until the file is taken.
 	_gate_between(0, 1).hold("story")
+	_gate_between(1, 2).hold("armed")
 	_gate_between(2, 3).hold("file")
+	_build_pickups()
 
 	case_file = load(ONE_SHOT).new()
 	case_file.prompt = "Take your case file"
@@ -116,6 +125,62 @@ func _gate_between(a: int, b: int) -> Node3D:
 	return null
 
 
+## The cell's bar, and (shown once the gaoler is down) his sword and the plank on the cell door.
+func _build_pickups() -> void:
+	var door := _gate_between(0, 1)
+	bar = _pickup("Work the bar loose", door.global_position + Vector3(0, 0, 1.0), sections[0])
+	bar.used.connect(_on_bar)
+	sword = _pickup("Take the gaoler's sword", sections[1].global_position, sections[1])
+	sword.used.connect(_on_sword)
+	var blade: Node3D = load("res://assets/weapons/sword_1handed.gltf").instantiate()
+	blade.rotation = Vector3(PI / 2, 0, 0.4)
+	blade.position.y = 0.05
+	sword.add_child(blade)
+	plank = _pickup("Tear a plank off the cell door", door.global_position + Vector3(0, 0, -1.0), sections[1])
+	plank.used.connect(_on_plank)
+
+
+func _pickup(prompt: String, at: Vector3, section: Node3D) -> Node3D:
+	var pickup: Node3D = load(ONE_SHOT).new()
+	pickup.prompt = prompt
+	section.add_child(pickup)
+	pickup.global_position = at
+	pickup.visible = false
+	return pickup
+
+
+func _on_bar(_node: Node3D) -> void:
+	bar.visible = false
+	Sfx.play("door", player.global_position)
+	Fx.shake(0.4)
+	_gate_between(0, 1).release("story")
+	hud.show_message("The bar gives. Go.", 3.0)
+	Story.show_tip(&"move")
+
+
+func _on_sword(_node: Node3D) -> void:
+	sword.visible = false
+	Story.set_flag("prologue_sword")
+	player.arm("sword")
+	await _talk("sword")
+	_check_armed()
+
+
+func _on_plank(_node: Node3D) -> void:
+	plank.visible = false
+	Story.set_flag("prologue_shield")
+	player.arm("armed" if Campaign.flags.has("prologue_sword") else "chain")
+	await _talk("plank")
+	_check_armed()
+
+
+func _check_armed() -> void:
+	if Campaign.flags.has("prologue_sword") and Campaign.flags.has("prologue_shield"):
+		player.arm("armed")
+		_gate_between(1, 2).release("armed")
+		hud.show_message("Sword and shield. The archive's through there.", 3.0)
+
+
 ## Back at a room after dying: earlier rooms are already behind you.
 func _restore(index: int) -> void:
 	var start := _start
@@ -128,6 +193,23 @@ func _restore(index: int) -> void:
 	if Campaign.flags.has("prologue_case_file"):
 		_gate_between(2, 3).release("file")
 		case_file.spent = true
+	# What he's picked up stays picked up.
+	var has_sword := Campaign.flags.has("prologue_sword")
+	var has_shield := Campaign.flags.has("prologue_shield")
+	sword.spent = has_sword
+	plank.spent = has_shield
+	if index > 0:
+		bar.spent = true
+	if index > 1 and not (has_sword and has_shield):
+		has_sword = true
+		has_shield = true
+	if has_sword and has_shield:
+		_gate_between(1, 2).release("armed")
+		player.arm.call_deferred("armed")
+	else:
+		player.arm.call_deferred("sword" if has_sword else "chain")
+		sword.visible = index >= 1 and not has_sword and sections[1].state == sections[1].State.CLEARED
+		plank.visible = index >= 1 and not has_shield and sections[1].state == sections[1].State.CLEARED
 	player.global_position = start
 	player.reset_physics_interpolation()
 	$PlayerRig/PlayerCam.teleport_position.call_deferred()
@@ -136,11 +218,8 @@ func _restore(index: int) -> void:
 func _opening() -> void:
 	await get_tree().create_timer(1.0).timeout
 	await _talk("cell")
-	Sfx.play("door", player.global_position)
-	Fx.shake(0.4)
-	_gate_between(0, 1).release("story")
-	hud.show_message("The door gives. Go.", 3.0)
-	Story.show_tip(&"move")
+	bar.visible = true
+	hud.show_message("The bar in the cell door is loose. Work at it.", 4.0)
 
 
 func _talk(cue: String) -> void:
@@ -168,6 +247,14 @@ func _on_entered(section: Node3D) -> void:
 
 func _on_cleared(section: Node3D) -> void:
 	match sections.find(section):
+		1:
+			# The gaoler's sword where he fell, and the plank on the cell door behind you.
+			var fallen: Array = sections[1].enemies
+			if not fallen.is_empty() and is_instance_valid(fallen[0]):
+				sword.global_position = fallen[0].global_position
+			sword.visible = not sword.spent
+			plank.visible = not plank.spent
+			hud.show_message("He dropped his sword. And the cell door's coming apart.", 4.0)
 		2:
 			if not case_file.spent:
 				case_file.visible = true

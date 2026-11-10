@@ -58,3 +58,9 @@ New enemies built on placeholder KayKit parts; give each a look that reads at th
 **Menace (wired already):** in Defaced plate the garrison shouts "It's him. The one they hanged." Nothing is needed from you here.
 
 **Checks:** `wardrobe`, `smoke` and `items` suites; stills of all four stages; credit any new assets in CREDITS.
+
+## 6. The breakout: a prisoner gets a sword (wired; needs props)
+Brenner now starts the breakout (`scripts/prologue/prologue.gd`) with nothing: `Player.arm("chain")` hides the sword and shield, and he fights with unarmed punches (the shackle's chain wrapped round his fist) and a kick. He works his cell's bar loose, fights the gaoler, takes the gaoler's sword where he fell (`arm("sword")`), and tears a plank off his cell door for a shield (`arm("armed")`). These are the stage-0 pieces from part 5:
+- **The shackle and chain** on his wrist: visible in the "chain" stage at least, ideally kept at stage 0 for the whole campaign.
+- **The gaoler's sword on the floor:** the pickup uses `assets/weapons/sword_1handed.gltf` lying flat; a rustier version would sell it.
+- **The cell-door plank:** the pickup sits on the cell door with no prop of its own yet; a loose plank there, and the door-plank shield in his hand at stage 0.

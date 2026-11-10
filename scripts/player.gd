@@ -117,6 +117,14 @@ var opening_mult := 1.5
 var riposte_mult := 2.0
 const RIPOSTE_TIME := 1.5
 const TROPHIES := preload("res://scripts/fx/brenner_trophies.gd")
+## The breakout (prologue.gd), before he has a sword: the shackle's chain wrapped round his
+## fist. Short, weak swings; the shove is a kick.
+const CHAIN_COMBO := [
+	{"windup": 0.08, "active": 0.1, "recovery": 0.24, "damage": 9.0, "lunge": 2.0, "animation": "Unarmed_Melee_Attack_Punch_A", "blunt": true, "next": 1},
+	{"windup": 0.08, "active": 0.1, "recovery": 0.3, "damage": 12.0, "lunge": 2.5, "animation": "Unarmed_Melee_Attack_Punch_B", "blunt": true, "next": 0},
+]
+const CHAIN_KICK := {"windup": 0.12, "active": 0.12, "recovery": 0.36, "damage": 4.0, "poise": 25.0, "push": 8.0,
+	"lunge": 1.5, "cost": 18.0, "animation": "Unarmed_Melee_Attack_Kick", "blunt": true}
 var _riposte_left := 0.0
 var damage_taken_mult := 1.0
 var lock_target: Node3D
@@ -368,6 +376,33 @@ func set_crew(id: String) -> void:
 	if id == "brenner" and get_tree().current_scene and get_tree().current_scene.get("is_memory") != true:
 		TROPHIES.dress.call_deferred(model, Campaign.trophies())
 	crew_changed.emit(id)
+
+
+## The breakout: what Brenner has in hand. "chain" (nothing but his shackle's chain), "sword"
+## (the gaoler's sword, no shield yet) or "armed" (sword and the door plank for a shield).
+## Health and stamina are left as they are.
+func arm(stage: String) -> void:
+	var data := CrewData.get_crew("brenner")
+	if _guard_up:
+		_set_guard(false)
+	catch_window = 0.0
+	catch_recovery = 0.0
+	if stage == "chain":
+		combo = CHAIN_COMBO.duplicate(true)
+		thrust = CHAIN_COMBO[1].duplicate(true)
+		f_move = CHAIN_KICK.duplicate(true)
+	else:
+		combo = data.combo.duplicate(true)
+		thrust = data.thrust.duplicate(true)
+		f_move = data.f_move.duplicate(true)
+	_swing = combo[0]
+	has_shield = stage == "armed"
+	var gear := PackedStringArray([])
+	if stage != "chain":
+		gear.append("1H_Sword")
+	if stage == "armed":
+		gear.append("Round_Shield")
+	model.rebuild(model.model, gear, model.hidden_parts, model.tint)
 
 
 ## Applies a crew member's raid stats (Campaign.crew_bonus) at full health. damage_taken_mult
