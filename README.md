@@ -52,7 +52,7 @@ Saltmarket, Tanners' Row and the Shambles also carry local surface wear from the
    - **Lose:** the crew member is wounded for 2 raids, and the run's loot is lost.
    - **Either way:** a week passes, Varn Notice rises, and the Commission hangs someone.
 5. **Items:**
-   - **Gear:** weapon, armour and trinket, in tiers from Rusted to Masterwork; the smith reforges worn pieces a tier for coin. Brenner's sword and armour develop heavier silhouettes independently, from prison-worn gear to a rebel mantle. Officers always drop a piece, and their **Named** piece the first time each one falls (Strand's tally-stick, Ferren's bracer, Varga's lucky penny). Shock troopers sometimes drop one.
+   - **Gear:** weapon, armour and trinket, in tiers from Rusted to Masterwork; the smith reforges worn pieces a tier for coin. Brenner's sword and armor develop heavier silhouettes independently, and he wears trophies from officers he has defeated. Officers always drop a piece, and their **Named** piece the first time each one falls (Strand's tally-stick, Ferren's bracer, Varga's lucky penny). Shock troopers sometimes drop one.
    - **Kit:** the briefing fills three belt slots with fire pots and flasks from the stores; field dressings come every raid as before.
    - **Valuables** come from strongboxes and officers. They ride in the pack, which is lost if the raid fails, and sell to Pell's man at half their worth or, once Saltmarket is free, to the fence at full worth (he also sells one piece of gear a week).
    - **Keepsakes** are story items with a close-up you can turn; evidence pins to the case board.

@@ -11,7 +11,7 @@ const TROPHIES := {
 	&"saltmarket": {"name": "Ferren's salt-tags", "on": "spine", "look": "Stamped lead tags from the salt sheds, rattling on his belt."},
 	&"tanners_row": {"name": "Varga's knot", "on": "Round_Shield", "look": "A lieutenant's braided shoulder-knot nailed to the shield."},
 	&"shambles": {"name": "Sorn's meat hook", "on": "spine", "look": "A butcher's hook hanging from his belt."},
-	&"weavers_steps": {"name": "Vane's red cord", "on": "upperarm.r", "look": "A Varn officer's red cord tied round his sword arm."},
+	&"weavers_steps": {"name": "Vane's red cord", "on": "upperarm_r", "look": "A Varn officer's red cord tied round his sword arm."},
 	&"candle_lane": {"name": "Dask's seal", "on": "Round_Shield", "look": "A wax-and-ribbon Commission seal pressed onto the shield."},
 	&"goldsmiths_walk": {"name": "Halm's ring", "on": "chest", "look": "A heavy commissary's signet on the cord with the whistle."},
 	&"bourse": {"name": "Corbel's pay chits", "on": "spine", "look": "A bundle of Varn pay chits stuffed through his belt."},
@@ -34,6 +34,11 @@ static func dress(model: Node, districts: Array, scenes := {}) -> int:
 		if scene == null and ResourceLoader.exists(PROPS % id):
 			scene = load(PROPS % id)
 		var at := model.find_child(TROPHIES[id].on, true, false)
+		# Brenner changes to the badge-shaped shield at higher armor stages.
+		if TROPHIES[id].on == "Round_Shield":
+			var badge := model.find_child("Badge_Shield", true, false) as MeshInstance3D
+			if badge and badge.visible:
+				at = badge
 		if scene == null or at == null:
 			continue
 		var prop := scene.instantiate()
