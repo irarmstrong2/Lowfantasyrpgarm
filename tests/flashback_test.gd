@@ -180,6 +180,30 @@ func _run() -> void:
 		card.leave()
 	await _scene("OldBaths")
 
+	# Ravel and the poppy ledger: the corpse cart, a sneak past the lookouts.
+	campaign.add_crew("ravel")
+	campaign.flags["ravel_file"] = true
+	story.add_evidence("poppy_ledger")
+	change_scene_to_file("res://scenes/old_baths.tscn")
+	await _scene("OldBaths")
+	hub = current_scene
+	hub.talk(&"ravel")
+	await _talk_through(await _dialogue(hub), "Ravel is shown the poppy ledger")
+	await _scene("CorpseCart")
+	scene = current_scene
+	_expect(scene.player.crew_id == "ravel" and scene.lookouts.size() == 3 and scene.overlay.look == "cold", "the corpse cart: Ravel, three lookouts, the cold look")
+	var lookout: Node3D = scene.lookouts[1]
+	scene.player.global_position = lookout.global_position - lookout.body.global_basis.z * 3.0
+	scene.player.reset_physics_interpolation()
+	await _wait(func() -> bool: return scene.seen, 600)
+	_expect(scene.seen and lookout.bt_player.active, "standing in a lookout's sight, he calls out and they come")
+	scene.door.interact(scene.player)
+	card = await _card(scene)
+	_expect(card != null and story.flashback_done(&"corpse_cart"), "out through the postern ends on his card")
+	if card:
+		card.leave()
+	await _scene("OldBaths")
+
 	Engine.time_scale = 1.0
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
 	if failures.is_empty():

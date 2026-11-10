@@ -18,7 +18,7 @@ Pell: You held the stair, didn't you? Or you didn't. Either way, they'll listen 
 - The Varn. Dorrow's own papers name the man who sold the gate. [#ending=varn] [if Story.flashback_done("keep_stair_honest") /]
 	do Campaign.end_campaign("varn")
 	Pell: Then we're free, and we're at war. I'd rather that than the other way round.
-- Bring out the heir. [#ending=heir] [if Campaign.crew.has("ravel") /]
+- Bring out the heir. [#ending=heir] [if Story.flashback_done("corpse_cart") /]
 	do Campaign.end_campaign("heir")
 	Pell: The old order, with a new face. I hope you know what you fought for.
 => END

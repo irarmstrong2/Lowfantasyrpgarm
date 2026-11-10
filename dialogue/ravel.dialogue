@@ -21,8 +21,25 @@ Ravel: I'll keep a shelf of bottles by the stores. Mind which ones you drink.
 => END
 
 ~ chat
+if Story.flashback_done("corpse_cart")
+	Ravel: She's alive, sergeant. When the hall needs her, I'll bring her. Not a day before.
+	=> END
+if Story.has_evidence("poppy_ledger")
+	=> ledger
 if Campaign.tier_open(4)
 	Ravel: When the Keep falls there'll be a great deal of blood. I've laid in bandages. And other things.
 else
 	Ravel: Fire pots on the left shelf, flasks on the right. Nobody mixes them up twice.
+=> END
+
+~ ledger
+Brenner: The infirmary's ledger. Night of the Gate. A child's dose of poppy, twice over. Your hand.
+Ravel: ...
+Ravel: You asked once who I'm hiding. Aurelie. The duke's daughter. Seven, that night.
+do Story.remember("ravel", "He's hiding Aurelie, the duke's daughter. He got her out alive.", true)
+- Tell me how it was.
+	Ravel: Under a sheet, under the dead, past their lookouts. Sit down.
+	do Campaign.start_flashback("corpse_cart")
+- Not tonight.
+	Ravel: Good. She's safer the fewer times it's told.
 => END

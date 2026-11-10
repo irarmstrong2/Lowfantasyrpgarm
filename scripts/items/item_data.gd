@@ -91,6 +91,10 @@ const ITEMS := {
 		"text": "A Commission file: the treasury's night clerk, questioned a week after the city fell. He spent the Night of the Gate under a counting table, and kept his eyes open.",
 		"quote": "At the second bell a sergeant of the palace guard came in alone and filled his coat with coin. The doors stood open. Nobody stopped him, least of all me."},
 
+	&"poppy_ledger": {"kind": "keepsake", "name": "The infirmary's poppy ledger", "model": "res://assets/items/scroll.fbx",
+		"evidence": &"poppy_ledger", "source": "From a strongbox on the Terraces",
+		"text": "The palace infirmary's ledger, carried off by a Varn quartermaster for the paper. One entry is in a hand you know.",
+		"quote": "Night of the Gate. Poppy: a child's dose, and twice over. Signed for, M. Ravel."},
 	&"postern_orders": {"kind": "keepsake", "name": "The scouts' orders", "model": "res://assets/items/scroll.fbx",
 		"evidence": &"postern_orders", "source": "From a Varn officer's coat",
 		"text": "Orders for the scouts who came over the sea wall on the Night of the Gate, kept by an officer who was one of them.",

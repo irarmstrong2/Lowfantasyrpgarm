@@ -350,6 +350,12 @@ func _on_cache_opened(cache: Node3D) -> void:
 		if Story.is_step(&"physician", 0) and DistrictData.get_district(district).get("tier", 1) == 2:
 			Story.set_flag("ravel_file")
 			hud.show_message("A Commission file in the strongbox: Master Ravel, physician. Alive, with an address.", 5.0)
+		# With Ravel in the crew, a Terraces strongbox has the infirmary's poppy ledger.
+		if Campaign.crew.has("ravel") and DistrictData.get_district(district).get("tier", 1) == 3 and &"poppy_ledger" not in Items.keepsakes:
+			Items.take_keepsake(&"poppy_ledger")
+			var ledger: UiScreen = load("res://scripts/ui/inspect_view.gd").new()
+			add_child(ledger)
+			ledger.open(&"poppy_ledger", Campaign.week)
 		# Once Nell has said where she wasn't, a harbour strongbox has the watch's log.
 		if Story.has_evidence(&"nell_account") and not Story.has_evidence(&"postern") and DistrictData.get_district(district).get("tier", 1) == 1:
 			Story.add_evidence("postern")
