@@ -75,11 +75,15 @@ void fragment() {
 		dye = steel.rgb * (model_position.x < 0.0 ? 0.86 : 1.04);
 		metal = 0.25;
 	}
-	// A scar and the rebel strip are pigment on Brenner's existing face and jack.
+	// Old cuts on the cheek and a level mouth are confined to Brenner's skin.
+	if (scar_enabled && part == 1 && y == 0 && x == 0 && model_position.z > 0.22
+			&& model_position.y > 1.59 && model_position.y < 1.72
+			&& abs(model_position.x - (-0.14 + 0.24 * (model_position.y - 1.65))) < 0.006) {
+		dye = mix(dye, vec3(0.25, 0.16, 0.14), 0.32);
+	}
 	if (scar_enabled && part == 1 && y == 0 && x == 0 && model_position.z > 0.30
-			&& model_position.y > 1.48 && model_position.y < 1.69
-			&& abs(model_position.x - (-0.20 + 0.18 * (model_position.y - 1.56))) < 0.009) {
-		dye = mix(dye, vec3(0.25, 0.16, 0.14), 0.35);
+			&& abs(model_position.x) < 0.075 && abs(model_position.y - 1.38) < 0.006) {
+		dye = mix(dye, vec3(0.12, 0.085, 0.075), 0.65);
 	}
 	if (sash_enabled && part == 0 && abs(model_position.z) > 0.24
 			&& abs(model_position.y - (0.98 - 0.48 * model_position.x)) < 0.035
