@@ -15,8 +15,8 @@ const SPEAKERS := {
 	"Nell": {"portrait": "nell", "role": "dock thief, out of the pens"},
 	"Guard": {"portrait": "", "role": "Varn gaoler"},
 	"Arlan": {"portrait": "", "role": "palace guard, taken alive"},
-	"Oddo": {"portrait": "", "role": "conscript of the wall"},
-	"Ravel": {"portrait": "", "role": "palace physician, in hiding", "name": "Master Ravel"},
+	"Oddo": {"portrait": "oddo", "role": "conscript of the wall"},
+	"Ravel": {"portrait": "ravel", "role": "palace physician, in hiding", "name": "Master Ravel"},
 	"Coss": {"portrait": "", "role": "secretary to Alderwoman Orlo, of the Old Council", "name": "Master Ilian Coss"},
 	"Wick": {"portrait": "", "role": "runner for Mother Grist, the Tallow Men"},
 }
