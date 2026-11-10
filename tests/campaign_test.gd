@@ -743,8 +743,8 @@ func _upper_city() -> bool:
 	campaign.notice = 2
 	campaign.week = 1  # a quiet week: no curfew patrol on top
 	_expect(campaign.raid_options(&"quays").extra_per_ambush == 0 and campaign.garrison_reason(&"quays") == "", "a quiet Waterside raid has its usual garrison")
-	_expect(campaign.raid_options(&"keep").extra_per_ambush == 2 and campaign.raid_options(&"bourse").extra_per_ambush == 2
-		and campaign.raid_options(&"shambles").extra_per_ambush == 1, "the Citadel and the Terraces add two per ambush, Low Town one")
+	_expect(campaign.raid_options(&"keep").extra_per_ambush == 2 and campaign.raid_options(&"bourse").extra_per_ambush == 1
+		and campaign.raid_options(&"shambles").extra_per_ambush == 1, "the Citadel adds two per ambush, the Terraces and Low Town one")
 	campaign.notice = campaign.HEAVY_NOTICE
 	_expect(campaign.raid_options(&"keep").extra_per_ambush == 3 and campaign.garrison_reason(&"keep").begins_with("the Varn are hunting you"),
 		"high Notice adds another, and the briefing says why (%s)" % campaign.garrison_reason(&"keep"))

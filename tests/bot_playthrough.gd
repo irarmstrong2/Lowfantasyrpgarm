@@ -27,6 +27,10 @@ extends SceneTree
 ## of the difficulty's; 0 plays invulnerable only), --objective=pens (the pens job instead of the
 ## stores: break the three locks, then hold the sheds until the prisoners are through; or
 ## cold_cellar, the Shambles' one lock), --encounter=haldt (an officer's squad fight), --level=N (the crew member's level), --crew=nell (who goes: a CrewData id, Brenner by default)
+## --gear=N (the tier of gear worn; by default the district's tier less one: the best found the
+## part of the city before), --weeks=off (every raid in a quiet week; by default each raid falls in
+## a week drawn from its seed, with that week's condition), --calls=off (no call-in; by default
+## the whole crew is at home and the bot calls when hurt with men close, or with three on it).
 ## A grenadier's pot is read like a blow: the bot steps out of its ring, or rolls out as it lands.
 ## Traces: BOT_DEBUG=1 (every 2 s), BOT_PATH=T (the path and what the player touches, each second
 ## from game time T), BOT_GUARD=1 (each shield press, roll and hit, with what the bot
@@ -56,6 +60,7 @@ const FLANK_ANGLE := 50.0
 var results: Array[Dictionary] = []
 var raid_state: Node
 var campaign: Node
+var items: Node
 ## The objective section's job for every raid ("" leaves the raid's own: the stores).
 var objective: StringName = &""
 ## An officer's squad fight for every raid (--encounter=haldt: the Keep's last raid).
@@ -63,6 +68,10 @@ var options_encounter := ""
 var bot_level := 1
 ## Who goes (a CrewData id).
 var crew := "brenner"
+## The tier of gear worn (-1: the district's tier less one), weeks with conditions, call-ins.
+var gear_tier := -1
+var weeks := true
+var calls_on := true
 
 # Per-raid state
 var raid: Node3D
@@ -99,6 +108,9 @@ var _shield_landed := false
 ## Rolls started, and second rolls out of a first.
 var rolls := 0
 var chained := 0
+## The raid's call-in (scripts/raid/crew_call.gd), and how often the bot used it.
+var _call: Node = null
+var calls := 0
 
 
 func _initialize() -> void:
@@ -108,8 +120,10 @@ func _initialize() -> void:
 func _run() -> void:
 	raid_state = root.get_node("Raid")
 	campaign = root.get_node("Campaign")
+	items = root.get_node("Items")
 	var options := {"seeds": "6", "first": "1", "districts": "quays,saltmarket,tanners_row", "scale": "1.0",
-		"difficulty": "sergeant", "objective": "", "crew": "brenner", "encounter": "", "level": "1"}
+		"difficulty": "sergeant", "objective": "", "crew": "brenner", "encounter": "", "level": "1",
+		"gear": "-1", "weeks": "on", "calls": "on"}
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--") and "=" in arg:
 			options[arg.substr(2, arg.find("=") - 2)] = arg.substr(arg.find("=") + 1)
@@ -117,12 +131,20 @@ func _run() -> void:
 	options_encounter = options.encounter
 	bot_level = maxi(int(options.level), 1)
 	crew = options.crew
+	gear_tier = int(options.gear)
+	weeks = options.weeks != "off"
+	calls_on = options.calls != "off"
 	if CrewData.get_crew(crew).is_empty():
 		printerr("Unknown crew member '%s' (one of %s)" % [crew, CrewData.CREW.keys()])
 		quit(1)
 		return
-	# Brenner is always in; anyone else joins the bot's campaign first.
+	# Brenner is always in; anyone else joins the bot's campaign first. With call-ins, the whole
+	# crew is in, so somebody's at home to answer.
 	campaign.add_crew(crew)
+	if calls_on:
+		for id: String in CrewData.CREW:
+			campaign.add_crew(id)
+	campaign.rng_seed = 1
 	var difficulties: Array[StringName] = []
 	for name in options.difficulty.split(","):
 		if not campaign.DIFFICULTIES.has(StringName(name)):
@@ -156,6 +178,14 @@ func _play(district: StringName, seed: int, damage_scale: float, difficulty: Str
 	# The same seeds at every difficulty, so a seed's runs differ only by the difficulty.
 	seed(hash([district, seed, damage_scale]))
 	_rng.seed = hash([district, seed, "bot"])
+	# The week it falls in, and so its condition (rain, fog, curfew, a feast day, or none).
+	campaign.week = 2 + absi(hash([district, seed, "week"])) % 30 if weeks else 1
+	# Gear: their own lines at the tier a player would bring here.
+	var tier := gear_tier if gear_tier >= 0 else int(DistrictData.get_district(district).tier) - 1
+	for id: String in campaign.crew:
+		var start: Dictionary = CrewData.get_crew(id).get("start_gear", {})
+		for slot: String in start:
+			items.wearing(id)[slot] = ItemData.gear(start[slot], clampi(tier, 0, 3))
 	raid = load("res://scenes/raid/raid.tscn").instantiate()
 	raid.district = district
 	raid.raid_seed = seed
@@ -169,12 +199,24 @@ func _play(district: StringName, seed: int, damage_scale: float, difficulty: Str
 	# What a campaign raid hands the crew member at level 1, with damage_scale on top.
 	player.set_crew(crew)
 	# --level=N: the crew member's level, as a player would have it by that part of the city.
-	if campaign.crew.has(crew):
-		campaign.crew[crew].level = bot_level
-	player.apply_loadout(campaign.crew_bonus(crew))
+	for id: String in campaign.crew:
+		campaign.crew[id].level = bot_level
+	# What raid.gd does for a campaign raid: loadout, traits, dread, the week, the call-in.
+	var bonus: Dictionary = campaign.crew_bonus(crew)
+	player.apply_loadout(bonus)
+	raid.apply_traits(bonus)
+	load("res://scripts/enemies/enemy_base.gd").dread = bonus.get("dread", false)
+	raid._apply_condition()
 	player.damage_taken_mult *= damage_scale
 	player.set_dressings(campaign.dressings_for_raid(crew))
-	_add_extra_enemies(district, seed)
+	_call = null
+	calls = 0
+	if calls_on:
+		_call = load("res://scripts/raid/crew_call.gd").new()
+		_call.player = player
+		_call.helper = _call.pick(crew, campaign.crew)
+		_call.left = int(bonus.get("call_ins", 1))
+		raid.add_child(_call)
 	map = raid.region.get_navigation_map()
 	time = 0.0
 	raw_damage = 0.0
@@ -248,7 +290,7 @@ func _play(district: StringName, seed: int, damage_scale: float, difficulty: Str
 	for action in ["attack", "dodge", "interact", "block"]:
 		Input.action_release(action)
 	var result := {"district": district, "seed": seed, "difficulty": difficulty, "outcome": outcome,
-		"time": time, "damage": raw_damage, "kills": kills, "advantages": raid_state.advantages.size(),
+		"time": time, "damage": raw_damage, "kills": kills, "condition": String(raid.condition), "calls": calls, "advantages": raid_state.advantages.size(),
 		"sections": raid.sections.size(), "note": note, "sturdy": "", "sturdy_note": "",
 		"scale": damage_scale, "damage_by": damage_by.duplicate(), "death": death_note,
 		"blocks": blocks, "parries": parries, "dressings": player.dressings, "crew": crew, "rolls": rolls, "chained": chained, "nudges": nudges,
@@ -285,15 +327,6 @@ func _settle_navmesh() -> int:
 ## The difficulty's extra enemies per ambush (Veteran), as RaidGenerator.generate() lays them out
 ## with Campaign.raid_options(). Nobody has entered a section yet, so nothing has spawned.
 ## (A no-op once the raid scene passes those options itself.)
-func _add_extra_enemies(district: StringName, seed: int) -> void:
-	var layout := RaidGenerator.generate(seed, district, campaign.raid_options())
-	var by_pos := {}
-	for section in raid.sections:
-		by_pos[_cell_of(section)] = section
-	for cell: Dictionary in layout.cells:
-		by_pos[cell.pos].enemy_ids.assign(cell.enemies)
-
-
 ## Main path in order, each side room visited right after the section it hangs off.
 func _visit_order() -> Array:
 	var by_pos := {}
@@ -352,6 +385,11 @@ func _tick(delta: float) -> String:
 		return ""
 
 	var enemy := _nearest_threat()
+	if not sturdy and _call and not _call.used and _call.helper != "":
+		var close := _alive_near(5.0)
+		if (player.health < player.max_health * 0.4 and close >= 1) or close >= 3:
+			if _call.call_in():
+				calls += 1
 	if enemy:
 		_goal_label = "fighting %s" % enemy.name
 		if OS.get_environment("BOT_DEBUG") != "" and int(time * 60) % 120 == 0:
@@ -933,9 +971,9 @@ func _row(r: Dictionary) -> String:
 	var extra := ""
 	if r.sturdy != "":
 		extra = "  | invulnerable replay: %s %s" % [r.sturdy, r.sturdy_note]
-	return "%-12s seed %-4d %-9s %-8s %5.0fs  dmg taken %4.0f  kills %2d  adv %d  blocked %d  parried %d  rolled %d (+%d)  dressings left %d  %s%s
+	return "%-12s seed %-4d %-9s %-8s %-7s calls %d %5.0fs  dmg taken %4.0f  kills %2d  adv %d  blocked %d  parried %d  rolled %d (+%d)  dressings left %d  %s%s
       damage by %s  %s" % [
-		r.district, r.seed, r.difficulty, r.outcome, r.time, r.damage, r.kills, r.advantages, r.blocks, r.parries, r.rolls, r.chained, r.dressings, r.note, extra, r.damage_by, r.death]
+		r.district, r.seed, r.difficulty, r.outcome, r.condition if r.condition != "" else "quiet", r.calls, r.time, r.damage, r.kills, r.advantages, r.blocks, r.parries, r.rolls, r.chained, r.dressings, r.note, extra, r.damage_by, r.death]
 
 
 func _report(ms: int) -> void:
@@ -972,6 +1010,15 @@ func _report(ms: int) -> void:
 			_sum(mine.map(func(r: Dictionary) -> float: return r.parries)),
 			_sum(mine.map(func(r: Dictionary) -> float: return r.rolls)),
 			_sum(mine.map(func(r: Dictionary) -> float: return r.chained))])
+		# By the week's condition, and the call-ins used.
+		var by_week := {}
+		for r in mine:
+			var key: String = r.condition if r.condition != "" else "quiet"
+			by_week[key] = by_week.get(key, [0, 0])
+			by_week[key][0] += 1
+			by_week[key][1] += 1 if r.outcome == "won" else 0
+		print("    by week: %s  ·  call-ins used %d" % [", ".join(by_week.keys().map(func(k: String) -> String: return "%s %d/%d" % [k, by_week[k][1], by_week[k][0]])),
+			_sum(mine.map(func(r: Dictionary) -> float: return r.calls))])
 	var pens := results.filter(func(r: Dictionary) -> bool: return r.pens)
 	if not pens.is_empty():
 		print("  the pens: %d raids  ·  prisoners freed %d  ·  died during the hold %d" % [pens.size(),

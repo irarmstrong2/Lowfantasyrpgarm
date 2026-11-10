@@ -290,9 +290,9 @@ func week_condition(for_week := -1) -> StringName:
 	return CONDITION_ODDS[rng.randi_range(0, CONDITION_ODDS.size() - 1)]
 
 
-## Extra enemies per ambush from escalation (Notice), and by tier: one more in Low Town, two
-## from the Terraces up.
-const TIER_GARRISON := {1: 0, 2: 1, 3: 2, 4: 2}
+## Extra enemies per ambush from escalation (Notice), and by tier: one more in Low Town and the
+## Terraces, two in the Citadel (two on the Terraces was a wall at level 7: the bot won a third).
+const TIER_GARRISON := {1: 0, 2: 1, 3: 1, 4: 2}
 
 
 func garrison_extra(district: StringName = &"") -> int:
