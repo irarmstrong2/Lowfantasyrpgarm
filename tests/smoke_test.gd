@@ -88,6 +88,22 @@ func _run() -> void:
 		var unit: float = 4.0 * player.damage_mult
 		if not is_equal_approx(opening, unit * 1.5) or not is_equal_approx(riposte, unit * 3.0) or player._riposte_left > 0.0:
 			failures.append("an opening does x1.5 and a riposte x2 more, once (opening %.1f, riposte %.1f, unit %.1f)" % [opening, riposte, unit])
+		# Cleave: the heavy blow reaches a man off to the side, outside the sword's own reach.
+		var side: Vector3 = player._body_forward().rotated(Vector3.UP, deg_to_rad(70.0))
+		dummy.global_position = player.global_position + side * 1.9
+		for i in 4:
+			await physics_frame
+		player._swing = {"damage": 4.0, "heavy": true}
+		player._hit_this_swing.clear()
+		before = dummy.health
+		player._apply_hits()
+		var missed: bool = is_equal_approx(before, dummy.health)
+		player.cleave = true
+		player._hit_this_swing.clear()
+		player._apply_hits()
+		player.cleave = false
+		if not missed or is_equal_approx(before, dummy.health):
+			failures.append("Cleave reaches the side only with the skill (without: missed %s; with: %.1f -> %.1f)" % [missed, before, dummy.health])
 		player.hitbox.monitoring = watching
 		player._swing = {}
 

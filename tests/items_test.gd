@@ -128,9 +128,13 @@ func _skills() -> void:
 	_expect(SkillData.can_learn("brenner", learned, &"braced", 1) and not SkillData.can_learn("brenner", learned, &"quick_hands", 1), "each node needs the one before it")
 	learned.append(&"braced")
 	_expect(SkillData.can_learn("brenner", learned, &"quick_hands", 1), "learning Braced opens Quick hands")
-	learned.append_array([&"deep_lungs", &"counting_house"])
+	learned.append_array([&"deep_lungs", &"edge"])
 	var effects := SkillData.effects("brenner", learned)
-	_expect(is_equal_approx(effects.block_cost, 0.65) and is_equal_approx(effects.max_stamina, 15.0) and is_equal_approx(effects.strongbox_coin, 0.2), "effects merge (%s)" % [effects])
+	_expect(is_equal_approx(effects.block_cost, 0.65) and is_equal_approx(effects.max_stamina, 15.0) and is_equal_approx(effects.damage, 0.15), "effects merge (%s)" % [effects])
+	# The sword branch: Brenner's killing end.
+	var sword: Dictionary = SkillData.branches("brenner")[2]
+	_expect(sword.id == "sword" and sword.nodes.map(func(n: Dictionary) -> StringName: return n.id) == [&"edge", &"riposte", &"cleave", &"butchers_work", &"momentum"],
+		"Brenner's third branch is the sword")
 	_expect(SkillData.points(2, 0, learned) == 0 and not SkillData.can_learn("brenner", learned, &"quick_hands", 0), "no points, no learning")
 
 	# Nell's tree: three branches of five, ids shared with nobody, and her effects.

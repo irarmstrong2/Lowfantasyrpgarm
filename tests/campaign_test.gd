@@ -99,7 +99,7 @@ func _run() -> void:
 	var old := FileAccess.open(campaign.save_path, FileAccess.WRITE)
 	old.store_string(JSON.stringify({"version": 1, "week": 3, "coin": 25, "notice": 2, "morale": 3,
 		"hold": {"quays": 2}, "services": [], "flags": {},
-		"crew": {"brenner": {"name": "Hask Brenner", "level": 1, "xp": 40, "wounded": 0, "weapon_tier": 0}},
+		"crew": {"brenner": {"name": "Hask Brenner", "level": 2, "xp": 40, "wounded": 0, "weapon_tier": 0, "skills": ["counting_house"]}},
 		"last_report": {"title": "A quiet week", "lines": ["Old news."]}}))
 	old.close()
 	_expect(campaign.load_game(), "a version 1 save still loads")
@@ -107,6 +107,8 @@ func _run() -> void:
 	_expect(story.is_done(&"thursday") and story.is_done(&"roof") and story.is_step(&"bread_and_stores", 1), "an old save picks up the story at Bread and Stores (%s)" % [story.quests])
 	_expect(campaign.flags.has("prologue_done"), "an old save counts the prologue as played")
 	_expect(campaign.crew.keys() == ["brenner"] and campaign.crew.brenner.xp == 40, "an old save with Brenner alone keeps him alone (%s)" % [campaign.crew.keys()])
+	_expect(campaign.crew.brenner.skills.is_empty() and SkillData.points(2, 0, campaign.crew.brenner.skills) == 1,
+		"a skill his tree no longer has (Counting house) is dropped and its point comes back")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
 	campaign.save_path = save_path
 	_expect(campaign.load_game(), "back to the round-tripped save")

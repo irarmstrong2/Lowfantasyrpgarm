@@ -727,7 +727,9 @@ func load_game() -> bool:
 		var member: Dictionary = data.crew[id]
 		var skills: Array = []
 		for skill in member.get("skills", []):
-			skills.append(StringName(skill))
+			# A skill the tree no longer has is dropped, and its point comes back to spend.
+			if not SkillData.find(id, skill).is_empty():
+				skills.append(StringName(skill))
 		crew[id] = {"name": member.name, "level": int(member.level), "xp": int(member.xp),
 			"wounded": int(member.wounded), "skills": skills, "flashbacks": int(member.get("flashbacks", 0))}
 	flags = data.flags

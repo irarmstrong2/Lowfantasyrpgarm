@@ -182,6 +182,11 @@ const BLEED_TICKS := 3
 var swing_discount := 0.0
 var bleed_dps := 0.0
 var flurry := false
+## Cleave (Brenner's sword): the heavy blow sweeps everyone within CLEAVE_REACH in front.
+var cleave := false
+const CLEAVE_REACH := 2.2
+## Momentum: stamina back for each kill.
+var kill_stamina := 0.0
 var ghost := false
 var _dodges_left := 1
 var _dodge_refill_left := 0.0
@@ -386,6 +391,10 @@ func apply_loadout(bonus: Dictionary) -> void:
 	swing_discount = bonus.get("swing_discount", 0.0)
 	bleed_dps = bonus.get("bleed", 0.0)
 	flurry = bonus.get("flurry", false)
+	opening_mult = bonus.get("opening_mult", 1.5)
+	riposte_mult = bonus.get("riposte_mult", 2.0)
+	cleave = bonus.get("cleave", false)
+	kill_stamina = bonus.get("kill_stamina", 0.0)
 	ghost = bonus.get("ghost", false)
 	_dodges_left = dodge_charges
 	health_changed.emit(health, max_health)
@@ -691,7 +700,10 @@ func _process_attack(delta: float) -> void:
 
 func _apply_hits() -> void:
 	var heavy: bool = _swing.get("heavy", false)
-	for target in hitbox.get_overlapping_bodies():
+	var targets: Array = hitbox.get_overlapping_bodies()
+	if heavy and cleave:
+		targets.append_array(_cleave_targets())
+	for target in targets:
 		if target in _hit_this_swing or not target.has_method("take_damage"):
 			continue
 		_hit_this_swing.append(target)
@@ -716,6 +728,9 @@ func _apply_hits() -> void:
 			wound.ticks = BLEED_TICKS
 			_bleeding[target] = wound
 		target.take_damage(damage, global_position)
+		if kill_stamina > 0.0 and target.has_method("is_alive") and not target.is_alive():
+			stamina = minf(stamina + kill_stamina, max_stamina)
+			stamina_changed.emit(stamina, max_stamina)
 		var extra_poise: float = _swing.get("poise", 0.0) - damage
 		if extra_poise > 0.0 and target.has_method("break_poise"):
 			target.break_poise(extra_poise)
@@ -723,6 +738,23 @@ func _apply_hits() -> void:
 			target.knock_back(_flat_direction_to(target) * float(_swing.push))
 		Fx.shake(0.55 if heavy or telling else 0.2)
 		_hitstop(0.1 if heavy or telling else 0.05)
+
+
+## Cleave: everyone the hitbox could strike within CLEAVE_REACH, in the half-circle ahead.
+func _cleave_targets() -> Array:
+	var query := PhysicsShapeQueryParameters3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = CLEAVE_REACH
+	query.shape = sphere
+	query.transform = Transform3D(Basis.IDENTITY, global_position + Vector3.UP)
+	query.collision_mask = hitbox.collision_mask
+	query.exclude = [get_rid()]
+	var found: Array = []
+	for hit: Dictionary in get_world_3d().direct_space_state.intersect_shape(query, 16):
+		var body: Node = hit.collider
+		if body is Node3D and _body_forward().dot((body as Node3D).global_position - global_position) > 0.0:
+			found.append(body)
+	return found
 
 
 # --- Rolling ---------------------------------------------------------------------
