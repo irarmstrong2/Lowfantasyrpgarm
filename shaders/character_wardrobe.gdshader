@@ -75,19 +75,18 @@ void fragment() {
 		dye = steel.rgb * (model_position.x < 0.0 ? 0.86 : 1.04);
 		metal = 0.25;
 	}
-	// A faded, uneven patch of healed tissue on the cheek.
-	if (scar_enabled && part == 1 && y == 0 && x == 0 && model_position.z > 0.22
-			&& model_position.y > 1.58 && model_position.y < 1.73) {
-		vec2 scar_at = vec2((model_position.x + 0.14 - 0.20 * (model_position.y - 1.65)) / 0.025,
-			(model_position.y - 1.655) / 0.075);
-		float scar_edge = length(scar_at) + 0.10 * sin(model_position.y * 92.0);
-		float healed = 1.0 - smoothstep(0.45, 1.0, scar_edge);
-		dye = mix(dye, skin.rgb * vec3(0.75, 0.71, 0.68), 0.30 * healed);
-	}
-	if (scar_enabled && part == 1 && y == 0 && x == 0 && model_position.z > 0.30) {
-		vec2 lip_at = vec2(model_position.x / 0.070, (model_position.y - 1.65) / 0.018);
-		float lips = 1.0 - smoothstep(0.45, 1.0, length(lip_at));
-		dye = mix(dye, skin.rgb * vec3(0.45, 0.37, 0.34), 0.35 * lips);
+	// Face coordinates are carried by the mesh, so these details follow the head in motion.
+	if (scar_enabled && part == 1 && y == 0 && x == 0 && COLOR.r > 0.76) {
+		vec2 scar_at = vec2((UV2.x + 0.24 - 0.18 * (UV2.y - 1.52)) / 0.042,
+			(UV2.y - 1.52) / 0.065);
+		float edge = length(scar_at) + 0.13 * sin(UV2.y * 75.0 + UV2.x * 28.0);
+		float healed = 1.0 - smoothstep(0.40, 1.0, edge);
+		dye = mix(dye, skin.rgb * vec3(0.72, 0.67, 0.64), 0.23 * healed);
+		vec2 upper_lip = vec2(UV2.x / 0.105, (UV2.y - 1.42) / 0.015);
+		vec2 lower_lip = vec2(UV2.x / 0.088, (UV2.y - 1.403) / 0.018);
+		float lips = max(1.0 - smoothstep(0.45, 1.0, length(upper_lip)),
+			0.55 * (1.0 - smoothstep(0.35, 1.0, length(lower_lip))));
+		dye = mix(dye, skin.rgb * vec3(0.48, 0.40, 0.38), 0.42 * lips);
 	}
 	if (sash_enabled && part == 0 && abs(model_position.z) > 0.24
 			&& abs(model_position.y - (0.98 - 0.48 * model_position.x)) < 0.035
