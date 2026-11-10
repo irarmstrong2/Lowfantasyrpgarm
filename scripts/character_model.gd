@@ -15,6 +15,7 @@ const WARDROBE := preload("res://scripts/fx/character_wardrobe.gd")
 const BRENNER_EQUIPMENT := preload("res://scripts/fx/brenner_equipment.gd")
 const BRENNER_TROPHIES := preload("res://scripts/fx/brenner_trophies.gd")
 const BRENNER_PROPORTIONS := preload("res://scripts/fx/brenner_proportions.gd")
+const CREW_WEAPON_ART := preload("res://scripts/fx/crew_weapon_art.gd")
 ## Bones the guard layer takes over; the hips and legs keep walking underneath.
 const UPPER_BODY := ["spine", "chest", "head", "upperarm.l", "lowerarm.l", "wrist.l", "hand.l", "handslot.l",
 	"upperarm.r", "lowerarm.r", "wrist.r", "hand.r", "handslot.r"]
@@ -117,6 +118,14 @@ func _build() -> void:
 	_configure_brenner_gear()
 	if _wardrobe_look == &"brenner":
 		BRENNER_EQUIPMENT.apply(_instance, _wardrobe_tiers.x, _wardrobe_armour_id, _overlay)
+	var owner_node := get_parent()
+	while owner_node and not owner_node is CharacterBody3D:
+		owner_node = owner_node.get_parent()
+	if owner_node and owner_node.get("crew_id") == "brenner" and _wardrobe_look == &"brenner":
+		var weapon_art := CREW_WEAPON_ART.new()
+		weapon_art.wrapper = self
+		weapon_art.crew_id = "brenner"
+		instance.add_child(weapon_art)
 	_player = instance.find_child("AnimationPlayer", true, false)
 	var skeleton := instance.find_child("Skeleton3D", true, false)
 	if skeleton:
