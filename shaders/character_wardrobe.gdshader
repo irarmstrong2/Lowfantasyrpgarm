@@ -78,7 +78,8 @@ void fragment() {
 	// Old cuts on the cheek and a level mouth are confined to Brenner's skin.
 	if (scar_enabled && part == 1 && y == 0 && x == 0 && model_position.z > 0.22
 			&& model_position.y > 1.59 && model_position.y < 1.72
-			&& abs(model_position.x - (-0.14 + 0.24 * (model_position.y - 1.65))) < 0.006) {
+			&& abs(model_position.x - (-0.14 + 0.24 * (model_position.y - 1.65)
+				+ 0.012 * sin(model_position.y * 38.0))) < 0.004) {
 		dye = mix(dye, vec3(0.25, 0.16, 0.14), 0.32);
 	}
 	if (scar_enabled && part == 1 && y == 0 && x == 0 && model_position.z > 0.30

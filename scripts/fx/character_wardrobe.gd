@@ -178,9 +178,12 @@ static func paint_head(mesh: MeshInstance3D, look: StringName) -> void:
 				# Keep the brow nearly level: he is weathered, not permanently scowling.
 				if i < uv.size() and floori(uv[i].x * 8.0) == 1 and floori(uv[i].y * 4.0) == 0 and vertex.z > 0.32 and vertex.y > 1.65 and vertex.y < 1.82 and absf(vertex.x) < 0.4:
 					vertex.y -= 0.012 * (1.0 - smoothstep(0.08, 0.36, absf(vertex.x)))
+				# Compress the tall swept hair into a short, practical cut.
+				if i < uv.size() and floori(uv[i].x * 8.0) == 1 and floori(uv[i].y * 4.0) == 0 and vertex.y > 1.81:
+					vertex.y = 1.81 + (vertex.y - 1.81) * 0.85
 				# Flatten the kit's upturned mouth while preserving its skin and weights.
 				if i < uv.size() and floori(uv[i].x * 8.0) == 0 and floori(uv[i].y * 4.0) == 0 and vertex.z > 0.36 and vertex.y > 1.37 and vertex.y < 1.46 and absf(vertex.x) < 0.23:
-					vertex.y = lerpf(vertex.y, 1.42, 0.65)
+					vertex.y = lerpf(vertex.y, 1.42, 0.90)
 				var jaw_taper := 1.0 - smoothstep(1.43, 1.72, vertex.y)
 				vertex.x *= 0.70 * (1.0 - 0.14 * jaw_taper)
 				vertex.y = 1.241425 + (vertex.y - 1.241425) * 0.80
