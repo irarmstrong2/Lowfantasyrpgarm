@@ -15,6 +15,8 @@ var _crew_row: GridContainer
 ## How the picked crew member fights, under the cards.
 var _note: Label
 var _send: Button
+## Who answers the call-in for whoever's going (scripts/raid/crew_call.gd).
+var _call_line: Label
 var _kit_row: HBoxContainer
 ## What goes on the belt: one kit id per slot, &"" for an empty slot (frame 6).
 var _belt: Array[StringName] = []
@@ -199,6 +201,9 @@ func open(id: StringName) -> void:
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(spacer)
+	_call_line = UiTheme.text("", 19, UiTheme.OCHRE, "italic")
+	right.add_child(_call_line)
+	_refresh_call()
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	buttons.add_theme_constant_override("separation", 16)
@@ -346,6 +351,11 @@ func _card_line(words: String, size: int, colour: Color, face: String) -> Label:
 	return label
 
 
+func _refresh_call() -> void:
+	if _call_line:
+		_call_line.text = load("res://scripts/raid/crew_call.gd").brief(_crew_id, Campaign.crew) if _crew_id != "" else ""
+
+
 ## Sends someone else: their card lit, their belt, their name on the button. Wounded crew stay put.
 func _pick(id: String) -> void:
 	if id == _crew_id or not Campaign.available_crew().has(id):
@@ -354,6 +364,7 @@ func _pick(id: String) -> void:
 	_start_belt()
 	_fill_crew()
 	_fill_kit()
+	_refresh_call()
 	var buttons := _send.get_parent()
 	var at := _send.get_index()
 	buttons.remove_child(_send)

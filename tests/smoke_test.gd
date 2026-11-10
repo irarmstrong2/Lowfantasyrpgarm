@@ -102,6 +102,23 @@ func _run() -> void:
 		if not says_riposte or not says_open:
 			failures.append("the label shows a ready riposte and an opening (riposte %s, open %s)" % [says_riposte, says_open])
 
+		# Call-ins: who answers, and Nell's stone turns everyone near round, once.
+		var calls: GDScript = load("res://scripts/raid/crew_call.gd")
+		var crew := {"brenner": {"level": 3}, "nell": {"level": 2}, "ravel": {"level": 4}}
+		if calls.pick("brenner", crew) != "ravel" or calls.pick("ravel", crew) != "brenner" or calls.pick("brenner", {"brenner": {}}) != "":
+			failures.append("a call-in goes to the highest level at home (%s, %s)" % [calls.pick("brenner", crew), calls.pick("ravel", crew)])
+		var call: Node = calls.new()
+		call.player = player
+		call.helper = "nell"
+		root.add_child(call)
+		dummy.global_position = player.global_position + player._body_forward() * 3.0
+		await physics_frame
+		var first: bool = call.call_in()
+		var second: bool = call.call_in()
+		if not first or second or not dummy.is_open():
+			failures.append("Nell's call-in staggers those near, once (first %s, second %s, open %s)" % [first, second, dummy.is_open()])
+		call.queue_free()
+
 		# Cleave: the heavy blow reaches a man off to the side, outside the sword's own reach.
 		var side: Vector3 = player._body_forward().rotated(Vector3.UP, deg_to_rad(70.0))
 		dummy.global_position = player.global_position + side * 1.9

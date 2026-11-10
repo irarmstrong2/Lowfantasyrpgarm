@@ -103,6 +103,13 @@ func _ready() -> void:
 		EnemyBase.dread = bonus.get("dread", false)
 		player.set_dressings(Campaign.dressings_for_raid(Raid.crew_id))
 		apply_traits(bonus)
+		# Somebody at the Old Baths answers once, on C (scripts/raid/crew_call.gd).
+		var call: Node = load("res://scripts/raid/crew_call.gd").new()
+		call.player = player
+		call.helper = call.pick(Raid.crew_id, Campaign.crew)
+		add_child(call)
+		if call.helper != "":
+			Story.show_tip(&"call_in")
 		Story.begin_raid_tracking(district)
 
 	player.global_position = built.start
