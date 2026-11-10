@@ -25,6 +25,7 @@ func _apply() -> void:
 	var treatment: Array = DEPOSITS[StringName(raid.get("district"))]
 	_find_work_sites(raid)
 	_dress_tannery(raid)
+	_dress_workplaces(raid)
 	var geometry := raid.get_node_or_null("Geometry")
 	if geometry == null:
 		set_process(false)
@@ -77,6 +78,67 @@ func _find_work_sites(raid: Node) -> void:
 					continue
 				var at := center + Vector3(-12.0 + 3.0 * (col + 0.5), 0, -12.0 + 3.0 * (row + 0.5))
 				_work_sites.append(Vector4(at.x, at.z, 4.0, 0.0))
+
+
+## Existing kit pieces are arranged on or immediately beside existing cover. They add no
+## collision or navigation sources, and do not occupy the clear entrances and fighting lanes.
+func _dress_workplaces(raid: Node) -> void:
+	var district := StringName(raid.get("district"))
+	var kit := RaidKit.new()
+	var decor := Node3D.new()
+	decor.name = "DistrictWorkplaceProps"
+	raid.add_child(decor)
+	for cell: Dictionary in raid.layout.cells:
+		var template: Dictionary = SectionTemplates.TEMPLATES.get(cell.template, {})
+		if template.is_empty():
+			continue
+		var center: Vector3 = RaidGenerator.cell_center(cell.pos)
+		for row in 8:
+			var line: String = template.rows[row]
+			for col in 8:
+				var mark := line[col]
+				var at := center + Vector3(-12.0 + 3.0 * (col + 0.5), 0, -12.0 + 3.0 * (row + 0.5))
+				if district == &"saltmarket" and cell.template in [&"market_square", &"harbour_street"] and mark == "m":
+					# Stock on the stall and small packages under its counter.
+					_prop(kit, "dungeon/box_small", at + Vector3(-0.55, 1.13, 0.0), 0.55)
+					_prop(kit, "dungeon/barrel_small", at + Vector3(0.25, 1.13, 0.0), 0.52)
+					_prop(kit, "dungeon/box_small", at + Vector3(0.8, 0.0, 0.8), 1.1)
+					_prop(kit, "dungeon/box_small", at + Vector3(0.8, 0.83, 0.8), 0.75)
+					_prop(kit, "dungeon/box_small", at + Vector3(-0.8, 0.0, 0.8), 1.05)
+					_prop(kit, "dungeon/barrel_small", at + Vector3(-0.8, 0.0, -0.7), 1.0)
+				elif district == &"saltmarket" and cell.template == &"harbour_warehouse" and mark == "c":
+					_prop(kit, "dungeon/box_small", at + Vector3(0.0, 1.13, 0.0), 0.6)
+				elif district == &"tanners_row" and cell.template == &"tannery_yard" and mark == "k":
+					# Small tubs, bottles and a cloth roll stay close to the vats.
+					_prop(kit, "dungeon/barrel_small", at + Vector3(-0.8, 0.0, -0.45), 0.85)
+					_prop(kit, "dungeon/barrel_small", at + Vector3(0.8, 0.0, 0.45), 0.8)
+					_prop(kit, "dungeon/bottle_A_brown", at + Vector3(0.0, 1.54, 0.0), 0.7)
+					# Reuse plain cloth as a hide draped over the vat's upper surface.
+					if (row + col) % 2 == 0:
+						kit.add("dungeon/banner_brown", Transform3D(Basis(Vector3.RIGHT, -PI * 0.5) * Basis.from_scale(Vector3.ONE * 0.48), at + Vector3(0.0, 1.36, 0.75)))
+				elif district == &"shambles" and cell.template in [&"shambles_yard", &"slaughter_hall"] and mark == "T":
+					# A butcher's block with food and a blade laid on the working surface.
+					_prop(kit, "dungeon/plate_food_A", at + Vector3(-0.32, 0.76, 0.0), 0.75)
+					_prop(kit, "dungeon/plate_food_B", at + Vector3(0.38, 0.76, -0.35), 0.7)
+					_prop(kit, "dungeon/barrel_small", at + Vector3(-0.72, 0.0, 0.7), 0.7)
+					_add_blade(decor, at + Vector3(0.38, 0.84, 0.05))
+				elif district == &"shambles" and cell.template == &"shambles_yard" and mark == "W":
+					_prop(kit, "dungeon/box_small", at + Vector3(0.65, 0.0, 0.75), 0.75)
+					_prop(kit, "dungeon/barrel_small", at + Vector3(-0.7, 0.0, -0.8), 0.65)
+	kit.finish(decor)
+
+
+func _prop(kit: RaidKit, piece: String, at: Vector3, size: float) -> void:
+	kit.add(piece, Transform3D(Basis.from_scale(Vector3.ONE * size), at))
+
+
+func _add_blade(parent: Node3D, at: Vector3) -> void:
+	var blade: Node3D = load("res://assets/weapons/axe_1handed.gltf").instantiate()
+	blade.name = "ButchersBlade"
+	blade.position = at
+	blade.rotation = Vector3(PI * 0.5, 0.0, PI * 0.25)
+	blade.scale = Vector3.ONE * 0.65
+	parent.add_child(blade)
 
 
 ## Existing plain brown cloth hung as drying hides on the far wall of the tannery yard.

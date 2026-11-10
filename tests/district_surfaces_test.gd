@@ -25,9 +25,14 @@ func _run() -> void:
 		var dressing: Node = raid.get_node("DistrictSurfaces")
 		if district == &"quays":
 			_expect(dressing._materials.is_empty(), "other districts have no added surface treatment")
+			_expect(not raid.has_node("DistrictWorkplaceProps"), "other districts receive no trade props")
 		else:
 			_expect(not dressing._materials.is_empty(), "%s receives its own materials" % district)
 			_expect(not dressing._work_sites.is_empty(), "%s marks existing work areas" % district)
+			var props := raid.get_node_or_null("DistrictWorkplaceProps")
+			_expect(props != null and props.get_child_count() > 0, "%s has workplace props" % district)
+			if props:
+				_expect(props.find_children("*", "CollisionObject3D", true, false).is_empty(), "%s props do not add collision" % district)
 			for material: ShaderMaterial in dressing._materials.values():
 				_expect(material.get_shader_parameter("district_deposit_strength") > 0.0, "%s residue is enabled" % district)
 				_expect(material.get_shader_parameter("district_work_site_count") == dressing._work_sites.size(), "%s materials receive the work areas" % district)
