@@ -14,6 +14,8 @@ const DISTRICTS := {
 		"rumour": "The Quays warehouses hold the Varn flour. Burn them and the whole garrison eats thin for a week.",
 		"card": "res://assets/ui/districts/quays.jpg",
 		"sections": [&"harbour_street", &"harbour_quay", &"harbour_warehouse"],
+		# The officer's own arena: the last fight (and the rearguard's before it).
+		"yard": &"quays_customs_yard",
 		# Its operation (DistrictOperation): one stage per raid.
 		"operation": [
 			{"title": "1 / 3 · Empty the larders", "objective": &"depot", "encounter": "rearguard",
@@ -58,6 +60,8 @@ const DISTRICTS := {
 		"rumour": "The Varn moved half the salt out last week. Whatever's left, they'll guard twice as hard.",
 		"card": "res://assets/ui/districts/saltmarket.jpg",
 		"sections": [&"market_square", &"harbour_street", &"harbour_warehouse"],
+		# The officer's own arena: the last fight (and the rearguard's before it).
+		"yard": &"saltmarket_weighyard",
 		# Its operation (DistrictOperation): one stage per raid.
 		"operation": [
 			{"title": "1 / 3 · Spoil the salt",
@@ -94,6 +98,8 @@ const DISTRICTS := {
 		"rumour": "Varga keeps his door barred and his men close. He's more afraid of Dorrow than of you.",
 		"card": "res://assets/ui/districts/tanners_row.jpg",
 		"sections": [&"lowtown_alley", &"tannery_yard"],
+		# The officer's own arena: the last fight (and the rearguard's before it).
+		"yard": &"tanners_drying",
 		# Its operation (DistrictOperation): one stage per raid.
 		"operation": [
 			{"title": "1 / 3 · The levy rolls",
@@ -134,6 +140,8 @@ const DISTRICTS := {
 		"rumour": "Every side of beef that goes up to the garrison crosses Sorn's scales first. He weighs it, and the men who carry it, and he's never once been short.",
 		"card": "res://assets/ui/districts/shambles.jpg",
 		"sections": [&"shambles_yard", &"slaughter_hall", &"lowtown_alley"],
+		# The officer's own arena: the last fight (and the rearguard's before it).
+		"yard": &"shambles_killfloor",
 		# Its operation (DistrictOperation): one stage per raid.
 		"operation": [
 			{"title": "1 / 3 · Meat for the garrison",
@@ -170,6 +178,8 @@ const DISTRICTS := {
 		"rumour": "Vane's clerks count the looms every morning. Last week they came up one short, and a weaver hanged for it on Thursday.",
 		"card": "res://assets/ui/districts/weavers_steps.jpg",
 		"sections": [&"weavers_stairs", &"dye_works", &"lowtown_alley"],
+		# The officer's own arena: the last fight (and the rearguard's before it).
+		"yard": &"weavers_landing",
 		# Its operation (DistrictOperation): one stage per raid.
 		"operation": [
 			{"title": "1 / 3 · Varn colours",
@@ -207,6 +217,8 @@ const DISTRICTS := {
 		"rumour": "Dask buys her tallow from Mother Grist at Varn prices. Mother Grist hasn't complained, which ought to worry somebody.",
 		"card": "res://assets/ui/districts/candle_lane.jpg",
 		"sections": [&"candle_works", &"chapel_lane", &"lowtown_alley"],
+		# The officer's own arena: the last fight (and the rearguard's before it).
+		"yard": &"candle_chapel",
 		# Its operation (DistrictOperation): one stage per raid.
 		"operation": [
 			{"title": "1 / 3 · Dask's corporal",
@@ -243,6 +255,8 @@ const DISTRICTS := {
 		"rumour": "Halm melts down what the Commission seizes and sends the bars home. Some of the bars are lighter than they should be.",
 		"card": "res://assets/ui/districts/goldsmiths_walk.jpg",
 		"sections": [&"goldsmiths_row", &"market_square", &"chapel_lane"],
+		# The officer's own arena: the last fight (and the rearguard's before it).
+		"yard": &"goldsmiths_assay",
 		# Its operation (DistrictOperation): one stage per raid.
 		"operation": [
 			{"title": "1 / 3 · The assay gate",
@@ -280,6 +294,8 @@ const DISTRICTS := {
 		"rumour": "Every Varn soldier in the city is paid from the Bourse on the first of the month. Miss one payday and see how loyal they are.",
 		"card": "res://assets/ui/districts/bourse.jpg",
 		"sections": [&"bourse_floor", &"goldsmiths_row", &"dispatches"],
+		# The officer's own arena: the last fight (and the rearguard's before it).
+		"yard": &"bourse_strongroom",
 		# Its operation (DistrictOperation): one stage per raid.
 		"operation": [
 			{"title": "1 / 3 · Paper money",
@@ -318,6 +334,8 @@ const DISTRICTS := {
 		"rumour": "Aster dines with the Council's widows every Sunday. He's the only Varn officer they invite, and he knows exactly why.",
 		"card": "res://assets/ui/districts/lindenhall_gardens.jpg",
 		"sections": [&"lindenhall_garden", &"chapel_lane", &"bourse_floor"],
+		# The officer's own arena: the last fight (and the rearguard's before it).
+		"yard": &"lindenhall_summerhouse",
 		# Its operation (DistrictOperation): one stage per raid.
 		"operation": [
 			{"title": "1 / 3 · The adjutant",
@@ -354,6 +372,8 @@ const DISTRICTS := {
 		"rumour": "Kask has walked the Outer Ward every night since the uprising began. She sleeps in her armour, if she sleeps.",
 		"card": "res://assets/ui/districts/outer_ward.jpg",
 		"sections": [&"ward_wallwalk", &"barracks", &"checkpoint"],
+		# The officer's own arena: the last fight (and the rearguard's before it).
+		"yard": &"outer_gatehouse",
 		# Its operation (DistrictOperation): one stage per raid.
 		"operation": [
 			{"title": "1 / 3 · The wall-stair",
@@ -390,6 +410,8 @@ const DISTRICTS := {
 		"rumour": "Vant still can't account for what went missing on the Night of the Gate. Dorrow has asked him about it every Thursday for a year.",
 		"card": "res://assets/ui/districts/treasury.jpg",
 		"sections": [&"treasury_vault", &"dispatches", &"checkpoint"],
+		# The officer's own arena: the last fight (and the rearguard's before it).
+		"yard": &"treasury_cells",
 		# Its operation (DistrictOperation): one stage per raid.
 		"operation": [
 			{"title": "1 / 3 · The key register",
@@ -429,6 +451,8 @@ const DISTRICTS := {
 		"rumour": "Haldt has sent to the Confederacy for more men. If they come before the Keep falls, they won't need to.",
 		"card": "res://assets/ui/districts/keep.jpg",
 		"sections": [&"keep_hall", &"barracks", &"ward_wallwalk"],
+		# The officer's own arena: the last fight (and the rearguard's before it).
+		"yard": &"keep_throne",
 		# Its operation (DistrictOperation): one stage per raid.
 		"operation": [
 			{"title": "1 / 3 · The barracks stores",

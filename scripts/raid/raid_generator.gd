@@ -123,7 +123,7 @@ static func generate(seed: int, district: StringName, raid_options := {}) -> Dic
 				template = &"start"
 			elif i == length - 1:
 				kind = "officer"
-				template = &"yard"
+				template = StringName(data.get("yard", &"yard"))
 				if raid_options.get("encounter", "") == "strand":
 					template = &"quays_customs_yard"
 			elif i == objective_at:

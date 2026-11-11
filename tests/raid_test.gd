@@ -86,6 +86,30 @@ func _check_lowtown_templates() -> void:
 				for x in 8:
 					open += 0 if _solid(rows[y][x]) else 1
 			_expect_true(open == seen.size(), "template %s has floor cut off from the openings (%d of %d reached)" % [id, seen.size(), open])
+	# Every district's arena: its officer's spot, the exit's mark, guards' spawns, light, and no
+	# floor cut off from the openings.
+	for district: StringName in DistrictData.DISTRICTS:
+		var yard: StringName = DistrictData.get_district(district).get("yard", &"yard")
+		if not SectionTemplates.TEMPLATES.has(yard):
+			failures.append("%s names a missing arena %s" % [district, yard])
+			continue
+		var rows: Array = SectionTemplates.TEMPLATES[yard].rows
+		var all := "".join(rows)
+		_expect_true(all.count("O") == 1 and all.count("x") == 1 and all.count("s") >= 2 and all.count("f") >= 1,
+			"arena %s has its officer, its exit mark, spawns and a fire" % yard)
+		var seen := {}
+		var todo: Array[Vector2i] = [Vector2i(3, 0)]
+		while not todo.is_empty():
+			var at: Vector2i = todo.pop_back()
+			if seen.has(at) or at.x < 0 or at.y < 0 or at.x > 7 or at.y > 7 or _solid(rows[at.y][at.x]):
+				continue
+			seen[at] = true
+			todo.append_array([at + Vector2i.LEFT, at + Vector2i.RIGHT, at + Vector2i.UP, at + Vector2i.DOWN])
+		var open := 0
+		for y in 8:
+			for x in 8:
+				open += 0 if _solid(rows[y][x]) else 1
+		_expect_true(open == seen.size(), "arena %s has floor cut off (%d of %d)" % [yard, seen.size(), open])
 	for id: StringName in [&"pens", &"cold_cellar"]:
 		_expect_true(RaidGenerator.frees_prisoners(id), "%s frees prisoners" % id)
 	_expect_true(not RaidGenerator.frees_prisoners(&"depot"), "the stores free nobody")

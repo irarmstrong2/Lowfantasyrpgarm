@@ -206,6 +206,117 @@ const TEMPLATES := {
 		"z.f..z.z",
 		".s..T...",
 		"N.N..N.N"]},
+	# --- The officers' arenas (DistrictData "yard"): each district's last fight ------
+	# Ferren's weighing yard: salt heaps and scales to hide behind from her crossbow.
+	&"saltmarket_weighyard": {"floor": "town/road", "rows": [
+		"C.k..X.C",
+		"..s..s..",
+		".X....X.",
+		"...O....",
+		"........",
+		".X.ff.X.",
+		"..t..t..",
+		"C.x..b.C"]},
+	# Varga's drying yard: hide vats and racks.
+	&"tanners_drying": {"floor": "dungeon/floor_dirt_large_rocky", "rows": [
+		"q.B..B.q",
+		"..s..s..",
+		"B......B",
+		"...O....",
+		"........",
+		"B.q..q.B",
+		"..f..f..",
+		"q.x..s.q"]},
+	# Sorn's killing floor: butchers' blocks and blood barrels.
+	&"shambles_killfloor": {"floor": "dungeon/floor_tile_large", "rows": [
+		"T.n..n.T",
+		".s....s.",
+		"..T..T..",
+		"...O....",
+		"........",
+		"..T..T..",
+		"k.f..f.k",
+		"n.x....n"]},
+	# Vane's landing at the top of the Steps: timber houses, dye vats, stalls.
+	&"weavers_landing": {"floor": "town/road", "rows": [
+		"HH....HH",
+		"H.s..s.H",
+		".q....q.",
+		"...O....",
+		"........",
+		".g....g.",
+		"..f..f..",
+		"HHx...HH"]},
+	# Dask's chapel: pews, carved pillars, wax barrels.
+	&"candle_chapel": {"floor": "dungeon/floor_tile_large", "rows": [
+		"a.k..k.a",
+		"..s..s..",
+		"e.e..e.e",
+		"...O....",
+		"........",
+		"e.e..e.e",
+		"..f..f..",
+		"a.x..n.a"]},
+	# Halm's assay hall: weighing tables, strongboxes, coin.
+	&"goldsmiths_assay": {"floor": "dungeon/floor_wood_large_dark", "rows": [
+		"p.A..A.p",
+		"..s..s..",
+		".D....D.",
+		"...O....",
+		"........",
+		".Q.EE.Q.",
+		"..f..f..",
+		"p.x..A.p"]},
+	# Corbel's strongroom: shelved walls, pay chests, coin.
+	&"bourse_strongroom": {"floor": "dungeon/floor_tile_large", "rows": [
+		"SS....SS",
+		"A.s..s.A",
+		"..E..E..",
+		"...O....",
+		"........",
+		"..Q..Q..",
+		"A.f..f.A",
+		"SSx...SS"]},
+	# Aster's summer house: a ring of pillars under the trees.
+	&"lindenhall_summerhouse": {"floor": "dungeon/floor_dirt_large", "rows": [
+		"L.I..I.L",
+		"..s..s..",
+		"I......I",
+		"...O....",
+		"........",
+		"I.e..e.I",
+		"..f..f..",
+		"L.x....L"]},
+	# Kask's gatehouse: a long lane between the gate towers, room for her charge.
+	&"outer_gatehouse": {"floor": "town/road", "rows": [
+		"##....##",
+		"##s..s##",
+		"#......#",
+		"...O....",
+		"........",
+		"#.f..f.#",
+		"##....##",
+		"##x...##"]},
+	# Vant's cell block: barred cells, trunks, pillars.
+	&"treasury_cells": {"floor": "dungeon/floor_tile_large", "rows": [
+		"B.B..B.B",
+		"..s..s..",
+		"p.z..z.p",
+		"...O....",
+		"........",
+		"B.B..B.B",
+		"p.f..f.p",
+		"z.x....z"]},
+	# Haldt's throne room: two rows of carved pillars, braziers at both ends.
+	&"keep_throne": {"floor": "dungeon/floor_tile_large", "rows": [
+		"a.f..f.a",
+		"..s..s..",
+		"a......a",
+		"...O....",
+		"..s..s..",
+		"a......a",
+		"..f..f..",
+		"a.x....a"]},
 	&"quiet": {"floor": "dungeon/floor_wood_large", "rows": [
 		"##....##",
 		"#..t...#",
