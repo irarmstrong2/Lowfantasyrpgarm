@@ -1,5 +1,7 @@
 # Art corrections approved — 10 November 2026
 
+The newer corrections from Claude's rendered review are tracked separately in `docs/codex-art-review-round2.md`.
+
 The user explicitly chose the **untouched stock KayKit Knight** shape, haircut and body proportions, then authorized **only the scar and darker hair colour** on 10 November. Keep the original mesh, mouth and expression. Keep the approved new armour. Leathers are a complete alternative set that replaces the torso, arm armour, greaves and heavy cape; they must never become a recolour over plate.
 
 ## Fix list completed

@@ -12,6 +12,8 @@ Brenner keeps the stock KayKit Knight head shape, haircut, mouth and body propor
 
 The Outlaw's leather line is a complete four-stage hooded outfit on the same rig. It replaces plate clothing and the heavy cape, with its own plain round shield; swapping back restores the heavy set.
 
+The Rusted heavy set shows only its door-plank shield; switching armour restores the later heavy or leather shield correctly.
+
 Inventory and pickup previews now use the approved equipped axe, hooks, maul, cane and Brenner sword tiers. Oddo's bill also displays as a bill. These previews reuse the existing weapon geometry and finish.
 
 Heavy and leather armour previews now show the actual four-stage garments, using static torso, belt, shoulder and cowl pieces from the worn outfits.

@@ -178,6 +178,15 @@ static func _dress_shield(instance: Node, tier: int) -> void:
 		var shield := instance.find_child(shield_name, true, false) as MeshInstance3D
 		if shield == null:
 			continue
+		if shield_name == "Round_Shield":
+			if not shield.has_meta("brenner_shield_rendering"):
+				shield.set_meta("brenner_shield_rendering",[shield.layers,shield.cast_shadow,shield.gi_mode])
+			var original: Array = shield.get_meta("brenner_shield_rendering")
+			# Hide only the kit's circular geometry. The node remains the hand-slot and
+			# trophy anchor, so its plank and trophy children keep their own visibility.
+			shield.layers = 0 if tier==0 else original[0]
+			shield.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if tier==0 else original[1]
+			shield.gi_mode = GeometryInstance3D.GI_MODE_DISABLED if tier==0 else original[2]
 		var old := shield.get_node_or_null("BrennerShieldDetail")
 		if old:
 			old.free()
@@ -186,6 +195,8 @@ static func _dress_shield(instance: Node, tier: int) -> void:
 		shield.add_child(detail)
 		if tier == 0 and shield_name == "Round_Shield":
 			door_plank(detail)
+			for plank: MeshInstance3D in detail.find_children("*","MeshInstance3D",true,false):
+				plank.material_overlay = shield.material_overlay
 		elif tier >= 2:
 			for x in [-0.27, 0.27]:
 				var spike := _spike(detail, 0.16 + tier * 0.025, 0.05, Vector3(x, 0.18, 0.20), IRON)
