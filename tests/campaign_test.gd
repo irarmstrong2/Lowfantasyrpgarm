@@ -167,6 +167,14 @@ func _run() -> void:
 
 	campaign.services.append(&"apothecary")
 	_expect(campaign.dressings_for_raid() == 3, "the apothecary adds a third dressing")
+	# And sells kit without the Tallow deal, never fire pots.
+	var coin_then: int = campaign.coin
+	campaign.coin = 100
+	var flasks: int = int(root.get_node("Items").kit.get(&"flask", 0))
+	_expect(campaign.buy_kit_apothecary(&"flask") and campaign.coin == 100 - campaign.APOTHECARY_PRICE
+		and int(root.get_node("Items").kit.get(&"flask", 0)) == flasks + 1 and not campaign.buy_kit_apothecary(&"fire_pot"),
+		"the apothecary sells a flask without Wick, but no fire pots")
+	campaign.coin = coin_then
 	campaign.services.erase(&"apothecary")
 
 	# Tier 2 opens once two Waterside districts are free.

@@ -42,6 +42,9 @@ func _data() -> void:
 		var moves: Dictionary = CrewData.get_crew(who).get("lines", {}).get(second, {})
 		_expect(second != &"" and ItemData.get_item(second).get("slot", "") == "weapon" and moves.has("attack_cost")
 			and moves.get("combo", []).size() >= 3 and moves.combo[-1].get("heavy", false), "%s has a second weapon line (%s)" % [who, lines])
+	# The new kit: each on its own key, and the apothecary sells kit without Wick (never fire pots).
+	_expect(ItemData.get_item(&"smoke_bomb").get("key", "") == "smoke" and ItemData.get_item(&"draught").get("key", "") == "draught"
+		and InputMap.has_action("smoke") and InputMap.has_action("draught"), "smoke bombs and bitter draughts have their own keys")
 	for district: StringName in [&"goldsmiths_walk", &"bourse", &"lindenhall", &"outer_ward", &"treasury"]:
 		var named := ItemData.named_for(district)
 		_expect(named != &"" and ItemData.get_item(named).has("trait") and ItemModel.build(named) != null, "%s's officer drops a Named piece with a trait and a model" % district)

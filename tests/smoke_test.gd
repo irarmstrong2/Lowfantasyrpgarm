@@ -102,6 +102,20 @@ func _run() -> void:
 		if not says_riposte or not says_open:
 			failures.append("the label shows a ready riposte and an opening (riposte %s, open %s)" % [says_riposte, says_open])
 
+		# A smoke bomb: every man near reels; a bitter draught: all your wind back.
+		dummy._recover()
+		dummy.global_position = player.global_position + Vector3(2.0, 0, 0)
+		var kit_items: Node = root.get_node("Items")
+		var belt_before: Array = kit_items.belt.duplicate()
+		kit_items.belt = [&"smoke_bomb", &"draught"]
+		player._smoke()
+		player.stamina = 10.0
+		player._draught()
+		if dummy.state != dummy.State.STAGGER or not is_equal_approx(player.stamina, player.max_stamina) or kit_items.belt != [&"", &""]:
+			failures.append("a smoke bomb staggers the man near you and a draught fills your stamina (state %d, stamina %.0f)" % [dummy.state, player.stamina])
+		kit_items.belt = belt_before
+		dummy._recover()
+
 		# Brenner's axe: its own heavier chain while he carries it, his sword's back after.
 		var crew_before: String = player.crew_id
 		player.set_crew("brenner")

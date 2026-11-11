@@ -1199,6 +1199,28 @@ func choose(choice) -> void:
 
 ## Wick's barrow: a fire pot or a flask into the stores. False when he isn't selling, or the
 ## coin isn't there.
+## The apothecary (freed with Tanners' Row) sells kit without the Tallow deal: everything but fire
+## pots, which only Wick's barrow carries, at APOTHECARY_PRICE.
+const APOTHECARY_PRICE := 25
+const APOTHECARY_SELLS: Array[StringName] = [&"dressing", &"flask", &"smoke_bomb", &"draught"]
+
+
+func apothecary_sells(id: StringName) -> bool:
+	return has_service(&"apothecary") and id in APOTHECARY_SELLS
+
+
+## Buys a piece of kit at the apothecary (APOTHECARY_PRICE), into the stores.
+func buy_kit_apothecary(id: StringName) -> bool:
+	if not apothecary_sells(id) or coin < APOTHECARY_PRICE:
+		return false
+	coin -= APOTHECARY_PRICE
+	Items.kit[id] = int(Items.kit.get(id, 0)) + 1
+	Items.changed.emit()
+	save_game()
+	changed.emit()
+	return true
+
+
 func buy_kit(id: StringName) -> bool:
 	var price := kit_price()
 	if not has_deal(&"tallow") or not id in ItemData.KIT or coin < price:

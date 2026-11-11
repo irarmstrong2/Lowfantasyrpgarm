@@ -68,6 +68,10 @@ const ITEMS := {
 		"text": "burns and staggers", "worth": 15},
 	&"flask": {"kind": "kit", "name": "Flasks", "model": "res://assets/dungeon/bottle_A_brown.gltf.glb", "key": "drink",
 		"text": "the apothecary's", "worth": 15},
+	&"smoke_bomb": {"kind": "kit", "name": "Smoke bombs", "model": "res://assets/dungeon/bottle_C_green.gltf.glb", "key": "smoke",
+		"text": "everyone near loses you", "worth": 18},
+	&"draught": {"kind": "kit", "name": "Bitter draughts", "model": "res://assets/dungeon/bottle_A_green.gltf.glb", "key": "draught",
+		"text": "all your wind back", "worth": 12},
 
 	# --- Valuables -----------------------------------------------------------------------
 	&"varn_silver": {"kind": "valuable", "name": "Varn silver", "model": "res://assets/dungeon/coin_stack_small.gltf.glb",

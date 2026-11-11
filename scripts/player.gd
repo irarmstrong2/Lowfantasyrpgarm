@@ -535,6 +535,10 @@ func _process_free(delta: float) -> void:
 		_start_bind()
 	elif InputMap.has_action("drink") and Input.is_action_just_pressed("drink"):
 		_drink()
+	elif InputMap.has_action("smoke") and Input.is_action_just_pressed("smoke"):
+		_smoke()
+	elif InputMap.has_action("draught") and Input.is_action_just_pressed("draught"):
+		_draught()
 	_update_throw()
 
 
@@ -600,6 +604,55 @@ func _show_ring(at: Vector3) -> void:
 func _hide_ring() -> void:
 	if _aim_ring:
 		_aim_ring.visible = false
+
+
+## A smoke bomb (X): a cloud bursts round you, and every man within SMOKE_REACH loses you and
+## reels for SMOKE_STAGGER seconds: a way out of a crowd, or an opening.
+const SMOKE_REACH := 4.0
+const SMOKE_STAGGER := 2.0
+
+
+func _smoke() -> void:
+	if not Items.use_kit(&"smoke_bomb"):
+		return
+	model.play_action("Throw", 0.4)
+	Sfx.play("wall_slam", global_position)
+	for enemy: Node in get_tree().get_nodes_in_group("enemies"):
+		if enemy is Node3D and enemy.has_method("stagger") and enemy.is_alive() \
+				and (enemy as Node3D).global_position.distance_to(global_position) <= SMOKE_REACH:
+			enemy.stagger(Vector3.ZERO, SMOKE_STAGGER)
+	_set_lock_target(null)
+	_smoke_cloud()
+
+
+## The cloud: a grey ball that swells and thins out over a couple of seconds.
+func _smoke_cloud() -> void:
+	var cloud := MeshInstance3D.new()
+	var ball := SphereMesh.new()
+	ball.radius = 1.0
+	ball.height = 1.4
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(0.62, 0.62, 0.6, 0.55)
+	ball.material = material
+	cloud.mesh = ball
+	get_tree().current_scene.add_child(cloud)
+	cloud.global_position = global_position + Vector3.UP * 0.6
+	var tween := cloud.create_tween().set_parallel(true)
+	tween.tween_property(cloud, "scale", Vector3(SMOKE_REACH, 1.6, SMOKE_REACH), 0.5)
+	tween.tween_property(material, "albedo_color:a", 0.0, 2.2)
+	tween.chain().tween_callback(cloud.queue_free)
+
+
+## A bitter draught (B): all your wind back at a swallow.
+func _draught() -> void:
+	if not Items.use_kit(&"draught"):
+		return
+	stamina = max_stamina
+	stamina_changed.emit(stamina, max_stamina)
+	model.play_action("Use_Item", 0.4)
+	Sfx.play("dodge", global_position)
 
 
 ## A flask (V): stamina comes back faster for a while, and a little health.
