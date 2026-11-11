@@ -20,7 +20,7 @@ const PLACES := {&"depot": "the warehouse", &"dispatches": "the counting house",
 const STAGE_FAVOURS := [
 	[&"footman", &"clerk", &"gang_tough"],
 	[&"crossbowman", &"grenadier", &"skirmisher", &"duellist"],
-	[&"shieldman", &"shock_trooper", &"butcher"],
+	[&"shieldman", &"shock_trooper", &"butcher", &"pavisier"],
 ]
 const FAVOUR := 3
 ## The first stage from the Terraces up: one more man in every ambush (regulars alone were no

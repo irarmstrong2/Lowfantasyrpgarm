@@ -15,6 +15,7 @@ func _run() -> void:
 	await _clerk()
 	await _skirmisher()
 	await _duellist()
+	await _pavisier()
 	await _officers()
 	_flavour()
 	_elites()
@@ -115,6 +116,33 @@ func _duellist() -> void:
 	man.take_damage(10.0, back)
 	_expect(man.health < before, "from behind he's hurt even with his guard up")
 	man.queue_free()
+	await _frames(2)
+
+
+## The pavisier stands between you and his crossbowman, and his pavise turns blows from the front.
+func _pavisier() -> void:
+	var bow = await _spawn("res://scenes/enemies/crossbowman.tscn")
+	bow.global_position = Vector3(0, 0, -6)
+	bow.set_physics_process(false)
+	var man = await _spawn("res://scenes/enemies/pavisier.tscn")
+	man.global_position = Vector3(3, 0, -3)
+	var player := Node3D.new()
+	player.add_to_group("player")
+	root.add_child(player)
+	player.global_position = Vector3(0, 0, 4)
+	for i in 120:
+		await physics_frame
+	var flat := Vector2(man.global_position.x, man.global_position.z)
+	var between: bool = man.ward == bow and flat.distance_to(Vector2(0, -4.4)) < 1.2
+	_expect(between, "the pavisier screens his crossbowman (at %s, ward %s)" % [man.global_position, man.ward])
+	var full: float = man.health
+	man.take_damage(20.0, man.global_position + (-man.body.global_basis.z) * 2.0)
+	var held: bool = is_equal_approx(man.health, full)
+	man.take_damage(20.0, man.global_position + man.body.global_basis.z * 2.0)
+	_expect(held and man.health < full, "the pavise turns a blow from the front; from behind he's hurt")
+	player.queue_free()
+	man.queue_free()
+	bow.queue_free()
 	await _frames(2)
 
 

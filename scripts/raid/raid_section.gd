@@ -25,6 +25,8 @@ const ENEMIES := {
 	&"skirmisher": preload("res://scenes/enemies/skirmisher.tscn"),
 	# The Terraces' own: the Commission's duellists.
 	&"duellist": preload("res://scenes/enemies/duellist.tscn"),
+	# The Citadel's own: a pavise screening a crossbowman.
+	&"pavisier": preload("res://scenes/enemies/pavisier.tscn"),
 }
 
 var kind := "combat"

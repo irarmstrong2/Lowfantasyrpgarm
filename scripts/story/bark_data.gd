@@ -34,6 +34,10 @@ const ENEMY := {
 		"spot": ["Fresh meat!", "Let's see what you're made of."],
 		"hurt": ["You'll pay for that!"],
 		"ally_down": ["More for me."]},
+	&"pavisier": {
+		"spot": ["Wall up! Bows behind me!", "Pavise!"],
+		"hurt": ["Hold, hold!"],
+		"ally_down": ["Close the gap!"]},
 	&"duellist": {
 		"spot": ["A sergeant? How quaint.", "The Commission sends its compliments."],
 		"hurt": ["A touch. I'll allow it."],
