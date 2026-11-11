@@ -137,6 +137,8 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 
 ## Art direction
 
+- **Courier blood:** the satchel's two existing floor planes form a broad dark-maroon pool and smaller drop. A blood-only mask removes the dry residue's broken speckle pattern; ordinary district residue keeps its existing shader settings. Floor height is taken from the actual support beneath the satchel. No collision or interaction changes.
+
 - **Sealed dispatch chests:** six district fittings distinguish the closed objectives: Quays tally boards, Tanners' stitched hide, Weavers' cloth and tape, Goldsmiths' iron strongbox, Bourse paybooks and Treasury register bands/keyplate. Lid fittings follow the existing hinge and the seal releases on opening. Contents, rewards, collision and navigation remain unchanged.
 
 - **Landmark visibility:** all twelve main fixtures rise above the generic stores; smaller trade fixtures replace existing eligible props throughout the sections. The Keep has a tall carved throne back and wider cloth. Existing blocked footprints, navigation and collision stay fixed; the Outer Ward's wall-only gatehouse has no eligible small-prop replacement.

@@ -31,3 +31,9 @@ Real GPU before/after comparisons and section proofs: `C:/Users/irarm/Documents/
 Six closed district identities now follow the existing shell and hinge, with no change to contents, rewards or footprint. The test checks distinct sealed signatures, unchanged interiors, collision bounds and repeated dressing. `objective_art_test` passed, with only the known headless material warnings; GPU renders are clean. Shared `wardrobe` and `smoke` checks passed, and `scripts` passed immediately before this commit.
 
 The actual pre-edit costume and matching close, raid and opened views are in `C:/Users/irarm/Documents/Corvasse-review/dispatch-chests-2026-11-10/`. The before images include the previous complete art, rather than hiding the art layer.
+
+## 5. Courier bloodstain — complete
+
+The same two floor planes now make a larger dark pool and small drop, above the real supporting floor. An optional blood-only shader mask gives a continuous irregular edge instead of the dry residue's tiny checker-like fragments. The default dry residue maths is unchanged. No geometry count, collision, navigation or interaction change.
+
+Matching real close and raid stills are under `C:/Users/irarm/Documents/Corvasse-review/blood-round2-2026-11-10/before/` and `after/`. `world_art`, `wardrobe`, `smoke` and `raid` passed on this final shader, and `scripts` passed again immediately before commit. GPU output has no shader errors; the four existing material diagnostics also occur in the unchanged before render.

@@ -126,8 +126,10 @@ func _satchel(body: Node3D) -> void:
 	_seal(letter,Vector3(0,-0.03,0.024),0.035)
 	for side in [-1.0,1.0]:
 		P.panel(art,PackedVector3Array([Vector3(side*0.37,0.46,0.255),Vector3(side*0.23,0.45,0.255),Vector3(side*0.29,0.42,0.255)]),leather.lightened(0.16))
-	A.residue(body,Vector3(0.24,_floor_y(body),0.22),Vector2(1.35,1.05),Color(0.25,0.035,0.025,0.85))
-	A.residue(body,Vector3(0.76,_floor_y(body)+0.001,0.55),Vector2(0.24,0.20),Color(0.23,0.025,0.018,0.85))
+	var pool := A.residue(body,Vector3(0.37,_floor_y(body),0.28),Vector2(2.8,1.9),Color(0.14,0.012,0.008,0.98))
+	pool.material_override.set_shader_parameter("blood_pool",true)
+	var drop := A.residue(body,Vector3(1.25,_floor_y(body)+0.001,0.65),Vector2(0.55,0.30),Color(0.13,0.010,0.008,0.95))
+	drop.material_override.set_shader_parameter("blood_pool",true)
 
 func _crate(body: Node3D) -> void:
 	var crate := body.get_node_or_null("Crate") as Node3D

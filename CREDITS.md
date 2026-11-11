@@ -32,6 +32,7 @@ All third-party content used in this project, with its license and source.
 | Taller district landmarks and section trade fixtures | Project-created adaptation | Existing district fixtures reshaped within their blocked footprints, including the Keep's carved throne and wider banners |
 | Sealed dispatch chest identities | Project-created adaptation | District tally boards, hide bindings, cloth, iron corners, paybooks and register fittings on the existing KayKit chest and hinge |
 | Raid world props, events and lieutenant fittings | Project-created adaptation | Original notice board, satchel, crate fittings, bell, rope and chains; existing KayKit Mage prisoner and walking clip, helmet and shock-trooper rig with fitted short mantle |
+| Courier blood pool | Project-created | Irregular blood-only mask and colour on the existing two residue planes |
 | Commission duellist, harbour warden, Tallow lad and Varn pavisier | Project-created adaptation | Existing KayKit Knight, Barbarian, Rogue and Mage parts on their original rigs; fitted fencing coat/blade, oilskins/boathook, apron/clay jugs, private cropped Tallow head and painted pavise |
 | Cellar hatch fittings | Project-created | Planks, hinges, chain, padlock and interior dressing on the existing exit; existing Kenney lantern retained |
 | KayKit Dungeon Remastered 1.0 (Kay Lousberg) | CC0 | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 |

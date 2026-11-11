@@ -62,7 +62,7 @@ static func chart(parent: Node3D, at: Vector3, scale := 1.0) -> Node3D:
 		river.rotation.y = -0.8
 	return root
 
-static func residue(parent: Node3D, at: Vector3, size: Vector2, colour: Color) -> void:
+static func residue(parent: Node3D, at: Vector3, size: Vector2, colour: Color) -> MeshInstance3D:
 	# `at` is the actual surface height; the small offset only prevents z-fighting.
 	var plane := PlaneMesh.new()
 	plane.size = size
@@ -75,6 +75,7 @@ static func residue(parent: Node3D, at: Vector3, size: Vector2, colour: Color) -
 	material.set_shader_parameter("residue",colour)
 	mark.material_override = material
 	parent.add_child(mark)
+	return mark
 
 static func pot(parent: Node3D, at: Vector3, radius := 0.26) -> void:
 	P.cylinder(parent,radius,0.32,at+Vector3(0,0.18,0),IRON)
