@@ -50,7 +50,7 @@ Ravel's existing bone saw is also exported as `saw_0.scn`, with exact geometry/m
 
 ## Handoff to Claude
 
-The current Old Baths is still one 18 × 18 room. The brief's east infirmary, boiler room and upstairs map room do not yet exist in `old_baths.gd`. The furnishing pass uses existing bed, smith and map-table footprints until those rooms are supplied; it does not rebuild navigation or station interactions.
+The current Old Baths is still one 18 × 18 room. The brief's east infirmary, boiler room and upstairs map room do not yet exist in `old_baths.gd`. The current dressing remains in the existing work areas. Three portable furnishing scenes are now ready in `assets/environment/old_baths/`, with original materials/lights and no gameplay/collision/navigation. Saved-asset and fitting checks passed. `docs/old-baths-furnishing-assets.md` records exact anchor and wall requirements for the room layout; neutral fitting stills are in `hub-prefabs-2026-11-10`.
 
 The prisoner walk-away is now complete as visual FX: `prisoner_release_art.gd` synchronously detaches the existing model before `Man` is freed, removes cuffs and follows a short safe in-section route using existing clips. All twelve district fixtures at seed 4242 walk successfully; the explicit blocked-exit case safely idles. Duplicate release, immediate-release/deferred-chain race, static collision, navigation identity, original reward, and scene cleanup checks pass. Stills are in `prisoner-release-2026-11-10`; `world_art`, `wardrobe`, `smoke`, `scripts`, `raid` and isolated `items` also pass. The four GPU material messages appear identically in the unchanged before and new after captures; no new renderer warning is introduced.
 
