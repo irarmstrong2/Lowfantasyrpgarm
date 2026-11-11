@@ -310,7 +310,7 @@ func _play(district: StringName, seed: int, damage_scale: float, difficulty: Str
 			break
 
 	_move(Vector3.ZERO)
-	for action in ["attack", "dodge", "interact", "block"]:
+	for action in ["attack", "dodge", "interact", "block", "shove"]:
 		Input.action_release(action)
 	var result := {"district": district, "seed": seed, "difficulty": difficulty, "outcome": outcome,
 		"time": time, "damage": raw_damage, "kills": kills, "condition": String(raid.condition), "calls": calls, "hunter": hunter, "advantages": raid_state.advantages.size(),
@@ -570,6 +570,13 @@ func _fight(enemy: Node3D) -> void:
 	# Only a swing it can finish (and so have the shield back) before a blow it has seen lands.
 	var safe: bool = _blow.get("in", INF) > _swing_commitment() + 0.05
 	if safe and player.lock_target == enemy and _attack_cooldown <= 0.0 and player.stamina > player.attack_cost + reserve:
+		# A duellist turns blows from the front (duellist.gd), and his riposte gives him his guard
+		# back: break it with the shove (or the kick) first, as a player learns to. Without this a
+		# bot that can't be hurt traded parries with one in a corner for good.
+		if enemy.has_method("is_guarding_against") and enemy.is_guarding_against(player.global_position):
+			_tap("shove")
+			_attack_cooldown = 0.35
+			return
 		_tap("attack")
 		_attack_cooldown = 0.18
 
