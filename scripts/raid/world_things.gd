@@ -1,7 +1,8 @@
 extends RefCounted
 ## Things in a raid's world, placed after the layout is built and before the navmesh bakes, from
 ## the raid's seed: a notice board with the district's news (a Varn order, and what somebody
-## has chalked under it), a dead courier's satchel with a letter and a few coins, and crates to
+## has chalked under it; in a freed or contested district, the uprising's broadsheet instead), a
+## dead courier's satchel with a letter and a few coins, and crates to
 ## smash for a little coin. They stand on open floor tiles in the fight sections, never by an
 ## opening or a fountain, and never where they'd shut a gap between props.
 ## Plain shapes and kit pieces for now; Codex dresses them (brief part 13).
@@ -44,6 +45,34 @@ const NOTICES := {
 	&"keep": ["The Marshal's peace is kept with steel. M. Haldt.",
 		"Scratched under it: \"His guard strike on his word. Break his word.\""],
 }
+## In a freed or contested district the uprising's broadsheet covers the Varn order, by tier:
+## "printed" while the printer (Weavers' Steps) is working, else the people's own words.
+const BROADSHEETS := {
+	1: {"printed": ["THE FREE QUAYS. No tithe on the catch, no count at the gate, no Varn on the water.",
+			"TO THE GARRISON: your captain is dead and your ships are late. Go home while the sea will have you.",
+			"BREAD AT THREE PENNIES, NOT FOUR. Anyone asking Varn prices answers to the street."],
+		"written": ["\"They hanged Dun Marrow here. We took him down ourselves and buried him proper.\"",
+			"\"Boats out at dawn. Every boat. Nobody counts them.\"",
+			"\"If the Varn come back, ring the harbour bell and bring a gaff.\""]},
+	2: {"printed": ["THE LEVY IS ENDED. No man of Low Town goes to the tannery yard except for wages.",
+			"WEAVERS, TANNERS, CHANDLERS: your looms and vats are your own. Register nothing.",
+			"A NAME FOR EVERY ONE THEY HANGED. Bring them to the Steps and the press will set them."],
+		"written": ["\"My boy came home from the levy yard. God keep whoever did it.\"",
+			"\"Shop open. Credit for anyone the Varn robbed, which is everyone.\"",
+			"\"Informers: we know your doors.\""]},
+	3: {"printed": ["THE WALK IS OPEN. Gold weighed on honest scales again, and Varn scrip is good for kindling.",
+			"TO THE SERVANTS OF THE TERRACES: your masters fled. Their larders didn't.",
+			"THE COMMISSION'S LISTS ARE BURNED. Whatever you were down as, you aren't now."],
+		"written": ["\"Twelve years in service. Last night I slept in the master's bed. It's too soft.\"",
+			"\"The gardens are open. Bring the children, and a spade for the Colonel's roses.\"",
+			"\"Not everyone up here wanted you. We did.\""]},
+	4: {"printed": ["THE CELLS ARE EMPTY. Families of the taken, come to the gate: the press has the lists.",
+			"THE MARSHAL'S PEACE IS OVER. Ours is quieter, and nobody hangs for it.",
+			"WHAT THE VARN BUILT WITH OUR TITHES, WE KEEP."],
+		"written": ["\"Eight months in the dark. Somebody tell my wife on Candle Lane I'm coming.\"",
+			"\"Forty-one dead in the lower cells. We wrote down every name we could read.\"",
+			"\"The wall is held. The wall will be held. By us.\""]},
+}
 ## A dead courier's letter (one, from the raid's seed).
 const LETTERS := [
 	"\"Mother, the bread is grey and the people look at us like we're the weather. I'll be home by the thaw.\"",
@@ -73,6 +102,9 @@ static func place(raid: Node3D, layout: Dictionary, sections: Array, templates: 
 	_shuffle(spots, rng)
 	var lines: Array = NOTICES.get(layout.district, NOTICES[&"quays"])
 	out.notice = "%s  %s" % [lines[0], lines[1]]
+	var campaign := _campaign()
+	if campaign.is_contested(layout.district) or (campaign.hold.has(layout.district) and campaign.is_free(layout.district)):
+		out.notice = broadsheet(layout.district, seed)
 	out.letter = LETTERS[rng.randi_range(0, LETTERS.size() - 1)]
 	var used := {}
 	out.board = _board(_take(spots, used))
@@ -83,6 +115,30 @@ static func place(raid: Node3D, layout: Dictionary, sections: Array, templates: 
 			break
 		out.crates.append(_crate(_take(spots, used)))
 	return out
+
+
+## The uprising's broadsheet on a freed or contested district's board: the printer's line while
+## that service is working, else what the people have written up themselves.
+static func broadsheet(district: StringName, seed: int) -> String:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([seed, "broadsheet"])
+	var tier := clampi(int(DistrictData.get_district(district).get("tier", 1)), 1, 4)
+	var campaign := _campaign()
+	var printed: bool = campaign.has_service(&"printer")
+	var pool: Array = BROADSHEETS[tier]["printed" if printed else "written"]
+	var line: String = pool[rng.randi_range(0, pool.size() - 1)]
+	var over := "The Varn order is pasted over with the uprising's broadsheet, still wet from the Steps: " if printed \
+		else "The Varn order is scratched out. Under it, in a dozen hands: "
+	if campaign.is_contested(district):
+		over = "The Varn have torn the broadsheet half down. What's left: " if printed \
+			else "The Varn have scraped at it, but the words are still there: "
+	return over + line
+
+
+## The Campaign autoload, looked up at run time: other scripts preload this one (fx, tests)
+## before autoload names exist, so it can't name Campaign directly.
+static func _campaign() -> Node:
+	return (Engine.get_main_loop() as SceneTree).root.get_node("Campaign")
 
 
 ## Floor tiles where a thing can stand: open ('.'), with all four neighbours open too (so it

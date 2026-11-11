@@ -27,9 +27,10 @@ const COUNTS := ["Nobody", "One", "Two", "Three", "Four", "Five"]
 
 
 ## {"morale", "notice", "flags", "rows": [[label, words, note, good]], "headline", "story",
-## "short" (the hanging in a line, when someone you know has the Gazette's lead), "rumours"}.
+## "short" (the hanging in a line, when someone you know has the Gazette's lead), "rumours",
+## "briefs" (the Commission's own notices of it, in the Gazette's Notices column)}.
 static func outcome(job: Dictionary, won: bool) -> Dictionary:
-	var out := {"morale": 0, "notice": 0, "flags": {}, "rows": [], "headline": "", "story": "", "short": "", "rumours": []}
+	var out := {"morale": 0, "notice": 0, "flags": {}, "rows": [], "headline": "", "story": "", "short": "", "rumours": [], "briefs": []}
 	match StringName(job.get("kind", "")):
 		&"gallows":
 			_gallows(job, won, out)
@@ -76,6 +77,7 @@ static func _gallows(job: Dictionary, won: bool, out: Dictionary) -> void:
 	if not saved.is_empty():
 		out.story += " %s more %s carried off by Brenner's gang. A reward is offered." % [COUNTS[mini(saved.size(), COUNTS.size() - 1)], "was" if saved.size() == 1 else "were"]
 	out.short = "They hanged %s at %s this week." % [_list(hanged), place]
+	out.rumours.append("They've left %s up at %s for the crows. Somebody sat under the rope all night, and the soldiers let them." % [_list(hanged), place])
 
 
 static func _collaborator(job: Dictionary, out: Dictionary) -> void:
@@ -91,9 +93,11 @@ static func _collaborator(job: Dictionary, out: Dictionary) -> void:
 		&"hang":
 			out.rows.append(["The informer", "%s hangs from %s. Nobody has cut him down, and nobody will." % [name, from], "The people: +1  ·  Varn notice: +1", true])
 			out.rumours.append("Somebody hanged %s the %s from %s. People walk past him and don't look up." % [name, trade, from])
+			out.briefs.append("%s, %s and a loyal subject, was murdered by the rebel Brenner's gang. The Commission will find every hand that held the rope." % [name, _a(trade)])
 		&"run":
 			out.rows.append(["The informer", "%s ran to the Commission with your message, every word of it wrong. The street saw an informer walk away alive." % name, "Varn notice: −1  ·  The people: −1", false])
 			out.rumours.append("%s the %s walked off with Varn coin in his pocket and his neck whole. People are asking whose side Brenner's on." % [name, trade])
+			out.briefs.append("The Commission thanks %s, %s of %s, whose information is being acted upon." % [name, _a(trade), _district(job)])
 		&"keep":
 			out.flags["informer_" + String(job.get("district", ""))] = name
 			out.rows.append(["The informer", "%s is yours now. What the Varn say in front of him, he'll say to you." % name, "Nothing yet: his word comes later", true])
@@ -106,6 +110,7 @@ static func _bread(job: Dictionary, won: bool, out: Dictionary) -> void:
 		out.notice += 1
 		out.rows.append(["The bread line", _or(job.get("won", ""), "The flour went out on the bread line before dawn, and the ovens ran all night."), "The people: +1  ·  Varn notice: +1", true])
 		out.rumours.append(_or(job.get("rumour", ""), "Flour on the bread line and nobody asking where it came from. The Varn are asking."))
+		out.briefs.append("Flour has been stolen from the Crown stores in %s. Unstamped bread is stolen bread, and whoever eats it will answer for it." % _district(job))
 	elif int(job.get("opened", 0)) > 0:
 		out.morale -= 1
 		var lost := _or(job.get("lost", ""), "The Varn took the flour back off the street, and hanged two who'd been seen eating.")
@@ -121,6 +126,7 @@ static func _armoury(job: Dictionary, won: bool, out: Dictionary) -> void:
 		out.flags["armed_" + String(job.get("district", ""))] = true
 		out.rows.append(["The armoury", _or(job.get("won", ""), "The arms are under the floorboards now. When the Varn come back, they'll be met."), "The people: +1  ·  A reprisal here is half as likely", true])
 		out.rumours.append(_or(job.get("rumour", ""), "There's steel under the floorboards now, where there used to be nothing worth taking."))
+		out.briefs.append("Crown arms have gone missing in %s. Any house found holding a blade will be burned, with whoever is inside." % _district(job))
 	elif int(job.get("opened", 0)) > 0:
 		out.morale -= 1
 		var lost := _or(job.get("lost", ""), "The Varn went door to door for the arms. Wherever they found one, they hanged a man from the window.")
@@ -135,6 +141,19 @@ static func _list(names: Array) -> String:
 	if names.size() <= 1:
 		return "" if names.is_empty() else String(names[0])
 	return "%s and %s" % [", ".join(names.slice(0, names.size() - 1)), names[-1]]
+
+
+## "a chandler", "an ostler"; "a tradesman" when there's no trade.
+static func _a(trade: String) -> String:
+	if trade == "":
+		return "a tradesman"
+	return ("an " if trade.substr(0, 1).to_lower() in ["a", "e", "i", "o", "u"] else "a ") + trade
+
+
+## The job's district as the Gazette writes it mid-sentence ("the Quays", "Saltmarket").
+static func _district(job: Dictionary) -> String:
+	var data: Dictionary = DistrictData.DISTRICTS.get(StringName(job.get("district", "")), {})
+	return FactionData.mid_sentence(data.name) if data.has("name") else "the city"
 
 
 static func _or(words: Variant, fallback: String) -> String:

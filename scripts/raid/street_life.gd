@@ -5,7 +5,8 @@ extends RefCounted
 ##   prisoners) standing about in the fight sections and quiet rooms. No AI and no collision: they
 ##   never take part. When their section's fight starts they cower, or run for an opening and are
 ##   gone. In a freed or contested district there are a few more, they stay, and one of them may
-##   have a word for you.
+##   have a word for you. In a contested district one of them helps: once a raid, when you're
+##   hurt below half near them, they throw a stone that staggers the nearest soldier.
 ## - Occupied districts: a gibbet with a hanged man in one section, the Varn's edict boards, and
 ##   a barricade or a burned cart. Freed districts instead: the uprising's mark chalked on a wall
 ##   and its green banner.
@@ -66,10 +67,14 @@ const LINES := {
 ## What the Varn post (the heading on an edict board), and what the uprising chalks up.
 const EDICTS := ["BY ORDER", "CURFEW", "WANTED", "LEVY"]
 const SLOGANS := ["THE CITY IS OURS", "WE REMEMBER", "NO MORE TITHES", "STILL HERE"]
+## What the helper in a contested district shouts as the stone flies.
+const STONE_LINES := ["Not in our street, you Varn bastard!", "That's for my brother!",
+	"Get up! Get up, they're only men!", "We're done being quiet!"]
 
 
 ## Places them under `raid`'s sections and returns
-## {"townsfolk": [people], "dressing": [nodes], "gibbet": node or null, "freed": bool}.
+## {"townsfolk": [people], "dressing": [nodes], "gibbet": node or null, "freed": bool,
+## "helper": the person who'll throw a stone (contested districts only) or null}.
 ## `world` is WorldThings.place's result: its things keep their spots.
 static func place(raid: Node3D, layout: Dictionary, sections: Array, templates: Dictionary, seed: int, world := {}) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
@@ -77,7 +82,7 @@ static func place(raid: Node3D, layout: Dictionary, sections: Array, templates: 
 	var district: StringName = layout.district
 	var tier := clampi(int(DistrictData.get_district(district).get("tier", 1)), 1, 4)
 	var freed: bool = (Campaign.hold.has(district) and Campaign.is_free(district)) or Campaign.is_contested(district)
-	var out := {"townsfolk": [], "dressing": [], "gibbet": null, "freed": freed}
+	var out := {"townsfolk": [], "dressing": [], "gibbet": null, "freed": freed, "helper": null}
 	# Taken spots: [section, local position] of everything standing already.
 	var taken: Array = []
 	for thing: Node3D in [world.get("board"), world.get("satchel"), world.get("event_thing")] + world.get("crates", []):
@@ -139,6 +144,14 @@ static func place(raid: Node3D, layout: Dictionary, sections: Array, templates: 
 			person.line = lines[rng.randi_range(0, lines.size() - 1)]
 		(spot[0] as Node3D).entered.connect(person.react)
 		out.townsfolk.append(person)
+	# In a contested district one of them, standing in a fight section, has had enough: once a
+	# raid, when you're hurt below half near them, they throw a stone.
+	if Campaign.is_contested(district):
+		for person: Townsperson in out.townsfolk:
+			if person.section.kind == "combat":
+				person.stone_line = STONE_LINES[rng.randi_range(0, STONE_LINES.size() - 1)]
+				out.helper = person
+				break
 	return out
 
 
@@ -211,6 +224,8 @@ class Townsperson extends "res://scripts/character_model.gd":
 	const RUN := 4.2
 	## Seconds before a runner who hasn't reached the opening slips away anyway.
 	const RUN_TIME := 6.0
+	## How near the player (and the soldier to the player) must be for the helper's stone.
+	const STONE_RANGE := 10.0
 
 	var section: Node3D
 	## A freed or contested district: they stay where they are.
@@ -221,6 +236,9 @@ class Townsperson extends "res://scripts/character_model.gd":
 	var line := ""
 	## &"idle", &"watching", &"cowering", &"fleeing" or &"gone".
 	var state := &"idle"
+	## The helper (contested districts): what they shout as they throw, or "" for everyone else.
+	var stone_line := ""
+	var thrown := false
 	var _route: Array[Vector3] = []
 	var _running := 0.0
 
@@ -273,8 +291,50 @@ class Townsperson extends "res://scripts/character_model.gd":
 		_route.assign(path if not path.is_empty() else PackedVector3Array([exits[0]]))
 		return true
 
+	## The helper's stone: once, when the player is below half health within STONE_RANGE of them
+	## and a soldier is alive nearby, the nearest soldier to the player staggers.
+	func _watch_for_stone() -> void:
+		var player := get_tree().get_first_node_in_group("player") as Node3D
+		if player == null or float(player.health) >= float(player.max_health) * 0.5 or float(player.health) <= 0.0:
+			return
+		if player.global_position.distance_to(global_position) > STONE_RANGE:
+			return
+		var nearest: Node3D = null
+		for enemy: Node in get_tree().get_nodes_in_group("enemies"):
+			if not enemy is Node3D or not enemy.has_method("stagger") or (enemy.has_method("is_alive") and not enemy.is_alive()):
+				continue
+			var far: float = (enemy as Node3D).global_position.distance_to(player.global_position)
+			if far <= STONE_RANGE and (nearest == null or far < nearest.global_position.distance_to(player.global_position)):
+				nearest = enemy
+		if nearest == null:
+			return
+		thrown = true
+		_face(nearest.global_position - global_position)
+		nearest.stagger(Vector3.ZERO, 1.5)
+		Fx.bark(global_position + Vector3(0, 2.1, 0), stone_line)
+		_stone_flight(nearest.global_position)
+
+	## A plain stone arcing to where the soldier stood (the stagger has already landed).
+	func _stone_flight(to: Vector3) -> void:
+		var stone := MeshInstance3D.new()
+		var ball := SphereMesh.new()
+		ball.radius = 0.09
+		ball.height = 0.16
+		stone.mesh = ball
+		get_parent().add_child(stone)
+		var from := global_position + Vector3(0, 1.6, 0)
+		stone.global_position = from
+		var arc := func(t: float) -> void:
+			if is_instance_valid(stone):
+				stone.global_position = from.lerp(to + Vector3(0, 1.2, 0), t) + Vector3(0, sin(t * PI) * 1.2, 0)
+		var flight := stone.create_tween()
+		flight.tween_method(arc, 0.0, 1.0, 0.35)
+		flight.tween_callback(stone.queue_free)
+
 	func _process(delta: float) -> void:
 		super(delta)
+		if stone_line != "" and not thrown and state != &"gone":
+			_watch_for_stone()
 		if state != &"fleeing":
 			return
 		_running += delta

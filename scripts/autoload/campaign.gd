@@ -13,6 +13,8 @@ const RAID_SCENE := "res://scenes/raid/raid.tscn"
 const GAZETTE := "res://scripts/ui/gazette.gd"
 ## What a rebellion job (the gallows, the informer, bread, the armoury) costs or wins.
 const REBELLION := "res://scripts/raid/rebellion.gd"
+## What the Gazette says of a raid's other deeds (a prisoner, a district freed, Morrow).
+const CITY_NEWS := "res://scripts/story/city_news.gd"
 const START_HOLD := 3
 ## The uprising breaks when the people's spirits reach 0 while Varn notice is this high; it's
 ## warned of a week ahead, when spirits are low and Notice is near it.
@@ -678,6 +680,7 @@ func finish_raid(won: bool, coins: int, elites: int, go_to_hub := true) -> Dicti
 		flags["hunter_dead"] = true
 		notice = maxi(notice - HUNTER_KILL_NOTICE, 0)
 		report.hunter = "%s is dead. Varn notice −%d." % [HUNTER.name, HUNTER_KILL_NOTICE]
+		report.hunter_killed = true
 	elif Raid.hunter == Raid.HUNTER_MET:
 		flags["hunter_marks"] = mini(hunter_marks() + 1, int(HUNTER.max_marks))
 		report.hunter = "%s lived through it. He'll come back harder." % HUNTER.name
@@ -857,6 +860,7 @@ func _end_week(report: Dictionary) -> Dictionary:
 		Story.active_quests(), Story.met.has(&"pell"), _gazette_area(report))
 	_hang_someone_known(report)
 	_week_news(report)
+	_city_news(report)
 	_rebellion_news(report)
 	_breaking(report)
 	last_report = report
@@ -938,6 +942,22 @@ func _rebellion_news(report: Dictionary) -> void:
 	for line: String in news.rumours:
 		rumours.push_front(line)
 	report.gazette.rumours = rumours.slice(0, 3)
+	var briefs: Array = news.get("briefs", []).duplicate()
+	briefs.append_array(report.gazette.get("briefs", []))
+	report.gazette.briefs = briefs.slice(0, 1)
+
+
+## The raid's other deeds in the next Gazette (scripts/story/city_news.gd): a prisoner cut
+## loose, a district freed and its officer dead, a district won back, Morrow killed.
+## _rebellion_news runs after this, so the job's own lines come first.
+func _city_news(report: Dictionary) -> void:
+	var news: Dictionary = load(CITY_NEWS).lines(report)
+	report.erase("hunter_killed")
+	var rumours: Array = report.gazette.rumours
+	for i in range(news.rumours.size() - 1, -1, -1):
+		rumours.push_front(news.rumours[i])
+	report.gazette.rumours = rumours.slice(0, 3)
+	report.gazette.briefs = news.briefs.slice(0, 1)
 
 
 ## The informers you kept alive (a collaborator job's choice): while there's one, every raid's

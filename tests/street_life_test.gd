@@ -33,6 +33,8 @@ func _check_occupied(district: StringName, seed: int) -> void:
 	_expect_true(not street.get("freed", true), "%s is occupied" % district)
 	_expect_true(folk.size() >= 2 and folk.size() <= 4, "%s has two to four townsfolk (%d)" % [district, folk.size()])
 	_expect_true(street.get("gibbet") != null, "%s has a gibbet" % district)
+	_expect_true(street.get("helper") == null, "nobody throws stones for you in occupied %s" % district)
+	_expect_true(raid.world.notice.begins_with(load("res://scripts/raid/world_things.gd").NOTICES[district][0]), "occupied %s's notice board has the Varn order" % district)
 	var names: Array = street.get("dressing", []).map(func(n: Node) -> String: return String(n.name))
 	_expect_true(names.any(func(n: String) -> bool: return n.begins_with("EdictBoard")), "%s has a Varn edict board (%s)" % [district, names])
 	_expect_true(names.any(func(n: String) -> bool: return n.begins_with("Barricade") or n.begins_with("BurnedCart")), "%s has a barricade or burned cart (%s)" % [district, names])
@@ -99,8 +101,49 @@ func _check_freed(district: StringName, seed: int) -> void:
 		var here: Array = folk.filter(func(p: Node3D) -> bool: return is_instance_valid(p) and p.section == section)
 		_expect_true(here.all(func(p: Node3D) -> bool: return p.state == &"watching" and p.visible),
 			"freed %s: the townsfolk stay when the fight starts (%s)" % [district, here.map(func(p: Node3D) -> StringName: return p.state)])
+		await _check_stone(raid, street, section)
+	# The notice board carries the uprising's broadsheet, not the Varn order.
+	var sheets: Dictionary = load("res://scripts/raid/world_things.gd").BROADSHEETS
+	var tier: int = DistrictData.get_district(district).tier
+	_expect_true(sheets[tier].written.any(func(l: String) -> bool: return l in raid.world.notice) and not "LEVY" in raid.world.notice,
+		"contested %s's notice board has the people's own words (%s)" % [district, raid.world.notice])
 	raid.queue_free()
 	await _frames(2)
+
+
+## The contested district's helper: hurt below half near them and they throw a stone that
+## staggers the nearest soldier, once a raid.
+func _check_stone(raid: Node3D, street: Dictionary, section: Node3D) -> void:
+	var helper: Node3D = street.get("helper")
+	_expect_true(helper != null and helper.stone_line != "" and helper.section == section, "a contested district has a helper in a fight section")
+	if helper == null:
+		return
+	var player: CharacterBody3D = raid.player
+	player._invulnerable = true
+	await _teleport(player, helper.global_position + Vector3(1.5, 0, 0))
+	var enemy: Node3D = null
+	for e: Node3D in section.enemies:
+		if is_instance_valid(e) and e.is_alive():
+			enemy = e
+			break
+	_expect_true(enemy != null, "the helper's section has a soldier to throw at")
+	if enemy == null:
+		return
+	enemy.global_position = player.global_position + Vector3(2.0, 0, 0)
+	enemy.reset_physics_interpolation()
+	await _idle(3)
+	_expect_true(not helper.thrown, "no stone while the player is above half health")
+	player.health = player.max_health * 0.4
+	await _idle(3)
+	_expect_true(helper.thrown and enemy.state == enemy.State.STAGGER, "hurt below half, the helper's stone staggers the soldier (%s)" % enemy.state)
+	for i in 600:
+		if enemy.state != enemy.State.STAGGER:
+			break
+		await physics_frame
+	player.health = player.max_health * 0.3
+	await _idle(5)
+	_expect_true(enemy.state != enemy.State.STAGGER, "the helper throws only once a raid (%s)" % enemy.state)
+	player._invulnerable = false
 
 
 ## Every person and solid thing stands on (or right by) navmesh reachable from the start; the
