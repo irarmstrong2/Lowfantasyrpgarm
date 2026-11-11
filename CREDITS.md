@@ -35,6 +35,7 @@ All third-party content used in this project, with its license and source.
 | Raid world props, events and lieutenant fittings | Project-created adaptation | Original notice board, satchel, crate fittings, bell, rope and chains; existing KayKit Mage prisoner and walking clip, helmet and shock-trooper rig with fitted short mantle |
 | Courier blood pool | Project-created | Irregular blood-only mask and colour on the existing two residue planes |
 | Commission duellist, harbour warden, Tallow lad and Varn pavisier | Project-created adaptation | Existing KayKit Knight, Barbarian, Rogue and Mage parts on their original rigs; fitted fencing coat/blade, oilskins/boathook, apron/clay jugs, private cropped Tallow head and painted pavise |
+| Tallow's flat cap and face finish | Project-created adaptation | Two fitted low-poly cap parts, private cropped KayKit hair and existing project face shader for auburn hair and surface stubble |
 | Cellar hatch fittings | Project-created | Planks, hinges, chain, padlock and interior dressing on the existing exit; existing Kenney lantern retained |
 | KayKit Dungeon Remastered 1.0 (Kay Lousberg) | CC0 | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 |
 | Fantasy Town Kit 2.0 (Kenney) | CC0 | https://kenney.nl/assets/fantasy-town-kit |

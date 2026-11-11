@@ -29,6 +29,7 @@ Rescued prisoners now walk away using the existing character and animation. Thei
 Raids have street life: a few townsfolk who cower or flee when a fight starts, a gibbet, Varn edict boards and a barricade or burned cart in occupied districts, and in freed ones people who stay, the uprising's chalk mark and its green banner.
 
 The duellist, harbour warden, Tallow lad and pavisier now have their approved role-specific clothing and equipment on the existing rigs: fencing coat and blade, oilskins and boathook, smock and clay pots, and a tall painted pavise.
+Tallow's fitted flat cap, dull auburn hair and subtle surface stubble distinguish him from Brenner while retaining his existing face shape and Rogue rig.
 
 ## Controls
 | Input | Action |

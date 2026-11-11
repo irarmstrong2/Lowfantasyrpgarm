@@ -6,6 +6,8 @@ const WARDROBE := preload("res://scripts/fx/character_wardrobe.gd")
 const OIL := Color("575544")
 const CLOTH := Color("655c49")
 const IRON := Color("73756b")
+const RUNNER_HAIR := Color("36241e")
+const RUNNER_CAP := Color("42443b")
 static var enabled := true # Review baseline only; normal play leaves this enabled.
 static var _apron_texture: Texture2D
 static var _runner_head_mesh: Mesh
@@ -71,6 +73,7 @@ func _dress() -> void:
 		set_process(true)
 	else:
 		_tallow_head(instance,skeleton)
+		_flatcap(_anchor(skeleton,"head","TallowFlatCap"))
 		_apron(chest)
 		_sack(chest)
 		var pot := instance.find_child("Throwable", true, false) as MeshInstance3D
@@ -102,26 +105,33 @@ func _tallow_head(instance:Node,skeleton:Skeleton3D)->void:
 			assert(target_bone>=0,"The runner keeps the existing Rogue rig's named bones")
 			_runner_head_skin.set_bind_bone(bind,target_bone)
 		_runner_head_material=ShaderMaterial.new()
-		_runner_head_material.shader=WARDROBE.SHADER
-		_runner_head_material.set_shader_parameter("family",0)
-		_runner_head_material.set_shader_parameter("part",1)
+		# Existing face shader shades stubble directly on the private head surface.
+		_runner_head_material.shader=load("res://shaders/officer_face.gdshader")
 		_runner_head_material.set_shader_parameter("skin",Color("b49b86"))
-		_runner_head_material.set_shader_parameter("hair",Color("443d32"))
-		_runner_head_material.set_shader_parameter("linen",Color("85795f"))
+		_runner_head_material.set_shader_parameter("hair",RUNNER_HAIR)
+		_runner_head_material.set_shader_parameter("beard",0.55)
 		donor.free()
 	head.mesh=_runner_head_mesh
 	head.skin=_runner_head_skin
 	head.material_override=_runner_head_material
-	head.set_meta("tallow_head_variant","knight_runner_crop")
+	head.set_meta("tallow_head_variant","runner_flatcap_stubble")
 
 static func _cropped_runner_mesh(source:ArrayMesh)->ArrayMesh:
 	var result:=ArrayMesh.new()
 	for surface in source.get_surface_count():
 		var arrays:=source.surface_get_arrays(surface)
 		var vertices:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+		var uv:PackedVector2Array=arrays[Mesh.ARRAY_TEX_UV]
+		var coordinates:=PackedVector2Array()
+		var colours:=PackedColorArray()
 		for index in vertices.size():
 			var point:=vertices[index]
 			if point.y>2.02:point.y=2.02+(point.y-2.02)*0.42
+			# Recess only the covered hair crown beneath the fitted cap; face/skull stay intact.
+			if floori(uv[index].x*8.0)==1 and point.y>1.90:
+				point.x*=0.92
+				point.z=(point.z+0.025)*0.84-0.025
+				point.y=1.90+(point.y-1.90)*0.58
 			# Flatten the original smiling lip's arc, retaining its depth and two lips.
 			if absf(point.x)<0.21 and point.y>1.37 and point.y<1.435 and point.z>0.35:
 				if point.y<1.40:
@@ -129,10 +139,32 @@ static func _cropped_runner_mesh(source:ArrayMesh)->ArrayMesh:
 					point.z-=0.009
 				else:point.y=1.425 if absf(point.x)<0.15 else 1.416
 			vertices[index]=point
+			coordinates.append(Vector2(point.x,point.y))
+			colours.append(Color((point.z+0.49)/1.03,0.0,0.0))
 		arrays[Mesh.ARRAY_VERTEX]=vertices
+		arrays[Mesh.ARRAY_TEX_UV2]=coordinates
+		arrays[Mesh.ARRAY_COLOR]=colours
 		result.add_surface_from_arrays(source.surface_get_primitive_type(surface),arrays)
 		result.surface_set_material(surface,source.surface_get_material(surface))
 	return result
+
+func _flatcap(parent:Node3D)->void:
+	# One fitted faceted crown and a short sewn peak; the existing crop stays underneath.
+	var surface:=SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for index in 12:
+		var a:=TAU*index/12.0
+		var b:=TAU*(index+1)/12.0
+		var lower_a:=Vector3(sin(a)*0.52,0.70,cos(a)*0.45-0.025)
+		var lower_b:=Vector3(sin(b)*0.52,0.70,cos(b)*0.45-0.025)
+		var middle_a:=Vector3(sin(a)*0.54,0.83,cos(a)*0.50+0.015)
+		var middle_b:=Vector3(sin(b)*0.54,0.83,cos(b)*0.50+0.015)
+		var top_a:=Vector3(sin(a)*0.34,0.99-0.04*cos(a),cos(a)*0.30-0.055)
+		var top_b:=Vector3(sin(b)*0.34,0.99-0.04*cos(b),cos(b)*0.30-0.055)
+		for point in [lower_a,middle_b,lower_b,lower_a,middle_a,middle_b,middle_a,top_b,middle_b,middle_a,top_a,top_b,top_a,Vector3(0,1.045,-0.08),top_b]:surface.add_vertex(point)
+	surface.generate_normals()
+	PARTS.mesh(parent,surface.commit(),Vector3.ZERO,RUNNER_CAP,wrapper._overlay)
+	_panel(parent,[Vector3(-0.41,0.705,0.30),Vector3(-0.37,0.68,0.58),Vector3(-0.22,0.665,0.69),Vector3(0.22,0.665,0.69),Vector3(0.37,0.68,0.58),Vector3(0.41,0.705,0.30)],RUNNER_CAP.darkened(0.10))
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(actor) or not is_instance_valid(held): return

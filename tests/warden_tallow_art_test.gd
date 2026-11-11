@@ -36,17 +36,28 @@ func _run()->void:
 			var approved:MeshInstance3D=donor.find_child("Knight_Head",true,false)
 			var donor_skeleton:Skeleton3D=donor.find_child("Skeleton3D",true,false)
 			_expect(head.mesh!=approved.mesh and head.mesh!=original_mesh,"Runner variant is private; original Knight and Rogue meshes remain untouched")
-			_expect(head.get_meta("tallow_head_variant","")=="knight_runner_crop","Head change stays scoped to the Tallow runner variant")
+			_expect(head.get_meta("tallow_head_variant","")=="runner_flatcap_stubble","Head change stays scoped to the Tallow runner variant")
 			var vertices:PackedVector3Array=head.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 			var originals:PackedVector3Array=approved.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 			_expect(vertices.size()==originals.size() and head.mesh.get_aabb().end.y<2.15 and approved.mesh.get_aabb().end.y>2.31,"Crop lowers the tall forelock without rebuilding the head")
 			for attribute in [Mesh.ARRAY_BONES,Mesh.ARRAY_WEIGHTS,Mesh.ARRAY_INDEX]:
 				_expect(head.mesh.surface_get_arrays(0)[attribute]==approved.mesh.surface_get_arrays(0)[attribute],"Runner head keeps the kit's skin weights and topology")
+			var uv:PackedVector2Array=approved.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
+			var coordinates:PackedVector2Array=head.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]
+			for index in vertices.size():
+				var point:=originals[index]
+				var existing_mouth:=absf(point.x)<0.21 and point.y>1.37 and point.y<1.435 and point.z>0.35
+				if floori(uv[index].x*8.0)!=1 and not existing_mouth:
+					_expect(vertices[index].is_equal_approx(point),"Cap fitting leaves original skull, face and eyes unchanged")
+				_expect(coordinates[index].is_equal_approx(Vector2(vertices[index].x,vertices[index].y)),"Stubble coordinates remain on the skinned face surface")
 			for bind in head.skin.get_bind_count():
 				var name:StringName=approved.skin.get_bind_name(bind)
 				if name==&"":name=donor_skeleton.get_bone_name(approved.skin.get_bind_bone(bind))
 				_expect(skeleton.get_bone_name(head.skin.get_bind_bone(bind))==name,"Donor skin binds to the same named Rogue bone")
-			_expect(head.material_override.get_shader_parameter("hair")==Color("443d32"),"Short hair stays separate from the face in the raid light")
+			_expect(head.material_override.get_shader_parameter("hair")==Color("36241e"),"Dull auburn hair separates the runner from Brenner's grey-brown")
+			_expect(head.material_override.shader.resource_path=="res://shaders/officer_face.gdshader" and head.material_override.get_shader_parameter("beard")>0.3,"Existing face shader carries subtle stubble without a face overlay")
+			var cap:BoneAttachment3D=skeleton.get_node("TallowFlatCap")
+			_expect(cap.bone_name=="head" and cap.find_children("*","MeshInstance3D",true,false).size()==2,"Fitted cap follows the existing head bone with only crown and peak meshes")
 			donor.free()
 		var count:=model.find_children("*","MeshInstance3D",true,false).size()
 		ART.apply(model,actor,id)
@@ -64,6 +75,7 @@ func _run()->void:
 		else:
 			_expect(model.find_child("TallowPotSack",true,false)!=null,"Tallow runner carries spare pots")
 		var idle:Transform3D=art.held.global_transform
+		var cap_idle:Transform3D=skeleton.get_node("TallowFlatCap").global_transform if id==&"tallow_lad" else Transform3D.IDENTITY
 		actor.state=actor.State.ACTION
 		art._process(0.0)
 		if id==&"warden":_expect(art.held.transform.is_equal_approx(source.transform),"Original two-hand attack grip is restored for the jab")
@@ -75,6 +87,7 @@ func _run()->void:
 		await process_frame
 		_expect(not art.held.global_transform.is_equal_approx(idle),"Replacement follows actual attack animation: "+String(id))
 		if id==&"tallow_lad":
+			_expect(not skeleton.get_node("TallowFlatCap").global_transform.is_equal_approx(cap_idle),"Cap follows the animated head during the unchanged throw clip")
 			actor.state=actor.State.ACTIVE
 			var target:=Node3D.new()
 			root.add_child(target)

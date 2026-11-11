@@ -1,0 +1,11 @@
+# Art review round 3 — 10 November 2026
+
+The four outstanding round-2 items were committed separately as requested: landmarks `defddc4`, chests `fc774ca`, blood `9ca758e`, Halm `0766b8e`. Halm's both-hand correction is included in that final ring pass. A dedicated prisoner-release event is requested from Claude in `docs/codex-brief.md`; no gameplay file was edited. Existing shield trophies were fitted separately in `a6c92b2`.
+
+## Tallow's distinction — complete
+
+A fitted flat cap follows the original head bone. Dull auburn hair and subtle stubble use the existing face shader directly on the private head surface. Only hair under the cap is recessed; skull, face and eyes retain their existing vertices. Shared Knight/Rogue meshes, rig, jug, apron, attack clips, collision and behaviour remain unchanged.
+
+Actual full-art before/after close, raid and rear stills, plus twelve motion samples: `C:/Users/irarm/Documents/Corvasse-review/tallow-flatcap-2026-11-10/tallow-flatcap-comparison.jpg` and `tallow-flatcap-motion.jpg`. The first cap's reversed crown winding was corrected before final review. Final GPU logs are clean. `warden_tallow_art` passed with two known headless material warnings; `scripts` passed with 202 scripts loaded. Shared `wardrobe` and `smoke` results are recorded in that folder.
+
+Next requested items: early heavy-armour previews only, then shared prop material caching. The worn starting-tunic redesign remains closed. New rebellion-job concepts await the user's pending design response.
