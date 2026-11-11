@@ -1,0 +1,35 @@
+# Art corrections awaiting review — 10 November 2026
+
+The user explicitly chose the **untouched stock KayKit Knight** for Brenner's face, hair and body proportions. Keep the approved new armour. Leathers are a complete alternative set that replaces the torso, arm armour, greaves and heavy cape; they must never become a recolour over plate.
+
+## Fix list completed
+
+| Item | Commit | Result |
+|---|---|---|
+| 1 | `4947e6f` | Original Knight head mesh, skin weights, palette and body proportions. No face repaint or custom limb-length modifier. |
+| 2 | `1879452` | Dull cast-off tunic, surface patch/stains, worn belt and damaged hem. Later mail/plate retained. |
+| 3 | `ceadeaf` | Readable officer coats and history props; Sorn carries his cleaver, Kask carries an upright wall shield through the existing attack poses. |
+| 4 | `0bd31af` | Distinct axe, hooks, maul and cane tiers; Oddo uses the existing two-handed idle for the maul. |
+| 5 | `e0f0f22` | Morrow gains visible sword-hand wraps, a shin brace, then an integrated cheek scar and torn coat. |
+
+No push. Each fix was rendered before and after and committed separately. Gameplay attack timing, reach, collision and combat profiles were not changed. The user authorized three art agents to assist; their changes were reviewed before committing.
+
+Review gallery: `C:/Users/irarm/Documents/Corvasse-review/art-fixes-review-2026-11-10.html`. Source stills and logs sit alongside it in `stock-knight-2026-11-10`, `castoffs-2026-11-10`, `officer-fixes-2026-11-10`, `weapon-fixes-2026-11-10` and `morrow-fixes-2026-11-10`.
+
+Checks passed: `stock_knight_art`, `castoffs_art`, `leathers_art`, `officer_art`, `officer_readability`, `crew_weapon_art`, `weapon_tier_readability`, `morrow_art`, `morrow_mark_readability`, plus final shared `wardrobe`, `smoke`, `scripts`, `raid` and `roster`. The final shared suites ran after all three agents froze their art changes. The original Knight/armour/leather integration also received an independent read-only review.
+
+## Preserved work and next step
+
+AGENTS.md and `codex-instructions.md` require review of fixes 1–5 before the next art work. The prior concept approvals for the revised hooded leathers and environment/objective sheets remain valid; do not ask the user to approve those same concepts again.
+
+The existing, uncommitted leather fitting work is preserved in `brenner_leathers.gd`, its shader/test, and the small equipment/wrapper hooks. All four stages now fit the stock head and rig. The leather swap test passes, including switching back to the heavy set and retaining trophy anchors. Finalize that separate part after the fix review.
+
+The earlier, uncommitted Old Baths furnishing pass remains in `hub_improvements_art.gd`, `environment_art_parts.gd`, `work_residue.gdshader` and the visual-only hook in `old_baths.gd`. It still needs final rendering/fit verification before its separate commit. Then finish the approved district landmarks, objective/supply/dispatch skins, world things, events and lieutenant dressing.
+
+## Handoff to Claude
+
+The current Old Baths is still one 18 × 18 room. The brief's east infirmary, boiler room and upstairs map room do not yet exist in `old_baths.gd`. The furnishing pass uses existing bed, smith and map-table footprints until those rooms are supplied; it does not rebuild navigation or station interactions.
+
+`raid_events.gd` currently frees the prisoner's `Man` node on release. The brief describes a prisoner walking away; that behaviour still needs coding if desired. New character requests added while this review was underway need their own stills before new models are built.
+
+Claude's concurrent gameplay/configuration edits and unrelated generated UID files remain outside these art commits.
