@@ -32,7 +32,7 @@ uniform float rain : hint_range(0.0, 1.0) = 0.0;
 // Optional district-specific deposits on walkable ground; zero leaves the shared look unchanged.
 uniform vec3 district_deposit : source_color = vec3(1.0);
 uniform float district_deposit_strength : hint_range(0.0, 1.0) = 0.0;
-uniform int district_wear_kind = 0; // 1 salt, 2 tannery, 3 slaughter yard
+uniform int district_wear_kind = 0; // 1 salt, 2 tannery, 3 slaughter yard, 4 dock brine
 uniform vec4 district_work_sites[32]; // world x,z and radius around existing work fixtures
 uniform int district_work_site_count = 0;
 
@@ -162,7 +162,7 @@ void fragment() {
 			float wall_run = wall * (1.0 - smoothstep(0.6, 2.1, world_position.y)) * smoothstep(0.36, 0.62, streak);
 			colour = mix(colour, district_deposit * 0.72, wall_run * strength * 0.55);
 			district_wet = runoff * ground * 0.38;
-		} else {
+		} else if (district_wear_kind == 3) {
 			// Brown-red staining and long worn drag marks, not bright fresh gore.
 			float smears = fbm(vec3(p.x * 0.65, 3.0, p.y * 2.6) + vec3(2.0, 0.0, 7.0));
 			float stain = clamp(smoothstep(0.35, 0.60, coarse * 0.60 + smears * 0.48) * 0.6 + work_area * fleck * 0.7, 0.0, 1.0);
@@ -170,6 +170,19 @@ void fragment() {
 			float splash = wall * (1.0 - smoothstep(0.3, 1.2, world_position.y)) * fleck;
 			colour = mix(colour, district_deposit * 0.55, splash * strength * 0.40);
 			district_wet = stain * ground * 0.22;
+		} else if (district_wear_kind == 4) {
+			// Broad soaked patches follow loading areas; the original plank joints stay intact.
+			float soak = smoothstep(0.31, 0.61, coarse + (grain - 0.45) * 0.18);
+			float loading = 0.32 + work_area * 0.68;
+			colour *= 1.0 - soak * ground * strength * loading * 0.84;
+			// A broken, dull drying rim rather than a bright painted outline or fresh puddle.
+			float rim = smoothstep(0.31, 0.43, coarse) * (1.0 - smoothstep(0.46, 0.55, coarse));
+			vec3 old_salt = vec3(0.22, 0.21, 0.16) * (0.80 + grain * 0.30);
+			colour = mix(colour, old_salt, rim * fleck * ground * strength * loading * 0.24);
+			// Brackish staining stops below knee height; walls above and all characters retain their look.
+			float low = wall * (1.0 - smoothstep(0.12, 0.72 + coarse * 0.40, world_position.y));
+			colour = mix(colour, district_deposit * (0.46 + grain * 0.30), low * soak * strength * 0.70);
+			district_wet = soak * ground * loading * 0.48;
 		}
 	}
 

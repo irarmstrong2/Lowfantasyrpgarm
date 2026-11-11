@@ -43,6 +43,8 @@ The duellist, harbour warden, Tallow lad and pavisier now have their approved ro
 Tallow's fitted flat cap, dull auburn hair and subtle surface stubble distinguish him from Brenner while retaining his existing face shape and Rogue rig.
 Repeated costume and prop finishes now share materials by exact colour and culling mode, preserving the existing appearance while reducing duplicate material instances.
 
+The Quays' existing dock surfaces have dark brine-soaked patches around loading areas, dull broken salt residue and damp staining near the ground. The finish follows wet weather without adding props or changing the current models and paths.
+
 ## Controls
 | Input | Action |
 |---|---|
