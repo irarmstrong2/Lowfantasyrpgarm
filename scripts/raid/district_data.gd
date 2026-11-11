@@ -102,7 +102,7 @@ const DISTRICTS := {
 		"officer_health": 1.25,
 		"flavor": "Where the hides soak in lye and the Varn soak in nothing at all.",
 		"tip": "A shock trooper can't turn once he charges. Step aside and let the wall do the work.",
-		"rumour": "Varga keeps his door barred and his men close. He's more afraid of Dorrow than of you.",
+		"rumour": "Varga keeps his door barred and his men close. He's more afraid of Jessen than of you.",
 		"card": "res://assets/ui/districts/tanners_row.jpg",
 		"sections": [&"lowtown_alley", &"tannery_yard"],
 		# The officer's own arena: the last fight (and the rearguard's before it).
@@ -149,7 +149,7 @@ const DISTRICTS := {
 		"officer_line": "A butcher's son who learned the trade twice.",
 		"flavor": "Where the butchers hang their meat, and the Varn hang the rest.",
 		"tip": "A grenadier's ring is where his pot will land. Be somewhere else.",
-		"rumour": "Every side of beef that goes up to the garrison crosses Sorn's scales first. He weighs it, and the men who carry it, and he's never once been short.",
+		"rumour": "Every side of beef that goes up to the garrison crosses Sorn's scales first, and Sorn has never once been short. The butchers who cut it have.",
 		"card": "res://assets/ui/districts/shambles.jpg",
 		"sections": [&"shambles_yard", &"slaughter_hall", &"lowtown_alley"],
 		# The officer's own arena: the last fight (and the rearguard's before it).
@@ -452,11 +452,11 @@ const DISTRICTS := {
 	},
 	&"treasury": {
 		"name": "The Treasury", "tier": 4, "service": &"treasury",
-		"officer": "Warden Pelle Vant",
+		"officer": "Warden Ivo Vant",
 		"officer_line": "Has counted the vaults every night since he found them half empty.",
 		"flavor": "Where the duke kept the city's gold, and where somebody's coat was filled on the Night of the Gate.",
 		"tip": "The vaults are narrow. Let them come to you through the doors one at a time.",
-		"rumour": "Vant still can't account for what went missing on the Night of the Gate. Dorrow has asked him about it every Thursday for a year.",
+		"rumour": "Vant still can't account for what went missing on the Night of the Gate. Jessen has asked him about it every Thursday for a year.",
 		"card": "res://assets/ui/districts/treasury.jpg",
 		"sections": [&"treasury_vault", &"dispatches", &"checkpoint"],
 		# The officer's own arena: the last fight (and the rearguard's before it).
@@ -502,7 +502,7 @@ const DISTRICTS := {
 		# The last district: it opens once the Outer Ward and the Treasury are free.
 		"needs": [&"outer_ward", &"treasury"],
 		"officer": "Marshal Corwen Haldt",
-		"officer_line": "Thinks Dorrow is too clever by half, and that the sword is clever enough.",
+		"officer_line": "Thinks Jessen is too clever by half, and that the sword is clever enough.",
 		"flavor": "The duke's keep, and the stair where the city fell. The Varn took it in a night. You'll have to take it back the same way.",
 		"tip": "Haldt's guard fight to the last. Thin them before you face him, or face them all at once.",
 		"rumour": "Haldt has sent to the Confederacy for more men. If they come before the Keep falls, they won't need to.",

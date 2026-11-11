@@ -82,7 +82,7 @@ const WEAPON_TIERS := ["Rusted", "Issue", "Forged", "Masterwork"]
 ## The week's hanging, read in order: the Gazette's front page.
 const HANGINGS := [
 	"The Commission hanged a ferryman on Thursday. The placard said he opened the gate.",
-	"Two dockers hanged for 'conspiracy'. Dorrow attended, and sneezed throughout.",
+	"Two dockers hanged for 'conspiracy'. Jessen attended, and sneezed throughout.",
 	"A schoolmaster hanged. He had written a pamphlet about bread prices.",
 	"The Commission hanged a woman for hiding her son from the levy.",
 	"Nobody hanged this week. The gallows were being repaired. People are calling it a mercy.",

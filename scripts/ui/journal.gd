@@ -467,7 +467,7 @@ func _build_people() -> void:
 	var page: Container = parts[1]
 	var known: Array[StringName] = []
 	for id: StringName in StoryData.PEOPLE:
-		if Story.met.has(id) or id == &"dorrow":
+		if Story.met.has(id) or id == &"jessen":
 			known.append(id)
 	var chosen: StringName = _selected.get("People", &"pell" if Story.met.has(&"pell") else &"brenner")
 	for id in known:

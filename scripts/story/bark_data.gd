@@ -64,7 +64,7 @@ const ENEMY := {
 const OFFICERS := {
 	&"quays": "Count them, then count yourselves. Strand, one.",
 	&"saltmarket": "You're the one who cost me my salt. Ferren doesn't miss twice.",
-	&"tanners_row": "S-stay back! Dorrow will hang me if you take Tanners' Row!",
+	&"tanners_row": "S-stay back! Jessen will hang me if you take Tanners' Row!",
 	&"shambles": "Another side of beef walking in on its own. Sorn will weigh you.",
 	&"weavers_steps": "One more thread loose. Vane will snip it.",
 	&"candle_lane": "Dask doesn't waste tallow on rebels. Just steel.",

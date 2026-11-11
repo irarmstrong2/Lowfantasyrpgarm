@@ -88,7 +88,7 @@ const RETAKEN := {
 	&"quays": {"what": "the Quays' warehouses", "notice": "the Quays warehouses",
 		"rumour": "The Varn are back in the Quays warehouses. They brought a list of everyone who cheered."},
 	&"saltmarket": {"what": "the salt sheds", "notice": "the Saltmarket salt sheds",
-		"rumour": "Varn crossbowmen are back on the Saltmarket steps, weighing the salt again. And the men who carry it."},
+		"rumour": "Varn crossbowmen are back on the Saltmarket steps, and the salt goes out by permit again."},
 	&"tanners_row": {"what": "the tannery yards", "notice": "the tannery yards of Tanners' Row",
 		"rumour": "The Varn are back in the tannery yards. Nobody will say who showed them the way in."},
 }

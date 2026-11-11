@@ -80,7 +80,7 @@ Every officer is the same Varn officer model with the same two-handed sword. Eac
 | The Bourse | Paymaster Ines Corbel | Pays on time, with other people's money | A purse belt, coin pouches |
 | Lindenhall Gardens | Col Reyk Aster | Billeted in a summer house, very polite | Dress uniform, a plumed helm |
 | The Outer Ward | Maj Edda Kask | Holds the wall like a grudge | A scarred face, a heavy wall shield |
-| The Treasury | Warden Pelle Vant | Counts the half-empty vaults | Prison grey, a big keyring, a lantern |
+| The Treasury | Warden Ivo Vant | Counts the half-empty vaults | Prison grey, a big keyring, a lantern |
 | The Keep | Marshal Corwen Haldt | Thinks the sword is clever enough | A black cloak, a greatsword, old scars |
 
 The officer scene is shared (`scenes/enemies/officer.tscn`), and each raid spawns it with its district's data. Key the look on `signature.district` (the district id, e.g. `&"shambles"`), set on every officer the raid spawns. Show the user stills of each before building.

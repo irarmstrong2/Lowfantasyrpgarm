@@ -84,7 +84,7 @@ func open(issue: Dictionary) -> void:
 	lead.custom_minimum_size.x = 500
 	columns.add_child(lead)
 	lead.add_child(_headline(issue.headline, 34, ink))
-	lead.add_child(_column_text(issue.story + " Commissioner Dorrow attended, despite a cold, and declared the matter closed.", ink))
+	lead.add_child(_column_text(issue.story + " Commissioner Jessen attended, despite a cold, and declared the matter closed.", ink))
 	if issue.wanted:
 		var wanted := HFlowContainer.new()
 		wanted.add_theme_constant_override("h_separation", 6)

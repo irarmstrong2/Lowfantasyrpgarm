@@ -54,7 +54,7 @@ elif Campaign.tier_open(4)
 elif Campaign.tier_open(3)
 	Pell: The Terraces are sending down their cooks to buy my bread now. Quietly. Times change.
 elif Campaign.notice >= 4
-	Pell: Mind, the customs house is asking questions about the Waterside. Dorrow's started sending her clerks out with the patrols.
+	Pell: Mind, the customs house is asking questions about the Waterside. Jessen's started sending her clerks out with the patrols.
 elif Story.is_active("free_quays") and Campaign.quays_operation().objective == "dispatches"
 	Pell: Strand's moved his accounts into the counting house. His clerks carry the patrol orders round the warehouses in a chest.
 	Pell: Take that chest and he's blind on his own quay. His men will come for it, mind.

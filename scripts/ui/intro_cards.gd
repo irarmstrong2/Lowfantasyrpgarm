@@ -9,7 +9,7 @@ const CARDS := [
 		"second": "Someone opened the Harbour Gate. Nobody has admitted it since."},
 	{"image": "res://assets/ui/intro/garrison.jpg", "layout": "left", "eyebrow": "The Commission",
 		"main": "The Varn didn't burn the city. They counted it, and set up a Commission of Inquiry in the old customs house to ask who opened the gate.",
-		"second": "Commissioner Ilse Dorrow is patient, polite, and never without a handkerchief."},
+		"second": "Commissioner Ilse Jessen is patient, polite, and never without a handkerchief."},
 	{"image": "res://assets/ui/intro/street.jpg", "layout": "left", "eyebrow": "A year on",
 		"main": "The Old Council kept its houses. The Low Town gangs kept their cut. Everyone else kept their heads down.",
 		"second": "Corvasse has learned to say nothing at all."},
