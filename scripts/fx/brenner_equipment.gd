@@ -6,6 +6,7 @@ const LEATHER := Color("655448")
 const WOOD := Color("63503b")
 const FITTED_SHADER := preload("res://shaders/brenner_fitted_armor.gdshader")
 const CASTOFFS := preload("res://scripts/fx/brenner_castoffs.gd")
+const LEATHERS := preload("res://scripts/fx/brenner_leathers.gd")
 static var _blades := {}
 static var _capes := {}
 
@@ -67,6 +68,7 @@ static func blade(sword: MeshInstance3D, tier: int) -> void:
 
 
 static func apply(instance: Node, tier: int, armor_id: StringName = &"jack", overlay: Material = null) -> void:
+	LEATHERS.clear(instance)
 	var skeleton := instance.find_child("Skeleton3D", true, false) as Skeleton3D
 	if skeleton == null:
 		return
@@ -93,8 +95,15 @@ static func apply(instance: Node, tier: int, armor_id: StringName = &"jack", ove
 	var parts := Node3D.new()
 	parts.name = "BrennerEquipment"
 	chest.add_child(parts)
-	if armor_id != &"leathers":
-		CASTOFFS.apply(instance, tier)
+	if armor_id == &"leathers":
+		for arm in ["upperarm.l", "upperarm.r"]:
+			var old_shoulder := _anchor(skeleton, arm).get_node_or_null("BrennerShoulder")
+			if old_shoulder: old_shoulder.free()
+		LEATHERS.apply(instance, tier, overlay)
+		# Light armour uses the plain round shield, never the plate line's spikes and badge.
+		_dress_shield(instance, 1)
+		return
+	CASTOFFS.apply(instance, tier)
 	if tier >= 2 and armor_id != &"leathers":
 		_fitted_armor(parts, tier, overlay)
 	# Later shoulder pieces follow their arms instead of hanging rigidly from the chest.

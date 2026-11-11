@@ -167,7 +167,7 @@ func _shape_brenner_shoulders() -> void:
 	for name in ["Knight_ArmLeft", "Knight_ArmRight"]:
 		var arm := _instance.find_child(name, true, false) as MeshInstance3D
 		if arm:
-			WARDROBE.shape_shoulder(arm, skeleton, _wardrobe_tiers.x)
+			WARDROBE.shape_shoulder(arm, skeleton, 0 if _wardrobe_armour_id == &"leathers" else _wardrobe_tiers.x)
 
 
 ## Reuse the Knight's sword, shields and cape. These are appearances, not extra gear slots.
@@ -182,14 +182,15 @@ func _configure_brenner_gear() -> void:
 	var round := _instance.find_child("Round_Shield", true, false) as MeshInstance3D
 	var badge := _instance.find_child("Badge_Shield", true, false) as MeshInstance3D
 	if round and badge and "Round_Shield" in gear:
-		var shield_scale: float = WARDROBE.SHIELD_SCALE[_wardrobe_tiers.x]
+		var light_armour := _wardrobe_armour_id == &"leathers"
+		var shield_scale: float = 1.0 if light_armour else WARDROBE.SHIELD_SCALE[_wardrobe_tiers.x]
 		round.scale = Vector3.ONE * shield_scale
 		badge.scale = Vector3.ONE * shield_scale
-		round.visible = _wardrobe_tiers.x < 2 and "Round_Shield" not in hidden_parts
-		badge.visible = _wardrobe_tiers.x >= 2 and "Badge_Shield" not in hidden_parts
+		round.visible = (light_armour or _wardrobe_tiers.x < 2) and "Round_Shield" not in hidden_parts
+		badge.visible = not light_armour and _wardrobe_tiers.x >= 2 and "Badge_Shield" not in hidden_parts
 	var cape := _instance.find_child("Knight_Cape", true, false) as MeshInstance3D
 	if cape and "Knight_Cape" not in hidden_parts:
-		cape.visible = _wardrobe_tiers.x >= 1
+		cape.visible = _wardrobe_tiers.x >= 1 and _wardrobe_armour_id != &"leathers"
 		cape.scale = WARDROBE.CAPE_SCALE[_wardrobe_tiers.x]
 		BRENNER_EQUIPMENT.mantle(cape, _wardrobe_tiers.x)
 
