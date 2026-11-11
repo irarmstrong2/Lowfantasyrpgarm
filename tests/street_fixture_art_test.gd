@@ -79,6 +79,8 @@ func _check(district:StringName,freed:bool,natural_event:=false)->void:
 		if String(fixture.name).contains("BurnedCart"):
 			_expect(_visuals(fixture,true)==other_fixtures[fixture],"Original cart/rubble meshes, materials, transforms and visibility stay untouched")
 			cart_refs.append_array(_check_cart(fixture,art))
+		elif fixture.name == &"Gibbet":
+			_expect(fixture.has_node("StreetGibbetArt"),"Existing gibbet receives its separately checked approved finish")
 		else:_expect(_visuals(fixture)==other_fixtures[fixture],"Other street fixture remains untouched: "+String(fixture.name))
 	if freed:_expect(raid.find_children("WorldCartSmoke","Node3D",true,false).is_empty(),"Freed dressing receives no cart smoke")
 	_expect(_shapes(raid)==shapes and get_nodes_in_group("nav_source")==sources,"Original collision objects and navigation sources retained")
