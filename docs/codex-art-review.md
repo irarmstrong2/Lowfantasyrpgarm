@@ -1,4 +1,4 @@
-# Art corrections awaiting review — 10 November 2026
+# Art corrections approved — 10 November 2026
 
 The user explicitly chose the **untouched stock KayKit Knight** for Brenner's face, hair and body proportions. Keep the approved new armour. Leathers are a complete alternative set that replaces the torso, arm armour, greaves and heavy cape; they must never become a recolour over plate.
 
@@ -20,11 +20,11 @@ Checks passed: `stock_knight_art`, `castoffs_art`, `leathers_art`, `officer_art`
 
 ## Preserved work and next step
 
-AGENTS.md and `codex-instructions.md` require review of fixes 1–5 before the next art work. The prior concept approvals for the revised hooded leathers and environment/objective sheets remain valid; do not ask the user to approve those same concepts again.
+The user approved fixes 1–5 and explicitly said to continue on 10 November 2026. That review gate is satisfied. The prior concept approvals for the revised hooded leathers and environment/objective sheets remain valid; do not ask the user to approve those same concepts again.
 
-The existing, uncommitted leather fitting work is preserved in `brenner_leathers.gd`, its shader/test, and the small equipment/wrapper hooks. All four stages now fit the stock head and rig. The leather swap test passes, including switching back to the heavy set and retaining trophy anchors. Finalize that separate part after the fix review.
+The completed leather fitting work is committed as `cb054ab` in `brenner_leathers.gd`, its shader/test, and the small equipment/wrapper hooks. All four stages now fit the stock head and rig. The leather swap test passes, including switching back to the heavy set and retaining trophy anchors. The four-stage in-game gallery is `C:/Users/irarm/Documents/Corvasse-review/leathers-final-2026-11-10/four-stages.jpg`.
 
-The earlier, uncommitted Old Baths furnishing pass remains in `hub_improvements_art.gd`, `environment_art_parts.gd`, `work_residue.gdshader` and the visual-only hook in `old_baths.gd`. It still needs final rendering/fit verification before its separate commit. Then finish the approved district landmarks, objective/supply/dispatch skins, world things, events and lieutenant dressing.
+The completed Old Baths furnishing pass is implemented in `hub_improvements_art.gd`, `environment_art_parts.gd`, `work_residue.gdshader` and the visual-only hook in `old_baths.gd`. Its purchase/restore test and in-game before/after views passed. The comparison is `C:/Users/irarm/Documents/Corvasse-review/hub-final-2026-11-10/comparison.jpg`. The approved district landmarks, objective/supply/dispatch skins, world things, events and lieutenant dressing are being finished by the art agents.
 
 ## Handoff to Claude
 

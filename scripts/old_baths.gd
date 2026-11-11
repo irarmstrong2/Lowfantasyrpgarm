@@ -31,6 +31,7 @@ func _ready() -> void:
 	_build_room()
 	_build_stations()
 	_build_envoys()
+	add_child(load("res://scripts/fx/hub_improvements_art.gd").new())
 	# Mid-room, so the far wall's stations and their labels sit well inside the view.
 	player.global_position = Vector3(1.0, 0.1, 1.5)
 	player.reset_physics_interpolation()
