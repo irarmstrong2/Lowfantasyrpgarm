@@ -1239,7 +1239,8 @@ func choose(choice) -> void:
 ## The apothecary (freed with Tanners' Row) sells kit without the Tallow deal: everything but fire
 ## pots, which only Wick's barrow carries, at APOTHECARY_PRICE.
 const APOTHECARY_PRICE := 25
-const APOTHECARY_SELLS: Array[StringName] = [&"dressing", &"flask", &"smoke_bomb", &"draught"]
+## (Field dressings come with every raid, so they aren't sold: a bought one would sit unused.)
+const APOTHECARY_SELLS: Array[StringName] = [&"flask", &"smoke_bomb", &"draught"]
 
 
 func apothecary_sells(id: StringName) -> bool:

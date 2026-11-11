@@ -13,7 +13,7 @@ const TIER_COLORS := [Color("9a7b5c"), Color("cfc3a3"), Color("78a39d"), Color("
 const SLOTS := ["weapon", "armour", "trinket"]
 const SLOT_NAMES := {"weapon": "Weapon", "armour": "Armour", "trinket": "Trinket"}
 ## Belt kit: the briefing fills these slots from the stores. Dressings come every raid.
-const KIT := [&"fire_pot", &"flask"]
+const KIT := [&"fire_pot", &"flask", &"smoke_bomb", &"draught"]
 const BELT_SLOTS := 3
 
 const ITEMS := {
