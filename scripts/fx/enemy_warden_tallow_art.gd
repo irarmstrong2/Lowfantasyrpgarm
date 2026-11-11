@@ -8,6 +8,9 @@ const CLOTH := Color("655c49")
 const IRON := Color("73756b")
 static var enabled := true # Review baseline only; normal play leaves this enabled.
 static var _apron_texture: Texture2D
+static var _runner_head_mesh: Mesh
+static var _runner_head_skin: Skin
+static var _runner_head_material: ShaderMaterial
 var wrapper: Node3D
 var actor: CharacterBody3D
 var kind: StringName
@@ -29,7 +32,7 @@ func _dress() -> void:
 	var instance: Node = wrapper._instance
 	var skeleton := instance.find_child("Skeleton3D", true, false) as Skeleton3D
 	if skeleton == null: return
-	# Re-dye the kit's existing clothing palette; all original skin weights and head meshes stay.
+	# Re-dye the kit's existing clothing palette. The runner's head variant is fitted below.
 	for mesh: MeshInstance3D in instance.find_children("*", "MeshInstance3D", true, false):
 		if String(mesh.get_parent().name).begins_with("handslot"): continue
 		if kind == &"tallow_lad" and "Head" in mesh.name: continue
@@ -67,6 +70,7 @@ func _dress() -> void:
 		held.basis = _grip_basis * Basis(Vector3.BACK, -PI*0.5)
 		set_process(true)
 	else:
+		_tallow_head(instance,skeleton)
 		_apron(chest)
 		_sack(chest)
 		var pot := instance.find_child("Throwable", true, false) as MeshInstance3D
@@ -78,6 +82,57 @@ func _dress() -> void:
 		jug.rotation.z = -PI*0.5
 		_jug(jug, wrapper._overlay)
 		set_process(true)
+
+func _tallow_head(instance:Node,skeleton:Skeleton3D)->void:
+	var head:=instance.find_child("Rogue_Head",true,false) as MeshInstance3D
+	if head==null:return
+	if _runner_head_mesh==null:
+		# The kit's plain-browed head replaces the Rogue's long hair and earring.
+		# A lower crown and the existing lip vertices give this young runner a close crop
+		# and closed mouth. All edits live on a private mesh; the shared Knight stays intact.
+		var donor:Node3D=load("res://assets/characters/Knight.glb").instantiate()
+		var source:=donor.find_child("Knight_Head",true,false) as MeshInstance3D
+		var donor_skeleton:=donor.find_child("Skeleton3D",true,false) as Skeleton3D
+		_runner_head_mesh=_cropped_runner_mesh(source.mesh)
+		_runner_head_skin=source.skin.duplicate()
+		for bind in _runner_head_skin.get_bind_count():
+			var bone_name:=_runner_head_skin.get_bind_name(bind)
+			if bone_name==&"":bone_name=donor_skeleton.get_bone_name(_runner_head_skin.get_bind_bone(bind))
+			var target_bone:=skeleton.find_bone(bone_name)
+			assert(target_bone>=0,"The runner keeps the existing Rogue rig's named bones")
+			_runner_head_skin.set_bind_bone(bind,target_bone)
+		_runner_head_material=ShaderMaterial.new()
+		_runner_head_material.shader=WARDROBE.SHADER
+		_runner_head_material.set_shader_parameter("family",0)
+		_runner_head_material.set_shader_parameter("part",1)
+		_runner_head_material.set_shader_parameter("skin",Color("b49b86"))
+		_runner_head_material.set_shader_parameter("hair",Color("443d32"))
+		_runner_head_material.set_shader_parameter("linen",Color("85795f"))
+		donor.free()
+	head.mesh=_runner_head_mesh
+	head.skin=_runner_head_skin
+	head.material_override=_runner_head_material
+	head.set_meta("tallow_head_variant","knight_runner_crop")
+
+static func _cropped_runner_mesh(source:ArrayMesh)->ArrayMesh:
+	var result:=ArrayMesh.new()
+	for surface in source.get_surface_count():
+		var arrays:=source.surface_get_arrays(surface)
+		var vertices:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+		for index in vertices.size():
+			var point:=vertices[index]
+			if point.y>2.02:point.y=2.02+(point.y-2.02)*0.42
+			# Flatten the original smiling lip's arc, retaining its depth and two lips.
+			if absf(point.x)<0.21 and point.y>1.37 and point.y<1.435 and point.z>0.35:
+				if point.y<1.40:
+					point.y=1.409
+					point.z-=0.009
+				else:point.y=1.425 if absf(point.x)<0.15 else 1.416
+			vertices[index]=point
+		arrays[Mesh.ARRAY_VERTEX]=vertices
+		result.add_surface_from_arrays(source.surface_get_primitive_type(surface),arrays)
+		result.surface_set_material(surface,source.surface_get_material(surface))
+	return result
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(actor) or not is_instance_valid(held): return

@@ -30,7 +30,7 @@ All third-party content used in this project, with its license and source.
 | Old Baths improvement furnishings | Project-created adaptation | Existing KayKit bed, barrel, table and candles with fitted linens, shelf, pot, forge, anvil, bellows, maps and ledgers; portable furnishing scenes retain the same materials and lights |
 | District landmarks, stores and dispatch chests | Project-created adaptation | Original low-poly trade fixtures and goods, with existing KayKit barrels/chests and a Knight head reused as Lindenhall's stone bust |
 | Raid world props, events and lieutenant fittings | Project-created adaptation | Original notice board, satchel, crate fittings, bell, rope and chains; existing KayKit Mage prisoner and walking clip, helmet and shock-trooper rig with fitted short mantle |
-| Commission duellist, harbour warden, Tallow lad and Varn pavisier | Project-created adaptation | Existing KayKit Knight, Barbarian, Rogue and Mage clothing on their original rigs; fitted fencing coat/blade, oilskins/boathook, stained apron/clay jugs and painted pavise |
+| Commission duellist, harbour warden, Tallow lad and Varn pavisier | Project-created adaptation | Existing KayKit Knight, Barbarian, Rogue and Mage parts on their original rigs; fitted fencing coat/blade, oilskins/boathook, apron/clay jugs, private cropped Tallow head and painted pavise |
 | Cellar hatch fittings | Project-created | Planks, hinges, chain, padlock and interior dressing on the existing exit; existing Kenney lantern retained |
 | KayKit Dungeon Remastered 1.0 (Kay Lousberg) | CC0 | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 |
 | Fantasy Town Kit 2.0 (Kenney) | CC0 | https://kenney.nl/assets/fantasy-town-kit |

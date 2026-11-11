@@ -11,3 +11,11 @@ Heavy stage zero hides only the stock Round_Shield geometry's render layers, sha
 Shared checks for the character corrections passed: `scripts`, `wardrobe`, `smoke`, with logs `round2-character-<suite>.log` in the same review folder. Further items are being completed and recorded individually.
 
 Existing separate finding: Dask's seal and Varga's knot sit behind the stage-zero boards. This mounting-depth issue is preserved for a separate small correction after the six review items; it is not mixed into the shield geometry fix.
+
+## 2. Tallow's face and hair — complete
+
+The runner now uses a private, cropped Knight-derived head on his original Rogue rig: shorter crown, dark hair, level mouth, no long nape or earring. The shared Knight resource, Brenner, Nell, warden, outfit, jug grip and combat stay unchanged. Bone-name remapping preserves the existing head attachment and animation.
+
+The actual current costume was captured before editing; the matching after includes close, raid and back views, throw/run/hit/death poses and the actual jug release. `warden_tallow_art_test` passed after updating only the explicitly revised Tallow head expectations. Before/after and motion sheets: `C:/Users/irarm/Documents/Corvasse-review/tallow-face-2026-11-10/`. The original head script snapshot is preserved with the before captures.
+
+The shield correction is committed as `8886f01`.
