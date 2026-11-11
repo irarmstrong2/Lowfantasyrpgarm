@@ -46,7 +46,7 @@ Saltmarket, Tanners' Row and the Shambles also carry local surface wear from the
    - Quiet rooms offer 1 of 3 Advantages for this raid only.
    - Strongboxes hold coin.
    - Do the raid's job and the officer's yard unbars: fire the three supply stacks, or, while A Name in the Pens asks for it in Saltmarket, break the three locks on the salt-shed pens and hold the sheds for twenty seconds while the prisoners get out.
-   - Kill the officer, then slip out through the cellar grate (a teal marker shows it once it opens).
+   - Clear the yard, then slip out through the cellar hatch. Its chained wooden doors open and its lantern brightens when the exit is ready; a teal marker points to it.
    - Low Town's raids (the Shambles, Weavers' Steps, Candle Lane) open once two Waterside districts are free; their garrisons bring the Varn grenadier, whose fire pot shows a ring where it will land.
 4. **Results:** back at the Old Baths, the raid report shows the Hold, the coin and where it came from, experience, quest updates and Varn Notice. Then the week's Gazette: the hanging, a proclamation that grows harsher with Notice, fixed prices, and rumours from the bread line.
    - **Win:** −1 Hold on the district, plus coin and experience. A district at 0 Hold is free and unlocks its service.
