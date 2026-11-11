@@ -104,6 +104,8 @@ func _ready() -> void:
 	quiet_corners = built.quiet
 	caches = built.caches
 	world = WorldThings.place(self, layout, sections, SectionTemplates.TEMPLATES, raid_seed)
+	# The city's people and the occupation's marks (scripts/raid/street_life.gd).
+	world.street = load("res://scripts/raid/street_life.gd").place(self, layout, sections, SectionTemplates.TEMPLATES, raid_seed, world)
 	events = load("res://scripts/raid/raid_events.gd").new()
 	add_child(events)
 	events.setup(self, events.pick(raid_seed) if event == "?" else event)

@@ -169,7 +169,8 @@ func _spot(section: Node3D) -> Vector3:
 	var spots: Array = WorldThings.open_spots(SectionTemplates.TEMPLATES[cell.template])
 	var taken := []
 	for node: Node in section.get_children():
-		if node is StaticBody3D and node.has_method("can_interact"):
+		# The world's things, and the street's people and dressing (street_life.gd).
+		if (node is StaticBody3D and node.has_method("can_interact")) or node.is_in_group(&"street_life"):
 			taken.append((node as Node3D).position)
 	for local: Vector3 in spots:
 		if taken.all(func(p: Vector3) -> bool: return p.distance_to(local) > 2.0):
