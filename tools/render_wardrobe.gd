@@ -14,6 +14,10 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
+	if "--only=stock-knight" in OS.get_cmdline_user_args():
+		await load("res://tools/render_stock_knight_review.gd").run(self, out)
+		quit()
+		return
 	DirAccess.make_dir_recursive_absolute(out)
 	var review_save := "user://wardrobe_review_%d.json" % Time.get_ticks_usec()
 	root.get_node("Campaign").save_path = review_save

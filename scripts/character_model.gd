@@ -14,7 +14,6 @@ const TRAVELLING := ["Dodge_Forward", "Dodge_Backward", "Dodge_Left", "Dodge_Rig
 const WARDROBE := preload("res://scripts/fx/character_wardrobe.gd")
 const BRENNER_EQUIPMENT := preload("res://scripts/fx/brenner_equipment.gd")
 const BRENNER_TROPHIES := preload("res://scripts/fx/brenner_trophies.gd")
-const BRENNER_PROPORTIONS := preload("res://scripts/fx/brenner_proportions.gd")
 const CREW_WEAPON_ART := preload("res://scripts/fx/crew_weapon_art.gd")
 const MORROW_ART := preload("res://scripts/fx/morrow_art.gd")
 const OFFICER_ART := preload("res://scripts/fx/officer_art.gd")
@@ -89,16 +88,13 @@ func _build() -> void:
 		if items and not items.is_connected("changed", _refresh_wardrobe):
 			items.connect("changed", _refresh_wardrobe)
 		_shape_brenner_shoulders()
-		var skeleton := instance.find_child("Skeleton3D", true, false) as Skeleton3D
-		if skeleton:
-			skeleton.add_child(BRENNER_PROPORTIONS.new())
 	for mesh: MeshInstance3D in instance.find_children("*", "MeshInstance3D", true, false):
 		var slot := String(mesh.get_parent().name)
 		if slot.begins_with("handslot"):
 			mesh.visible = mesh.name in gear
 		if mesh.name in hidden_parts:
 			mesh.visible = false
-		WARDROBE.paint_head(mesh, _wardrobe_look)
+		# Brenner keeps the kit's original face and anatomy; only his equipment changes.
 		mesh.material_overlay = _overlay
 		for i in mesh.get_surface_override_material_count():
 			var source := mesh.get_active_material(i)
@@ -109,7 +105,7 @@ func _build() -> void:
 				continue
 			if not materials.has(source):
 				var copy: BaseMaterial3D = source.duplicate()
-				copy.albedo_color = copy.albedo_color * tint
+				copy.albedo_color = copy.albedo_color * (Color.WHITE if _wardrobe_look == &"brenner" and String(mesh.name).ends_with("_Head") else tint)
 				copy.roughness = maxf(copy.roughness, 0.85)
 				# A rim of light round the edges, so figures read against the night.
 				copy.rim_enabled = true

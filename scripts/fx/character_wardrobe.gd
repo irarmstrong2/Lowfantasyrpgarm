@@ -112,6 +112,8 @@ static func shape_shoulder(mesh: MeshInstance3D, skeleton: Skeleton3D, tier: int
 static func material(source: Material, mesh: MeshInstance3D, model_path: String, look: StringName, armour_tier := 0, weapon_tier := 0) -> Material:
 	if not enabled or not LOOKS.has(look) or not source is BaseMaterial3D:
 		return null
+	if look == &"brenner" and String(mesh.name).ends_with("_Head"):
+		return null # Original face, hair and expression; armour does not repaint the man.
 	var kind := model_path.get_file().get_basename()
 	var family: int = {"Knight": 0, "Rogue": 1, "Rogue_Hooded": 1, "Mage": 2, "Barbarian": 3}.get(kind, -1)
 	if family < 0:

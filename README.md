@@ -8,6 +8,8 @@ A year ago the harbour city of Corvasse fell to the Varn in a single night, and 
 
 **New campaign** offers **Begin on Thursday** (the opening cards, then the playable breakout) or **Skip to the Old Baths** for when you've played the breakout before.
 
+Brenner uses the stock KayKit Knight face, hair and body proportions. Equipment still follows his earned armour and weapon stages; the head is not reshaped or repainted by upgrades.
+
 ## Controls
 | Input | Action |
 |---|---|
