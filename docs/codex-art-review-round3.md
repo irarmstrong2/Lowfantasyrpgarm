@@ -15,3 +15,11 @@ Next requested items: early heavy-armour previews only, then shared prop materia
 After `9860548`, the prisoner event chooses its spot before street life. The original art test reproduced empty routes in the Shambles, Bourse and Keep. The planner had searched only large-object placement spots, excluding otherwise safe floor destinations. It now searches interior floor tiles and retains all existing navigation ownership, capsule sweep, section-boundary and length checks. No actor, collision, navigation, reward or gameplay script changed.
 
 The dedicated test passes all twelve districts at seed 4242 and nine extra layouts (three seeds per affected district), including the original blocked/early/duplicate-release checks. Routes are approximately seven metres. Actual current-art before/after close and raid captures: `C:/Users/irarm/Documents/Corvasse-review/prisoner-new-spots-2026-11-10/comparison.html`. GPU logs retain only the previously recorded four material diagnostics. Shared checks are logged as `prisoner-new-spots-<suite>.log`; the explicit release-event hook remains a separate coder request.
+
+## Early heavy-armour previews — complete
+
+The two static early-jack assets remove medal/ribbon and buckle faces. Original cloth corners close the chest opening flush; the structural waist strip remains closed and is remapped to cloth. A snug two-strand rope and knot replace the tidy belt. The exporter supports `--early-jacks-only` to limit saves to these two assets. No worn model or tunic change is included.
+
+Actual ItemView inspect and small-icon captures, source measurements and preservation hashes are under `C:/Users/irarm/Documents/Corvasse-review/early-jack-previews-2026-11-10/`.
+
+`early_jack_preview` passed chest/waist ray coverage, eight-angle rope contact, knot/end bounds, live worn-mesh and skin checks, and eleven protected SHA comparisons. The other six previews, stock Knight, worn equipment/castoffs sources and wardrobe shader are byte-identical. `armour_item_assets`, `scripts` (203 loaded), `wardrobe` and `smoke` passed. The final GPU log is clean and lists only the two intended exports. The matched sheet is `early-jack-comparison.jpg` in that folder.

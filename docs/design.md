@@ -142,6 +142,8 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 
 ## Art direction
 
+- **Early heavy previews:** only `jack_0.scn` and `jack_1.scn` replace the medal/ribbon and buckle with a flush cloth closure and fitted rope belt. The structural waist remains closed and is dyed as cloth. These are private static-preview edits; worn meshes, higher heavy tiers and all leathers are unchanged. The exporter has an explicit early-jacks-only mode.
+
 - **Prisoner route coverage:** visual escape destinations use interior floor tiles, checked against the existing navigation map and swept static-world capsule. They no longer depend on large-prop placement spots, which missed safe destinations after event ordering changed. Original section bounds, route length, blocked-exit stopping, reward and cleanup rules are retained.
 
 - **Plank-shield trophies:** the existing knot, seal and plume are fitted to the actual board/strap surface only when the stock round geometry is hidden. Other heavy shields and leather shields retain their original offsets. Repeated dressing detaches old trophy nodes before replacement so their names remain stable.
