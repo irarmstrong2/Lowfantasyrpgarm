@@ -26,6 +26,7 @@ Halm wears fitted signets on both fists, giving each hand a gold accent at raid 
 Earned shield trophies now meet the plank surface at Rusted instead of sitting behind its boards.
 
 Rescued prisoners now walk away using the existing character and animation. Their short route stays within the current section and checks the existing obstacles; the original rescue reward is unchanged.
+The route also works from the newer event positions, using ordinary walkable floor instead of the restricted spots reserved for large props.
 Raids have street life: a few townsfolk who cower or flee when a fight starts, a gibbet, Varn edict boards and a barricade or burned cart in occupied districts, and in freed ones people who stay, the uprising's chalk mark and its green banner.
 
 The duellist, harbour warden, Tallow lad and pavisier now have their approved role-specific clothing and equipment on the existing rigs: fencing coat and blade, oilskins and boathook, smock and clay pots, and a tall painted pavise.

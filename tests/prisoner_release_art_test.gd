@@ -11,10 +11,14 @@ func _run() -> void:
 	var cases := [{"mode":"walk","district":&"quays"},{"mode":"early","district":&"quays"},{"mode":"blocked","district":&"quays"}]
 	for district: StringName in DistrictData.DISTRICTS:
 		if district!=&"quays": cases.append({"mode":"coverage","district":district})
+	for seed in [137,9182,60123]:
+		for district: StringName in [&"shambles",&"bourse",&"keep"]:
+			cases.append({"mode":"coverage","district":district,"seed":seed})
 	for case: Dictionary in cases:
 		var mode: String = case.mode
+		var seed: int = case.get("seed",4242)
 		var state: Node = root.get_node("Raid")
-		state.begin(case.district,"brenner",4242)
+		state.begin(case.district,"brenner",seed)
 		var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
 		raid.event = "prisoner"
 		raid.show_card = false
@@ -76,7 +80,7 @@ func _run() -> void:
 			_expect(controller.route.is_empty() and not controller.walking and controller.travelled==0.0,"Blocked initial exit leaves the rescued figure safely idle")
 			blocker.free()
 		else:
-			_expect(not controller.route.is_empty() and controller.walking,"District fixture supplies a bounded escape path: "+String(case.district))
+			_expect(not controller.route.is_empty() and controller.walking,"District fixture supplies a bounded escape path: %s seed %d" % [case.district,seed])
 			var length := 0.0
 			var previous := start
 			for point: Vector3 in controller.route:
@@ -86,7 +90,7 @@ func _run() -> void:
 				length += previous.distance_to(point)
 				previous = point
 			_expect(length>=3.5 and length<=10.5,"Escape stays a short visual movement")
-			print("PRISONER ROUTE ",case.district," seed 4242: ",snappedf(length,0.01),"m, ",controller.route.size()," checked waypoints (",mode,")")
+			print("PRISONER ROUTE ",case.district," seed ",seed,": ",snappedf(length,0.01),"m, ",controller.route.size()," checked waypoints (",mode,")")
 			for frame in 80: controller._physics_process(0.1)
 			_expect(not controller.walking and controller.travelled>3.4,"Prisoner reaches the safe destination and stops")
 			if not controller.route.is_empty(): _expect(model.global_position.distance_to(controller.route[-1])<0.01,"The existing puppet follows the checked waypoints")

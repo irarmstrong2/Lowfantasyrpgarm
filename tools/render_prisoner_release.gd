@@ -2,10 +2,14 @@ extends SceneTree
 ## Actual chained-prisoner interaction under the existing Quays light and raid camera.
 var out := "user://prisoner_release_review"
 var baseline := false
+var district: StringName = &"quays"
+var tag := "after"
 func _initialize() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="): out = arg.trim_prefix("--out=")
 		if arg == "--before": baseline = true
+		if arg.begins_with("--district="): district = StringName(arg.trim_prefix("--district="))
+		if arg.begins_with("--tag="): tag = arg.trim_prefix("--tag=")
 	_run.call_deferred()
 func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
@@ -17,7 +21,7 @@ func _run() -> void:
 	root.get_node("Story").tips_seen.assign(load("res://scripts/story/story_data.gd").TIPS.keys())
 	root.get_node("Raid").end()
 	var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
-	raid.district = &"quays"
+	raid.district = district
 	raid.raid_seed = 4242
 	raid.event = "prisoner"
 	raid.show_card = false
@@ -60,4 +64,4 @@ func _views(camera: Camera3D,at: Vector3,label: String) -> void:
 		for title in root.find_children("*","Label3D",true,false): title.visible = false
 		for frame in 6: await process_frame
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png(out.path_join("%s-%s-%s.png" % ["before" if baseline else "after",label,view]))
+		root.get_texture().get_image().save_png(out.path_join("%s-%s-%s.png" % ["before" if baseline else tag,label,view]))

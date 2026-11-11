@@ -1,6 +1,5 @@
 extends Node3D
 ## A rescued figure walks a short, checked route. It is still only a visual, never an actor.
-const WORLD := preload("res://scripts/raid/world_things.gd")
 const TEMPLATES := preload("res://scripts/raid/section_templates.gd")
 const SPEED := 1.5
 const INTERIOR := 10.5
@@ -89,7 +88,7 @@ func _plan(region: NavigationRegion3D) -> void:
 		if NavigationServer3D.map_get_closest_point_owner(map,start)!=region.get_rid(): continue
 		start.y = _floor_y
 		if not _inside(start) or not _clear(model.global_position,start,true): continue
-		for local: Vector3 in WORLD.open_spots(template):
+		for local: Vector3 in _floor_spots(template):
 			var wanted := _section.to_global(local)
 			if wanted.distance_to(_post.global_position)<2.5: continue
 			var goal := NavigationServer3D.map_get_closest_point(map,wanted)
@@ -121,6 +120,17 @@ func _plan(region: NavigationRegion3D) -> void:
 	if route.is_empty(): return
 	walking = true
 	_play("Walking_A")
+
+func _floor_spots(template: Dictionary) -> Array[Vector3]:
+	# Object-placement spots require clear neighbouring tiles and omit doorway lanes.
+	# A walking figure can use ordinary floor: the navmesh and swept capsule below
+	# still check the actual route, including the newer street fixtures.
+	var spots: Array[Vector3] = []
+	for row in range(1,7):
+		for column in range(1,7):
+			if template.rows[row][column] in [".","s","r","x","O"]:
+				spots.append(Vector3(-12.0+3.0*(column+0.5),0,-12.0+3.0*(row+0.5)))
+	return spots
 
 func _inside(at: Vector3) -> bool:
 	var local := _section.to_local(at)

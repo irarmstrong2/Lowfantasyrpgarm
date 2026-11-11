@@ -9,3 +9,9 @@ A fitted flat cap follows the original head bone. Dull auburn hair and subtle st
 Actual full-art before/after close, raid and rear stills, plus twelve motion samples: `C:/Users/irarm/Documents/Corvasse-review/tallow-flatcap-2026-11-10/tallow-flatcap-comparison.jpg` and `tallow-flatcap-motion.jpg`. The first cap's reversed crown winding was corrected before final review. Final GPU logs are clean. `warden_tallow_art` passed with two known headless material warnings; `scripts` passed with 202 scripts loaded. Shared `wardrobe` and `smoke` results are recorded in that folder.
 
 Next requested items: early heavy-armour previews only, then shared prop material caching. The worn starting-tunic redesign remains closed. New rebellion-job concepts await the user's pending design response.
+
+## Urgent prisoner-placement regression — complete
+
+After `9860548`, the prisoner event chooses its spot before street life. The original art test reproduced empty routes in the Shambles, Bourse and Keep. The planner had searched only large-object placement spots, excluding otherwise safe floor destinations. It now searches interior floor tiles and retains all existing navigation ownership, capsule sweep, section-boundary and length checks. No actor, collision, navigation, reward or gameplay script changed.
+
+The dedicated test passes all twelve districts at seed 4242 and nine extra layouts (three seeds per affected district), including the original blocked/early/duplicate-release checks. Routes are approximately seven metres. Actual current-art before/after close and raid captures: `C:/Users/irarm/Documents/Corvasse-review/prisoner-new-spots-2026-11-10/comparison.html`. GPU logs retain only the previously recorded four material diagnostics. Shared checks are logged as `prisoner-new-spots-<suite>.log`; the explicit release-event hook remains a separate coder request.
