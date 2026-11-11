@@ -23,6 +23,8 @@ var _quiet_button: Button
 var _quiet_line: Label
 const QUIET_SAYS := "Quiet: one fewer man in every ambush, strikes from behind x1.5, no Varn notice. Strongboxes hold a third less."
 const LOUD_SAYS := "Loud: the raid as it comes."
+## Without the Tallow deal there's no quiet way in (Campaign.can_go_quiet).
+const QUIET_NEEDS := "Loud: the raid as it comes. Going quiet needs the Tallow Men's back ways: strike a deal with Mother Grist first."
 var _kit_row: HBoxContainer
 ## What goes on the belt: one kit id per slot, &"" for an empty slot (frame 6).
 var _belt: Array[StringName] = []
@@ -215,7 +217,7 @@ func open(id: StringName) -> void:
 	_call_line = UiTheme.text("", 19, UiTheme.OCHRE, "italic")
 	right.add_child(_call_line)
 	_refresh_call()
-	_quiet_line = UiTheme.text(LOUD_SAYS, 19, UiTheme.DIM, "italic")
+	_quiet_line = UiTheme.text(LOUD_SAYS if Campaign.can_go_quiet() else QUIET_NEEDS, 19, UiTheme.DIM, "italic")
 	right.add_child(_quiet_line)
 	# The raid's side goal (Campaign.SIDE_GOALS).
 	var side: Dictionary = Campaign.SIDE_GOALS[Campaign.side_goal(id)]
@@ -226,6 +228,7 @@ func open(id: StringName) -> void:
 	right.add_child(buttons)
 	buttons.add_child(UiTheme.key_button("Esc", "Not yet", close))
 	_quiet_button = UiTheme.key_button("Q", "Go quiet", toggle_quiet)
+	_quiet_button.disabled = not Campaign.can_go_quiet()
 	buttons.add_child(_quiet_button)
 	if _crew_id == "":
 		buttons.add_child(UiTheme.key_button("", "Lie low for a week", _lie_low))
@@ -371,6 +374,8 @@ func _card_line(words: String, size: int, colour: Color, face: String) -> Label:
 
 ## Quiet or loud: the button says what you'd switch to, the line what you've chosen.
 func toggle_quiet() -> void:
+	if not Campaign.can_go_quiet():
+		return
 	_quiet = not _quiet
 	_quiet_line.text = QUIET_SAYS if _quiet else LOUD_SAYS
 	_quiet_line.add_theme_color_override("font_color", UiTheme.OCHRE if _quiet else UiTheme.DIM)

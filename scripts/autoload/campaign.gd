@@ -53,6 +53,12 @@ const MAX_SCARS := 3
 ## Going quiet: strongboxes hold this share of their coin.
 const QUIET_COIN := 0.67
 
+
+## Going quiet takes the Tallow Men's back ways in and out (Wick's "quiet way out"): only while
+## their deal stands.
+func can_go_quiet() -> bool:
+	return has_deal(&"tallow")
+
 ## Building out the Old Baths (bought from Pell, dialogue/pell.dialogue): once each, for coin.
 const IMPROVEMENTS := {
 	&"infirmary": {"name": "An infirmary", "cost": 150,
@@ -526,7 +532,7 @@ func smith_cost(crew_id: String, slot := "weapon") -> int:
 
 func start_raid(district: StringName, crew_id: String, raid_seed := 0, quiet := false) -> void:
 	Raid.begin(district, crew_id, raid_seed if raid_seed != 0 else randi_range(1, 2_000_000_000))
-	Raid.quiet = quiet
+	Raid.quiet = quiet and can_go_quiet()
 	get_tree().change_scene_to_file(RAID_SCENE)
 
 
