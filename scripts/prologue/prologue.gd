@@ -13,6 +13,7 @@ const DIALOGUE := "res://dialogue/prologue.dialogue"
 const WINDOW := "res://scripts/ui/dialogue_window.gd"
 const HUB := "res://scenes/old_baths.tscn"
 const ONE_SHOT := "res://scripts/one_shot_interactable.gd"
+const BREAKOUT_PROPS := preload("res://scripts/fx/breakout_props.gd")
 const N := Vector2i(0, -1)
 const S := Vector2i(0, 1)
 ## How much of a blow lands here: the breakout is meant to teach, not to kill.
@@ -132,12 +133,10 @@ func _build_pickups() -> void:
 	bar.used.connect(_on_bar)
 	sword = _pickup("Take the gaoler's sword", sections[1].global_position, sections[1])
 	sword.used.connect(_on_sword)
-	var blade: Node3D = load("res://assets/weapons/sword_1handed.gltf").instantiate()
-	blade.rotation = Vector3(PI / 2, 0, 0.4)
-	blade.position.y = 0.05
-	sword.add_child(blade)
+	sword.add_child(BREAKOUT_PROPS.sword())
 	plank = _pickup("Tear a plank off the cell door", door.global_position + Vector3(0, 0, -1.0), sections[1])
 	plank.used.connect(_on_plank)
+	plank.add_child(BREAKOUT_PROPS.plank())
 
 
 func _pickup(prompt: String, at: Vector3, section: Node3D) -> Node3D:

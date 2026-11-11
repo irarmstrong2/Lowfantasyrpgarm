@@ -173,9 +173,7 @@ static func _dress_shield(instance: Node, tier: int) -> void:
 		detail.name = "BrennerShieldDetail"
 		shield.add_child(detail)
 		if tier == 0 and shield_name == "Round_Shield":
-			for x in [-0.25, 0.0, 0.25]:
-				_box(detail, Vector3(0.24, 0.90, 0.08), Vector3(x, 0.0, 0.22), WOOD)
-			_box(detail, Vector3(0.72, 0.08, 0.09), Vector3(0, 0.15, 0.27), IRON)
+			door_plank(detail)
 		elif tier >= 2:
 			for x in [-0.27, 0.27]:
 				var spike := _spike(detail, 0.16 + tier * 0.025, 0.05, Vector3(x, 0.18, 0.20), IRON)
@@ -189,6 +187,13 @@ static func _dress_shield(instance: Node, tier: int) -> void:
 				_box(detail, Vector3(0.035, 0.40, 0.012), Vector3(-0.10, 0.03, 0.18), chalk)
 				_box(detail, Vector3(0.22, 0.035, 0.012), Vector3(-0.005, 0.22, 0.18), chalk)
 				_box(detail, Vector3(0.025, 0.11, 0.012), Vector3(0.09, 0.15, 0.18), chalk)
+
+
+## The approved stage-zero boards, shared by the shield and the breakout pickup.
+static func door_plank(parent: Node3D) -> void:
+	for x in [-0.25, 0.0, 0.25]:
+		_box(parent, Vector3(0.24, 0.90, 0.08), Vector3(x, 0.0, 0.22), WOOD)
+	_box(parent, Vector3(0.72, 0.08, 0.09), Vector3(0, 0.15, 0.27), IRON)
 
 
 static func _leather_skirt(parent: Node3D) -> void:

@@ -34,6 +34,7 @@ Esc → Settings rebinds every action above except Esc and the conversation keys
 
 Each raid district has its own night lighting and character fill to keep figures readable while preserving the city's grim atmosphere.
 Saltmarket, Tanners' Row and the Shambles also carry local surface wear from their trades.
+The breakout's loose sword and door boards match Brenner's stage-zero equipment.
 The twelve district officers have individual faces, hair and history-related costume pieces on the existing rig. Their primary swords keep the existing grips and reach; Ferren's crossbow, Sorn's cleaver and Dask's tallow appear in hand for their existing secondary attacks. Kask carries her wall shield on her back.
 
 **The Quays operation:** its three victories now have different jobs. At Hold 3, burn the three supply stacks and clear the cellar rearguard. At Hold 2, seize Strand's dispatch chest in the counting house, hold for fifteen seconds and defeat the three-soldier counterattack, then clear the rearguard. At Hold 1, break the customs checkpoint and fight Strand with his footman and crossbowman in the customs yard. His telegraphed orders coordinate his idle guards; a shield shove interrupts an order, and he is exposed while calling it and recovering. Kill his guards and he loses that command. The whole squad must fall before extraction. Strand's duty roster and Named gear come from this final fight; successful extraction frees the Quays and later reprisals use replacement troops. Losses repeat the same stage. Later raids pass the burned-out stores.
