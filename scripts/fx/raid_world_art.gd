@@ -8,6 +8,7 @@ const GALLOWS := preload("res://scripts/fx/rebellion_gallows_art.gd")
 const INFORMER := preload("res://scripts/fx/rebellion_informer_art.gd")
 const STORES := preload("res://scripts/fx/rebellion_stores_art.gd")
 const RACKS := preload("res://scripts/fx/rebellion_racks_art.gd")
+const TOWNSFOLK := preload("res://scripts/fx/townsfolk_art.gd")
 const WOOD := Color("594432")
 const IRON := Color("565b54")
 const ROPE := Color("9b8967")
@@ -38,6 +39,8 @@ func dress() -> void:
 	INFORMER.dress(_raid.rebel_job)
 	STORES.dress(_raid.rebel_job,_floor_y)
 	RACKS.dress(_raid.rebel_job)
+	for person in world.get("street",{}).get("townsfolk",[]):
+		TOWNSFOLK.dress(person,int(DistrictData.get_district(_raid.district).get("tier",1)))
 	if is_instance_valid(world.get("board")): _board(world.board)
 	if is_instance_valid(world.get("satchel")): _satchel(world.satchel)
 	for crate in world.get("crates",[]):

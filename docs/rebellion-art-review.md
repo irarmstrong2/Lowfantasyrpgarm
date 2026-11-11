@@ -40,4 +40,14 @@ Actual Tanners' Row and Outer Ward jobs, normal and late attachment, passed: ori
 
 ## Townsfolk
 
-Next. Give the four city tiers civilian clothing on existing stock bodies/heads, preserving cowering, fleeing and freed-street watching. Reuse the fitted civilian helper from the earlier parts and retain animation clearance around knees and hands.
+Complete. Four clothing profiles dress the original eleven family/tier combinations: dock-work vests, muted work aprons, servants' dark clothing and linen, and plain grey Citadel tunics. A dedicated pure dressing helper leaves the earlier gallows/informer pose helper untouched. Stock meshes, heads, skins, transforms and animation trees remain intact; the combined hooded head changes only its cloth palette cell.
+
+Clipped copies of real front torso triangles carry the source weights, avoiding broad panels that bridged the faceted bodies. Steep front facets are included rather than hidden by an averaged-normal cutoff. Base head/hand/ankle pixels and original lighting/tint properties remain unchanged. Regenerated palette mip levels retain the new clothing at the raid camera; finite palette textures are shared while tint-dependent materials remain local.
+
+The focused test passed all eleven looks, actual occupied/freed streets across all four tiers, identity and protected pixel checks, stock active rigs/trees, no pose writes, fitted garment counts, frontmost coverage, seated/running floor fit, regenerated distant levels, idempotence and cleanup. Its coverage measurement uses analytic projection so valid tiny clipped facets are retained; the engine ray helper's fixed epsilon had falsely discarded those facets. `wardrobe`, `smoke`, the isolated-save street-life suite and `scripts` (218 loaded) passed. An extra enabled-art control stopping Music/Sfx before exit also passed without shutdown warnings; verbose comparison traced the older street-life test's shutdown warnings exclusively to audio, with no clothing/material leaks.
+
+Capture location: `C:/Users/irarm/Documents/Corvasse-review/townsfolk-2026-11-11/comparison.html`. There are 46 matched close/raid pairs across 23 subjects; both full GPU logs and the final Terraces camera reruns are clean. The renderer records actual seeded actors and chooses clear views near existing lights, without moving them or changing district lighting. Independent review found no remaining actionable fit/material issues. No gameplay script or scene was edited.
+
+## Completed batch
+
+All five approved looks are built. Earlier part commits are `d815a73` (gallows), `4df9872` (informers), `e167ac8` (stores) and `fcf73b7` (racks); townsfolk and this closing record form the fifth commit. The combined local gallery is `C:/Users/irarm/Documents/Corvasse-review/approved-art-progress-2026-11-10.html`. Required smoke, raid and roster suites passed during the batch, with focused art and shared checks recorded per part. Remaining coder dependencies are unchanged in the main brief.
