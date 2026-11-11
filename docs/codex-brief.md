@@ -155,3 +155,9 @@ The user looked at the current renders and thinks the art is off. Claude rendere
 5. **Morrow doesn't change with his marks (brief part 11).** His coat, hat and satchel are good. The four marks (`Campaign.hunter_marks()` 0–3) look identical. Add one visible sign of wear per mark: a bandaged hand, a leg brace, a scar across the cheek.
 
 Fine as they are: the cellar hatch's doors, chain and padlock read well. Claude swapped the tall street lamp beside the hatch (its own placeholder) for a torch on a post. Finish the leathers work you have uncommitted (`brenner_leathers.gd`) after item 2, so both stages are judged together.
+
+## Artist handoff — 10 November 2026
+
+Approved in-hand alternate weapons now also have sixteen standalone item assets in `assets/items/crew_weapons/`. Claude's item-data work is active, so their four tier-model mappings are left for the coder: see `docs/crew-weapon-item-art-handoff.md` for the exact paths and white-tint setting. The existing inventory builder already supports these scenes; no combat changes are needed.
+
+The Old Baths furnishing pass is complete in the current room. Separate east-hall, boiler-room and upstairs spaces still need layout work. The chained prisoner now has the approved visual treatment, but the existing release action removes him; a walk-away animation remains gameplay work. Completed art and validation are recorded in `docs/codex-art-review.md`.
