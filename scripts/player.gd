@@ -501,6 +501,9 @@ func _process_free(delta: float) -> void:
 		# Locked on, stepping back is slower than pressing in.
 		var back := clampf(-dir.dot(_flat_direction_to(lock_target)), 0.0, 1.0)
 		speed *= lerpf(1.0, backpedal_mult, back)
+	if is_slick():
+		# Grease underfoot: half speed.
+		speed *= 0.5
 	var was_still := _planar_velocity().length() < 0.6
 	_accelerate_toward(dir * speed, delta)
 	_kick_dust(dir, was_still)
@@ -816,7 +819,18 @@ func _cleave_targets() -> Array:
 
 # --- Rolling ---------------------------------------------------------------------
 
+## Standing in a Tallow lad's grease (scripts/enemies/grease_pot.gd keeps "slick_until" just
+## ahead of now while you're in it): half speed, and the feet won't take a roll.
+func is_slick() -> bool:
+	return Time.get_ticks_msec() / 1000.0 < float(get_meta(&"slick_until", 0.0))
+
+
 func _start_dodge(dir: Vector3) -> void:
+	if is_slick():
+		# A slip, not a roll. A queued roll goes too, or _process_dodge would retry it every
+		# frame and never finish the roll under way.
+		_dodge_queued = false
+		return
 	if dir == Vector3.ZERO:
 		# Nothing held: roll the way you face, or step back from a locked target.
 		dir = -_body_forward() if lock_target else _body_forward()
