@@ -58,6 +58,8 @@ func setup(owner_raid: Node3D, event: String) -> void:
 				if spot != Vector3.INF:
 					thing = _prisoner([section, spot])
 					thing.used.connect(_free_prisoner)
+					# Coming into his fight: the tip, the first time.
+					section.entered.connect(func(_s: Node3D) -> void: Story.show_tip(&"prisoner"), CONNECT_ONE_SHOT)
 					break
 			if thing == null:
 				kind = ""
@@ -88,6 +90,7 @@ func _ring() -> void:
 	bell_left = BELL_TIME
 	Sfx.play("door", thing.global_position)
 	raid.hud.show_message("An alarm bell! Cut the bell-rope in %d s, or the garrison sends more men to the yard." % int(BELL_TIME), 6.0)
+	Story.show_tip(&"bell")
 
 
 func _cut_rope(_rope: Node3D) -> void:
@@ -123,6 +126,7 @@ func _send_patrol() -> bool:
 				men.append(_from_pool())
 			section.spawn_wave(men, section.spawns)
 			raid.hud.show_message("A patrol comes on you!", 4.0)
+			Story.show_tip(&"patrol")
 			kind = "patrolled"
 			return true
 	return false

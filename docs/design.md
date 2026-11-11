@@ -142,11 +142,11 @@ Only Strand drops his duty roster and Named piece. Failed raids repeat the curre
 ## Second cycle: movement, the opening, and the story on screen
 - **Weighty movement:** momentum and lean, directional strafes and rolls while locked on, sprint and the running thrust, the shield (block, parry, shove), and a camera that leads your movement.
 - **The opening:** five narrated cards, then "Thursday", a fixed-layout breakout that teaches one thing per room. Blows land at 70% there, and dying restarts the room.
-- **Quests** (`scripts/story/story_data.gd`): each step moves on when its condition holds: a flag, talking to someone, stores fired or kills of a kind on raids (counted live), a raid won in a district, or a district freed. Rewards are coin, morale, or a sword tier. The tracker shows the tracked main quest and one errand.
+- **Quests** (`scripts/story/story_data.gd`): each step moves on when its condition holds: a flag, talking to someone, stores fired or kills of a kind on raids (counted live), a raid won in a district, or a district freed. Rewards are coin, morale, or a sword tier. The tracker shows the tracked main quest and one errand; in a raid, the raid's next step comes first, with its side goal under it ("Side goal done" once it is).
 - **The case board:** evidence cards come from the prologue and conversations; pairs that can't both be true get a red stamp. Next cycle, a contradiction unlocks the flashback that settles it.
 - **People:** what you've learned about each person, dated by week, and the choices they'll remember.
 - **Each week:** the raid report, then the Gazette. Its proclamation follows Varn Notice: thanks at 0–1, a curfew after a raid at 2–3, a warning against sheltering fugitives at 4–5, a bounty on Brenner at 6–7, and doubled patrols beyond. A wanted notice for Brenner appears from Notice 3.
-- **Tips:** shown once each, kept in the journal under Lessons.
+- **Tips:** shown once each, kept in the journal under Lessons. A key a tip names is the one bound now. The newer systems each have one, the first time they come up: elites, the alarm bell, a patrol, a prisoner, the side goal, a target job's named man, each district's own soldier (warden, Tallow lad, duellist, pavisier), smoke bombs and bitter draughts on the belt, the quartermaster, tempering and a sixth skill.
 
 ## Third cycle: sound, items, skills, difficulty, the pens and the first flashback
 - **Sound:** music by mood (title, prologue, hub, raid, officer), ambush drums that come and go, stings for a won or lost raid, and ambience loops (wind, harbour, rain on some seeds, cellar drips, braziers' fire). Credits in CREDITS.md and on a credits screen.

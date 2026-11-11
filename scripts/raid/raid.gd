@@ -142,7 +142,7 @@ func _ready() -> void:
 		call.left = int(bonus.get("call_ins", 1))
 		add_child(call)
 		if call.helper != "":
-			Story.show_tip(&"call_in")
+			Story.show_tip.call_deferred(&"call_in")  # once the tip card is up (_add_screens)
 		Story.begin_raid_tracking(district)
 
 	player.global_position = built.start
@@ -189,6 +189,7 @@ func _ready() -> void:
 	hud.show_message.call_deferred("%s. %s." % [data.name, job], 7.0)
 	_update_raid_line()
 	_add_screens()
+	_opening_tips()
 	_start_sound()
 	_arrival_line.call_deferred()
 	_side_line.call_deferred()
@@ -291,10 +292,21 @@ func _update_raid_line() -> void:
 	elif not pens_job:
 		text = "Fire " + DistrictOperation.thing(operation)
 		progress = "%d / %d" % [depots.filter(func(depot: Node3D) -> bool: return depot.lit).size(), depots.size()]
-	var line := [title, text, progress]
+	var side := _side_text()
+	var line := [title, text, progress, side]
 	if line != _raid_line:
 		_raid_line = line
-		Story.set_raid_line(title, text, progress)
+		Story.set_raid_line(title, text, progress, side)
+
+
+## The side goal under the job on the tracker (Raid.side), until it's done; none outside the campaign.
+func _side_text() -> String:
+	if not Raid.active or Raid.side == &"":
+		return ""
+	if Raid.side_done:
+		return "Side goal done"
+	var goal: Dictionary = Campaign.SIDE_GOALS[Raid.side]
+	return "Side goal: %s (%s)" % [goal.says, goal.reward]
 
 
 ## Where the marker points now, as [node, words]: the nearest unfired store, the officer's yard
@@ -367,10 +379,22 @@ func _side_done() -> void:
 func _side_line() -> void:
 	if not Raid.active or Raid.side == &"":
 		return
+	Story.show_tip(&"side_goal")
 	await get_tree().create_timer(14.0, false).timeout
 	if is_inside_tree() and not Raid.side_done:
 		var goal: Dictionary = Campaign.SIDE_GOALS[Raid.side]
 		hud.show_message("Side goal: %s, for %s." % [goal.says, goal.reward], 5.0)
+
+
+## First-time tips for what the raid opens with: a named man to kill, smoke bombs or bitter
+## draughts on the belt. After the screens, so the tip card is up to queue them.
+func _opening_tips() -> void:
+	if _job_is(&"target"):
+		Story.show_tip(&"lieutenant")
+	if Raid.active and &"smoke_bomb" in Items.belt:
+		Story.show_tip(&"smoke")
+	if Raid.active and &"draught" in Items.belt:
+		Story.show_tip(&"draught")
 
 
 func _on_depot_burned(_depot: Node3D) -> void:

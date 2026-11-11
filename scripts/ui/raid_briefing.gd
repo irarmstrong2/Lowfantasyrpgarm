@@ -381,7 +381,8 @@ func toggle_quiet() -> void:
 
 func _refresh_call() -> void:
 	if _call_line:
-		_call_line.text = load("res://scripts/raid/crew_call.gd").brief(_crew_id, Campaign.crew) if _crew_id != "" else ""
+		_call_line.text = load("res://scripts/raid/crew_call.gd").brief(_crew_id, Campaign.crew, int(Campaign.crew_bonus(_crew_id).get("call_ins", 1)),
+			Settings.key_text("call_in")) if _crew_id != "" else ""
 
 
 ## Sends someone else: their card lit, their belt, their name on the button. Wounded crew stay put.

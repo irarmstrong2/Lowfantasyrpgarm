@@ -23,6 +23,7 @@ func _run() -> void:
 	campaign.new_campaign()
 	story.reset()
 	_check_data()
+	await _check_new_tips()
 
 	# The prologue's flags carry Thursday through and hand over A Roof Over Us.
 	story.start_quest(&"thursday")
@@ -279,6 +280,72 @@ func _check_data() -> void:
 	_expect(data.PEOPLE.has(&"arlan") and data.EVIDENCE.has(&"arlan_account") and data.TIPS.has(&"grenadier") and data.TIPS.has(&"cellar"), "Low Town's people, evidence and tips are written")
 	for id: StringName in hub.DIALOGUES:
 		_expect(ResourceLoader.exists(hub.DIALOGUES[id]), "%s has a dialogue file" % id)
+
+
+## The tips for the newer systems: each written, the keys they name in the settings to rebind,
+## and the raid's side goal on the tracker as a second line under its job.
+func _check_new_tips() -> void:
+	var tips: Dictionary = load("res://scripts/story/story_data.gd").TIPS
+	for id: StringName in [&"elite", &"bell", &"patrol", &"prisoner", &"side_goal", &"lieutenant", &"warden", &"tallow_lad",
+			&"duellist", &"pavisier", &"smoke", &"draught", &"quartermaster", &"temper", &"capstone"]:
+		_expect(tips.has(id) and String(tips[id].get("title", "")) != "" and String(tips[id].get("text", "")) != "", "tip %s is written" % id)
+	for id: StringName in tips:
+		var needs: String = tips[id].get("needs", "")
+		_expect(needs == "" or InputMap.has_action(needs), "tip %s needs a real key (%s)" % [id, needs])
+	var actions: Array = root.get_node("Settings").ACTIONS.map(func(pair: Array) -> String: return pair[0])
+	for action: String in ["smoke", "draught", "call_in"]:
+		_expect(action in actions and InputMap.has_action(action), "%s can be rebound in the settings" % action)
+	# With every key listed, the panel still fits below its place on the title screen (y 90).
+	var panel: Control = load("res://scripts/ui/settings_panel.gd").new()
+	root.add_child(panel)
+	await _frames(2)
+	_expect(90.0 + panel.get_combined_minimum_size().y <= 900.0, "the settings panel fits the screen (%d tall)" % panel.get_combined_minimum_size().y)
+	panel.queue_free()
+	# Keys in tips are the ones bound now: every placeholder names a real action, and a rebind shows.
+	for id: StringName in tips:
+		var words: String = story.tip_text(id)
+		_expect(not "{" in words and not "—" in words, "tip %s fills in its keys (%s)" % [id, words])
+	var settings: Node = root.get_node("Settings")
+	_expect(story.tip_text(&"bind").begins_with(settings.key_text("bind") + " binds") and story.tip_text(&"smoke").begins_with(settings.key_text("smoke") + " throws"),
+		"tips name the bound keys (%s)" % story.tip_text(&"bind"))
+	var kept: Array[InputEvent] = InputMap.action_get_events("bind")
+	InputMap.action_erase_events("bind")
+	var other := InputEventKey.new()
+	other.physical_keycode = KEY_K
+	InputMap.action_add_event("bind", other)
+	_expect(story.tip_text(&"bind").begins_with("K binds"), "a rebound key shows in its tip (%s)" % story.tip_text(&"bind"))
+	InputMap.action_erase_events("bind")
+	for event in kept:
+		InputMap.action_add_event("bind", event)
+	var crew_call := load("res://scripts/raid/crew_call.gd")
+	var home := {"brenner": {"level": 3}, "nell": {"level": 2}}
+	_expect(crew_call.brief("brenner", home, 2, "G") == "Call-in (G), twice: Nell turns every man near you round." and crew_call.brief("brenner", home).begins_with("Call-in (C), once: "),
+		"the briefing's call-in line has the bound key and the real count (%s)" % crew_call.brief("brenner", home, 2, "G"))
+	var tracker: CanvasLayer = load("res://scripts/ui/quest_tracker.gd").new()
+	root.add_child(tracker)
+	var says := func() -> Array:
+		return tracker.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	story.set_raid_line("Saltmarket", "Fire the Varn stores", "0 / 3", "Side goal: Smash every crate (20 coin)")
+	await _frames(1)
+	var line: Dictionary = story.tracker_entries()[0]
+	_expect(line.id == &"raid" and line.side == "Side goal: Smash every crate (20 coin)" and "Side goal: Smash every crate (20 coin)" in says.call()
+		and "Fire the Varn stores" in says.call(), "the tracker shows the side goal under the raid's job (%s)" % [says.call()])
+	# Every side goal fits the tracker's width.
+	for id: StringName in campaign.SIDE_GOALS:
+		var goal: Dictionary = campaign.SIDE_GOALS[id]
+		var words := "Side goal: %s (%s)" % [goal.says, goal.reward]
+		story.set_raid_line("Saltmarket", "Fire the Varn stores", "0 / 3", words)
+		await _frames(1)
+		var label: Array = tracker.find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return l.text == words)
+		_expect(label.size() == 1 and label[0].get_combined_minimum_size().x <= tracker.WIDTH, "side goal %s fits the tracker" % id)
+	story.set_raid_line("Saltmarket", "", "", "Side goal done")
+	await _frames(1)
+	_expect("Side goal done" in says.call() and story.tracker_entries()[0].step == "", "a raid line with only its side goal left still shows it (%s)" % [says.call()])
+	story.set_raid_line("", "")
+	await _frames(1)
+	_expect(story.tracker_entries().all(func(e: Dictionary) -> bool: return e.id != &"raid") and not "Side goal done" in says.call(), "the raid line and its side goal go together")
+	tracker.queue_free()
+	await _frames(1)
 
 
 ## The factions' envoys (docs/design.md "Factions"), their conversations run through Dialogue

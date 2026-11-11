@@ -216,6 +216,7 @@ func _run() -> void:
 
 	await _dialogue()
 	await _hub()
+	await _hub_tips()
 	await _raid_loadout()
 	var reprisals_done = await _reprisals()
 	_expect(reprisals_done == true, "the reprisal checks ran to the end")
@@ -296,6 +297,59 @@ func _hub() -> void:
 	await _frames(2)
 	hub.queue_free()
 	await _frames(2)
+
+
+## The hub's screens bring their tips the first time they show their thing: the quartermaster
+## opening, a weapon the smith can temper, a sixth skill that can be learned.
+func _hub_tips() -> void:
+	var story: Node = root.get_node("Story")
+	var items: Node = root.get_node("Items")
+	for id: StringName in [&"quartermaster", &"temper", &"capstone"]:
+		story.tips_seen.erase(id)
+	var seller: CanvasLayer = load("res://scripts/ui/sell_screen.gd").new()
+	root.add_child(seller)
+	seller.open(false)
+	await _frames(2)
+	_expect(&"quartermaster" in story.tips_seen, "the quartermaster's screen brings his tip")
+	seller.close()
+	await _frames(2)
+	var weapon: Dictionary = items.wearing("brenner").weapon
+	var smith: CanvasLayer = load("res://scripts/ui/smith_screen.gd").new()
+	root.add_child(smith)
+	smith.open()
+	await _frames(2)
+	_expect(not &"temper" in story.tips_seen, "no tempering tip without a Masterwork weapon")
+	smith.close()
+	await _frames(2)
+	items.wearing("brenner").weapon = ItemData.gear(&"sword", 3)
+	smith = load("res://scripts/ui/smith_screen.gd").new()
+	root.add_child(smith)
+	smith.open()
+	await _frames(2)
+	_expect(&"temper" in story.tips_seen, "a Masterwork weapon at the smith brings the tempering tip")
+	smith.close()
+	await _frames(2)
+	items.wearing("brenner").weapon = weapon
+	var brenner: Dictionary = campaign.crew.brenner
+	var kept := [brenner.level, brenner.get("skills", []).duplicate()]
+	var dossier: CanvasLayer = load("res://scripts/ui/crew_dossier.gd").new()
+	root.add_child(dossier)
+	dossier.open("brenner")
+	await _frames(2)
+	_expect(not &"capstone" in story.tips_seen, "no sixth-skill tip before one can be learned")
+	dossier.close()
+	await _frames(2)
+	brenner.level = 12
+	brenner.skills = SkillData.branches("brenner")[0].nodes.slice(0, 5).map(func(node: Dictionary) -> StringName: return node.id)
+	dossier = load("res://scripts/ui/crew_dossier.gd").new()
+	root.add_child(dossier)
+	dossier.open("brenner")
+	await _frames(2)
+	_expect(&"capstone" in story.tips_seen, "a sixth skill coming open brings its tip")
+	dossier.close()
+	await _frames(2)
+	brenner.level = kept[0]
+	brenner.skills = kept[1]
 
 
 ## A key button's words (they sit in labels inside it).

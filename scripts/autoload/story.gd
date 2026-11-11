@@ -157,9 +157,10 @@ func job_in(district: StringName) -> Dictionary:
 
 
 ## While a raid job is under way: what the tracker shows for its quest. Cleared when the raid ends.
-## The raid's line in the tracker, under the district's name; no text clears it.
-func set_raid_line(title: String, text: String, progress := "") -> void:
-	_raid_line = {} if text == "" else {"id": &"raid", "title": title, "line": "raid", "step": text, "progress": progress}
+## The raid's line in the tracker, under the district's name, with the side goal under it
+## (raid.gd _side_text); no text and no side goal clears it.
+func set_raid_line(title: String, text: String, progress := "", side := "") -> void:
+	_raid_line = {} if text == "" and side == "" else {"id": &"raid", "title": title, "line": "raid", "step": text, "progress": progress, "side": side}
 	changed.emit()
 
 
@@ -361,6 +362,20 @@ func show_tip(id: StringName) -> bool:
 	tips_seen.append(id)
 	tip_shown.emit(id)
 	return true
+
+
+## A tip's words with each "{key:action}" filled in with the key bound to it now (the tip card
+## and the journal's Lessons both show it this way, so a rebound key reads right).
+func tip_text(id: StringName) -> String:
+	var text: String = StoryData.TIPS.get(id, {}).get("text", "")
+	var from := text.find("{key:")
+	while from >= 0:
+		var to := text.find("}", from)
+		if to < 0:
+			break
+		text = text.substr(0, from) + Settings.key_text(text.substr(from + 5, to - from - 5)) + text.substr(to + 1)
+		from = text.find("{key:", from)
+	return text
 
 
 # --- Internals ----------------------------------------------------------------

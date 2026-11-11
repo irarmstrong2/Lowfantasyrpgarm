@@ -34,6 +34,9 @@ The duellist, harbour warden, Tallow lad and pavisier now have their approved ro
 | E | Interact: fire the stores, break the pens' locks, open strongboxes, sit in quiet rooms, use the hub's stations, talk to people |
 | G | Hold to aim a fire pot (a ring shows where it lands and how wide it burns), let go to throw. The burst staggers, and the ground burns for 4 s. |
 | V | Drink a flask: 10 health, and stamina comes back 60% faster for 20 s. |
+| X | Throw a smoke bomb: every man within 4 m loses you and reels for 2 s. |
+| B | Drink a bitter draught: all your stamina back at once. |
+| C | Call in the crew (raids): whoever's at the Old Baths does one thing for you, once (twice with Vant's keyring). The briefing says who. |
 | I | The stores in the Old Baths; your pack during a raid. |
 | J | Journal, anywhere: quests, the case board, people, and the city. Pauses the game. |
 | Tab | Raid map (in raids): what you've seen of the district, with the stores, the officer's yard and side rooms once glimpsed |
