@@ -35,8 +35,8 @@ void fragment() {
 		else if (cell.y == 2 && cell.x == 2) { colour = vec3(0.09, 0.085, 0.07); }
 	}
 	// The underlying civilian skirt must be cut too; otherwise it fills the torn coat tails.
-	if (torn_coat && model_position.x > 0.02) {
-		float cut = 0.43 + 0.48*model_position.x + 0.023*sin(model_position.x*55.0);
+	if (torn_coat && model_position.x < -0.02) {
+		float cut = 0.50 + 0.48*abs(model_position.x) + 0.023*sin(model_position.x*55.0);
 		if (model_position.y < cut) { discard; }
 	}
 	ALBEDO = colour * mix(1.05, 0.72, fract(UV.y * 4.0));

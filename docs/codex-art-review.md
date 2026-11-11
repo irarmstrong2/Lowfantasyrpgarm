@@ -30,6 +30,10 @@ Part 13 is complete: twelve fixture landmarks, twelve supply skins, six dispatch
 
 After integration, `wardrobe`, `smoke`, `scripts`, `raid` and `roster` each passed once. Logs are `integrated-<suite>.log` in the review folder.
 
+Follow-up 3a is already covered by `ceadeaf`: Ferren's stock and both crossbow arms project beyond her coat, and Strand's board hangs visibly below his cloak. All twelve raid-distance stills are assembled in `officer-fixes-2026-11-10/all-twelve-raid-labeled.jpg`.
+
+Follow-up 5a moves Morrow's shortened final-mark coat tail onto the exposed side, away from his satchel, and cuts the underlying skirt to match. The missing section now reveals the braced leg in the raid view. Before/after and walking/attack stills are in `morrow-hem-2026-11-10`; `morrow_mark_readability` and the shared suites passed.
+
 The user approved the four new enemy looks on 10 November: Commission duellist, harbour warden, Tallow lad and Varn pavisier. Concept: `C:/Users/irarm/.codex/generated_images/01a1be1b-e8f5-7651-b7ca-bcb49fb7e1b8/exec-fe818450-a8e2-4639-8774-01430c3c8609.png`. Build on the existing rigs; preserve gameplay.
 
 ## Handoff to Claude

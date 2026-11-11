@@ -54,8 +54,9 @@ static func apply(wrapper: Node3D, marks: int) -> void:
 	PARTS.box(chest, Vector3(0.31, 0.11, 0.15), Vector3(0.37, -0.24, 0.22), LEATHER.darkened(0.1), wrapper._overlay)
 	for side in [-1.0, 1.0]:
 		var x: float = side * 0.22
-		var torn: bool = marks >= 3 and side > 0
-		var hem: float = -0.39 if torn else -0.67
+		# Tear the exposed outer tail; the satchel concealed the old damage on the other side.
+		var torn: bool = marks >= 3 and side < 0
+		var hem: float = -0.32 if torn else -0.67
 		var tail := PARTS.panel(chest, PackedVector3Array([Vector3(side * 0.05, -0.29, 0.35), Vector3(side * 0.39, -0.27, 0.26), Vector3(side * 0.43, hem, 0.27), Vector3(x, hem - (0.10 if torn else 0.015), 0.36), Vector3(side * 0.06, -0.54 if torn else -0.63, 0.37)]), COAT, wrapper._overlay)
 		tail.name = "MorrowTornTail" if torn else "MorrowCoatTail"
 		PARTS.panel(chest, PackedVector3Array([Vector3(side * 0.02, -0.27, -0.33), Vector3(side * 0.39, -0.27, -0.27), Vector3(side * 0.43, hem, -0.29), Vector3(side * 0.035, -0.51 if torn else -0.64, -0.37)]), COAT, wrapper._overlay)
