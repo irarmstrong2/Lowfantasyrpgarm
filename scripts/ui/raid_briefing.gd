@@ -102,7 +102,7 @@ func open(id: StringName) -> void:
 	var chips := HFlowContainer.new()
 	chips.add_theme_constant_override("h_separation", 8)
 	chips.add_theme_constant_override("v_separation", 8)
-	var pool: Dictionary = data.pool
+	var pool: Dictionary = RaidGenerator.without_tallow(data.pool, Campaign.has_deal(&"tallow"))
 	for enemy: StringName in pool:
 		var label: String = ENEMY_NAMES[enemy]
 		if pool[enemy] <= 1:

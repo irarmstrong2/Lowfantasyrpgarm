@@ -95,6 +95,7 @@ static func generate(seed: int, district: StringName, raid_options := {}) -> Dic
 		data.sections = raid_options.sections
 	if raid_options.has("pool"):
 		data.pool = raid_options.pool
+	data.pool = without_tallow(data.pool, raid_options.get("tallow_friends", false))
 	var objective := StringName(raid_options.get("objective", "depot"))
 	for attempt in 50:
 		var length := rng.randi_range(5, 7)
@@ -166,14 +167,14 @@ static func generate(seed: int, district: StringName, raid_options := {}) -> Dic
 			for cell: Dictionary in cells:
 				if cell.enemies.size() > 1 and cell.kind != "officer" and not SQUADS.has(cell.get("encounter", "")):
 					cell.enemies.pop_back()
-		# The Tallow Men's grudge: Mother Grist's lads join one fight (never the yard or a squad).
+		# The Tallow Men's grudge: Mother Grist's Tallow lads join one fight (never the yard or a squad).
 		var toughs := int(raid_options.get("tallow_toughs", 0))
 		var fights := cells.filter(func(cell: Dictionary) -> bool:
 			return not cell.enemies.is_empty() and cell.kind != "officer" and not SQUADS.has(cell.get("encounter", "")))
 		if toughs > 0 and not fights.is_empty():
 			var fight: Dictionary = fights[rng.randi_range(0, fights.size() - 1)]
 			for i in toughs:
-				fight.enemies.append(&"gang_tough")
+				fight.enemies.append(&"tallow_lad")
 		# The Commission's hunter (Campaign.HUNTER) joins one fight, likewise.
 		if raid_options.get("hunter", false) and not fights.is_empty():
 			fights[rng.randi_range(0, fights.size() - 1)].enemies.append(&"hunter")
@@ -194,6 +195,16 @@ static func generate(seed: int, district: StringName, raid_options := {}) -> Dic
 		return {"seed": seed, "district": district, "cells": cells}
 	push_error("Could not lay out a raid for seed %d" % seed)
 	return {}
+
+
+## `pool` without its Tallow lads when `friends` (the Tallow deal stands: Mother Grist doesn't
+## send her lads against a crew that pays her). The pool itself is left alone.
+static func without_tallow(pool: Dictionary, friends: bool) -> Dictionary:
+	if not friends or not pool.has(&"tallow_lad") or pool.size() < 2:
+		return pool
+	var kept := pool.duplicate()
+	kept.erase(&"tallow_lad")
+	return kept
 
 
 ## True when the objective's template has cages ('P'): a job that frees prisoners and holds off

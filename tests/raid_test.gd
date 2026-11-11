@@ -272,7 +272,7 @@ func _check_pens_layouts() -> void:
 		if not same:
 			failures.append("saltmarket/%d: the pens job changed the map" % seed)
 			return
-	# The Tallow grudge: two more gang toughs, all in one fight that isn't the yard.
+	# The Tallow grudge: two Tallow lads, both in one fight that isn't the yard.
 	var plain := RaidGenerator.generate(7, &"saltmarket", {})
 	var grudged := RaidGenerator.generate(7, &"saltmarket", {"tallow_toughs": 2})
 	var grown: Array = []
@@ -280,8 +280,14 @@ func _check_pens_layouts() -> void:
 		var more: int = grudged.cells[i].enemies.size() - plain.cells[i].enemies.size()
 		if more != 0:
 			grown.append([more, grudged.cells[i].kind, grudged.cells[i].enemies.slice(-2)])
-	_expect_true(grown.size() == 1 and grown[0][0] == 2 and grown[0][1] != "officer" and grown[0][2] == [&"gang_tough", &"gang_tough"],
-		"the Tallow grudge puts two toughs in one fight (%s)" % [grown])
+	_expect_true(grown.size() == 1 and grown[0][0] == 2 and grown[0][1] != "officer" and grown[0][2] == [&"tallow_lad", &"tallow_lad"],
+		"the Tallow grudge puts two Tallow lads in one fight (%s)" % [grown])
+	# While the Tallow deal stands, no Tallow lads in Candle Lane's ambushes (their pool has them).
+	var lads := 0
+	for s in 40:
+		for cell: Dictionary in RaidGenerator.generate(500 + s, &"candle_lane", {"tallow_friends": true, "extra_per_ambush": 2}).cells:
+			lads += cell.enemies.count(&"tallow_lad")
+	_expect_true(lads == 0, "no Tallow lads fight you while the Tallow deal stands (%d)" % lads)
 	# The Commission's hunter: one of him, in a fight that isn't the yard.
 	var hunted := RaidGenerator.generate(7, &"saltmarket", {"hunter": true})
 	var found: Array = []

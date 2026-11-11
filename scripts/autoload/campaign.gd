@@ -288,7 +288,9 @@ func crew_bonus(crew_id: String) -> Dictionary:
 func raid_options(district: StringName = &"") -> Dictionary:
 	var curfew := 1 if week_condition() == &"curfew" else 0
 	return {"extra_per_ambush": DIFFICULTIES[difficulty].extra_per_ambush + garrison_extra(district) + curfew,
-		"tallow_toughs": GRUDGE_TOUGHS if tallow_hunting(district) else 0, "hunter": hunter_comes(district)}
+		"tallow_toughs": GRUDGE_TOUGHS if tallow_hunting(district) else 0, "hunter": hunter_comes(district),
+		# Mother Grist doesn't send her lads against a crew that pays her.
+		"tallow_friends": has_deal(&"tallow")}
 
 
 ## The Commission's hunter. From HEAVY_NOTICE, Inquirer Morrow can join one fight in a raid
@@ -321,8 +323,8 @@ func hunter_marks() -> int:
 	return int(flags.get("hunter_marks", 0))
 
 
-## The Tallow Men's grudge (an insult to Wick, or a deal ended): Mother Grist's lads join one
-## fight in every raid in Waterside and Low Town, their streets.
+## The Tallow Men's grudge (an insult to Wick, or a deal ended): two of Mother Grist's Tallow lads
+## join one fight in every raid in Waterside and Low Town, their streets.
 const GRUDGE_TOUGHS := 2
 const GRUDGE_TIERS := 2
 

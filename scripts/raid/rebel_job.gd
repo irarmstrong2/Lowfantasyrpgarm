@@ -124,6 +124,7 @@ func _nearest(things: Array, from: Vector3) -> Node3D:
 ## `count` of the stage's soldiers (its leaned pool, or the district's), from `rng`.
 func _men(count: int, rng: RandomNumberGenerator) -> Array[StringName]:
 	var pool: Dictionary = stage.get("pool", DistrictData.get_district(raid.district).get("pool", {&"footman": 1}))
+	pool = RaidGenerator.without_tallow(pool, Campaign.has_deal(&"tallow"))
 	var ids: Array[StringName] = []
 	for i in count:
 		ids.append(RaidGenerator._weighted(pool, rng))

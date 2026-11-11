@@ -143,7 +143,7 @@ func _free_prisoner(_man: Node3D) -> void:
 
 func _from_pool() -> StringName:
 	var pool: Dictionary = DistrictData.get_district(raid.district).get("pool", {&"footman": 1})
-	var ids := pool.keys()
+	var ids := RaidGenerator.without_tallow(pool, Campaign.has_deal(&"tallow")).keys()
 	return ids[randi() % ids.size()]
 
 
