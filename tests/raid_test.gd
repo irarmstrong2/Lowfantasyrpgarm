@@ -4,6 +4,8 @@ extends SceneTree
 ## Run: godot --headless --path . -s res://tests/raid_test.gd
 
 var failures: Array[String] = []
+## The rebellion's jobs (scripts/raid/rebel_job.gd), and a district and stage that has each.
+const REBEL_JOBS := {&"gallows": [&"saltmarket", 2], &"collaborator": [&"candle_lane", 2], &"bread": [&"shambles", 1], &"armoury": [&"tanners_row", 2]}
 
 
 func _initialize() -> void:
@@ -23,6 +25,11 @@ func _run() -> void:
 	await _check_cold_cellar_raid()
 	await _check_quays_operation()
 	await _check_operations()
+	await _check_gallows()
+	await _check_collaborator()
+	await _check_stores(&"bread")
+	await _check_stores(&"armoury")
+	await _check_rebellion_outcomes()
 	await _check_events()
 	await _check_side_goal()
 	if failures.is_empty():
@@ -528,10 +535,16 @@ func _check_operations() -> void:
 	_expect_true(DistrictOperation.at_hold(&"bourse", 3).get("extra", 0) == 1 and DistrictOperation.at_hold(&"bourse", 2).get("extra", 0) == 0
 		and DistrictOperation.at_hold(&"shambles", 3).get("extra", 0) == 0, "the Terraces' first stage brings one more man an ambush")
 	root.get_node("Raid").end()  # outside the campaign: the stage comes from raid.stage
+	# Every district but the Quays has a rebellion job among its three (scripts/raid/rebel_job.gd).
+	for district: StringName in DistrictData.DISTRICTS:
+		if district == &"quays":
+			continue
+		var rebel := [1, 2, 3].filter(func(stage: int) -> bool: return StringName(DistrictOperation.at_hold(district, 4 - stage).objective) in REBEL_JOBS)
+		_expect_true(not rebel.is_empty(), "%s has a rebellion job in its operation" % district)
 	var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
 	raid.raid_seed = 77
-	raid.district = &"saltmarket"
-	raid.stage = 2
+	raid.district = &"candle_lane"
+	raid.stage = 1
 	raid.finished.connect(func(_won: bool) -> void: pass)
 	root.add_child(raid)
 	for i in 600:
@@ -544,7 +557,7 @@ func _check_operations() -> void:
 	await _teleport(raid.player, objective.global_position)
 	var lieutenant: Node3D = raid._lieutenant()
 	var line: Dictionary = root.get_node("Story").tracker_entries()[0]
-	_expect_true(lieutenant != null and line.step == "Kill Weighmaster Brede" and raid.current_goal()[1] == "Weighmaster Brede",
+	_expect_true(lieutenant != null and line.step == "Kill Corporal Bollen" and raid.current_goal()[1] == "Corporal Bollen",
 		"a target job: the lieutenant is up and the tracker names him (%s)" % [line])
 	if lieutenant:
 		lieutenant.take_damage(99999.0, raid.player.global_position)
@@ -553,6 +566,231 @@ func _check_operations() -> void:
 		"his death does the job and opens the yard")
 	raid.queue_free()
 	await _frames(3)
+
+
+## A stage of a district's operation built outside the campaign (raid.stage), with no event.
+func _stage_raid(district: StringName, stage: int, seed := 77) -> Node3D:
+	root.get_node("Raid").end()
+	var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
+	raid.raid_seed = seed
+	raid.district = district
+	raid.stage = stage
+	raid.event = ""
+	raid.show_card = false
+	raid.finished.connect(func(_won: bool) -> void: pass)
+	root.add_child(raid)
+	for i in 600:
+		await physics_frame
+		if raid.nav_ready:
+			break
+	await _frames(3)
+	return raid
+
+
+## Downs everyone still standing in a section (shields and pavises don't turn it).
+func _clear(section: Node3D) -> void:
+	for enemy: Node3D in section.enemies.duplicate():
+		if is_instance_valid(enemy) and enemy.is_alive():
+			enemy.health = 0.0
+			enemy._die()
+	await _idle(2)
+
+
+func _yard_open(raid: Node3D) -> bool:
+	var yard: Node3D = raid.sections.filter(func(s: Node3D) -> bool: return s.kind == "officer")[0]
+	return yard.gates.all(func(g: Node3D) -> bool: return not g.is_closed())
+
+
+func _objective(raid: Node3D) -> Node3D:
+	return raid.sections.filter(func(s: Node3D) -> bool: return s.kind == "objective")[0]
+
+
+## The gallows (Saltmarket's second raid): three named on the boards; walking in starts the
+## hangman, his time passing drops the next one, ropes cut by E save the rest, and with the
+## garrison down the yard opens.
+func _check_gallows() -> void:
+	var at: Array = REBEL_JOBS[&"gallows"]
+	var raid: Node3D = await _stage_raid(at[0], at[1])
+	var job: Node = raid.rebel_job
+	var story: Node = root.get_node("Story")
+	_expect_true(job != null and job.condemned.size() == 3 and job.condemned[0].name == "Agna Pruett",
+		"the salt debt is a gallows with three named condemned (%s)" % [job.condemned.map(func(c: Dictionary) -> String: return c.name) if job else "no job"])
+	if job == null:
+		raid.queue_free()
+		await _frames(3)
+		return
+	var line := func() -> Dictionary: return story.tracker_entries()[0]
+	_expect_true(line.call().step == "Get to the salt gallows" and raid.current_goal()[1] == "Salt gallows" and raid.objective_label() == "Salt gallows",
+		"first the gallows (%s, %s)" % [line.call(), raid.current_goal()])
+	var section := _objective(raid)
+	section._on_body_entered(raid.player)
+	await _idle(2)
+	_expect_true(job.started and job.waiting() == 3 and line.call().step == "Cut the debtors down" and "drop in" in String(line.call().progress)
+		and raid.current_goal()[1] in ["Agna Pruett", "Tobin Shaw", "Cuddy Marl"],
+		"walking in starts the hangman, and the tracker counts him down (%s)" % [line.call()])
+	job._process(job.HANG_EVERY + 0.1)
+	_expect_true(job.hanged() == ["Agna Pruett"] and job.waiting() == 2 and not job.condemned[0].cut.can_interact(),
+		"his time passing drops the first, and she stays hanging (%s)" % [job.hanged()])
+	for entry: Dictionary in job.condemned:
+		if entry.cut.can_interact():
+			entry.cut.interact(raid.player)
+	_expect_true(job.saved() == ["Tobin Shaw", "Cuddy Marl"] and not job.complete and not _yard_open(raid),
+		"the other two are cut down, but the garrison still holds the square (%s)" % [job.saved()])
+	await _clear(section)
+	_expect_true(job.complete and raid.objective_done() and _yard_open(raid), "with the garrison down the job's done and the yard opens")
+	raid.queue_free()
+	await _frames(3)
+
+
+## The informer (Candle Lane's second raid): out of reach while his guards stand; then E on him
+## opens the choice, its first option hangs him, and the yard opens.
+func _check_collaborator() -> void:
+	var at: Array = REBEL_JOBS[&"collaborator"]
+	var raid: Node3D = await _stage_raid(at[0], at[1])
+	var job: Node = raid.rebel_job
+	if job == null or not job.has_method("choose"):
+		failures.append("Candle Lane's second raid has no informer")
+		raid.queue_free()
+		await _frames(3)
+		return
+	var section := _objective(raid)
+	section._on_body_entered(raid.player)
+	await _idle(2)
+	_expect_true(not job.talk.can_interact() and job.next_thing() == null, "the informer is out of reach while his guards stand")
+	await _clear(section)
+	_expect_true(job.talk.can_interact() and raid.current_goal()[1] == "Hobb Tarrant", "with his guards down, he's marked (%s)" % [raid.current_goal()])
+	job.talk.interact(raid.player)
+	await _idle(2)
+	var screens: Array = raid.get_children().filter(func(n: Node) -> bool: return n is CanvasLayer and n.get_script() == load("res://scripts/ui/informer_choice.gd"))
+	var buttons: Array = screens[0].find_children("*", "Button", true, false) if not screens.is_empty() else []
+	_expect_true(paused and buttons.size() == 3 and "Hang him from his own sign" in buttons[0].text and "The people +1, Notice +1" in buttons[0].text
+		and "Notice −1, the people −1" in buttons[1].text, "the choice pauses the raid: three options, their costs shown (%s)" % [buttons.map(func(b: Button) -> String: return b.text)])
+	if not buttons.is_empty():
+		buttons[0].emit_signal("pressed")
+	await _idle(2)
+	_expect_true(not paused and job.choice == &"hang" and job.complete and raid.objective_done() and _yard_open(raid), "choosing does the job and opens the yard")
+	paused = false
+	raid.queue_free()
+	await _frames(3)
+
+
+## The bread line (the Shambles' first raid) and the armoury (Tanners' Row's second): every store
+## or rack broken open by E brings men; the armoury's keep coming on a timer till the last is open;
+## with all open and the section clear, the yard opens.
+func _check_stores(kind: StringName) -> void:
+	var at: Array = REBEL_JOBS[kind]
+	var raid: Node3D = await _stage_raid(at[0], at[1])
+	var job: Node = raid.rebel_job
+	var things: Array = (job.stores if kind == &"bread" else job.racks) if job else []
+	_expect_true(job != null and things.size() == (3 if kind == &"bread" else 4), "%s: the %s job has its things (%d)" % [at[0], kind, things.size()])
+	if things.is_empty():
+		raid.queue_free()
+		await _frames(3)
+		return
+	var section := _objective(raid)
+	section._on_body_entered(raid.player)
+	await _idle(2)
+	await _clear(section)
+	things[0].interact(raid.player)
+	await _idle(1)
+	_expect_true(job.opened == 1 and section.living_count() == job.WAVE and not job.complete, "%s: the first one open brings %d men (%d)" % [kind, job.WAVE, section.living_count()])
+	if kind == &"armoury":
+		job._process(job.WAVE_EVERY + 0.1)
+		_expect_true(job.waves == 2 and section.living_count() == job.WAVE * 2, "the armoury: more come while racks are shut (%d waves)" % job.waves)
+	for thing: Node3D in things:
+		if thing.can_interact():
+			thing.interact(raid.player)
+			await _idle(1)
+	_expect_true(job.opened == things.size() and not job.complete and not _yard_open(raid), "%s: all open, but the yard waits on the fight" % kind)
+	await _clear(section)
+	_expect_true(job.complete and raid.objective_done() and _yard_open(raid), "%s: all open and the section clear, the yard opens" % kind)
+	raid.queue_free()
+	await _frames(3)
+
+
+## What the jobs cost on the campaign: the informer's three choices (the first made in a campaign
+## raid through its screen), the gallows won and lost, bread and the armoury.
+func _check_rebellion_outcomes() -> void:
+	var campaign: Node = root.get_node("Campaign")
+	var raid_state: Node = root.get_node("Raid")
+	var save_path := "user://raid_test_rebellion_%d.json" % Time.get_ticks_usec()
+	campaign.save_path = save_path
+	campaign.new_campaign()
+	campaign.hold[&"candle_lane"] = 2
+	raid_state.begin(&"candle_lane", "brenner", 6262)
+	var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
+	raid.show_card = false
+	raid.event = ""
+	raid.finished.connect(func(_won: bool) -> void: pass)
+	root.add_child(raid)
+	for i in 600:
+		await physics_frame
+		if raid.nav_ready:
+			break
+	await _frames(3)
+	var job: Node = raid.rebel_job
+	_expect_true(job != null and raid_state.job.get("kind", "") == "collaborator" and raid_state.job.get("informer", "") == "Hobb Tarrant",
+		"a campaign raid on Candle Lane's second stage records its informer (%s)" % [raid_state.job])
+	if job:
+		var section := _objective(raid)
+		section._on_body_entered(raid.player)
+		await _idle(2)
+		await _clear(section)
+		job.talk.interact(raid.player)
+		await _idle(2)
+		for screen: Node in raid.get_children():
+			if screen is CanvasLayer and screen.get_script() == load("res://scripts/ui/informer_choice.gd"):
+				screen.find_children("*", "Button", true, false)[0].emit_signal("pressed")
+		await _idle(1)
+	paused = false
+	var morale: int = campaign.morale
+	var notice: int = campaign.notice
+	var report: Dictionary = campaign.finish_raid(true, 0, 0, false)
+	_expect_true(raid_state.active == false and campaign.morale == morale + 1 and campaign.notice == notice + 2 and report.get("job", []).size() == 1
+		and report.gazette.rumours.any(func(r: String) -> bool: return "Hobb Tarrant" in r),
+		"hanging him: the people +1, Notice +1 on top of the raid's (%d -> %d, %d -> %d)" % [morale, campaign.morale, notice, campaign.notice])
+	raid.queue_free()
+	await _frames(3)
+	var finish := func(job_record: Dictionary, won: bool) -> Dictionary:
+		campaign.hold[job_record.district] = 2
+		raid_state.begin(job_record.district, "brenner", 6263)
+		raid_state.job = job_record.duplicate(true)
+		return campaign.finish_raid(won, 0, 0, false)
+	var informer := {"kind": "collaborator", "district": &"candle_lane", "informer": "Hobb Tarrant", "trade": "chandler", "hang_from": "his own sign"}
+	morale = campaign.morale
+	notice = campaign.notice
+	finish.call(informer.merged({"choice": "run"}), true)
+	_expect_true(campaign.morale == morale - 1 and campaign.notice == notice, "letting him run: the people −1, Notice −1 against the raid's +1 (%d, %d)" % [campaign.morale, campaign.notice])
+	morale = campaign.morale
+	notice = campaign.notice
+	finish.call(informer.merged({"choice": "keep"}), true)
+	_expect_true(campaign.morale == morale and campaign.notice == notice + 1 and campaign.informers() == ["Hobb Tarrant"],
+		"keeping him: nothing now, and he's your informer (%s)" % [campaign.informers()])
+	# The gallows: one hanged and two saved; then a lost raid, which hangs all three.
+	var gallows := {"kind": "gallows", "district": &"saltmarket", "condemned": ["Agna Pruett", "Tobin Shaw", "Cuddy Marl"], "who": ["a widow", "a porter", "a net-mender"],
+		"saved": ["Tobin Shaw", "Cuddy Marl"], "hanged": ["Agna Pruett"], "place": "the salt gallows", "crime": "for salt debts"}
+	campaign.morale = 5
+	report = finish.call(gallows, true)
+	_expect_true(campaign.morale == 5 and report.gazette.headline == "One hanged at the salt gallows" and "Agna Pruett, a widow" in report.gazette.story
+		and report.job.size() == 2, "the gallows: two saved lift the people, the one hanged costs them, and the Gazette names her (%s)" % report.gazette.headline)
+	campaign.morale = 5
+	report = finish.call(gallows, false)
+	_expect_true(campaign.morale == 2 and report.gazette.headline == "Three hanged at the salt gallows" and "Tobin Shaw" in report.gazette.story,
+		"a lost gallows: they all hang, the people −3, and next week's paper says so (%d, %s)" % [campaign.morale, report.gazette.headline])
+	# Bread and the armoury, won.
+	morale = campaign.morale
+	notice = campaign.notice
+	finish.call({"kind": "bread", "district": &"shambles", "opened": 3}, true)
+	_expect_true(campaign.morale == morale + 1 and campaign.notice == notice + 2, "the bread line fed: the people +1, Notice +1 on top of the raid's")
+	morale = campaign.morale
+	finish.call({"kind": "armoury", "district": &"tanners_row", "opened": 4}, true)
+	_expect_true(campaign.morale == morale + 1 and campaign.flags.get("armed_tanners_row", false), "the people armed: +1, and the Row's next reprisal is less likely")
+	campaign.reprisal(&"tanners_row")
+	_expect_true(not campaign.flags.has("armed_tanners_row"), "a reprisal there uses the arms up")
+	raid_state.end()
+	campaign.new_campaign()
+	campaign.save_path = ""
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
 
 
 ## Raid events: the bell rings at the job and sends men to the yard unless its rope is cut;

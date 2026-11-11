@@ -149,7 +149,8 @@ func glimpsed_cells() -> Dictionary:
 
 
 func _informed() -> bool:
-	return Campaign.has_service(&"informants")
+	# Or an informer you kept alive instead of hanging (scripts/raid/collaborator_job.gd).
+	return Campaign.has_service(&"informants") or not Campaign.informers().is_empty()
 
 
 func _icon(view: Control, kind: String, at: Vector2, k: float, faint: bool, cleared: bool) -> void:

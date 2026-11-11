@@ -11,6 +11,8 @@ const SAVE_VERSION := 4
 const HUB_SCENE := "res://scenes/old_baths.tscn"
 const RAID_SCENE := "res://scenes/raid/raid.tscn"
 const GAZETTE := "res://scripts/ui/gazette.gd"
+## What a rebellion job (the gallows, the informer, bread, the armoury) costs or wins.
+const REBELLION := "res://scripts/raid/rebellion.gd"
 const START_HOLD := 3
 ## The uprising breaks when the people's spirits reach 0 while Varn notice is this high; it's
 ## warned of a week ahead, when spirits are low and Notice is near it.
@@ -659,6 +661,8 @@ func finish_raid(won: bool, coins: int, elites: int, go_to_hub := true) -> Dicti
 	elif Raid.hunter == Raid.HUNTER_MET:
 		flags["hunter_marks"] = mini(hunter_marks() + 1, int(HUNTER.max_marks))
 		report.hunter = "%s lived through it. He'll come back harder." % HUNTER.name
+	# A rebellion job's people: the hanged, the fed, the armed, the informer.
+	_rebellion(report, won)
 	report.notice_after = notice
 	report.quests = Story.raid_finished(district, won)
 	report.loot = Items.raid_finished(won)
@@ -833,6 +837,7 @@ func _end_week(report: Dictionary) -> Dictionary:
 		Story.active_quests(), Story.met.has(&"pell"), _gazette_area(report))
 	_hang_someone_known(report)
 	_week_news(report)
+	_rebellion_news(report)
 	_breaking(report)
 	last_report = report
 	save_game()
@@ -881,6 +886,44 @@ func _known_needs(needs: Dictionary) -> bool:
 	if needs.has("done"):
 		return Story.is_done(StringName(needs.done))
 	return flags.has(needs.get("flag", ""))
+
+
+## A rebellion job's outcome (scripts/raid/rebellion.gd), from what Raid.job says happened: the
+## people's spirits, Notice and its flags now, its rows on the report, and its Gazette lines for
+## _rebellion_news.
+func _rebellion(report: Dictionary, won: bool) -> void:
+	if Raid.job.is_empty():
+		return
+	var result: Dictionary = load(REBELLION).outcome(Raid.job, won)
+	morale = clampi(morale + int(result.morale), 0, 10)
+	notice = clampi(notice + int(result.notice), 0, 10)
+	flags.merge(result.flags, true)
+	report.job = result.rows
+	report.job_news = result
+
+
+## The rebellion job's news in the next Gazette: its hanging leads the paper unless someone you
+## know hanged this week, and the street's talk of it goes to the bread line.
+func _rebellion_news(report: Dictionary) -> void:
+	var news: Dictionary = report.get("job_news", {})
+	report.erase("job_news")
+	if news.is_empty():
+		return
+	var rumours: Array = report.gazette.rumours
+	if news.headline != "" and not report.has("hanged"):
+		report.gazette.headline = news.headline
+		report.gazette.story = news.story
+	elif news.short != "":
+		rumours.push_front(news.short)
+	for line: String in news.rumours:
+		rumours.push_front(line)
+	report.gazette.rumours = rumours.slice(0, 3)
+
+
+## The informers you kept alive (a collaborator job's choice): while there's one, every raid's
+## side rooms show on the map, as the informants' do.
+func informers() -> Array:
+	return flags.keys().filter(func(key) -> bool: return String(key).begins_with("informer_")).map(func(key) -> String: return String(flags[key]))
 
 
 ## The part of the city the Gazette's curfews and patrols fall on: where the raid was, or on a
@@ -1152,6 +1195,7 @@ func reprisal(district: StringName) -> void:
 	hold[district] = 1
 	contested[district] = week
 	morale = maxi(morale - 1, 0)
+	flags.erase("armed_" + String(district))
 	changed.emit()
 
 
@@ -1166,7 +1210,9 @@ func roll_reprisals() -> Array[StringName]:
 	for id: StringName in DistrictData.DISTRICTS:
 		var roll := rng.randf()
 		var in_grace := week - int(freed_week.get(id, -1000)) < FactionData.REPRISAL_GRACE_WEEKS
-		if is_free(id) and not in_grace and roll < chance:
+		# Armed by an armoury raid: its next reprisal is less likely.
+		var armed: float = load(REBELLION).ARMED_REPRISAL if flags.has("armed_" + String(id)) else 1.0
+		if is_free(id) and not in_grace and roll < chance * armed:
 			hit.append(id)
 	return hit
 

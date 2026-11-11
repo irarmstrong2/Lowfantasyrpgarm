@@ -9,6 +9,8 @@ extends RefCounted
 ##  r  rubble (decor)   s  enemy spawn            O  officer spawn        o  supply depot
 ##  x  the section's special spot: player start, raid exit, quiet-room altar or cache chest
 ##  P  a prisoner's cage (the pens job): walls on three sides and a barred gate facing south
+##  v  where a rebellion job's things stand (scripts/raid/rebel_job.gd: the gallows, the
+##     informer and his sign, the flour stores, the weapon racks)
 ##  Low Town:
 ##  T  work table / block     B  low rail (3 m, east-west)   S  shelved wall (3 m, east-west)
 ##  g  green stall            u  trunk                        X  stacked boxes
@@ -39,6 +41,23 @@ const TEMPLATES := {
 	&"target": {"floor": "town/road", "rows": [
 		"cc....bb", "..s..s..", ".h....h.", "...s....",
 		"........", ".h....h.", "..s..sf.", "CC....CC"]},
+	# The rebellion's jobs (scripts/raid/rebel_job.gd): their things stand on the 'v' tiles.
+	# The gallows: a scaffold across the two 'v' tiles on the north side, benches for the crowd.
+	&"gallows": {"floor": "town/road", "rows": [
+		"C......C", "..s..s..", "...vv...", "........",
+		".e....e.", "........", "..s..sf.", "cc....cc"]},
+	# The informer's street: houses to the north, his shop sign by the 'v' tile, stalls.
+	&"collaborator": {"floor": "town/road", "rows": [
+		"##H..H##", "#..s...#", "...v..s.", "........",
+		".i....i.", "........", "..s..sf.", "bb....bb"]},
+	# The granary: three flour stores ('v'), crates against the walls.
+	&"bread": {"floor": "dungeon/floor_wood_large", "rows": [
+		"CC....CC", "..v..v..", ".s....s.", "........",
+		"........", "...v..f.", "..s..s..", "C......C"]},
+	# The armoury: four weapon racks ('v'), shelved walls in the corners.
+	&"armoury": {"floor": "dungeon/floor_tile_large", "rows": [
+		"S......S", "..v..v..", ".s....s.", "........",
+		"........", ".s....s.", "..v..vf.", "k......k"]},
 	# --- Harbour (the Quays, Saltmarket) -----------------------------------------
 	&"harbour_street": {"floor": "town/road", "rows": [
 		"cc.....b",

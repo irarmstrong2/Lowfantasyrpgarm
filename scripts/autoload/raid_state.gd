@@ -29,6 +29,10 @@ const HUNTER_KILLED := 2
 var hunter := 0
 ## A prisoner cut loose this raid (raid_events.gd): the people hear of it if you get out.
 var prisoner_freed := false
+## A rebellion job's doings this raid (scripts/raid/rebel_job.gd): who was cut down or hanged,
+## what was done with the informer, how many stores or racks were opened. Campaign.finish_raid
+## turns it into the week (scripts/raid/rebellion.gd).
+var job := {}
 ## This raid's side goal (Campaign.SIDE_GOALS), and whether it's done.
 var side := &""
 var side_done := false
@@ -42,6 +46,7 @@ func begin(new_district: StringName, new_crew_id: String, new_seed: int) -> void
 	quiet = false
 	hunter = 0
 	prisoner_freed = false
+	job = {}
 	side = &""
 	side_done = false
 	advantages.clear()

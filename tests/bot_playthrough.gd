@@ -26,7 +26,8 @@ extends SceneTree
 ## --difficulty=sergeant (or several: recruit,sergeant,veteran), --scale=X (damage taken, on top
 ## of the difficulty's; 0 plays invulnerable only), --objective=pens (the pens job instead of the
 ## stores: break the three locks, then hold the sheds until the prisoners are through; or
-## cold_cellar, the Shambles' one lock), --encounter=haldt (an officer's squad fight), --level=N (the crew member's level), --crew=nell (who goes: a CrewData id, Brenner by default)
+## cold_cellar, the Shambles' one lock; or a rebellion job: gallows, collaborator, bread, armoury),
+## --encounter=haldt (an officer's squad fight), --level=N (the crew member's level), --crew=nell (who goes: a CrewData id, Brenner by default)
 ## --gear=N (the tier of gear worn; by default the district's tier less one: the best found the
 ## part of the city before), --weeks=off (every raid in a quiet week; by default each raid falls in
 ## a week drawn from its seed, with that week's condition), --calls=off (no call-in; by default
@@ -317,7 +318,10 @@ func _play(district: StringName, seed: int, damage_scale: float, difficulty: Str
 		"scale": damage_scale, "damage_by": damage_by.duplicate(), "death": death_note,
 		"blocks": blocks, "parries": parries, "dressings": player.dressings, "crew": crew, "rolls": rolls, "chained": chained, "nudges": nudges,
 		"pens": raid.pens_job != null, "freed": raid.pens_job != null and raid.pens_job.freed,
-		"died_holding": outcome == "died" and raid.pens_job != null and raid.pens_job.holding and not raid.pens_job.freed}
+		"died_holding": outcome == "died" and raid.pens_job != null and raid.pens_job.holding and not raid.pens_job.freed,
+		"rebel": String(raid.rebel_job._kind()) if raid.rebel_job else "", "rebel_done": raid.rebel_job != null and raid.rebel_job.complete,
+		"saved": raid.rebel_job.saved().size() if raid.rebel_job and raid.rebel_job.has_method("saved") else 0,
+		"hanged": raid.rebel_job.hanged().size() if raid.rebel_job and raid.rebel_job.has_method("hanged") else 0}
 	paused = false
 	raid.queue_free()
 	current_scene = null
@@ -474,6 +478,18 @@ func _next_goal() -> Dictionary:
 							return {"at": pen.lock_position(), "interact": pen._lock, "label": "breaking a lock"}
 					if not job.freed:
 						return {"at": section.global_position, "label": "holding the sheds", "hold": true}
+				elif raid.rebel_job:
+					# A rebellion job (the gallows, the informer, the stores, the racks): in, then each
+					# of its things in turn (the informer's choice takes its first option), and wait
+					# out the fights they bring.
+					var rebel: Node = raid.rebel_job
+					if section.state == section.State.DORMANT:
+						return {"at": _section_point(section), "label": "entering the job"}
+					if not rebel.complete:
+						var thing: Node3D = rebel.next_thing(player.global_position)
+						if thing:
+							return {"at": thing.global_position, "interact": thing, "label": rebel.doing()}
+						return {"at": section.global_position, "label": "waiting on the job", "hold": true}
 				else:
 					if section.state != section.State.CLEARED and not raid.dispatch_job:
 						return {"at": _section_point(section), "label": "entering the objective section"}
@@ -1066,6 +1082,15 @@ func _report(ms: int) -> void:
 		print("  the pens: %d raids  ·  prisoners freed %d  ·  died during the hold %d" % [pens.size(),
 			pens.filter(func(r: Dictionary) -> bool: return r.freed).size(),
 			pens.filter(func(r: Dictionary) -> bool: return r.died_holding).size()])
+	var rebels := results.filter(func(r: Dictionary) -> bool: return r.rebel != "")
+	if not rebels.is_empty():
+		var kinds: Array[String] = []
+		for r: Dictionary in rebels:
+			if not r.rebel in kinds:
+				kinds.append(r.rebel)
+		print("  rebellion jobs (%s): %d raids  ·  done %d  ·  at the gallows %d cut down, %d hanged" % [", ".join(kinds),
+			rebels.size(), rebels.filter(func(r: Dictionary) -> bool: return r.rebel_done).size(),
+			_sum(rebels.map(func(r: Dictionary) -> float: return r.saved)), _sum(rebels.map(func(r: Dictionary) -> float: return r.hanged))])
 	for r in results.filter(func(r: Dictionary) -> bool: return r.outcome == "died"):
 		print("  died: %s seed %d %s (%s)%s; invulnerable replay %s" % [r.district, r.seed, r.difficulty, r.death,
 			" during the hold" if r.died_holding else "", r.sturdy])

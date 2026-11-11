@@ -6,14 +6,17 @@ extends RefCounted
 ## out and the officer stays behind his walls; a district freed and then contested gets a "held"
 ## stage of replacement troops, and its officer never comes back.
 ##
-## A stage: "title", "objective" (depot, dispatches, checkpoint or target), "encounter"
+## A stage: "title", "objective" (depot, dispatches, checkpoint or target, or one of the
+## rebellion's jobs with people at stake: gallows, collaborator, bread or armoury, each with its
+## own words; scripts/raid/rebel_job.gd), "encounter"
 ## ("rearguard", "" for the officer, or a squad: "strand", "haldt"), "order", "brief", and
 ## optionally "place" and "thing" (the words for where and what: "the weighing house", "the salt
 ## sacks"), "target" (the named lieutenant of a target job), "sections", "pool", "officer",
 ## "officer_line", "rumour", "tip".
 
 ## Where and what each objective is about when a stage doesn't say (the Quays' own words).
-const PLACES := {&"depot": "the warehouse", &"dispatches": "the counting house", &"checkpoint": "the customs checkpoint", &"target": "the guardhouse"}
+const PLACES := {&"depot": "the warehouse", &"dispatches": "the counting house", &"checkpoint": "the customs checkpoint", &"target": "the guardhouse",
+	&"gallows": "the gallows", &"collaborator": "the informer's shop", &"bread": "the granary", &"armoury": "the armoury"}
 ## Each stage leans its district's pool toward a kind of soldier (FAVOUR times as likely): the
 ## regulars who guard his supplies, the specialists who guard what he can't lose, then his own
 ## heavies in the last raid. A stage with its own "pool" keeps it.
@@ -26,7 +29,8 @@ const FAVOUR := 3
 ## The first stage from the Terraces up: one more man in every ambush (regulars alone were no
 ## match for a level-7 crew: the bot took 39 damage a raid).
 const FIRST_STAGE_EXTRA_FROM_TIER := 3
-const THINGS := {&"depot": "the Varn stores", &"dispatches": "the dispatches", &"checkpoint": "the checkpoint", &"target": "the lieutenant"}
+const THINGS := {&"depot": "the Varn stores", &"dispatches": "the dispatches", &"checkpoint": "the checkpoint", &"target": "the lieutenant",
+	&"gallows": "the condemned", &"collaborator": "the informer", &"bread": "the flour stores", &"armoury": "the weapon racks"}
 
 
 ## The stage for `hold` (3 = the first raid), or the "held" stage once it's been freed. Empty for
