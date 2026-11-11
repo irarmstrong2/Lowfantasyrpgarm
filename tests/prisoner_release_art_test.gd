@@ -48,9 +48,15 @@ func _run() -> void:
 		if mode!="early":
 			for frame in 3: await process_frame
 			_expect(model.find_children("PrisonerCuff_*","BoneAttachment3D",true,false).size()==2,"Intact figure has its two wrist cuffs")
+		var man: Node3D = model.get_parent()
+		var release_event: Array = []
+		raid.events.prisoner_released.connect(func(released_body: StaticBody3D, released_man: Node3D) -> void:
+			release_event.append([released_body == post, released_man == man, not released_man.is_queued_for_deletion(), model.get_parent() != man, model.has_meta("prisoner_release")])
+		,CONNECT_ONE_SHOT)
 		post.interact(raid.player)
+		_expect(release_event == [[true,true,true,true,true]],"Explicit release event detaches the existing visual before Man is queued for deletion")
 		var controller := model.get_meta("prisoner_release",null) as Node3D
-		_expect(controller!=null,"Actual used callback immediately detaches the visual")
+		_expect(controller!=null,"Actual release event immediately detaches the visual")
 		if controller==null:
 			raid.queue_free()
 			await process_frame
@@ -104,6 +110,10 @@ func _run() -> void:
 		_expect(not is_instance_valid(model) and not is_instance_valid(controller),"Raid exit cleans up both visual and controller")
 		state.end()
 	if FileAccess.file_exists(campaign.save_path): DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
+	for sound in root.get_node("Sfx").get_children():
+		if sound is AudioStreamPlayer3D: sound.stop()
+	for sound in root.get_node("Music").find_children("*","AudioStreamPlayer",true,false): sound.stop()
+	await create_timer(0.2).timeout
 	for failure in failures: push_error(failure)
 	if failures.is_empty(): print("PRISONER RELEASE ART TEST PASSED")
 	quit(0 if failures.is_empty() else 1)

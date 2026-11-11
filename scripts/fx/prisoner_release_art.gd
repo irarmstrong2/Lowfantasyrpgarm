@@ -31,8 +31,8 @@ static func release(raid: Node3D, puppet: Node3D, post: Node3D, art_parent: Node
 	controller._section = post.get_parent() as Node3D
 	controller._floor_y = puppet.global_position.y
 	art_parent.add_child(controller)
-	# The gameplay callback has queued Man, but has not deleted its children yet.
-	# This must happen synchronously in used, before any deferred work or await.
+	# The explicit release event fires before gameplay queues Man for deletion.
+	# Detach synchronously in that event, before any deferred work or await.
 	puppet.reparent(controller,true)
 	puppet.set_meta("prisoner_release",controller)
 	for cuff in puppet.find_children("PrisonerCuff_*","BoneAttachment3D",true,false): cuff.free()

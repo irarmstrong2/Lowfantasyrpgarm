@@ -4,12 +4,14 @@ var out := "user://prisoner_release_review"
 var baseline := false
 var district: StringName = &"quays"
 var tag := "after"
+var baseline_source := ""
 func _initialize() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="): out = arg.trim_prefix("--out=")
 		if arg == "--before": baseline = true
 		if arg.begins_with("--district="): district = StringName(arg.trim_prefix("--district="))
 		if arg.begins_with("--tag="): tag = arg.trim_prefix("--tag=")
+		if arg.begins_with("--baseline-source="): baseline_source = arg.trim_prefix("--baseline-source=")
 	_run.call_deferred()
 func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
@@ -25,6 +27,11 @@ func _run() -> void:
 	raid.raid_seed = 4242
 	raid.event = "prisoner"
 	raid.show_card = false
+	if baseline_source != "":
+		var original := GDScript.new()
+		original.source_code = FileAccess.get_file_as_string(baseline_source)
+		assert(original.reload() == OK)
+		raid.get_node("RaidWorldArt").set_script(original)
 	root.add_child(raid)
 	current_scene = raid
 	raid.player.set_physics_process(false)
@@ -32,7 +39,7 @@ func _run() -> void:
 	while not raid.nav_ready or not raid.get_node("RaidWorldArt").dressed: await process_frame
 	for enemy in raid.get_node("Enemies").get_children():
 		enemy.set_physics_process(false)
-		enemy.bt_player.active = false
+		if enemy.get("bt_player") != null: enemy.bt_player.active = false
 	var post: Node3D = raid.events.thing
 	var at := post.global_position
 	raid.player.global_position = at+Vector3(1.5,0,1.5)
@@ -52,6 +59,11 @@ func _run() -> void:
 	await _views(camera,at,"away")
 	raid.queue_free()
 	await process_frame
+	await process_frame
+	for sound in root.get_node("Sfx").get_children():
+		if sound is AudioStreamPlayer3D: sound.stop()
+	for sound in root.get_node("Music").find_children("*","AudioStreamPlayer",true,false): sound.stop()
+	await create_timer(0.2).timeout
 	if FileAccess.file_exists(campaign.save_path): DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
 	print("PRISONER RELEASE REVIEW RENDERED "+out)
 	quit()

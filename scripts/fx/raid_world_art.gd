@@ -287,14 +287,14 @@ func _prisoner(body: Node3D) -> void:
 		clothing.set_shader_parameter("trim",Color("645c4b"))
 		clothing.set_shader_parameter("skin",Color("b7987a"))
 		mesh.material_override = clothing
+		for surface in mesh.mesh.get_surface_count(): mesh.set_surface_override_material(surface,null)
 	model._tree.active = false
 	model._player.play("Idle")
 	model._player.advance(0.25)
 	model._player.pause()
-	# The gameplay handler queues Man for deletion first. Detach this existing visual now,
-	# in the same signal emission, while the original chains are still removed with Man.
-	body.used.connect(func(_used: Node3D) -> void:
-		if is_instance_valid(model) and model.get_parent() == man:
+	# Take the existing visual during the explicit event, before gameplay queues Man.
+	_raid.events.prisoner_released.connect(func(released_body: StaticBody3D, released_man: Node3D) -> void:
+		if released_body == body and released_man == man and is_instance_valid(model) and model.get_parent() == man:
 			PRISONER_RELEASE.release(_raid,model,body,self)
 	,CONNECT_ONE_SHOT)
 	_prisoner_chains.call_deferred(man,model)

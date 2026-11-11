@@ -28,6 +28,7 @@ Earned shield trophies now meet the plank surface at Rusted instead of sitting b
 
 Rescued prisoners now walk away using the existing character and animation. Their short route stays within the current section and checks the existing obstacles; the original rescue reward is unchanged.
 The route also works from the newer event positions, using ordinary walkable floor instead of the restricted spots reserved for large props.
+The prisoner visual now detaches during the dedicated release event, before its old placeholder is deleted; unused clothing-material references are also cleared for clean rendering cleanup.
 Raids have street life: a few townsfolk who cower or flee when a fight starts, a gibbet, Varn edict boards and a barricade or burned cart in occupied districts, and in freed ones people who stay, the uprising's chalk mark, its green banner and its broadsheet on the notice board. In a contested district one of them throws a stone for you when you're hurt. The Gazette reports what each raid did, in the Commission's voice and the bread line's.
 Street edicts reuse the approved timber, paper and sealed-order finish, with their existing headings retained on the top rail. Burned carts give off small grey wisps using the existing smoke effect.
 The gallows has a braced timber scaffold, hinged trap boards and three hooded civilians whose poses follow hanging, rescue and escape.

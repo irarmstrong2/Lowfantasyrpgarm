@@ -162,6 +162,8 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 
 - **Prisoner route coverage:** visual escape destinations use interior floor tiles, checked against the existing navigation map and swept static-world capsule. They no longer depend on large-prop placement spots, which missed safe destinations after event ordering changed. Original section bounds, route length, blocked-exit stopping, reward and cleanup rules are retained.
 
+- **Prisoner release ownership:** art consumes the existing `RaidEvents.prisoner_released(body, man)` event synchronously, detaching the same visual before gameplay queues `Man`. The old `used` listener ordering is no longer involved in detachment. Original rewards, post interaction, chain removal and escape route remain unchanged. Unused per-surface overrides beneath the prisoner's whole-mesh clothing materials are released without changing the active appearance or head.
+
 - **Plank-shield trophies:** the existing knot, seal and plume are fitted to the actual board/strap surface only when the stock round geometry is hidden. Other heavy shields and leather shields retain their original offsets. Repeated dressing detaches old trophy nodes before replacement so their names remain stable.
 
 - **Halm's hands:** three fitted bands and a thumb signet on each stock fist give two gold accents in his existing two-handed grip. Individual seals are close detail; forearms naturally occlude the hands in the stab wind-up. Original hand meshes, bone motion, sword, collision and combat remain unchanged.
