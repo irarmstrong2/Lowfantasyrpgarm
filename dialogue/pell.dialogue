@@ -83,7 +83,7 @@ Pell: The roof leaks, the cellar floods and the east hall's full of pigeons. Wha
 - A forge in the boiler room, {{Campaign.IMPROVEMENTS.forge.cost}} coin: the smith's reforging a quarter cheaper. [if Campaign.can_build("forge") /]
 	do Campaign.build("forge")
 	Pell: The boilers were good for something after all. The smith says he'll stop charging for the walk.
-- A map room upstairs, {{Campaign.IMPROVEMENTS.map_room.cost}} coin: Notice falls one more each week. [if Campaign.can_build("map_room") /]
+- A map room upstairs, {{Campaign.IMPROVEMENTS.map_room.cost}} coin: Varn notice falls by one each week. [if Campaign.can_build("map_room") /]
 	do Campaign.build("map_room")
 	Pell: Charts on the walls and runners on the stairs. The Commission won't know where to look.
 => END

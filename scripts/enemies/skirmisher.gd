@@ -3,7 +3,7 @@ extends EnemyBase
 ## circles round to your back and strikes from there, then slips off and does it again. Keep
 ## turning, or keep a wall behind you.
 
-const LINES := ["Behind you.", "Look this way, sergeant.", "Turn around.", "Too slow."]
+const LINES := ["Behind you.", "Look this way.", "Turn around.", "Too slow."]
 ## How far behind you he wants to be before he strikes.
 const BEHIND := 2.0
 ## Seconds he'll spend circling before he strikes from wherever he is.

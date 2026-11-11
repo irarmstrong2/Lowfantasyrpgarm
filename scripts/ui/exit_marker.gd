@@ -5,7 +5,7 @@ extends CanvasLayer
 
 ## The exit node: anything with `active` (scripts/raid/raid_exit.gd).
 var target: Node3D
-var words := "Cellar exit"
+var words := "Cellar hatch"
 ## Or, in place of a fixed target, where to point now as [node, words], empty for nowhere (the
 ## raid's current goal: a store to fire, the yard, the way out).
 var goal: Callable

@@ -21,7 +21,7 @@ var _call_line: Label
 var _quiet := false
 var _quiet_button: Button
 var _quiet_line: Label
-const QUIET_SAYS := "Quiet: one fewer man in every ambush, strikes from behind x1.5, no Notice. Strongboxes hold a third less."
+const QUIET_SAYS := "Quiet: one fewer man in every ambush, strikes from behind x1.5, no Varn notice. Strongboxes hold a third less."
 const LOUD_SAYS := "Loud: the raid as it comes."
 var _kit_row: HBoxContainer
 ## What goes on the belt: one kit id per slot, &"" for an empty slot (frame 6).
@@ -141,7 +141,7 @@ func open(id: StringName) -> void:
 	if pens:
 		job.text = prison.job % [UiTheme.OCHRE.to_html(false), officer, officer]
 	else:
-		job.text = "Fire the Varn stores: three stacks in the warehouse section. Then find %s in the officer's yard. The cellar exit opens when the officer falls." % officer
+		job.text = "Fire the Varn stores: three stacks in the warehouse section. Then find %s in the officer's yard. The cellar hatch opens when the officer falls." % officer
 	# The district's operation: this raid's stage (DistrictOperation).
 	if not pens and data.has("brief"):
 		job.text = "[color=#%s]%s[/color]\n%s" % [UiTheme.OCHRE.to_html(false), data.title, data.brief]

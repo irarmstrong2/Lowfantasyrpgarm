@@ -102,7 +102,7 @@ const SERVICE_LINES := {
 }
 
 ## The City page's last word on a contested district.
-const WARNING := "Reprisals come when Varn Notice runs high and the people's spirits run low."
+const WARNING := "Reprisals come when Varn notice runs high and the people's spirits run low."
 const LEGEND := "Contested: the Varn came back"
 ## (A no-break space keeps "‘to restore" together on the page.)
 const NOTICE_TAIL := "‘to restore order’. Residents are reminded that order is a privilege."

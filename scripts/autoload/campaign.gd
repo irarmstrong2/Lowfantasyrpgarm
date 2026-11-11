@@ -40,9 +40,9 @@ const FEAST_WINDUP := 1.2
 ## Scars: a crew member who falls in a raid keeps one they don't have yet (up to MAX_SCARS).
 ## Each costs something and gives something; crew_bonus applies them.
 const SCARS := {
-	&"torn_ear": {"name": "A torn ear", "says": "8 less health, 5% more damage: he fights angrier for it",
+	&"torn_ear": {"name": "A torn ear", "says": "8 less health, 5% more damage: it makes for an angrier fighter",
 		"health": -8.0, "damage": 0.05},
-	&"bad_knee": {"name": "A bad knee", "says": "4% slower, but a shove breaks 10 more guard: he plants his feet",
+	&"bad_knee": {"name": "A bad knee", "says": "4% slower, but a shove breaks 10 more guard: the feet stay planted",
 		"speed": -0.04, "shove_poise": 10.0},
 	&"cracked_ribs": {"name": "Cracked ribs", "says": "10 less stamina, 12 more health: they knit thick",
 		"stamina": -10.0, "health": 12.0},
@@ -58,7 +58,7 @@ const IMPROVEMENTS := {
 	&"infirmary": {"name": "An infirmary", "cost": 150,
 		"does": "wounded crew are back a raid sooner, and everyone carries one more field dressing"},
 	&"forge": {"name": "A forge", "cost": 200, "does": "the smith works here: reforging costs a quarter less"},
-	&"map_room": {"name": "A map room", "cost": 120, "does": "charts and runners: Varn Notice falls by one more every week"},
+	&"map_room": {"name": "A map room", "cost": 120, "does": "charts and runners: Varn notice falls by one every week"},
 }
 const DAMAGE_PER_LEVEL := 0.05
 ## While you take the Council's coin and the people's spirits reach this, the Alderwoman gets
@@ -398,7 +398,7 @@ func scar_effects(crew_id: String) -> Dictionary:
 const SIDE_GOALS := {
 	&"crates": {"says": "Smash every crate", "reward": "20 coin", "coin": 20},
 	&"elite": {"says": "Kill an elite soldier", "reward": "something worth selling", "valuable": true, "from_tier": 2},
-	&"unbound": {"says": "Bind no wounds", "reward": "no Notice from the raid", "notice": -1},
+	&"unbound": {"says": "Bind no wounds", "reward": "no Varn notice from the raid", "notice": -1},
 	&"swift": {"says": "Get out inside four minutes", "reward": "25 coin", "coin": 25, "seconds": 240.0},
 }
 const SIDE_VALUABLES: Array[StringName] = [&"varn_silver", &"silver_chalice", &"paymasters_purse"]
@@ -657,7 +657,7 @@ func finish_raid(won: bool, coins: int, elites: int, go_to_hub := true) -> Dicti
 	if Raid.hunter == Raid.HUNTER_KILLED:
 		flags["hunter_dead"] = true
 		notice = maxi(notice - HUNTER_KILL_NOTICE, 0)
-		report.hunter = "%s is dead. Notice −%d." % [HUNTER.name, HUNTER_KILL_NOTICE]
+		report.hunter = "%s is dead. Varn notice −%d." % [HUNTER.name, HUNTER_KILL_NOTICE]
 	elif Raid.hunter == Raid.HUNTER_MET:
 		flags["hunter_marks"] = mini(hunter_marks() + 1, int(HUNTER.max_marks))
 		report.hunter = "%s lived through it. He'll come back harder." % HUNTER.name

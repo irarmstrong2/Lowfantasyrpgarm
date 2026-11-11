@@ -7,7 +7,7 @@ extends RefCounted
 
 const ENEMY := {
 	&"footman": {
-		"spot": ["There! The sergeant!", "Form up!", "Rebels! On me!", "Don't let him reach the yard!"],
+		"spot": ["There! The rebel!", "Form up!", "Rebels! On me!", "Don't let him reach the yard!"],
 		"hurt": ["Gah!", "He's quick!", "Hold, damn you!"],
 		"ally_down": ["Man down!", "They got Tamsk!", "Close the gap!"]},
 	&"crossbowman": {
@@ -47,7 +47,7 @@ const ENEMY := {
 		"hurt": ["Hold, hold!"],
 		"ally_down": ["Close the gap!"]},
 	&"duellist": {
-		"spot": ["A sergeant? How quaint.", "The Commission sends its compliments."],
+		"spot": ["A rebel with a blade? How quaint.", "The Commission sends its compliments."],
 		"hurt": ["A touch. I'll allow it."],
 		"ally_down": ["Sloppy. He was always sloppy."]},
 	&"skirmisher": {
@@ -70,8 +70,15 @@ const OFFICERS := {
 	&"candle_lane": "Dask doesn't waste tallow on rebels. Just steel.",
 	&"goldsmiths_walk": "Halm weighs every man once. You'll come up light.",
 	&"bourse": "You've cost the Commission a payday. Corbel collects.",
-	&"lindenhall": "How very rude, sergeant. Aster will teach you manners.",
+	&"lindenhall": "How very rude. Aster will teach you manners.",
 	&"outer_ward": "Kask has been waiting a year for this. Come on.",
+	&"treasury": "Another thief at the vaults. Vant hangs thieves.",
+	&"keep": "Haldt. Marshal of the Confederacy. Kneel or die, rebel.",
+}
+
+## Brenner's own: lines only the man who was there that night would hear (officer_line).
+const OFFICERS_BRENNER := {
+	&"lindenhall": "How very rude, sergeant. Aster will teach you manners.",
 	&"treasury": "You. I know you. You were here the night the gold went.",
 	&"keep": "Haldt. Marshal of the Confederacy. Kneel or die, sergeant.",
 }
@@ -101,9 +108,28 @@ const ARRIVALS := {
 	&"bourse": ["The Council used to trade here. Now the Varn do.", "Pay chests. Somewhere."],
 	&"lindenhall": ["Gardens. Haven't seen grass in a year.", "The officers live well up here."],
 	&"outer_ward": ["The first wall. Last time I was here, it fell.", "Kask is somewhere on the walls."],
-	&"treasury": ["I know these halls.", "The vaults. I remember the vaults."],
+	&"treasury": ["Gold behind every door, and a guard on each.", "The vaults are down there. So is Vant."],
 	&"keep": ["The keep stair is up there.", "This is where it ends."],
 }
+
+## Brenner's own arrival lines: he was in these halls on the Night of the Gate (arrival_lines).
+const ARRIVALS_BRENNER := {
+	&"treasury": ["I know these halls.", "The vaults. I remember the vaults."],
+}
+
+
+## The officer's words as `crew_id` walks into `district`'s yard.
+static func officer_line(district: StringName, crew_id: String) -> String:
+	if crew_id == "brenner" and OFFICERS_BRENNER.has(district):
+		return OFFICERS_BRENNER[district]
+	return OFFICERS.get(district, "")
+
+
+## What `crew_id` might say arriving in `district`.
+static func arrival_lines(district: StringName, crew_id: String) -> Array:
+	if crew_id == "brenner" and ARRIVALS_BRENNER.has(district):
+		return ARRIVALS_BRENNER[district]
+	return ARRIVALS.get(district, [])
 
 
 static func line(enemy: StringName, kind: String) -> String:

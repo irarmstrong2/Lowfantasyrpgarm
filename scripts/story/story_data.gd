@@ -361,7 +361,7 @@ const TIPS := {
 	&"map": {"title": "Finding your way", "text": "{key:raid_map} shows what you've seen of the district: cleared ambushes, the stores and the officer's yard.", "needs": "raid_map"},
 	&"grenadier": {"title": "The grenadier's pot", "text": "A ring on the ground shows where the pot will land. Its middle fills as the pot drops. Be somewhere else when it's full."},
 	&"cellar": {"title": "The cold cellar", "text": "{key:interact} breaks the lock on the cell. Then hold the cellar until he's through the far gate."},
-	&"elite": {"title": "Marked men", "text": "A word over a soldier's head marks an elite. Armoured takes more breaking, Swift comes faster, Burning sets you alight, Veteran hits harder. Each carries twice the coin."},
+	&"elite": {"title": "Marked men", "text": "A word over a soldier's head marks an elite. Armoured takes more breaking, Swift comes faster, Burning sets you alight, Hardened hits harder. Each carries twice the coin."},
 	&"bell": {"title": "The alarm bell", "text": "The garrison has heard. Cut the bell-rope with {key:interact} before the time runs out, or more men wait for you in the officer's yard. The marker shows the rope."},
 	&"patrol": {"title": "A patrol", "text": "Once the job's done, the garrison sends a patrol looking for you. The gates shut until they're down. Get out quickly and they may not find you."},
 	&"prisoner": {"title": "A prisoner", "text": "A man is chained up here, waiting on the rope. Cut him loose with {key:interact}. Get out alive and the city hears of it: the people take heart."},

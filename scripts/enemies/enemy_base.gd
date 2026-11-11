@@ -30,7 +30,7 @@ const ELITES := {
 	&"armoured": {"name": "Armoured", "color": Color(0.72, 0.78, 0.9), "health": 1.5, "poise": 2.0},
 	&"swift": {"name": "Swift", "color": Color(0.55, 0.88, 0.55), "speed": 1.35, "pace": 0.75},
 	&"burning": {"name": "Burning", "color": Color(1.0, 0.52, 0.2), "burn": 2},
-	&"veteran": {"name": "Veteran", "color": Color(0.92, 0.8, 0.42), "health": 1.25, "hit": 1.25, "pace": 0.9},
+	&"hardened": {"name": "Hardened", "color": Color(0.92, 0.8, 0.42), "health": 1.25, "hit": 1.25, "pace": 0.9},
 }
 const ELITE_COIN := 2
 const BURN_DPS := 7.0

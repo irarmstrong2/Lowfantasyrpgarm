@@ -47,7 +47,7 @@ static func at_hold(district: StringName, hold: int, liberated := false) -> Dict
 			stage = {"title": "Hold %s" % data.name, "objective": &"checkpoint", "encounter": "rearguard",
 				"place": "the new garrison's checkpoint",
 				"order": "Clear the new checkpoint and the rearguard",
-				"brief": "%s is dead. The Varn have sent replacement troops: clear their checkpoint, then the rearguard at the cellar exit." % data.officer,
+				"brief": "%s is dead. The Varn have sent replacement troops: clear their checkpoint, then the rearguard at the cellar hatch." % data.officer,
 				"officer": "The occupation rearguard", "officer_line": "Replacement troops. %s will not return." % short_officer(district)}
 	else:
 		var index := clampi(3 - hold, 0, stages.size() - 1)
@@ -59,7 +59,7 @@ static func at_hold(district: StringName, hold: int, liberated := false) -> Dict
 	# Before the last stage the officer keeps to his yard: a rearguard holds the way out.
 	if stage.get("encounter", "") == "rearguard" and not stage.has("officer"):
 		stage.officer = "%s's rearguard" % short_officer(district)
-		stage.officer_line = "%s keeps behind the yard walls. A handful of men hold the cellar exit." % short_officer(district)
+		stage.officer_line = "%s keeps behind the yard walls. A handful of men hold the cellar hatch." % short_officer(district)
 	return stage
 
 

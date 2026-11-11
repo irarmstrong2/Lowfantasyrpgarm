@@ -665,8 +665,8 @@ func _check_collaborator() -> void:
 	await _idle(2)
 	var screens: Array = raid.get_children().filter(func(n: Node) -> bool: return n is CanvasLayer and n.get_script() == load("res://scripts/ui/informer_choice.gd"))
 	var buttons: Array = screens[0].find_children("*", "Button", true, false) if not screens.is_empty() else []
-	_expect_true(paused and buttons.size() == 3 and "Hang him from his own sign" in buttons[0].text and "The people +1, Notice +1" in buttons[0].text
-		and "Notice −1, the people −1" in buttons[1].text, "the choice pauses the raid: three options, their costs shown (%s)" % [buttons.map(func(b: Button) -> String: return b.text)])
+	_expect_true(paused and buttons.size() == 3 and "Hang him from his own sign" in buttons[0].text and "The people +1, Varn notice +1" in buttons[0].text
+		and "Varn notice −1, the people −1" in buttons[1].text, "the choice pauses the raid: three options, their costs shown (%s)" % [buttons.map(func(b: Button) -> String: return b.text)])
 	if not buttons.is_empty():
 		buttons[0].emit_signal("pressed")
 	await _idle(2)
@@ -940,7 +940,7 @@ func _check_quays_operation() -> void:
 	_expect_true(line.call().step == "Clear the cellar rearguard" and raid.current_goal()[1] == "The yard", "then the rearguard's yard (%s)" % [line.call()])
 	raid.exit.active = true
 	await _idle(2)
-	_expect_true(line.call().step == "Get out through the cellar hatch" and raid.current_goal()[1] == "Cellar exit", "then the way out")
+	_expect_true(line.call().step == "Get out through the cellar hatch" and raid.current_goal()[1] == "Cellar hatch", "then the way out")
 	raid.queue_free()
 	await _frames(3)
 	_expect_true(story.tracker_entries().all(func(e: Dictionary) -> bool: return e.id != &"raid"), "the raid's line goes with the raid")

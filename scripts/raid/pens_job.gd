@@ -27,7 +27,7 @@ const JOBS := {
 		"who": "Prisoners", "heading": "%d heading for the gate",
 		"brief_title": "The pens",
 		"brief": "Three cages in the salt sheds. The Varn marched the Quays' prisoners up here when the Quays fell.",
-		"job": "[color=#%s]Free the prisoners.[/color] Break the three locks on the pens, then hold the sheds for twenty seconds while they run for the far gate. %s's yard opens after, and the cellar exit once %s is down.",
+		"job": "[color=#%s]Free the prisoners.[/color] Break the three locks on the pens, then hold the sheds for twenty seconds while they run for the far gate. %s's yard opens after, and the cellar hatch once %s is down.",
 		"rumour": "One of them keeps asking after a brother called Tam. Bring her out.", "source": "The smith"},
 	&"conscripts": {"quest": &"conscripts", "flag": "oddo_freed", "tip": &"pens", "prisoners": [],
 		"order": "Free the conscripts in Tanners' Row", "map": "The conscript pens",
@@ -37,7 +37,7 @@ const JOBS := {
 		"who": "Conscripts", "heading": "%d heading for the gate",
 		"brief_title": "The conscript pens",
 		"brief": "Three cages under the tannery's drying racks, where the Varn keep the city's men for their levy.",
-		"job": "[color=#%s]Free the conscripts.[/color] Break the three locks, then hold the yard for twenty seconds while they run for the far gate. %s's yard opens after, and the cellar exit once %s is down.",
+		"job": "[color=#%s]Free the conscripts.[/color] Break the three locks, then hold the yard for twenty seconds while they run for the far gate. %s's yard opens after, and the cellar hatch once %s is down.",
 		"rumour": "One of them stood the sea wall the night it fell, and won't stop telling the guards so.", "source": "Pell"},
 	&"cold_cellar": {"quest": &"lad_on_stair", "flag": "arlan_freed", "tip": &"cellar", "prisoners": [&"arlan"],
 		"order": "Free the guardsman in the cold cellars", "map": "The cold cellar",
@@ -47,7 +47,7 @@ const JOBS := {
 		"who": "The guardsman", "heading": "heading for the gate",
 		"brief_title": "The cold cellars",
 		"brief": "One cell among the meat hooks under Sorn's killing floor, where the Commission keeps what it wants kept.",
-		"job": "[color=#%s]Free the guardsman.[/color] Break the lock on his cell, then hold the cellar for twenty seconds while he makes for the far gate. %s's yard opens after, and the cellar exit once %s is down.",
+		"job": "[color=#%s]Free the guardsman.[/color] Break the lock on his cell, then hold the cellar for twenty seconds while he makes for the far gate. %s's yard opens after, and the cellar hatch once %s is down.",
 		"rumour": "A palace guardsman, they say, taken on the keep stair. A year in the cold and still breathing. Somebody wants him that way.", "source": "Pell"},
 }
 

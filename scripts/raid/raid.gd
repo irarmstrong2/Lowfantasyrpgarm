@@ -1,7 +1,7 @@
 extends Node3D
 ## One raid on a district: generates the map from a seed, drops the player at the start, and
 ## runs the flow: fight through → fire the stores (objective) → the officer's yard unbars →
-## kill the officer → slip away through the cellar exit. Emits `finished` with the result.
+## kill the officer → slip away through the cellar hatch. Emits `finished` with the result.
 ## Campaign raids open behind the district card (scripts/ui/district_card.gd), feed the Story
 ## (stores fired, kills) and carry the quest tracker, tips and the Tab raid map.
 
@@ -190,7 +190,7 @@ func _ready() -> void:
 		section.cleared.connect(_on_section_cleared)
 		section.officer_health = data.get("officer_health", 1.0)
 		section.officer_signature = data.get("officer_signature", {}).merged({"district": district})
-		section.officer_words = BarkData.OFFICERS.get(district, "")
+		section.officer_words = BarkData.officer_line(district, Raid.crew_id if Raid.active else "brenner")
 		section.target_name = operation.get("target", "")
 		section.elite_chance = ELITE_CHANCE.get(int(data.get("tier", 1)), 0.0)
 		if section.kind == "officer":
@@ -211,7 +211,7 @@ func _ready() -> void:
 ## The raid's music and weather: wind always, the harbour on the Quays, rain on some seeds.
 ## The crew member says something about the place, once the opening words have gone.
 func _arrival_line() -> void:
-	var lines: Array = BarkData.ARRIVALS.get(district, [])
+	var lines: Array = BarkData.arrival_lines(district, Raid.crew_id if Raid.active else "brenner")
 	if lines.is_empty():
 		return
 	await get_tree().create_timer(6.0, false).timeout
@@ -330,7 +330,7 @@ func _side_text() -> String:
 ## until you're in it, or the cellar hatch. Empty while the pens' own marks show the way.
 func current_goal() -> Array:
 	if exit.active:
-		return [exit, "Cellar exit"]
+		return [exit, "Cellar hatch"]
 	# The alarm bell ringing: its rope first.
 	if events and events.bell_left > 0.0 and is_instance_valid(events.thing):
 		return [events.thing, "Bell-rope"]
