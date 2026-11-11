@@ -169,9 +169,9 @@ func _run() -> void:
 	_expect(campaign.available_crew().has("brenner"), "two quiet weeks heal him")
 	# The infirmary halves the time out, never below a raid: with the apothecary too, still one.
 	campaign.flags["built_infirmary"] = true
-	var halved := campaign.wound_raids()
+	var halved: int = campaign.wound_raids()
 	campaign.services.append(&"apothecary")
-	var both := campaign.wound_raids()
+	var both: int = campaign.wound_raids()
 	campaign.services.erase(&"apothecary")
 	campaign.flags.erase("built_infirmary")
 	_expect(halved == 1 and both == 1 and campaign.wound_raids() == 2,
