@@ -38,6 +38,11 @@ extends SceneTree
 ## 0, the default, plays the plain stores raid), --event=bell (a raid event: bell, patrol or
 ## prisoner; "?" from the seed; none by default).
 ## A grenadier's pot is read like a blow: the bot steps out of its ring, or rolls out as it lands.
+## Burning ground and a Tallow lad's grease come before the fight: it finishes the swing under way,
+## then walks out by the shortest way to clear ground. An enemy it hasn't got closer to for 3 s that
+## no path reaches, it leaves for a while for the others. A route is held for a few seconds (two
+## ways round a prop of near-equal length made it dither), and pressing a direction without moving
+## gets a sidestep.
 ## Traces: BOT_DEBUG=1 (every 2 s), BOT_PATH=T (the path and what the player touches, each second
 ## from game time T), BOT_GUARD=1 (each shield press, roll and hit, with what the bot
 ## made of the attacks around it), BOT_FRAMES=T (every frame a seen blow is near, for 40 s from
@@ -64,6 +69,15 @@ const ROLL_LEAD := 0.18
 const FLANK_ANGLE := 50.0
 ## Further than this from the navmesh, the bot walks back onto it before following a path.
 const OFF_MESH := 0.35
+## A route is kept this long unless a fresh one is clearly shorter (ROUTE_GAIN of its length).
+const ROUTE_HOLD := 3.0
+const ROUTE_GAIN := 0.85
+## Pressing a direction and moving less than this in UNSTICK_TIME seconds: it sidesteps.
+const UNSTICK_MOVE := 0.3
+const UNSTICK_TIME := 0.8
+## An enemy it hasn't got closer to for this long, that no path reaches, it leaves for GIVE_UP s.
+const NO_GAIN_TIME := 3.0
+const GIVE_UP := 5.0
 
 var results: Array[Dictionary] = []
 var raid_state: Node
@@ -123,6 +137,27 @@ var _call: Node = null
 var calls := 0
 ## The Commission's hunter this raid: "", "met" or "killed".
 var hunter := ""
+## The route being walked, held for up to ROUTE_HOLD seconds, so two near-equal ways round an
+## obstacle don't flip it back and forth every frame (the navmesh's paths aren't always shortest).
+var _route := PackedVector3Array()
+var _route_goal := Vector3.INF
+var _route_since := 0.0
+## Pressing a direction without getting anywhere: where it was when the check began, and a
+## sidestep under way.
+var _walk_from := Vector3.ZERO
+var _walk_checked := 0.0
+var _sidestep := Vector3.ZERO
+var _sidestep_until := 0.0
+var _sidesteps := 0
+## The enemy it's fighting, the closest it has got to him, and when; enemies it gave up on
+## (instance id -> until when).
+var _target: Node3D = null
+var _target_best := INF
+var _target_gained := 0.0
+var _given_up := {}
+## The way out of burning ground or grease, and when it was worked out.
+var _exit := Vector3.INF
+var _exit_at := -INF
 
 
 func _initialize() -> void:
@@ -254,6 +289,15 @@ func _play(district: StringName, seed: int, damage_scale: float, difficulty: Str
 	_shield_landed = false
 	rolls = 0
 	chained = 0
+	_route = PackedVector3Array()
+	_route_goal = Vector3.INF
+	_sidestep_until = 0.0
+	_sidesteps = 0
+	_walk_checked = 0.0
+	_target = null
+	_given_up.clear()
+	_exit = Vector3.INF
+	_exit_at = -INF
 	player.blocked.connect(func(parried: bool) -> void:
 		_shield_landed = true
 		if parried:
@@ -461,6 +505,7 @@ func _tick(delta: float) -> String:
 		var path := NavigationServer3D.map_get_path(map, player.global_position, goal.at, true)
 		print("  t=%.1f no progress: at %s goal %s state %d vel %s path %s" % [time, _v(player.global_position), _v(goal.at), player.state,
 			Vector2(player.velocity.x, player.velocity.z).snapped(Vector2.ONE * 0.01), Array(path).slice(0, 4).map(_v)])
+		print("    overlapping: %s  (physics %s, on floor %s, real vel %s)" % [_overlapping(), player.is_physics_processing(), player.is_on_floor(), player.get_real_velocity().snapped(Vector3.ONE * 0.01)])
 	return ""
 
 
@@ -533,19 +578,31 @@ func _section_point(section: Node3D) -> Vector3:
 	return section.global_position
 
 
+## The nearest enemy in a fight (or close), leaving out any it has given up reaching while there
+## are others. It sticks with the one it's fighting unless another is a metre closer.
 func _nearest_threat() -> Node3D:
 	var best: Node3D = null
 	var best_d := INF
+	var fallback: Node3D = null
+	var fallback_d := INF
 	for section in raid.sections:
 		for enemy in section.enemies:
 			if not is_instance_valid(enemy) or not enemy.is_alive():
 				continue
 			var d: float = enemy.global_position.distance_to(player.global_position)
 			var engaged: bool = section.state == section.State.FIGHTING
-			if (engaged or d < 9.0) and d < best_d:
+			if not (engaged or d < 9.0):
+				continue
+			if enemy == _target:
+				d -= 1.0
+			if _given_up.get(enemy.get_instance_id(), -INF) > time:
+				if d < fallback_d:
+					fallback = enemy
+					fallback_d = d
+			elif d < best_d:
 				best = enemy
 				best_d = d
-	return best
+	return best if best else fallback
 
 
 func _fight(enemy: Node3D) -> void:
@@ -559,11 +616,26 @@ func _fight(enemy: Node3D) -> void:
 
 	# Without a shield, a roll's worth of stamina stays in hand.
 	var reserve: float = 0.0 if player.has_shield else player.dodge_cost
+	# Getting closer to him? (Fresh target, or backing off winded: the clock starts again.)
+	if enemy != _target or distance < _target_best - 0.3:
+		_target = enemy
+		_target_best = distance
+		_target_gained = time
 	# Winded: step back out of reach until stamina returns, rather than trading blows.
 	if player.stamina < player.attack_cost * 2.0 + reserve and distance < 3.5:
+		_target_best = distance
+		_target_gained = time
 		_move(-to_enemy.normalized())
 		return
 	if distance > ATTACK_RANGE:
+		# No closer for a while (behind a pavisier, across a prop, up on something): if no path
+		# reaches him, leave him for whoever else is about. Either way, keep walking the path.
+		if time - _target_gained > NO_GAIN_TIME:
+			_target_gained = time
+			if not _reaches(enemy):
+				_given_up[enemy.get_instance_id()] = time + GIVE_UP
+				if OS.get_environment("BOT_STUCK") != "":
+					print("  t=%.1f giving up on %s at %s (%.1f m, no path reaches)" % [time, enemy.name, _v(enemy.global_position), distance])
 		_walk_to(enemy.global_position)
 		return
 	_move(Vector3.ZERO)
@@ -732,10 +804,12 @@ func _chain_roll() -> void:
 	chained += 1
 	if OS.get_environment("BOT_GUARD") != "":
 		print("  t=%.2f second roll away from %s (%s)" % [time, from.name, "a late blow" if late_blow else "a crowd"])
-## A grenadier's pot coming down on the bot (its ring on the ground), or burning ground under it:
-## it stops swinging, steps out of the ring (away from every ring it's in), and rolls out when a
-## pot is about to land. Like blows, each pot is judged once as it appears, and MISS_CHANCE of
-## them go unseen. True while it's getting clear.
+## A grenadier's or Tallow lad's pot coming down on the bot (its ring on the ground), or burning
+## ground or grease under it: it stops swinging (the swing under way finishes), walks out by the
+## shortest way to clear ground (round a wall or a prop, not into it), and rolls out when a pot is
+## about to land. Getting out comes before the fight: no new swing, no shield. Like blows, each
+## pot is judged once as it appears, and MISS_CHANCE of them go unseen. True while it's getting
+## clear.
 func _dodge_fire() -> bool:
 	var radius: float = load("res://scripts/items/fire_pot.gd").RADIUS
 	var away := Vector3.ZERO
@@ -754,34 +828,83 @@ func _dodge_fire() -> bool:
 		if coming:
 			landing_in = minf(landing_in, pot.lands_in - pot.shown)
 	if away.length() < 0.01:
+		_exit = Vector3.INF
 		return false
+	var out := _way_out(away.normalized())
 	if OS.get_environment("BOT_GUARD") != "" and int(time * 60) % 6 == 0:
-		print("  t=%.2f fire: lands in %.2f, state %d" % [time, landing_in, player.state])
+		print("  t=%.2f fire: lands in %.2f, state %d, way out %s" % [time, landing_in, player.state, _v(_exit) if _exit != Vector3.INF else "-"])
 	# The shield is no use against fire, and it slows the walk out.
 	if Input.is_action_pressed("block"):
 		Input.action_release("block")
 		_resting.append("block")
-	if landing_in <= ROLL_LEAD + 0.05 and _can_roll():
+	# (No rolling on grease: the player slips instead.)
+	if landing_in <= ROLL_LEAD + 0.05 and _can_roll() and not player.is_slick():
 		_move(away.normalized())
 		_tap("dodge")
 		_dodge_cooldown = 0.5
 		return true
 	if player.state == player.State.FREE:
-		_move(away.normalized())
+		_move(out)
 		return true
-	# Mid-swing in a ring: don't chain the next blow; get out once the swing is done.
-	return player.state == player.State.ATTACK
+	# Mid-swing, staggered or binding in it: no next blow in the chain, no shield; walk out as soon
+	# as it's free. (Mid-roll, the defence may still spend the second roll.)
+	return player.state != player.State.DODGE
 
 
-## The grenadiers' pots the bot has seen: coming down (it misses some rings, as it misses some
-## blows), or burning (nobody misses standing in a fire).
+## Which way to walk out of the rings and fires it's in: along the path to the nearest clear spot
+## on the navmesh (worked out a few times a second); straight away from them if there's none.
+func _way_out(away: Vector3) -> Vector3:
+	if _exit == Vector3.INF or time - _exit_at > 0.4 or _in_fire(_exit, 0.3):
+		_exit = _clear_spot()
+		_exit_at = time
+	if _exit == Vector3.INF:
+		return away
+	var path := NavigationServer3D.map_get_path(map, player.global_position, _exit, true)
+	var dir := _next_waypoint(path, _exit, 0.3) - player.global_position
+	dir.y = 0.0
+	return dir.normalized() if dir.length() > 0.1 else away
+
+
+## The nearest spot clear of every ring and fire it has seen (by the walk there, not as the crow
+## flies), on rings of growing size around it; INF if none.
+func _clear_spot() -> Vector3:
+	var from := player.global_position
+	for reach: float in [1.2, 2.0, 2.8, 3.8, 5.0]:
+		var best := Vector3.INF
+		var best_cost := INF
+		for k in 16:
+			var spot := from + Vector3.FORWARD.rotated(Vector3.UP, TAU * k / 16.0) * reach
+			var on := NavigationServer3D.map_get_closest_point(map, spot)
+			if Vector2(on.x - spot.x, on.z - spot.z).length() > 0.3 or _in_fire(on, 0.5):
+				continue
+			var path := NavigationServer3D.map_get_path(map, from, on, true)
+			if path.is_empty():
+				continue
+			var length := _route_length(path, from)
+			if length > reach * 1.5 + 0.5:
+				continue
+			# A little wary of ending up among them (_crowding looks 2.5 m along its direction).
+			var cost := length + 0.4 * _crowding((on - from) / 2.5)
+			if cost < best_cost:
+				best = on
+				best_cost = cost
+		if best != Vector3.INF:
+			return best
+	return Vector3.INF
+
+
+## The grenadiers' and Tallow lads' pots the bot has seen: coming down (it misses some rings, as it
+## misses some blows), or burning or slick (nobody misses standing in a fire or on grease).
 func _pots_seen() -> Array:
 	var seen := []
 	var holder: Node = raid.get_node_or_null("Enemies")
 	if holder == null:
 		return seen
 	for pot: Node in holder.get_children():
-		if not pot.has_method("burning") or pot.cancelled or (pot.landed and not pot.burning()):
+		var fire: bool = pot.has_method("burning")
+		if not (fire or pot.has_method("slick")) or pot.cancelled:
+			continue
+		if pot.landed and not (pot.burning() if fire else pot.slick()):
 			continue
 		var id := pot.get_instance_id()
 		if not _judged.has(id):
@@ -791,11 +914,12 @@ func _pots_seen() -> Array:
 	return seen
 
 
-## True when `point` is on ground the bot has seen burning (or about to).
-func _in_fire(point: Vector3) -> bool:
+## True when `point` is on ground the bot has seen burning or slick (or about to be), with
+## `margin` to spare.
+func _in_fire(point: Vector3, margin := 0.2) -> bool:
 	var radius: float = load("res://scripts/items/fire_pot.gd").RADIUS
 	for pot: Node in _pots_seen():
-		if Vector2(point.x - pot.global_position.x, point.z - pot.global_position.z).length() <= radius + 0.2:
+		if Vector2(point.x - pot.global_position.x, point.z - pot.global_position.z).length() <= radius + margin:
 			return true
 	return false
 
@@ -894,13 +1018,8 @@ func _impact_in(enemy: Node3D) -> float:
 
 
 func _walk_to(goal: Vector3) -> void:
-	# A fresh path every frame starts where the player stands, so the next point is always ahead.
-	var path := NavigationServer3D.map_get_path(map, player.global_position, goal, true)
-	var target := goal
-	for i in range(1, path.size()):
-		if Vector2(path[i].x - player.global_position.x, path[i].z - player.global_position.z).length() > 0.6:
-			target = path[i]
-			break
+	var path := _route_to(goal)
+	var target := _next_waypoint(path, goal, 0.6)
 	# Knocked off the navmesh (into the slot behind a corner tree, or between two crates against a
 	# wall): get out of the gap first, toward the middle of the room it's in. (The mesh's nearest
 	# point can be on the far side of the wall, and a path from off the mesh runs into the prop.)
@@ -914,13 +1033,108 @@ func _walk_to(goal: Vector3) -> void:
 	# Burning ground ahead: wait for it to go out rather than walk into it.
 	if dir.length() > 0.15 and player.damage_taken_mult > 0.0 and _in_fire(player.global_position + dir.normalized() * 0.8) and not _in_fire(player.global_position):
 		dir = Vector3.ZERO
-	_move(dir.normalized() if dir.length() > 0.15 else Vector3.ZERO)
+	dir = _unstick(dir.normalized() if dir.length() > 0.15 else Vector3.ZERO)
+	_move(dir)
 	if OS.get_environment("BOT_PATH") != "" and time > float(OS.get_environment("BOT_PATH")) and int(time * 60) % 60 == 0:
 		print("  path from %s: %s  target %s  closest-on-mesh %s" % [_v(player.global_position), Array(path).map(_v), _v(target), _v(NavigationServer3D.map_get_closest_point(map, player.global_position))])
 		for i in player.get_slide_collision_count():
 			var c := player.get_slide_collision(i)
 			var who: Object = c.get_collider()
 			print("    touching %s (%s) at %s normal %s vel %s" % [who, who.get_parent().name if who is Node else "", _v(c.get_position()), c.get_normal().snapped(Vector3.ONE * 0.01), player.velocity.snapped(Vector3.ONE * 0.01)])
+
+
+## The path to `goal`. The route already being walked is kept (for up to ROUTE_HOLD seconds, while
+## the goal stays put and the bot stays on it) unless a fresh path is clearly shorter.
+func _route_to(goal: Vector3) -> PackedVector3Array:
+	var fresh := NavigationServer3D.map_get_path(map, player.global_position, goal, true)
+	if not _route.is_empty() and time - _route_since < ROUTE_HOLD and _route_goal.distance_to(goal) < 0.75:
+		var on := _along(_route)
+		if on.off < 0.8 and on.left * ROUTE_GAIN <= _route_length(fresh, player.global_position):
+			return _route
+	_route = fresh
+	_route_goal = goal
+	_route_since = time
+	return fresh
+
+
+## The point `ahead` metres or more along `path` beyond where the bot stands on it (its last point
+## if none is that far; `goal` if there's no path).
+func _next_waypoint(path: PackedVector3Array, goal: Vector3, ahead: float) -> Vector3:
+	if path.is_empty():
+		return goal
+	var from := player.global_position
+	for i in range(_along(path).segment + 1, path.size()):
+		if Vector2(path[i].x - from.x, path[i].z - from.z).length() > ahead:
+			return path[i]
+	return path[path.size() - 1]
+
+
+## Where the bot stands against `path`: the segment it's nearest, how far off it (flat), and the
+## walk left from there to the end.
+func _along(path: PackedVector3Array) -> Dictionary:
+	var at := Vector2(player.global_position.x, player.global_position.z)
+	var best := {"segment": 0, "off": INF, "left": INF}
+	if path.size() < 2:
+		if path.size() == 1:
+			best.off = at.distance_to(Vector2(path[0].x, path[0].z))
+			best.left = best.off
+		return best
+	for i in path.size() - 1:
+		var a := Vector2(path[i].x, path[i].z)
+		var b := Vector2(path[i + 1].x, path[i + 1].z)
+		var near := Geometry2D.get_closest_point_to_segment(at, a, b)
+		var off := at.distance_to(near)
+		if off < best.off - 0.001:
+			best = {"segment": i, "off": off, "left": off + near.distance_to(b)}
+	for i in range(best.segment + 1, path.size() - 1):
+		best.left += Vector2(path[i].x, path[i].z).distance_to(Vector2(path[i + 1].x, path[i + 1].z))
+	return best
+
+
+## The flat length of a walk from `from` along `path`.
+func _route_length(path: PackedVector3Array, from: Vector3) -> float:
+	if path.is_empty():
+		return INF
+	var length := Vector2(from.x, from.z).distance_to(Vector2(path[0].x, path[0].z))
+	for i in path.size() - 1:
+		length += Vector2(path[i].x, path[i].z).distance_to(Vector2(path[i + 1].x, path[i + 1].z))
+	return length
+
+
+## Whether a navmesh path from the bot ends close enough to `enemy` to hit him.
+func _reaches(enemy: Node3D) -> bool:
+	var path := NavigationServer3D.map_get_path(map, player.global_position, enemy.global_position, true)
+	if path.is_empty():
+		return false
+	var end := path[path.size() - 1]
+	return Vector2(end.x - enemy.global_position.x, end.z - enemy.global_position.z).length() <= ATTACK_RANGE - 0.2
+
+
+## Pressing `dir` without getting anywhere (a prop's corner, a body in the way, a collider the
+## navmesh doesn't know): a short sidestep, alternating sides and backing off a little from the
+## third, then a fresh route. Returns the direction to press.
+func _unstick(dir: Vector3) -> Vector3:
+	if time < _sidestep_until:
+		_walk_from = player.global_position
+		_walk_checked = time
+		return _sidestep
+	var at := player.global_position
+	if dir == Vector3.ZERO or player.state != player.State.FREE or Vector2(at.x - _walk_from.x, at.z - _walk_from.z).length() > UNSTICK_MOVE:
+		_walk_from = at
+		_walk_checked = time
+		if dir != Vector3.ZERO and player.state == player.State.FREE:
+			_sidesteps = 0
+		return dir
+	if time - _walk_checked < UNSTICK_TIME:
+		return dir
+	_sidesteps += 1
+	var side := dir.cross(Vector3.UP) * (1.0 if _sidesteps % 2 == 1 else -1.0)
+	_sidestep = (side - dir * 0.6).normalized() if _sidesteps >= 3 else side
+	_sidestep_until = time + minf(0.3 + 0.1 * _sidesteps, 0.8)
+	_route = PackedVector3Array()
+	if OS.get_environment("BOT_STUCK") != "":
+		print("  t=%.1f pressing %s at %s without moving: sidestep %d  overlapping %s" % [time, _v(dir), _v(at), _sidesteps, _overlapping()])
+	return _sidestep
 
 
 # --- Input ---------------------------------------------------------------------
@@ -1020,6 +1234,24 @@ func _alive_near(radius: float) -> int:
 			if is_instance_valid(enemy) and enemy.is_alive() and enemy.global_position.distance_to(player.global_position) < radius:
 				count += 1
 	return count
+
+
+## BOT_STUCK trace: what the player's collision shape overlaps (bodies it is pressed into), and
+## where each sits.
+func _overlapping() -> String:
+	var shape_node: CollisionShape3D = player.get_node("Collision")
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape_node.shape
+	query.transform = shape_node.global_transform
+	query.collision_mask = player.collision_mask
+	query.margin = 0.05
+	query.exclude = [player.get_rid()]
+	var parts: Array[String] = []
+	for hit: Dictionary in player.get_world_3d().direct_space_state.intersect_shape(query, 8):
+		var who: Object = hit.collider
+		if who is Node3D:
+			parts.append("%s/%s at %s" % [who.get_parent().name, who.name, _v(who.global_position)])
+	return ", ".join(parts)
 
 
 func _v(at: Vector3) -> String:
