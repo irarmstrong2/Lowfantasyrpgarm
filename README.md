@@ -46,7 +46,7 @@ The twelve district officers have individual faces, hair and history-related cos
 2. **The map table:** opens the journal's City page. Pick a Varn-held district to read its briefing: the officer, the objective, the enemies to expect, a rumour, and the quests the raid would advance. Send a crew member who isn't wounded. If nobody is fit to go, the briefing offers to lie low for a week.
 3. **The raid:** a seeded, procedurally built district, behind a card with the district, its officer and a tip while it builds.
    - Ambushes lock the gates until they're cleared.
-   - The Commission's hunter, Inquirer Morrow, wears a dark travelling coat, broad hat and paper satchel. His bandaged hand, leg brace and worn coat follow his survived raids; his warrant is a sealed packet.
+   - The Commission's hunter, Inquirer Morrow, wears a dark travelling coat, broad hat and paper satchel. Each survived raid adds visible wear: sword-hand wraps, then a shin brace, then a cheek scar and torn coat tail; his warrant is a sealed packet.
    - Quiet rooms offer 1 of 3 Advantages for this raid only.
    - Strongboxes hold coin.
    - Do the raid's job and the officer's yard unbars: fire the three supply stacks, or, while A Name in the Pens asks for it in Saltmarket, break the three locks on the salt-shed pens and hold the sheds for twenty seconds while the prisoners get out.

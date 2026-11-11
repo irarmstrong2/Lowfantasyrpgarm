@@ -24,6 +24,7 @@ static func apply(wrapper: Node3D, marks: int) -> void:
 			cloth.shader = CLOTHES
 			cloth.set_shader_parameter("marks", marks)
 			cloth.set_shader_parameter("skin_visible", suffix.begins_with("Arm"))
+			cloth.set_shader_parameter("torn_coat", suffix == "Body" and marks >= 3)
 			target.material_override = cloth
 	donor.free()
 	for name in ["Knight_Helmet", "Knight_Cape", "2H_Sword"]:
@@ -53,18 +54,28 @@ static func apply(wrapper: Node3D, marks: int) -> void:
 	PARTS.box(chest, Vector3(0.31, 0.11, 0.15), Vector3(0.37, -0.24, 0.22), LEATHER.darkened(0.1), wrapper._overlay)
 	for side in [-1.0, 1.0]:
 		var x: float = side * 0.22
-		var hem: float = -0.67 if marks < 3 or side < 0 else -0.60
-		PARTS.panel(chest, PackedVector3Array([Vector3(side * 0.05, -0.29, 0.35), Vector3(side * 0.39, -0.27, 0.26), Vector3(side * 0.43, hem, 0.27), Vector3(x, hem - 0.015, 0.36), Vector3(side * 0.06, -0.63, 0.37)]), COAT, wrapper._overlay)
-		PARTS.panel(chest, PackedVector3Array([Vector3(side * 0.02, -0.27, -0.33), Vector3(side * 0.39, -0.27, -0.27), Vector3(side * 0.43, hem, -0.29), Vector3(side * 0.035, -0.64, -0.37)]), COAT, wrapper._overlay)
+		var torn: bool = marks >= 3 and side > 0
+		var hem: float = -0.39 if torn else -0.67
+		var tail := PARTS.panel(chest, PackedVector3Array([Vector3(side * 0.05, -0.29, 0.35), Vector3(side * 0.39, -0.27, 0.26), Vector3(side * 0.43, hem, 0.27), Vector3(x, hem - (0.10 if torn else 0.015), 0.36), Vector3(side * 0.06, -0.54 if torn else -0.63, 0.37)]), COAT, wrapper._overlay)
+		tail.name = "MorrowTornTail" if torn else "MorrowCoatTail"
+		PARTS.panel(chest, PackedVector3Array([Vector3(side * 0.02, -0.27, -0.33), Vector3(side * 0.39, -0.27, -0.27), Vector3(side * 0.43, hem, -0.29), Vector3(side * 0.035, -0.51 if torn else -0.64, -0.37)]), COAT, wrapper._overlay)
 	if marks >= 1:
-		var wrist := _anchor(skeleton, "hand.l", "MorrowBandage")
-		for i in 3:
-			PARTS.cylinder(wrist, 0.14, 0.045, Vector3(0, i * 0.035, 0), Color("9c947f"), wrapper._overlay)
+		# The sword hand stays visible beside the body; the satchel hid the old left cuff.
+		var wrist := _anchor(skeleton, "hand.r", "MorrowBandage")
+		for i in 4:
+			var wrap := PARTS.cylinder(wrist, 0.16, 0.073, Vector3(0, -0.095+i*0.065, 0), Color("b4aa8d") if i % 2 == 0 else Color("968d73"), wrapper._overlay)
+			wrap.rotation.z = -0.08 if i % 2 == 0 else 0.08
+		PARTS.box(wrist, Vector3(0.025,0.13,0.075), Vector3(-0.16,-0.11,0.015), Color("b4aa8d"), wrapper._overlay)
 	if marks >= 2:
 		var brace := _anchor(skeleton, "lowerleg.r", "MorrowBrace")
-		PARTS.box(brace, Vector3(0.07, 0.27, 0.055), Vector3(-0.10, 0.06, -0.12), LEATHER, wrapper._overlay)
-		for y in [-0.035, 0.11]:
-			PARTS.box(brace, Vector3(0.25, 0.035, 0.25), Vector3(0, y, 0), IRON.darkened(0.18), wrapper._overlay)
+		# Paired splints and a knee hinge read as a brace, not another boot buckle.
+		for x in [-0.13,0.13]:
+			PARTS.box(brace, Vector3(0.065, 0.38, 0.07), Vector3(x, 0.005, -0.245), IRON.lightened(0.16), wrapper._overlay)
+		for y in [-0.12,0.02,0.15]:
+			PARTS.box(brace, Vector3(0.32, 0.055, 0.32), Vector3(0,y,0), LEATHER.lightened(0.12), wrapper._overlay)
+			PARTS.box(brace, Vector3(0.32,0.055,0.045),Vector3(0,y,-0.23),LEATHER.lightened(0.12),wrapper._overlay)
+		var hinge := PARTS.cylinder(brace,0.075,0.04,Vector3(-0.13,-0.15,-0.29),IRON.lightened(0.28),wrapper._overlay)
+		hinge.rotation.x = PI*0.5
 
 static func _anchor(skeleton: Skeleton3D, bone: String, name: String) -> BoneAttachment3D:
 	var anchor := BoneAttachment3D.new()

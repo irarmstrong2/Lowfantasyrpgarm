@@ -21,7 +21,7 @@ All third-party content used in this project, with its license and source.
 | Brenner's cast-off tunic wear | Project-created adaptation | Surface wear and hem shaping on the existing KayKit torso; original skin weights retained |
 | Breakout sword and loose door boards | Project-created adaptation | Reuses the approved stage-zero KayKit blade, wardrobe material and plank-shield fittings |
 | Crew alternate weapons | Project-created | Axe, cargo hooks, stake maul and sword-cane fitted to the existing KayKit character rigs; four shaped tiers and existing two-handed carry pose |
-| Inquirer Morrow's costume and sealed warrant | Project-created | Existing KayKit Knight skeleton and Mage clothing parts, with fitted hat, coat, satchel, bandage and brace |
+| Inquirer Morrow's costume and sealed warrant | Project-created | Existing KayKit Knight skeleton and Mage clothing parts, with fitted hat, coat, satchel, exposed hand wraps, shin brace and integrated scar; cumulative wear and torn coat on the same rig |
 | Twelve district officers' faces and costumes | Project-created | Reshaped KayKit heads with original skin weights, fitted coats and exposed history props, held cleaver and wall shield; existing Knight/Rogue weapon slots and animation rig retained |
 | Cellar hatch fittings | Project-created | Planks, hinges, chain, padlock and interior dressing on the existing exit; existing Kenney lantern retained |
 | KayKit Dungeon Remastered 1.0 (Kay Lousberg) | CC0 | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 |
