@@ -16,6 +16,7 @@ const BRENNER_EQUIPMENT := preload("res://scripts/fx/brenner_equipment.gd")
 const BRENNER_TROPHIES := preload("res://scripts/fx/brenner_trophies.gd")
 const BRENNER_PROPORTIONS := preload("res://scripts/fx/brenner_proportions.gd")
 const CREW_WEAPON_ART := preload("res://scripts/fx/crew_weapon_art.gd")
+const MORROW_ART := preload("res://scripts/fx/morrow_art.gd")
 ## Bones the guard layer takes over; the hips and legs keep walking underneath.
 const UPPER_BODY := ["spine", "chest", "head", "upperarm.l", "lowerarm.l", "wrist.l", "hand.l", "handslot.l",
 	"upperarm.r", "lowerarm.r", "wrist.r", "hand.r", "handslot.r"]
@@ -121,6 +122,10 @@ func _build() -> void:
 	var owner_node := get_parent()
 	while owner_node and not owner_node is CharacterBody3D:
 		owner_node = owner_node.get_parent()
+	if owner_node and owner_node.get("hunter") == true:
+		var campaign := get_node_or_null("/root/Campaign")
+		MORROW_ART.apply(self, campaign.hunter_marks() if campaign else 0)
+		idle_animation = "Idle"
 	var current_crew: String = str(owner_node.get("crew_id")) if owner_node else ""
 	var ancestor := get_parent()
 	var in_memory := false

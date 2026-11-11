@@ -180,7 +180,7 @@ const ITEMS := {
 		"trait": "A shove breaks 15 more guard", "shove_poise": 15.0, "health": 40, "worth": 120},
 	# The Commission's hunter's (Campaign.HUNTER): no officer's, so no district drops it.
 	&"morrows_warrant": {"kind": "gear", "slot": "trinket", "named": true,
-		"name": "Morrow's warrant", "model": "res://assets/items/scroll.fbx",
+		"name": "Morrow's warrant", "model": "res://assets/costumes/morrow/warrant.tscn",
 		"text": "Your name, your crimes, and three pages on how you fight, in a careful hand. He was thorough.",
 		"trait": "Ripostes do x2.5: you've read what he knew about you", "riposte_mult": 2.5, "worth": 90},
 	&"vants_keyring": {"kind": "gear", "slot": "trinket", "named": true,

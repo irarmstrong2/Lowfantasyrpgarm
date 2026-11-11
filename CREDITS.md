@@ -19,6 +19,7 @@ All third-party content used in this project, with its license and source.
 | Character equipment and Oddo/Ravel portraits | Project-created | Equipment built on KayKit parts; portraits rendered from the in-game models |
 | Brenner's armor details and officer trophies | Project-created | Built on the existing KayKit character rig |
 | Crew alternate weapons | Project-created | Axe, cargo hooks, stake maul and sword-cane fitted to the existing KayKit character rigs |
+| Inquirer Morrow's costume and sealed warrant | Project-created | Existing KayKit Knight skeleton and Mage clothing parts, with fitted hat, coat, satchel, bandage and brace |
 | KayKit Dungeon Remastered 1.0 (Kay Lousberg) | CC0 | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 |
 | Fantasy Town Kit 2.0 (Kenney) | CC0 | https://kenney.nl/assets/fantasy-town-kit |
 | Ultimate RPG Items Pack (Quaternius): rings, armour, glove, scroll, parchment, pouch, chalice, padlock in `assets/items`; armour also fitted to Brenner's rig | CC0 | https://opengameart.org/content/low-poly-rpg-pack |

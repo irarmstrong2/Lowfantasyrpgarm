@@ -120,6 +120,7 @@ Only Strand drops his duty roster and Named piece. Failed raids repeat the curre
 - **Models:** low-poly CC0 kits, darkened and desaturated with material overrides. The Varn wear **ochre and grey**, Corvasse wears **faded teal**, and the gangs wear mismatched leather.
 - **Brenner:** already a battle-hardened leader, he starts in prison-worn gear and a makeshift plank shield. His later heavy armor fits existing armor assets to the original rig, with darker mail or plate, spiked shoulders and shield, a worn mantle and a red strip. His blade changes independently with its own tier; trophies from fallen officers attach individually to his gear. Light leathers do not acquire the fitted heavy plate. Named armor keeps his highest earned armor stage. His keep-stair memories keep the old guard appearance.
 - **UI:** muted parchment and iron. A serif display font (OFL).
+- **Morrow:** civilian sleeves and split coat on the existing Knight skeleton, a broad travelling hat, short sword and paper satchel. Hunter marks add a hand bandage, lower-leg brace, then a worn hem and subtle cheek scar. The warrant item uses a folded, sealed paper packet. Ordinary district officers retain their own models.
 
 ## This cycle builds (first tier playable)
 - Housekeeping and these docs.
