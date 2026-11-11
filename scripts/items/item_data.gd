@@ -20,7 +20,8 @@ const ITEMS := {
 	# --- Gear: tiered lines -------------------------------------------------------------
 	&"sword": {"kind": "gear", "slot": "weapon",
 		"names": ["Gaoler's sword", "Dead man's sword", "Blackened blade", "Headsman's falchion"],
-		"model": "res://assets/weapons/sword_1handed.gltf",
+		"models": ["res://assets/items/crew_weapons/sword_0.scn", "res://assets/items/crew_weapons/sword_1.scn",
+			"res://assets/items/crew_weapons/sword_2.scn", "res://assets/items/crew_weapons/sword_3.scn"], "tint": Color.WHITE,
 		"text": "From a gaoler's rusty blade to a headsman's falchion. Nothing about it is knightly any more.",
 		"damage_per_tier": 0.2, "worth": [10, 30, 60, 120]},
 	&"jack": {"kind": "gear", "slot": "armour",
@@ -33,7 +34,8 @@ const ITEMS := {
 	# Brenner's second weapon line: slower, heavier, and it breaks a guard (CrewData "lines").
 	&"axe": {"kind": "gear", "slot": "weapon",
 		"names": ["Rusted hatchet", "Dead man's axe", "Blackened axe", "Headsman's axe"],
-		"model": "res://assets/weapons/axe_1handed.gltf",
+		"models": ["res://assets/items/crew_weapons/axe_0.scn", "res://assets/items/crew_weapons/axe_1.scn",
+			"res://assets/items/crew_weapons/axe_2.scn", "res://assets/items/crew_weapons/axe_3.scn"], "tint": Color.WHITE,
 		"text": "Slower than a sword and no friend to a fencer. Every blow lands like a door kicked in.",
 		"damage_per_tier": 0.2, "worth": [12, 34, 66, 130]},
 	&"leathers": {"kind": "gear", "slot": "armour",
@@ -126,28 +128,31 @@ const ITEMS := {
 	# Nell's second line: slower than the knives, but every cut drags a guard down.
 	&"hooks": {"kind": "gear", "slot": "weapon",
 		"names": ["Rusted cargo hooks", "Docker's hooks", "Forged hooks", "Masterwork hooks"],
-		"model": "res://assets/weapons/dagger.gltf",
+		"models": ["res://assets/items/crew_weapons/hooks_0.scn", "res://assets/items/crew_weapons/hooks_1.scn",
+			"res://assets/items/crew_weapons/hooks_2.scn", "res://assets/items/crew_weapons/hooks_3.scn"], "tint": Color.WHITE,
 		"text": "A pair of bale hooks off the Quays. Slower than knives, but every cut hooks a guard and drags it down.",
 		"damage_per_tier": 0.2, "worth": [10, 30, 60, 120]},
 
 	# --- Gear: Oddo's weapon line --------------------------------------------------------
 	&"polearm": {"kind": "gear", "slot": "weapon",
 		"names": ["Rusted bill", "Issue bill", "Forged bill", "Masterwork bill"],
-		"model": "res://assets/weapons/sword_2handed.gltf",
+		"model": "res://assets/items/crew_weapons/polearm_0.scn", "tint": Color.WHITE,
 		"text": "A wall-guard's bill: an axe head, a hook and a spike on a long haft. Keeps them at arm's length, and then some.",
 		"damage_per_tier": 0.18, "worth": [12, 34, 66, 130]},
 
 	# Oddo's second line: a stake maul from the wall. Slow, blunt, and it puts men on their backs.
 	&"maul": {"kind": "gear", "slot": "weapon",
 		"names": ["Rusted maul", "Stake maul", "Forged maul", "Masterwork maul"],
-		"model": "res://assets/weapons/sword_2handed.gltf",
+		"models": ["res://assets/items/crew_weapons/maul_0.scn", "res://assets/items/crew_weapons/maul_1.scn",
+			"res://assets/items/crew_weapons/maul_2.scn", "res://assets/items/crew_weapons/maul_3.scn"], "tint": Color.WHITE,
 		"text": "The wall-guard's maul for driving stakes. Nobody parries it: they get out of the way or get knocked down.",
 		"damage_per_tier": 0.18, "worth": [12, 34, 66, 130]},
 
 	# Ravel's second line: a sword-cane. Quick, light thrusts that cost him little wind.
 	&"cane": {"kind": "gear", "slot": "weapon",
 		"names": ["Cracked cane", "Physician's cane", "Sword-cane", "Masterwork sword-cane"],
-		"model": "res://assets/weapons/sword_1handed.gltf",
+		"models": ["res://assets/items/crew_weapons/cane_0.scn", "res://assets/items/crew_weapons/cane_1.scn",
+			"res://assets/items/crew_weapons/cane_2.scn", "res://assets/items/crew_weapons/cane_3.scn"], "tint": Color.WHITE,
 		"text": "A gentleman's walking cane with a thin blade inside. Quick little thrusts, and they hardly tire him.",
 		"damage_per_tier": 0.2, "worth": [10, 30, 60, 120]},
 

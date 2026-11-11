@@ -42,6 +42,8 @@ Additional local commits: district/world art `dda339d`; Morrow's exposed hem `95
 
 Final enemy integration passed `duellist_pavisier_art` and `warden_tallow_art`, then `wardrobe`, `smoke` and `scripts` after both helpers were frozen. Actual district captures rendered cleanly for all four enemies. Head surface checks also passed their final `wardrobe`, `smoke` and `scripts` run. No push was made.
 
+The user subsequently authorized a push. GitHub `main` was verified at `6696a06`, including the interleaved committed work. The next continuation integrates six weapon preview mappings: all four axe/hooks/maul/cane/sword stages and Oddo's existing bill. The primary sword and bill assets are exported from the actual equipped models. Stats, names and moves are unchanged. The actual inspect widget and icon baker rendered every mapped tier before and after; `items`, `crew_weapon_art`, `wardrobe`, `smoke` and `scripts` passed. Images/logs are under `inventory-weapons-2026-11-10` and `inventory-final-*.log` in the review folder. No new test modifies Claude's active item suite.
+
 ## Handoff to Claude
 
 The current Old Baths is still one 18 × 18 room. The brief's east infirmary, boiler room and upstairs map room do not yet exist in `old_baths.gd`. The furnishing pass uses existing bed, smith and map-table footprints until those rooms are supplied; it does not rebuild navigation or station interactions.

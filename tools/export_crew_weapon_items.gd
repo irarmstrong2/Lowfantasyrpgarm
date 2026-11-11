@@ -1,11 +1,13 @@
 extends SceneTree
 ## Export the approved equipped meshes as standalone item scenes, without hand transforms.
 const DEST := "res://assets/items/crew_weapons"
-const CREW := {"axe":"brenner", "hooks":"nell", "maul":"oddo", "cane":"ravel"}
+const CREW := {"axe":"brenner", "hooks":"nell", "maul":"oddo", "cane":"ravel", "sword":"brenner", "polearm":"oddo"}
 var out := ""
+var only := PackedStringArray()
 func _initialize() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="): out = arg.trim_prefix("--out=")
+		if arg.begins_with("--lines="): only = arg.trim_prefix("--lines=").split(",")
 	_run.call_deferred()
 func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(DEST)
@@ -15,10 +17,12 @@ func _run() -> void:
 	root.add_child(player)
 	player.set_physics_process(false)
 	for line: String in CREW:
+		if not only.is_empty() and not line in only: continue
 		var crew: String = CREW[line]
 		items.outfit(crew)
 		player.set_crew(crew)
 		for tier in 4:
+			if line == "polearm" and tier > 0: continue # Reuse the single approved bill shape and finish.
 			items.wearing(crew).weapon = ItemData.gear(StringName(line),tier)
 			items.changed.emit()
 			await process_frame
@@ -26,10 +30,12 @@ func _run() -> void:
 			var model := Node3D.new()
 			model.name = line.capitalize()+"Tier"+str(tier)
 			var rig: Node = player.model._instance
-			var held: Node3D = rig.find_child("CrewWeaponArt",true,false)
+			var source_name := "1H_Sword" if line == "sword" else ("2H_Axe" if line == "polearm" else "CrewWeaponArt")
+			var held: Node3D = rig.find_child(source_name,true,false)
 			assert(held != null,"The equipped weapon must exist before it can be exported")
 			var part := held.duplicate() as Node3D
 			part.transform = Transform3D.IDENTITY
+			if line == "sword": part.scale = held.scale
 			model.add_child(part)
 			if line == "hooks":
 				part.position.x = -0.23
@@ -80,10 +86,11 @@ func _render() -> void:
 	camera.look_at(Vector3(0,0.5,0))
 	camera.current = true
 	for line: String in CREW:
+		if not only.is_empty() and not line in only: continue
 		var row := Node3D.new()
 		stage.add_child(row)
 		for tier in 4:
-			var asset: Node3D = load(DEST.path_join("%s_%d.scn" % [line,tier])).instantiate()
+			var asset: Node3D = load(DEST.path_join("%s_%d.scn" % [line,0 if line == "polearm" else tier])).instantiate()
 			asset.position.x = (tier-1.5)*1.1
 			row.add_child(asset)
 		for frame in 5: await process_frame

@@ -158,6 +158,6 @@ Fine as they are: the cellar hatch's doors, chain and padlock read well. Claude 
 
 ## Artist handoff — 10 November 2026
 
-Approved in-hand alternate weapons now also have sixteen standalone item assets in `assets/items/crew_weapons/`. Claude's item-data work is active, so their four tier-model mappings are left for the coder: see `docs/crew-weapon-item-art-handoff.md` for the exact paths and white-tint setting. The existing inventory builder already supports these scenes; no combat changes are needed.
+Approved equipped weapons now also have standalone item assets in `assets/items/crew_weapons/`. The axe, hooks, maul, cane and Brenner sword progressions, plus Oddo's bill, are integrated in the inventory metadata. See `docs/crew-weapon-item-art-handoff.md` for paths and checks. Ravel's saw preview still needs a distinct item identity, since he currently shares Brenner's sword entry. The existing inventory builder supports these scenes; no combat changes were made.
 
 The Old Baths furnishing pass is complete in the current room. Separate east-hall, boiler-room and upstairs spaces still need layout work. The chained prisoner now has the approved visual treatment, but the existing release action removes him; a walk-away animation remains gameplay work. Completed art and validation are recorded in `docs/codex-art-review.md`.
