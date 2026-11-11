@@ -44,6 +44,8 @@ Final enemy integration passed `duellist_pavisier_art` and `warden_tallow_art`, 
 
 The user subsequently authorized a push. GitHub `main` was verified at `6696a06`, including the interleaved committed work. The next continuation integrates six weapon preview mappings: all four axe/hooks/maul/cane/sword stages and Oddo's existing bill. The primary sword and bill assets are exported from the actual equipped models. Stats, names and moves are unchanged. The actual inspect widget and icon baker rendered every mapped tier before and after; `items`, `crew_weapon_art`, `wardrobe`, `smoke` and `scripts` passed. Images/logs are under `inventory-weapons-2026-11-10` and `inventory-final-*.log` in the review folder. No new test modifies Claude's active item suite.
 
+The next art continuation also integrates eight armour item scenes: heavy `jack_0–3.scn` and light `leathers_0–3.scn` in `assets/items/crew_armour/`. Each is a static garment-only export of the approved worn look; no head, limbs, rig, scripts, weapons or trophies enter the item scene. All eight pass their load/bounds check and actual metadata-driven ItemView render. Comparison and integrated stills are in `armour-items-2026-11-10`; its GPU render log is clean.
+
 ## Handoff to Claude
 
 The current Old Baths is still one 18 × 18 room. The brief's east infirmary, boiler room and upstairs map room do not yet exist in `old_baths.gd`. The furnishing pass uses existing bed, smith and map-table footprints until those rooms are supplied; it does not rebuild navigation or station interactions.

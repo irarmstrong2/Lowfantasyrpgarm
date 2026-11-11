@@ -14,6 +14,8 @@ The Outlaw's leather line is a complete four-stage hooded outfit on the same rig
 
 Inventory and pickup previews now use the approved equipped axe, hooks, maul, cane and Brenner sword tiers. Oddo's bill also displays as a bill. These previews reuse the existing weapon geometry and finish.
 
+Heavy and leather armour previews now show the actual four-stage garments, using static torso, belt, shoulder and cowl pieces from the worn outfits.
+
 Each district now has a trade or civic landmark within an existing fixture's footprint, distinct supply stores and dressed dispatch chests. Notice boards, courier satchels, breakable crates, alarm ropes and chained prisoners have fitted art; named lieutenants wear a ridged helmet and short ochre mantle. These additions keep the existing paths and interactions.
 
 The duellist, harbour warden, Tallow lad and pavisier now have their approved role-specific clothing and equipment on the existing rigs: fencing coat and blade, oilskins and boathook, smock and clay pots, and a tall painted pavise.

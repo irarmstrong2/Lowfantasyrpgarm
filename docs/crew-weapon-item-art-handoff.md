@@ -17,4 +17,6 @@ These entries use `tint: Color.WHITE`: their materials already carry the approve
 
 All six mappings are verified through the actual `ItemView` inspect widget and asynchronous icon baker. Before/after renders: `C:/Users/irarm/Documents/Corvasse-review/inventory-weapons-2026-11-10`. The existing item, crew-weapon art, wardrobe, smoke and scripts suites passed; the item suite's initial temper save was isolated through a review-only launcher outside the checkout.
 
-Remaining coder context: Ravel's primary saw currently shares the `sword` item id with Brenner. A distinct saw inventory entry needs its own item identity and the matching crew/UI context; globally replacing `sword` with a saw would affect Brenner. Armour item previews still use their existing stock item meshes; the approved worn leather and heavy outfits are complete in play.
+Heavy and leather armour previews are also integrated: `res://assets/items/crew_armour/jack_0.scn` through `jack_3.scn` and `leathers_0.scn` through `leathers_3.scn`. They use white tint and zero rotation. These garment-only exports preserve the approved worn geometry/materials without a character rig or head; `tools/export_armour_items.gd` reproduces them. Actual before/after and integrated views are in `armour-items-2026-11-10` below the review folder.
+
+Remaining coder context: Ravel's primary saw currently shares the `sword` item id with Brenner. A distinct saw inventory entry needs its own item identity or an explicit visual crew context; globally replacing `sword` with a saw would affect Brenner.
