@@ -19,7 +19,7 @@ const PLACES := {&"depot": "the warehouse", &"dispatches": "the counting house",
 ## heavies in the last raid. A stage with its own "pool" keeps it.
 const STAGE_FAVOURS := [
 	[&"footman", &"clerk", &"gang_tough"],
-	[&"crossbowman", &"grenadier", &"skirmisher"],
+	[&"crossbowman", &"grenadier", &"skirmisher", &"duellist"],
 	[&"shieldman", &"shock_trooper", &"butcher"],
 ]
 const FAVOUR := 3

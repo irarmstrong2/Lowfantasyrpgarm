@@ -14,6 +14,7 @@ func _run() -> void:
 	await _butcher()
 	await _clerk()
 	await _skirmisher()
+	await _duellist()
 	await _officers()
 	_flavour()
 	_elites()
@@ -97,6 +98,26 @@ func _clerk() -> void:
 
 
 ## He circles to your back before he strikes.
+## The duellist turns two blows from the front, then his guard is spent; from behind he's hurt.
+func _duellist() -> void:
+	var man = await _spawn("res://scenes/enemies/duellist.tscn")
+	var front: Vector3 = man.global_position + (-man.body.global_basis.z) * 2.0
+	var back: Vector3 = man.global_position + man.body.global_basis.z * 2.0
+	var full: float = man.health
+	man.take_damage(10.0, front)
+	man.take_damage(10.0, front)
+	var turned: bool = is_equal_approx(man.health, full)
+	man._riposte = false
+	man.take_damage(10.0, front)
+	_expect(turned and man.health < full, "the duellist turns two blows from the front, then the third lands (%.0f of %.0f)" % [man.health, full])
+	man.parries_left = man.PARRIES
+	var before: float = man.health
+	man.take_damage(10.0, back)
+	_expect(man.health < before, "from behind he's hurt even with his guard up")
+	man.queue_free()
+	await _frames(2)
+
+
 func _skirmisher() -> void:
 	var ground := StaticBody3D.new()
 	var shape := CollisionShape3D.new()

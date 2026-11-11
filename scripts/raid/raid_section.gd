@@ -23,6 +23,8 @@ const ENEMIES := {
 	&"butcher": preload("res://scenes/enemies/butcher.tscn"),
 	&"clerk": preload("res://scenes/enemies/clerk.tscn"),
 	&"skirmisher": preload("res://scenes/enemies/skirmisher.tscn"),
+	# The Terraces' own: the Commission's duellists.
+	&"duellist": preload("res://scenes/enemies/duellist.tscn"),
 }
 
 var kind := "combat"

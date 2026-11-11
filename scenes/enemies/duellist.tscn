@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/enemies/duellist.gd" id="2_script"]
+[ext_resource type="BehaviorTree" path="res://ai/trees/footman.tres" id="3_tree"]
+[ext_resource type="PackedScene" path="res://assets/costumes/shieldman/Knight.tscn" id="4_model"]
+
+[node name="Duellist" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+max_health = 60.0
+max_poise = 25.0
+move_speed = 4.0
+coin_drop = Vector2i(4, 9)
+
+[node name="Model" parent="Body"]
+transform = Transform3D(-0.76, 0, 0, 0, 0.76, 0, 0, 0, -0.76, 0, 0, 0)
+model = ExtResource("4_model")
+gear = PackedStringArray("1H_Sword")
+hidden_parts = PackedStringArray("Knight_Cape", "Knight_Helmet")
+tint = Color(0.42, 0.44, 0.55, 1)
+run_speed = 4.0
+
+[node name="BTPlayer" parent="."]
+behavior_tree = ExtResource("3_tree")
