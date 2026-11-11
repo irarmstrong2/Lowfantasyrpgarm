@@ -10,6 +10,7 @@ const STORES := preload("res://scripts/fx/rebellion_stores_art.gd")
 const RACKS := preload("res://scripts/fx/rebellion_racks_art.gd")
 const TOWNSFOLK := preload("res://scripts/fx/townsfolk_art.gd")
 const STREET_GIBBET := preload("res://scripts/fx/street_gibbet_art.gd")
+const UPRISING_MARKS := preload("res://scripts/fx/uprising_marks_art.gd")
 const WOOD := Color("594432")
 const IRON := Color("565b54")
 const ROPE := Color("9b8967")
@@ -48,6 +49,7 @@ func dress() -> void:
 	for crate in world.get("crates",[]):
 		if is_instance_valid(crate): _crate(crate)
 	for fixture in world.get("street",{}).get("dressing",[]):
+		UPRISING_MARKS.dress(fixture)
 		if is_instance_valid(fixture) and fixture is StaticBody3D and String(fixture.name).contains("EdictBoard"):
 			_edict_board(fixture)
 		elif is_instance_valid(fixture) and fixture is StaticBody3D and String(fixture.name).contains("BurnedCart"):

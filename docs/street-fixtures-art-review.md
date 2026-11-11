@@ -22,6 +22,16 @@ The exact original TRAITOR label and board mesh remain. Only the board's forward
 
 Both GPU logs are clean. There are 32 matched close/raid/neck/rear views across four tiers and both original sway endpoints: `C:/Users/irarm/Documents/Corvasse-review/gibbet-2026-11-11/comparison.html`. Independent visual review found no remaining actionable issue. No gameplay script, scene or external asset was changed.
 
-## Next existing fixtures
+## Uprising banner and chalk — complete
 
-The uprising's green banner and current chalk symbol can receive an existing-asset finish separately. Preserve the current emblem, words and faction identity; new designs still require their own stills-and-yes review.
+The existing dungeon banner mesh is reused unchanged: 205 vertices and 97 triangles, with cloth and hardware separated by its original palette UVs. The complete asset fits the original 1.05 × 1.6 × 0.03 m cloth bounds. Pole/crossbar, original cloth and marker nodes/resources/transforms remain; only the old cloth and raised marker rendering are hidden. Pigment is projected from the exact five original rectangle positions, half-sizes and angles onto actual cloth fragments. Current green and chalk colours stay unchanged. Both sides render, with a plain green back and stock PBR lighting.
+
+Chalk retains its original five stroke meshes and exact slogan label. An opaque matte fine-grain finish replaces the old emission without mutating the shared source material. No new emblem, wording, lighting, model topology, collision or navigation is introduced.
+
+`uprising_marks_art` passed all four tiers in free and contested conditions plus an occupied no-op, checking source node/mesh/transform/material/label identity, exact cloth bounds, original imported mesh identity, projection and rectangle data, actual cloth coverage under the current strokes, both wall axes, missing-chalk layouts, idempotence and cleanup. `street_fixture_art`, `wardrobe`, `smoke`, `raid` and `scripts` (222 loaded) passed. Independent projection/UV/bounds and visual reviews found no remaining actionable issue.
+
+There are 40 matched views, including eight rear banner views, with clean final GPU logs: `C:/Users/irarm/Documents/Corvasse-review/uprising-marks-2026-11-11/comparison.html`. Existing scenery/torch occlusion is retained. No gameplay script, scene or external asset was changed.
+
+## Current remaining handoffs
+
+The requested artist-side integrations and existing street fixture finishes are complete. The main brief still has two coder dependencies: a crew-context/cache-key hook for Ravel's already prepared saw inventory preview, and separate Old Baths rooms for the already prepared furnishings. New model designs still require their own stills-and-yes review.
