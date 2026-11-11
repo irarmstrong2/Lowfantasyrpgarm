@@ -47,7 +47,7 @@ const DISTRICTS := {
 			"rumour": "New boots on the quay. None of them are Strand's.",
 			"tip": "Clear the checkpoint, then the cellar rearguard. The captain is already dead."},
 		# Enemy pool: id -> weight
-		"pool": {&"footman": 4, &"crossbowman": 2, &"gang_tough": 1, &"clerk": 1},
+		"pool": {&"footman": 4, &"crossbowman": 2, &"gang_tough": 1, &"clerk": 1, &"warden": 1},
 	},
 	&"saltmarket": {
 		"name": "Saltmarket", "tier": 1, "service": &"fence",
@@ -85,7 +85,7 @@ const DISTRICTS := {
 				"brief": "Break the salt gate. Ferren waits behind it with her crossbow. Close the distance and keep it closed.",
 				"place": "the salt gate"},
 		],
-		"pool": {&"footman": 3, &"crossbowman": 3, &"gang_tough": 2, &"shock_trooper": 1, &"shieldman": 1},
+		"pool": {&"footman": 3, &"crossbowman": 3, &"gang_tough": 2, &"shock_trooper": 1, &"shieldman": 1, &"warden": 1},
 	},
 	&"tanners_row": {
 		"name": "Tanners' Row", "tier": 1, "service": &"apothecary",
@@ -125,7 +125,7 @@ const DISTRICTS := {
 				"place": "the tannery yard",
 				"target": "Sergeant Mauer"},
 		],
-		"pool": {&"gang_tough": 3, &"footman": 3, &"shock_trooper": 1, &"crossbowman": 1, &"butcher": 1},
+		"pool": {&"gang_tough": 3, &"footman": 3, &"shock_trooper": 1, &"crossbowman": 1, &"butcher": 1, &"warden": 1},
 	},
 	# Low Town's officers are a little tougher: "officer_health" scales the officer's health.
 	# "officer_signature": every officer's voice ("line" at half health, "death") and habit or trick

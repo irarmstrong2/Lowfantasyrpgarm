@@ -27,6 +27,8 @@ const ENEMIES := {
 	&"duellist": preload("res://scenes/enemies/duellist.tscn"),
 	# The Citadel's own: a pavise screening a crossbowman.
 	&"pavisier": preload("res://scenes/enemies/pavisier.tscn"),
+	# The Waterside's own: harbour wardens with boathooks.
+	&"warden": preload("res://scenes/enemies/warden.tscn"),
 }
 
 var kind := "combat"

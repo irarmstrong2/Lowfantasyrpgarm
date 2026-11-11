@@ -16,6 +16,7 @@ func _run() -> void:
 	await _skirmisher()
 	await _duellist()
 	await _pavisier()
+	await _warden()
 	await _officers()
 	_flavour()
 	_elites()
@@ -143,6 +144,25 @@ func _pavisier() -> void:
 	player.queue_free()
 	man.queue_free()
 	bow.queue_free()
+	await _frames(2)
+
+
+## The warden's hook drags whoever it catches to his feet.
+func _warden() -> void:
+	var man = await _spawn("res://scenes/enemies/warden.tscn")
+	man.set_physics_process(false)
+	var caught := CharacterBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = CapsuleShape3D.new()
+	caught.add_child(shape)
+	root.add_child(caught)
+	caught.global_position = Vector3(0, 1.2, 5)  # clear of the floor an earlier check left
+	man._pull(caught)
+	await _frames(30)
+	var flat := Vector2(caught.global_position.x, caught.global_position.z).length()
+	_expect(flat < 2.5, "the warden's hook drags his catch in (%.1f m off)" % flat)
+	caught.queue_free()
+	man.queue_free()
 	await _frames(2)
 
 
