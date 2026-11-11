@@ -118,3 +118,13 @@ Your scope was clean (no gameplay numbers touched) and the stills for the shield
 - edict boards with sealed Varn sheets;
 - a charred cart with smoke;
 - the uprising's chalk mark and its green banner.
+
+## Urgent: your prisoner test fails
+`tests/prisoner_release_art_test.gd` fails on main: "District fixture supplies a bounded escape path" for the Shambles, the Bourse and the Keep, plus the walk checks. The raid's event (the prisoner) now picks its spot before Claude's street life places townsfolk and gibbets (commit "Fix: the raid's event picks its spot…"), so the prisoner stands somewhere new in those layouts. Make your escape route work from any open spot `raid_events.gd` gives him: path to the nearest opening on the navmesh, or have him just walk a few metres and fade if no bounded path exists. Then check the test passes for every district.
+
+**Rebellion jobs to dress** (Claude's new `scripts/raid/gallows_job.gd`, `collaborator_job.gd`, `bread_job.gd`, `armoury_job.gd`, all plain shapes now):
+- the gallows: scaffold, trapdoors, nooses, lever;
+- the three condemned: hooded townsfolk, plus a hanged pose;
+- the informer: a townsman of his trade (chandler, goldsmith, turnkey), his shop sign, a hanging pose;
+- the granary stores: sealed flour sacks and a flour spill;
+- the weapon racks: pikes and halberds, with a chain and padlock.
