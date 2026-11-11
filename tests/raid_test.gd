@@ -162,6 +162,26 @@ func _check_built_raid() -> void:
 		if path.is_empty() or path[-1].distance_to(goal) > 0.5:
 			failures.append("section %s unreachable" % section.name)
 
+	# Things in the world: a notice board, a courier's satchel and two or three crates, each on a
+	# reachable floor; reading, searching and smashing do what they say.
+	var world: Dictionary = raid.world
+	_expect_true(world.board != null and world.satchel != null and world.crates.size() >= 2 and world.notice.begins_with("Salt is"),
+		"a raid has its board, satchel and crates (%s crates)" % world.crates.size())
+	var things: Array = [world.board, world.satchel] + world.crates
+	for thing: Node3D in things:
+		if thing == null:
+			continue
+		var at := NavigationServer3D.map_get_closest_point(map, thing.global_position)
+		var way := NavigationServer3D.map_get_path(map, start, at, true)
+		_expect_true(not way.is_empty() and way[-1].distance_to(at) < 0.5 and at.distance_to(thing.global_position) < 2.0,
+			"%s can be reached (%.1f m off)" % [thing.prompt, at.distance_to(thing.global_position)])
+	var coins_before: int = raid.coins_found
+	world.crates[0].interact(player)
+	world.satchel.interact(player)
+	await _frames(2)
+	_expect_true(raid.coins_found > coins_before and not world.crates[0].has_node("Crate") and not world.crates[0].can_interact(),
+		"smashing a crate and searching the satchel pay a little coin")
+
 	# Ambush: walking into a fight section shuts its gates until everything is dead.
 	var fight = raid.sections.filter(func(s: Node3D) -> bool: return s.kind == "combat")[0]
 	await _teleport(player, fight.global_position)

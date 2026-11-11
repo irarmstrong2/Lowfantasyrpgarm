@@ -10,6 +10,7 @@ signal finished(won: bool)
 const BREATHER_HEAL := 15.0
 const CARD := "res://scripts/ui/district_card.gd"
 const PENS_JOB := "res://scripts/raid/pens_job.gd"
+const WorldThings := preload("res://scripts/raid/world_things.gd")
 ## Valuables a strongbox may hold, and how often one does.
 const BOX_VALUABLES: Array[StringName] = [&"varn_silver", &"salt_permit", &"silver_chalice", &"paymasters_purse"]
 const BOX_VALUABLE_CHANCE := 0.4
@@ -38,6 +39,9 @@ var pens_job: Node
 var operation: Dictionary = {}
 ## The bot (and tests) can play a stage of a district's operation outside the campaign (1-3).
 var stage := 0
+## Things in the world (scripts/raid/world_things.gd): the notice board, the courier's satchel,
+## the crates. {"board", "satchel", "crates", "notice", "letter"}.
+var world := {}
 ## A target job's lieutenant is down.
 var target_down := false
 var dispatch_job: Node
@@ -89,6 +93,7 @@ func _ready() -> void:
 	exit = built.exit
 	quiet_corners = built.quiet
 	caches = built.caches
+	world = WorldThings.place(self, layout, sections, SectionTemplates.TEMPLATES, raid_seed)
 	if StringName(options.get("objective", "")) == &"dispatches":
 		var counting_house: Node3D = sections.filter(func(s: Node3D) -> bool: return s.kind == "objective")[0]
 		dispatch_job = load("res://scripts/raid/dispatch_job.gd").new()
@@ -144,6 +149,12 @@ func _ready() -> void:
 		corner.used.connect(_on_quiet_corner_used)
 	for cache in caches:
 		cache.used.connect(_on_cache_opened)
+	if world.get("board"):
+		world.board.used.connect(func(_b: Node3D) -> void: hud.show_message(world.notice, 9.0))
+	if world.get("satchel"):
+		world.satchel.used.connect(_on_satchel_searched)
+	for crate: Node3D in world.get("crates", []):
+		crate.used.connect(_on_crate_smashed)
 	var data := DistrictData.get_district(district)
 	for section in sections:
 		section.enemy_defeated.connect(_on_enemy_defeated)
@@ -394,6 +405,29 @@ func _on_quiet_corner_used(_corner: Node3D) -> void:
 	var choice: CanvasLayer = load("res://scripts/ui/advantage_choice.gd").new()
 	add_child(choice)
 	choice.open(Raid.offer(rng), player)
+
+
+## The dead courier's satchel: his letter, and a few coins.
+func _on_satchel_searched(satchel: Node3D) -> void:
+	var found := randi_range(WorldThings.SATCHEL_COIN.x, WorldThings.SATCHEL_COIN.y)
+	_add_coins(found)
+	Sfx.play("coins", satchel.global_position)
+	hud.show_message("A letter in the satchel: %s" % world.letter, 9.0)
+	if Raid.active:
+		toasts.show_coin(found, "from the courier's satchel")
+
+
+## A smashed crate: a little coin, and nothing left of it to block the way.
+func _on_crate_smashed(crate: Node3D) -> void:
+	var found := randi_range(WorldThings.CRATE_COIN.x, WorldThings.CRATE_COIN.y)
+	_add_coins(found)
+	Sfx.play("door", crate.global_position)
+	if crate.has_node("Crate"):
+		crate.get_node("Crate").queue_free()
+	for shape in crate.find_children("*", "CollisionShape3D", false, false):
+		shape.set_deferred("disabled", true)
+	if Raid.active:
+		toasts.show_coin(found, "from a smashed crate")
 
 
 func _on_cache_opened(cache: Node3D) -> void:
