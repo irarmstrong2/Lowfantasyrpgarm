@@ -860,8 +860,15 @@ func _check_events() -> void:
 					story.tips_seen.erase(id)
 				held.spawn_wave(own, held.spawns)
 				_expect_true(own.all(func(id: StringName) -> bool: return id in story.tips_seen), "each district's own man brings his tip the first time (%s)" % [story.tips_seen])
+				var heard: Array = []
+				events.prisoner_released.connect(func(body: Node3D, man: Node3D) -> void:
+					heard.append([body, man, man.is_queued_for_deletion()]))
 				events.thing.interact(raid.player)
 				_expect_true(not events.thing.can_interact(), "cut loose once")
+				_expect_true(heard.size() == 1 and heard[0][0] == events.thing and heard[0][1].name == "Man" and not heard[0][2],
+					"cutting him loose sends prisoner_released once, with his post and Man, before Man goes (%s)" % [heard])
+				events._free_prisoner(null)
+				_expect_true(heard.size() == 1, "prisoner_released isn't sent twice")
 		raid.queue_free()
 		await _frames(3)
 

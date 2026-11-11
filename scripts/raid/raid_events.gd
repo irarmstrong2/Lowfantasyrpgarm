@@ -8,6 +8,10 @@ extends Node
 ## The raid adds it after the layout is built (raid.gd) and before the navmesh bakes.
 
 const WorldThings := preload("res://scripts/raid/world_things.gd")
+
+## The prisoner is cut loose: the post (the interactable) and its Man, sent once, before Man is
+## queued for deletion, so art on him can be taken off first.
+signal prisoner_released(body: StaticBody3D, man: Node3D)
 const KINDS := ["bell", "patrol", "prisoner"]
 ## The chance a raid has an event at all.
 const CHANCE := 0.6
@@ -27,6 +31,7 @@ var thing: Node3D
 var bell_left := -1.0
 var patrol_left := -1.0
 var _warned := []
+var _released := false
 
 
 ## The event for a raid's seed, or "".
@@ -136,6 +141,10 @@ func _free_prisoner(_man: Node3D) -> void:
 	if Raid.active:
 		Raid.prisoner_freed = true
 	raid.hud.show_message("\"They'd have hanged me Thursday.\" He's away into the alleys. Get out alive and the city will hear of it.", 6.0)
+	var man := thing.get_node_or_null("Man") as Node3D
+	if man != null and not _released:
+		_released = true
+		prisoner_released.emit(thing, man)
 	for child in thing.get_children():
 		if child.name == "Man":
 			child.queue_free()
