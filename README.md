@@ -18,6 +18,8 @@ Heavy and leather armour previews now show the actual four-stage garments, using
 
 Each district now has a trade or civic landmark within an existing fixture's footprint, distinct supply stores and dressed dispatch chests. Notice boards, courier satchels, breakable crates, alarm ropes and chained prisoners have fitted art; named lieutenants wear a ridged helmet and short ochre mantle. These additions keep the existing paths and interactions.
 
+Rescued prisoners now walk away using the existing character and animation. Their short route stays within the current section and checks the existing obstacles; the original rescue reward is unchanged.
+
 The duellist, harbour warden, Tallow lad and pavisier now have their approved role-specific clothing and equipment on the existing rigs: fencing coat and blade, oilskins and boathook, smock and clay pots, and a tall painted pavise.
 
 ## Controls

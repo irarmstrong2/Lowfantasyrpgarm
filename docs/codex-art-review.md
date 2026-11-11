@@ -50,7 +50,7 @@ The next art continuation also integrates eight armour item scenes: heavy `jack_
 
 The current Old Baths is still one 18 × 18 room. The brief's east infirmary, boiler room and upstairs map room do not yet exist in `old_baths.gd`. The furnishing pass uses existing bed, smith and map-table footprints until those rooms are supplied; it does not rebuild navigation or station interactions.
 
-`raid_events.gd` currently frees the prisoner's `Man` node on release. The brief describes a prisoner walking away; that behaviour still needs coding if desired.
+The prisoner walk-away is now complete as visual FX: `prisoner_release_art.gd` synchronously detaches the existing model before `Man` is freed, removes cuffs and follows a short safe in-section route using existing clips. All twelve district fixtures at seed 4242 walk successfully; the explicit blocked-exit case safely idles. Duplicate release, immediate-release/deferred-chain race, static collision, navigation identity, original reward, and scene cleanup checks pass. Stills are in `prisoner-release-2026-11-10`; `world_art`, `wardrobe`, `smoke`, `scripts`, `raid` and isolated `items` also pass. The four GPU material messages appear identically in the unchanged before and new after captures; no new renderer warning is introduced.
 
 A concurrent ItemData parse error was unblocked with the single type annotation `var base: Dictionary = entry.duplicate()` in `summary`. That line was left with Claude's item changes, later committed in `4fecb7a`, and is excluded from art commits.
 
