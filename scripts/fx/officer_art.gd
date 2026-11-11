@@ -306,7 +306,39 @@ func _ledger(chest: Node3D, skeleton: Skeleton3D) -> void:
 	for side in ["l", "r"]:
 		var hand := _anchor(skeleton, "hand." + side, "OfficerSignetRings")
 		for i in 3:
-			_box(hand, Vector3(0.048, 0.047, 0.055), Vector3(-0.06 + i * 0.06, 0.08, 0.11), OCHRE)
+			# The kit's curled fingers share one mitten mesh. Bands follow that fist's
+			# measured section, with raised seals on its exposed back, not the hilt.
+			var x := (i - 1) * 0.09
+			var gold := Color("d2b67b")
+			var metal := Color("b4b5a9") if i == 1 else gold
+			var band := PARTS.ring(hand, 0.123, Vector3(x,0.11,-0.01),metal,wrapper._overlay)
+			band.name = "HalmRingBand%d" % i
+			band.mesh.inner_radius = 0.098
+			band.mesh.ring_segments = 4
+			band.rotation.z = PI * 0.5
+			band.scale = Vector3(0.68,1.55,1.0 if i == 1 else 0.9)
+			var seal := PARTS.cylinder(hand,0.049 if i == 1 else 0.043,0.042,Vector3(x,0.104,0.12 if i == 1 else 0.108),gold,wrapper._overlay)
+			seal.name = "HalmSignet%d" % i
+			seal.mesh.radial_segments = 6
+			seal.rotation.x = PI * 0.5
+			for part in [band,seal]:
+				part.material_override = part.material_override.duplicate()
+				part.material_override.metallic = 0.25
+				part.material_override.roughness = 0.45
+			var stamp := _box(seal,Vector3(0.018,0.004,0.036),Vector3(0,0.023,0),Color("66502f"))
+			stamp.name = "HalmSealCut"
+		# In the two-handed grip each fist turns its side toward the raid camera.
+		# The thumb seal meets that existing glove face and the outer ring band.
+		var outward := 1.0 if side == "l" else -1.0
+		var thumb := PARTS.cylinder(hand,0.057,0.032,Vector3(outward*0.124,0.11,-0.01),Color("d2b67b"),wrapper._overlay)
+		thumb.name = "HalmThumbSignet"
+		thumb.mesh.radial_segments = 6
+		thumb.rotation.z = -outward*PI*0.5
+		thumb.material_override = thumb.material_override.duplicate()
+		thumb.material_override.metallic = 0.25
+		thumb.material_override.roughness = 0.45
+		var thumb_cut := _box(thumb,Vector3(0.018,0.004,0.041),Vector3(0,0.018,0),Color("66502f"))
+		thumb_cut.name = "HalmSealCut"
 
 func _pouch(parent: Node3D, at: Vector3, size: float) -> void:
 	var pouch := _box(parent, Vector3(0.19, 0.20, 0.12) * size, at, LEATHER)

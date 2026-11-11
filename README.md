@@ -22,6 +22,7 @@ Each district now has a trade or civic landmark within an existing fixture's foo
 The twelve district landmarks now have taller silhouettes, with smaller trade fixtures replacing eligible props in each section; the Keep has a higher carved throne and wider banners.
 The six dispatch chests can be distinguished while sealed by district-specific tally boards, hide bindings, cloth, ironwork, paybooks or register bands.
 The courier satchel now sits in a larger, darker, irregular blood pool that remains visible at the raid camera.
+Halm wears fitted signets on both fists, giving each hand a gold accent at raid distance.
 
 Rescued prisoners now walk away using the existing character and animation. Their short route stays within the current section and checks the existing obstacles; the original rescue reward is unchanged.
 Raids have street life: a few townsfolk who cower or flee when a fight starts, a gibbet, Varn edict boards and a barricade or burned cart in occupied districts, and in freed ones people who stay, the uprising's chalk mark and its green banner.

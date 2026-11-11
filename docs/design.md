@@ -137,6 +137,8 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 
 ## Art direction
 
+- **Halm's hands:** three fitted bands and a thumb signet on each stock fist give two gold accents in his existing two-handed grip. Individual seals are close detail; forearms naturally occlude the hands in the stab wind-up. Original hand meshes, bone motion, sword, collision and combat remain unchanged.
+
 - **Courier blood:** the satchel's two existing floor planes form a broad dark-maroon pool and smaller drop. A blood-only mask removes the dry residue's broken speckle pattern; ordinary district residue keeps its existing shader settings. Floor height is taken from the actual support beneath the satchel. No collision or interaction changes.
 
 - **Sealed dispatch chests:** six district fittings distinguish the closed objectives: Quays tally boards, Tanners' stitched hide, Weavers' cloth and tape, Goldsmiths' iron strongbox, Bourse paybooks and Treasury register bands/keyplate. Lid fittings follow the existing hinge and the seal releases on opening. Contents, rewards, collision and navigation remain unchanged.

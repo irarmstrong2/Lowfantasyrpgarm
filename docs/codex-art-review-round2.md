@@ -37,3 +37,11 @@ The actual pre-edit costume and matching close, raid and opened views are in `C:
 The same two floor planes now make a larger dark pool and small drop, above the real supporting floor. An optional blood-only shader mask gives a continuous irregular edge instead of the dry residue's tiny checker-like fragments. The default dry residue maths is unchanged. No geometry count, collision, navigation or interaction change.
 
 Matching real close and raid stills are under `C:/Users/irarm/Documents/Corvasse-review/blood-round2-2026-11-10/before/` and `after/`. `world_art`, `wardrobe`, `smoke` and `raid` passed on this final shader, and `scripts` passed again immediately before commit. GPU output has no shader errors; the four existing material diagnostics also occur in the unchanged before render.
+
+## 6. Halm's rings — complete, including round-3 visibility correction
+
+Both unchanged fists now carry fitted bands, raised seals and a thumb signet. At raid distance they read as two gold hand accents; individual rings are close detail. The existing stab wind-up occludes the hands naturally. No hand enlargement, grip or weapon change.
+
+Final before/after sheet: `C:/Users/irarm/Documents/Corvasse-review/round3-halm-2026-11-10/halm-comparison.jpg`. Idle, slice and stab views preserve the original animation. `halm_rings_art`, `scripts` (202 loaded), `wardrobe` and `smoke` passed; the GPU log is clean. The dedicated test checks both hand anchors, contact with the stock fists, unchanged meshes/skins/combat for all twelve officers and no new collision. The shared wardrobe shutdown warnings match its pre-existing 21-object/8-resource baseline.
+
+Round-2 commits: shield `8886f01`, Tallow crop `42a0335`, landmarks `defddc4`, closed chests `fc774ca`, blood `9ca758e`. The latest review additionally requests a cap/stubble distinction for Tallow, two heavy-preview corrections, material caching, and an explicit coder-owned prisoner-release event. Halm's both-hand request is included here. The conditional worn-tunic change remains closed.
