@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corvasse Cycle 5 Mockups</title>
+<style>
+/* The game's own faces, from assets/fonts (SIL OFL, see fonts/OFL.txt). */
+@font-face { font-family: "IM Fell English"; src: url(fonts/IMFellEnglish-Regular.ttf) format("truetype"); font-style: normal; font-display: swap; }
+@font-face { font-family: "IM Fell English"; src: url(fonts/IMFellEnglish-Italic.ttf) format("truetype"); font-style: italic; font-display: swap; }
+@font-face { font-family: "IM Fell English SC"; src: url(fonts/IMFellEnglishSC-Regular.ttf) format("truetype"); font-display: swap; }
+:root {
+  /* One visual world: the game's own soot, iron and parchment (scripts/ui/ui_theme.gd), measured off the cycle 4 captures. Frames are 1600x900 game screens scaled to fit. */
+  --soot: #0c0b0a;
+  --panel: rgba(16, 14, 12, 0.95);
+  --iron: #5c4c3d;
+  --parchment: #e0d4b3;
+  --dim: #948a78;
+  --blood: #a3200f;
+  --teal: #73998f;
+  --ochre: #c7994d;
+  --paper: #d9c799;
+  --ink: #2a2118;
+  /* Gear tiers: Rusted, Issue, Forged, Masterwork, Named. */
+  --rusted: #9a7b5c;
+  --issue: #cfc3a3;
+  --forged: #78a39d;
+  --master: #cf9f4f;
+  --named: #d9774a;
+  --display: "IM Fell English SC", "Iowan Old Style", Georgia, serif;
+  --body: "IM Fell English", "Iowan Old Style", Georgia, serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--soot); color: var(--parchment); font-family: var(--body); }
+a { color: var(--ochre); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+
+/* ---- Page chrome (as cycle 3) ---- */
+.page { max-width: 1240px; margin: 0 auto; padding: 40px 16px 80px; display: grid; gap: 56px; }
+.intro { display: grid; gap: 14px; max-width: 72ch; }
+.intro h1 { font: 400 46px/1.05 var(--display); margin: 0; text-wrap: balance; }
+.intro p { margin: 0; font-size: 19px; line-height: 1.5; color: var(--parchment); }
+.intro .muted { color: var(--dim); }
+.index { display: flex; flex-wrap: wrap; gap: 8px 10px; font: 16px var(--display); }
+.index a { text-decoration: none; padding: 4px 10px; border: 1px solid var(--iron); color: var(--parchment); background: #15120f; }
+.index a span { color: var(--dim); margin-right: 6px; font-variant-numeric: tabular-nums; }
+.mock { display: grid; gap: 14px; scroll-margin-top: 20px; }
+.mock header { display: grid; gap: 6px; }
+.mock h2 { font: 400 30px/1.1 var(--display); margin: 0; text-wrap: balance; }
+.mock h2 .num { color: var(--ochre); font-variant-numeric: tabular-nums; margin-right: 10px; }
+.mock ul { margin: 0; padding-left: 20px; color: var(--dim); font-size: 17px; line-height: 1.45; display: grid; gap: 3px; max-width: 95ch; }
+.mock ul b { color: var(--parchment); font-weight: 400; }
+.mock ul .key { font-size: 14px; min-width: 22px; padding: 0 5px 1px; }
+.sub { font: 18px var(--display); color: var(--dim); margin-top: 6px; }
+.sub .num { color: var(--ochre); margin-right: 8px; }
+.footnote { color: var(--dim); font-size: 16px; line-height: 1.5; max-width: 95ch; display: grid; gap: 8px; border-top: 1px solid #2a241e; padding-top: 20px; }
+.footnote b { color: var(--parchment); font-weight: 400; }
+
+/* ---- A 1600x900 game screen, scaled ---- */
+.frame { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #000; border: 1px solid #2a241e; }
+.screen { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; overflow: hidden; font-family: var(--body); color: var(--parchment); }
+.plate { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.blur { filter: blur(7px) brightness(0.45) saturate(0.8); transform: scale(1.04); }
+.dimmed { filter: brightness(0.62); }
+.abs { position: absolute; }
+.sc { font-family: var(--display); }
+.it { font-style: italic; }
+.dim { color: var(--dim); }
+.ochre { color: var(--ochre); }
+.teal { color: var(--teal); }
+.blood { color: #d0422e; }
+.panel { background: var(--panel); border: 1px solid var(--iron); box-shadow: 0 0 0 1px rgba(0,0,0,0.7), 0 24px 70px rgba(0,0,0,0.65); }
+.rule { height: 1px; background: linear-gradient(90deg, transparent, var(--iron) 12%, var(--iron) 88%, transparent); }
+.btn { display: inline-flex; align-items: center; gap: 10px; padding: 10px 22px; border: 1px solid var(--iron); background: #1c1814; font: 24px var(--display); color: var(--parchment); }
+.btn.primary { border-color: var(--ochre); background: #2b2117; }
+.btn.quiet { color: var(--dim); }
+.key { display: inline-block; min-width: 28px; padding: 1px 8px 2px; text-align: center; border: 1px solid #6d5c48; border-bottom-width: 3px; border-radius: 4px; background: #1d1915; font: 17px/1.3 var(--display); color: var(--parchment); }
+.bar { position: relative; height: 16px; background: #0b0908; border: 1px solid #3c3229; }
+.bar > i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#b02a17, #7e1a0d); }
+.bar.stam > i { background: linear-gradient(#a59c7a, #7b7357); }
+.bar.xp > i { background: linear-gradient(#d1a457, #8f6a30); }
+.bar.teal > i { background: linear-gradient(#86b1aa, #4d7570); }
+.bar.notice > i { background: linear-gradient(#b5462f, #7e2414); }
+.pips { display: inline-flex; gap: 5px; vertical-align: middle; }
+.pips i { width: 14px; height: 14px; border: 1px solid var(--ochre); }
+.pips i.on { background: var(--ochre); }
+.pips.free i { border-color: var(--teal); }
+.chip { display: inline-block; padding: 3px 12px; border: 1px solid var(--iron); font: 18px var(--display); background: #17130f; }
+.chip.on { border-color: #b3402a; background: #4a1c13; }
+.vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.75) 100%); }
+.mark { width: 14px; height: 14px; flex: none; transform: rotate(45deg); border: 2px solid var(--ochre); display: inline-block; }
+.mark.main { background: var(--ochre); }
+.mark.side { border-color: var(--teal); }
+.face { width: 64px; height: 64px; flex: none; border-radius: 50%; border: 2px solid var(--iron); background-size: cover; background-position: center; background-color: #1d1814; }
+.stamp { position: absolute; padding: 6px 14px; border: 3px double #b0301c; color: #c9402a; font: 26px var(--display); transform: rotate(-8deg); background: rgba(20, 8, 4, 0.55); }
+
+/* Markers in the world (as cycle 2) */
+.wmark { position: absolute; transform: translate(-50%, -100%); display: grid; justify-items: center; gap: 4px; }
+.wmark .gem { width: 30px; height: 30px; transform: rotate(45deg); border: 2px solid #f0d08f; background: #b5852f; box-shadow: 0 0 18px rgba(230, 170, 70, 0.7); display: grid; place-items: center; }
+.wmark .gem svg { transform: rotate(-45deg); width: 18px; height: 18px; color: #1d140a; }
+.wmark .lbl { font: 19px var(--display); padding: 2px 10px; background: rgba(10, 9, 8, 0.78); border: 1px solid #4a3e31; white-space: nowrap; text-align: center; }
+.wmark .lbl small { display: block; font: italic 15px var(--body); color: var(--ochre); }
+.wmark.faint .lbl { color: var(--dim); }
+
+/* HUD (as built from cycle 2's frame 3) */
+.tracker { right: 40px; top: 32px; width: 440px; display: grid; gap: 14px; text-align: right; text-shadow: 0 2px 6px #000, 0 0 2px #000; }
+.tracker .q { display: grid; gap: 4px; justify-items: end; }
+.tracker .qt { display: flex; gap: 10px; align-items: center; font: 23px var(--display); }
+.tracker .st { font-size: 21px; color: #d9cfb5; }
+.banner { left: 36px; top: 30px; display: grid; gap: 6px; text-shadow: 0 2px 6px #000; }
+.vitals { left: 36px; bottom: 30px; display: flex; gap: 16px; align-items: flex-end; }
+.medal { width: 96px; height: 96px; border-radius: 50%; border: 3px solid #6d5c48; box-shadow: 0 0 0 2px #000, 0 6px 16px rgba(0,0,0,0.8); background-size: cover; background-position: center 30%; flex: none; }
+.hints { right: 36px; bottom: 36px; font-size: 18px; display: flex; gap: 18px; align-items: center; text-shadow: 0 2px 4px #000; }
+.outl { text-shadow: 0 0 3px #000, 0 2px 6px #000, 0 0 1px #000; }
+
+/* Item tiles (as cycle 3) */
+.cell { position: relative; width: 96px; height: 96px; flex: none; background: radial-gradient(circle at 50% 42%, #2c251e, #15120f 72%); border: 1px solid #3c3229; display: grid; place-items: center; }
+.cell img, .cell svg { width: 80%; height: 80%; object-fit: contain; }
+.cell::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--tier, transparent); }
+.cell.sel { border-color: var(--ochre); box-shadow: 0 0 0 1px var(--ochre), 0 0 20px rgba(199, 153, 77, 0.35); }
+.cell .n { position: absolute; right: 6px; bottom: 6px; font: 18px var(--display); text-shadow: 0 1px 3px #000, 0 0 2px #000; }
+.cell.empty { background: #110f0d; border-style: dashed; border-color: #3a3027; }
+.cell.s72 { width: 72px; height: 72px; }
+.cell.s72 img { width: 56px; height: 56px; }
+.t-rusted { color: var(--rusted); } .t-issue { color: var(--issue); } .t-forged { color: var(--forged); } .t-master { color: var(--master); } .t-named { color: var(--named); }
+.h { font: 19px var(--display); color: var(--dim); letter-spacing: 0.04em; }
+.ico { width: 100%; height: 100%; }
+.up { color: var(--teal); } .down { color: #d0603e; }
+
+/* The kit belt on the HUD, at the built size */
+.belt { display: flex; gap: 8px; padding-bottom: 14px; }
+.belt .k { position: relative; width: 44px; height: 44px; border: 1px solid #a5844f; background: rgba(12, 10, 9, 0.85); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.7); }
+.belt .k img, .belt .k > svg { width: 36px; height: 36px; object-fit: contain; }
+.belt .k .n { position: absolute; right: 3px; top: -2px; font: 15px var(--display); text-shadow: 0 1px 3px #000, 0 0 2px #000; }
+.belt .k .key { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); font-size: 14px; min-width: 22px; padding: 0 5px 1px; }
+.belt .k .key svg { width: 13px; height: 13px; display: block; margin: 2px 0 1px; color: var(--parchment); }
+
+/* Skill tree */
+.detail { padding: 16px 20px; border-left: 3px solid var(--ochre); background: #1d1812; display: grid; gap: 8px; }
+.grain { position: absolute; inset: 0; opacity: 0.18; background: repeating-linear-gradient(0deg, rgba(255,230,190,0.08) 0 1px, transparent 1px 3px); }
+
+/* ---- Cycle 4 pieces ---- */
+/* A panel laid exactly over the built one in the capture, so the new screen sits where the old one was. */
+.panel.solid { background: #100e0c; box-shadow: none; }
+/* Crew cards on the briefing */
+.crew { position: relative; display: flex; gap: 14px; align-items: center; padding: 8px 16px 8px 8px; border: 1px solid var(--iron); background: #17130f; }
+.crew.sel { border-color: var(--ochre); background: #241d16; box-shadow: inset 0 0 0 1px var(--ochre), 0 0 18px rgba(199, 153, 77, 0.22); }
+.crew > .key { position: absolute; right: 8px; top: 7px; font-size: 14px; min-width: 22px; padding: 0 5px 1px; }
+.crew.hurt { background: #121110; border-color: #3a3530; }
+.crew.hurt .face { filter: grayscale(1) brightness(0.65); }
+.crew.hurt .sc { color: #8d8576; }
+/* A mockup inset: not part of the screen */
+.inset { position: relative; border: 1px dashed #7d6b52; padding: 22px 16px 14px; display: grid; gap: 10px; }
+.inset > .tag { position: absolute; left: 12px; top: -12px; padding: 0 8px; background: #100e0c; font: 16px var(--display); color: var(--ochre); letter-spacing: .03em; }
+/* Tabs (as the journal's) */
+.tab { display: inline-flex; align-items: center; gap: 10px; font: 24px var(--display); color: var(--dim); padding: 6px 2px 8px; border-bottom: 2px solid transparent; }
+.tab.on { color: var(--parchment); border-bottom-color: var(--ochre); }
+.tab .face { width: 32px; height: 32px; border-width: 1px; }
+/* Hold pips: teal outline is freed ground */
+.pips i.tl { border-color: var(--teal); }
+.stripes { background: repeating-linear-gradient(135deg, #a07a3a 0 6px, #2a4843 6px 13px); }
+/* Roll pips under the stamina bar */
+.rolls { display: flex; gap: 6px; }
+.rolls i { width: 28px; height: 7px; border: 1px solid #6d6553; background: #0b0908; }
+.rolls i.ready { background: #ddd3b4; border-color: #efe6c8; box-shadow: 0 0 7px rgba(235, 225, 195, 0.55); }
+.rolls i.refill { background: linear-gradient(90deg, #6f6850 var(--f), #0b0908 var(--f)); }
+/* Dialogue choices with what they change */
+.choice { display: grid; grid-template-columns: 34px 1fr; gap: 14px; align-items: start; }
+.choice > .key { margin-top: 4px; font-size: 15px; min-width: 24px; padding: 0 6px 1px; }
+.choice .ct { font-size: 25px; line-height: 1.3; }
+.choice .fx { font: 17px var(--display); color: var(--dim); margin-top: 2px; letter-spacing: .02em; }
+/* Standing bars: 0..10, and the factions' -3..+3 from the middle */
+.sbar { position: relative; height: 12px; background: #0a0908; border: 1px solid #3c3229; }
+.sbar i { position: absolute; left: 0; top: 0; bottom: 0; }
+.cbar { position: relative; height: 12px; border: 1px solid #3c3229; background: repeating-linear-gradient(90deg, #0a0908 0 calc(100% / 6 - 1px), #2a231c calc(100% / 6 - 1px) calc(100% / 6)); }
+.cbar::before { content: ""; position: absolute; left: 50%; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: #9a8a70; }
+.cbar i { position: absolute; top: 0; bottom: 0; }
+.cbar i.pos { left: 50%; background: var(--teal); }
+.cbar i.neg { right: 50%; background: #b5462f; }
+.cscale { display: flex; justify-content: space-between; font: 14px var(--display); color: #7d7464; margin-top: -6px; }
+/* Title menu buttons, at the built size and place */
+.tbtn { position: absolute; left: 150px; width: 560px; height: 48px; display: flex; align-items: center; padding: 0 18px; background: #1f1917; border: 1px solid #524538; font: 24px var(--display); color: var(--parchment); }
+.tbtn.on { background: #2b2117; border-color: #bf9959; }
+.tbtn small { margin-left: auto; font: italic 17px var(--body); color: var(--dim); }
+.slot { display: grid; gap: 4px; padding: 13px 18px; border: 1px solid var(--iron); background: #1c1814; }
+.slot.on { border-color: var(--ochre); background: #2b2117; box-shadow: inset 3px 0 0 var(--ochre); }
+.slot.empty { background: #141110; border-style: dashed; }
+/* Gamepad caps: Xbox letters in the pad's colours, toned down */
+.pad { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid #6d5c48; border-bottom-width: 3px; background: #1d1915; font: 17px/1 var(--display); color: var(--parchment); vertical-align: middle; }
+.pad svg { width: 16px; height: 16px; color: var(--parchment); }
+.pad.a { color: #7db262; } .pad.b { color: #d65c45; } .pad.x { color: #5d90d4; } .pad.y { color: #e0b03e; }
+.pad.sm { font-size: 13px; }
+.pill { display: inline-grid; place-items: center; min-width: 44px; height: 26px; padding: 0 10px 2px; border-radius: 13px; border: 1px solid #6d5c48; border-bottom-width: 3px; background: #1d1915; font: 15px/1 var(--display); color: var(--parchment); }
+.pad.big { width: 56px; height: 56px; font-size: 30px; border-bottom-width: 4px; }
+.pad.big.sm { font-size: 21px; }
+.pad.big svg { width: 28px; height: 28px; }
+.pill.big { min-width: 78px; height: 44px; border-radius: 22px; font-size: 22px; border-bottom-width: 4px; }
+.btn.focus { background: #2b2117; box-shadow: inset 5px 0 0 var(--ochre); color: #f7eed3; }
+/* The telegraph ring on the floor */
+.ring { position: absolute; width: 0; height: 0; perspective: 800px; }
+.ring .disc, .ring .fillr { position: absolute; border-radius: 50%; transform: rotateX(57deg); }
+.ring .disc { left: -125px; top: -125px; width: 250px; height: 250px; border: 3px solid #ee7d3b; background: radial-gradient(circle, rgba(238, 110, 50, 0.05) 0 55%, rgba(238, 110, 50, 0.22) 100%); box-shadow: 0 0 22px rgba(238, 120, 50, 0.55), inset 0 0 28px rgba(238, 120, 50, 0.4); }
+.ring .fillr { left: -72px; top: -72px; width: 144px; height: 144px; background: radial-gradient(circle, rgba(242, 135, 62, 0.5), rgba(240, 112, 50, 0.32) 70%, rgba(240, 110, 50, 0) 100%); }
+/* The honest memory: cold instead of warm */
+.cold { filter: grayscale(1) sepia(0.35) hue-rotate(175deg) saturate(1.6) contrast(1.3) brightness(0.95); }
+.coldwash { position: absolute; inset: 0; background: radial-gradient(ellipse 62% 60% at 50% 44%, rgba(160, 200, 230, 0.04), rgba(10, 20, 32, 0.45) 72%, rgba(3, 6, 12, 0.95) 100%); }
+.grain.cool { opacity: 0.22; background: repeating-linear-gradient(0deg, rgba(200, 225, 240, 0.08) 0 1px, transparent 1px 3px); }
+.wmark .gem.steel { background: #4b5f69; border-color: #c3d6de; box-shadow: 0 0 16px rgba(150, 190, 210, 0.5); }
+.wmark .gem.steel svg { color: #e6f0f3; }
+</style>
+</head>
+<body>
+<!-- Simple drawings for things no model covers yet, and the map's shared parts. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="contest" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="#23403b"/><rect width="6" height="14" fill="#8d6a32"/></pattern>
+    <radialGradient id="potglow"><stop offset="0" stop-color="#ffb450" stop-opacity="0.55"/><stop offset="1" stop-color="#ff8c28" stop-opacity="0"/></radialGradient>
+  </defs>
+  <symbol id="i-dressing" viewBox="0 0 64 64"><rect x="9" y="20" width="46" height="26" rx="9" fill="#d9ccb0" stroke="#8c7d62" stroke-width="2"/><rect x="28" y="20" width="9" height="26" fill="#a3200f"/><path d="M15 27 h8 M15 33 h8 M15 39 h8 M42 27 h7 M42 33 h7 M42 39 h7" stroke="#b3a588" stroke-width="1.6"/></symbol>
+  <symbol id="knife" viewBox="0 0 64 64"><path d="M32 3 C35.5 10 35.5 25 34.5 36 L29.5 36 C28.8 25 29 12 32 3 Z" fill="#8f7259" stroke="#3a2a1d" stroke-width="1.6"/><path d="M31.2 9 L31.2 33" stroke="#b39577" stroke-width="1.2"/><circle cx="33" cy="20" r="1.6" fill="#5e3f26"/><circle cx="31" cy="28" r="1.2" fill="#5e3f26"/><rect x="25" y="36" width="14" height="3.5" rx="1" fill="#4e3a28"/><rect x="29.6" y="39.5" width="4.8" height="16" rx="1.6" fill="#6b4a2e" stroke="#33231a" stroke-width="1"/><circle cx="32" cy="58" r="2.6" fill="#4e3a28"/></symbol>
+  <symbol id="i-knives" viewBox="0 0 64 64"><use href="#knife" width="64" height="64" transform="rotate(-36 32 32)"/><use href="#knife" width="64" height="64" transform="rotate(36 32 32)"/></symbol>
+  <symbol id="i-chest" viewBox="0 0 24 24"><path d="M3.5 10.5 H20.5 V20 H3.5 Z" fill="currentColor"/><path d="M3.5 9.5 Q12 2.5 20.5 9.5" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="10.4" y="12.5" width="3.2" height="4" fill="#26323a"/></symbol>
+  <symbol id="i-view" viewBox="0 0 24 24"><rect x="3" y="4.5" width="12" height="9" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="9" y="10.5" width="12" height="9" rx="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M5 7 H19 M5 12 H19 M5 17 H19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-dpad" viewBox="0 0 24 24"><path d="M9 2.5 H15 V9 H21.5 V15 H15 V21.5 H9 V15 H2.5 V9 H9 Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-dpad-l" viewBox="0 0 24 24"><path d="M9 2.5 H15 V9 H21.5 V15 H15 V21.5 H9 V15 H2.5 V9 H9 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="2.5" y="9" width="7" height="6" fill="currentColor"/></symbol>
+  <symbol id="i-dpad-u" viewBox="0 0 24 24"><path d="M9 2.5 H15 V9 H21.5 V15 H15 V21.5 H9 V15 H2.5 V9 H9 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="9" y="2.5" width="6" height="7" fill="currentColor"/></symbol>
+  <symbol id="i-dpad-r" viewBox="0 0 24 24"><path d="M9 2.5 H15 V9 H21.5 V15 H15 V21.5 H9 V15 H2.5 V9 H9 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="14.5" y="9" width="7" height="6" fill="currentColor"/></symbol>
+  <!-- The city map's unchanging parts: the sea, the row names, and the two closed tiers (geometry measured off the City tab capture). -->
+  <symbol id="map-base" viewBox="0 0 1600 900">
+    <rect x="101" y="755" width="978" height="80" fill="#0f1719"/>
+    <g fill="none" stroke="#2f4a4c" stroke-width="1.6">
+      <path d="M142 788 a18 12 0 0 1 36 0 m4 0 a18 12 0 0 1 36 0"/><path d="M302 808 a18 12 0 0 1 36 0 m4 0 a18 12 0 0 1 36 0"/>
+      <path d="M462 788 a18 12 0 0 1 36 0 m4 0 a18 12 0 0 1 36 0"/><path d="M622 808 a18 12 0 0 1 36 0 m4 0 a18 12 0 0 1 36 0"/>
+      <path d="M782 788 a18 12 0 0 1 36 0 m4 0 a18 12 0 0 1 36 0"/><path d="M942 808 a18 12 0 0 1 36 0 m4 0 a18 12 0 0 1 36 0"/>
+    </g>
+    <text x="660" y="255" text-anchor="middle" font-family="IM Fell English" font-size="17" fill="#857b6a">Closed tiers open as you free the one below</text>
+    <g font-family="IM Fell English SC" font-size="17" fill="#857b6a">
+      <text x="134" y="336">The Citadel</text><text x="134" y="451">The Terraces</text><text x="134" y="571">Low Town</text><text x="134" y="696">The Waterside</text>
+    </g>
+    <g fill="#1c1814" stroke="#2e2620" stroke-width="1">
+      <polygon points="497,277 601,277 579,382 427,382"/><polygon points="607,277 712,277 735,382 584,382"/><polygon points="718,277 822,277 892,382 740,382"/>
+      <polygon points="428,387 578,387 559,502 367,502"/><polygon points="584,387 736,387 755,502 564,502"/><polygon points="741,387 891,387 952,502 760,502"/>
+    </g>
+    <g font-family="IM Fell English SC" text-anchor="middle" fill="#6e665a">
+      <text x="526" y="335" font-size="16">The Outer Ward</text><text x="660" y="335" font-size="19">The Treasury</text><text x="794" y="335" font-size="20">The Keep</text>
+      <text x="482" y="450" font-size="19">Goldsmiths' Walk</text><text x="660" y="450" font-size="20">The Bourse</text><text x="837" y="450" font-size="16">Lindenhall Gardens</text>
+    </g>
+  </symbol>
+</svg>
+
+<main class="page">
+  <section class="intro">
+    <h1>Corvasse, cycle 5: buying and growing</h1>
+    <p>Two screens for approval before they're built: a quartermaster who sells the gear you choose, and a sixth skill at the end of every branch. Kit you can buy without Wick, and the smith tempering Masterwork, change existing screens only a little and come with these.</p>
+    <p class="muted">Reply with frame numbers: approve, change (say what), or drop. Words are first drafts. Nothing here is built yet. Re-spending skills already exists (free, on the crew board) and stays free.</p>
+    <nav class="index" aria-label="Frames">
+      <a href="#f1"><span>1</span>The quartermaster</a>
+      <a href="#f2"><span>2</span>A sixth skill in each branch</a>
+    </nav>
+  </section>
+
+  <!-- 1 -->
+  <section class="mock" id="f1">
+    <header>
+      <h2><span class="num">1</span>The quartermaster: gear you choose</h2>
+      <ul>
+        <li><b>When:</b> at Pell's man's station in the Old Baths, which today only buys your valuables. He now sells as well; selling moves to the right-hand column, as it is now.</li>
+        <li><b>What:</b> six pieces a week, from the lines your crew can use (the axe, hooks, maul and cane among them), both armour lines, and charms. Each says whose it is and what it changes against what they wear now.</li>
+        <li><b>Tiers follow the city:</b> Rusted and Issue from the start; Forged once a Low Town district is free; Masterwork once a Terraces one is. The fence's weekly piece joins this stock once Saltmarket is free.</li>
+        <li><b>Price:</b> two and a half times what it would sell for. A Forged piece is about 150, Masterwork about 300.</li>
+        <li><b>Your call:</b> six pieces, or fewer and dearer? And should a piece you don't buy stay for next week, or the whole stock turn over?</li>
+      </ul>
+    </header>
+    <div class="frame"><div class="screen">
+      <div class="plate" style="background-image:url(img/cycle4/hub_envoy.jpg)"></div>
+      <div class="abs panel solid" style="left:70px;top:60px;width:1460px;height:780px;display:grid;grid-template-columns:270px 1fr 330px;gap:34px;padding:30px 34px">
+        <div style="display:grid;gap:12px;align-content:start">
+          <div style="width:260px;height:200px;border:2px solid var(--iron);background:#1d1812"></div>
+          <div class="sc" style="font-size:34px;line-height:1">Pell's man</div>
+          <div class="it dim" style="font-size:18px">Carries for the bread line. Buys at half, sells at a bit over the odds, and doesn't ask where either came from.</div>
+          <div class="rule" style="margin:6px 0"></div>
+          <div class="sc dim" style="font-size:18px">Coin</div>
+          <div class="sc ochre" style="font-size:34px">412</div>
+          <div class="dim it" style="font-size:16px">New stock after your next raid.</div>
+        </div>
+        <div style="display:grid;gap:14px;align-content:start;min-width:0">
+          <div style="display:flex;align-items:baseline;gap:16px"><span class="sc" style="font-size:30px">This week's stock</span><span class="dim it" style="font-size:17px">Forged is in: Low Town's free</span></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+            <div style="border:2px solid var(--ochre);background:#211a12;padding:12px 14px;display:grid;gap:6px">
+              <div style="height:84px;background:#15120f;border:1px solid #3a3027"></div>
+              <span class="sc t-forged" style="font-size:22px">Blackened axe</span>
+              <span class="dim" style="font-size:16px">Brenner's second weapon · heavy blows that break a guard</span>
+              <span class="btn primary" style="font-size:19px;padding:6px 12px;justify-self:start">Buy for 165</span>
+            </div>
+            <div style="border:1px solid #4a3e31;background:#17130f;padding:12px 14px;display:grid;gap:6px">
+              <div style="height:84px;background:#15120f;border:1px solid #3a3027"></div>
+              <span class="sc t-issue" style="font-size:22px">Docker's hooks</span>
+              <span class="dim" style="font-size:16px">Nell · cuts that drag a guard down</span>
+              <span class="btn" style="font-size:19px;padding:6px 12px;justify-self:start">Buy for 75</span>
+            </div>
+            <div style="border:1px solid #4a3e31;background:#17130f;padding:12px 14px;display:grid;gap:6px">
+              <div style="height:84px;background:#15120f;border:1px solid #3a3027"></div>
+              <span class="sc t-forged" style="font-size:22px">Forged bill</span>
+              <span class="dim" style="font-size:16px">Oddo · +36% damage</span>
+              <span class="btn" style="font-size:19px;padding:6px 12px;justify-self:start">Buy for 165</span>
+            </div>
+            <div style="border:1px solid #4a3e31;background:#17130f;padding:12px 14px;display:grid;gap:6px">
+              <div style="height:84px;background:#15120f;border:1px solid #3a3027"></div>
+              <span class="sc t-issue" style="font-size:22px">Outlaw's leathers</span>
+              <span class="dim" style="font-size:16px">Anyone · +7 health · a second roll · no weight</span>
+              <span class="btn" style="font-size:19px;padding:6px 12px;justify-self:start">Buy for 75</span>
+            </div>
+            <div style="border:1px solid #4a3e31;background:#17130f;padding:12px 14px;display:grid;gap:6px">
+              <div style="height:84px;background:#15120f;border:1px solid #3a3027"></div>
+              <span class="sc t-forged" style="font-size:22px">Pitch-black mail</span>
+              <span class="dim" style="font-size:16px">Anyone · +30 health · heavy</span>
+              <span class="btn" style="font-size:19px;padding:6px 12px;justify-self:start">Buy for 150</span>
+            </div>
+            <div style="border:1px dashed #4a3e31;background:#141110;padding:12px 14px;display:grid;gap:6px">
+              <div style="height:84px;background:#15120f;border:1px solid #3a3027"></div>
+              <span class="sc dim" style="font-size:22px">Sold</span>
+              <span class="dim it" style="font-size:16px">A Forged charm went this morning.</span>
+            </div>
+          </div>
+          <div class="detail" style="display:grid;gap:8px">
+            <div style="display:flex;align-items:baseline;gap:14px"><span class="sc t-forged" style="font-size:26px">Blackened axe</span><span class="it dim" style="font-size:17px">for Brenner, in place of his sword</span></div>
+            <div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 22px;font-size:20px;font-variant-numeric:tabular-nums">
+              <span class="dim"></span><span class="dim sc" style="font-size:16px">Worn now: Dead man's sword</span><span class="dim sc" style="font-size:16px">This</span>
+              <span>Damage</span><span>+20%</span><span class="teal">+40%</span>
+              <span>Swing</span><span>quick, 14 stamina</span><span class="ochre">slow, 18 stamina · breaks a guard</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:grid;gap:12px;align-content:start">
+          <div class="sc" style="font-size:26px">He'll buy</div>
+          <div class="dim it" style="font-size:16px">At half their worth (the fence pays full, once Saltmarket's free).</div>
+          <div style="display:grid;grid-template-columns:1fr auto;gap:8px 12px;font-size:19px">
+            <span>Varn silver ×3</span><span class="btn quiet" style="font-size:16px;padding:3px 10px">Sell for 45</span>
+            <span>Salt permit</span><span class="btn quiet" style="font-size:16px;padding:3px 10px">Sell for 12</span>
+            <span class="t-rusted">Rusted jack (spare)</span><span class="btn quiet" style="font-size:16px;padding:3px 10px">Sell for 5</span>
+          </div>
+          <div class="rule" style="margin:4px 0"></div>
+          <span class="sc dim" style="font-size:18px"><span class="key">Esc</span> close</span>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 2 -->
+  <section class="mock" id="f2">
+    <header>
+      <h2><span class="num">2</span>A sixth skill at the end of every branch</h2>
+      <ul>
+        <li><b>When:</b> the crew board, as now. Each branch gets a sixth node after its fifth: it needs the five before it and level 10, and costs 2 points. Every crew member earns more points than their 15 skills take; these use what's left.</li>
+        <li><b>Brenner:</b> Iron wall (Shieldwall: a perfect parry staggers everyone within 3 m), Second wind (Veteran: once a raid, at a quarter of your health, 30 health and all your wind back), Executioner (The sword: a heavy blow on a staggered man below a third of his health kills him).</li>
+        <li><b>Nell:</b> Unseen (Knives: a strike from behind gives back a roll), Smoke and mirrors (Light feet: a perfect catch makes every man near you lose you for 2 s), Jackpot (Thief: strongboxes hold twice the coin).</li>
+        <li><b>Oddo:</b> Reaping (Polearm: the spin strikes twice), Hold the gate (The wall: the haft sweep throws men back and breaks their guard), Old sweat (Soldier: 15% less damage while three or more men are near).</li>
+        <li><b>Ravel:</b> Amputation (The saw: the heavy cut makes them bleed and slows them), Wildfire (Bottles: your pots burn twice as wide), Field surgeon (Physician: binding a wound heals in one go and puts out fire).</li>
+        <li><b>Reset:</b> stays free here, as it is now.</li>
+      </ul>
+    </header>
+    <div class="frame"><div class="screen">
+      <div class="plate" style="background-image:url(img/cycle4/dossier.jpg)"></div>
+      <div class="abs panel solid" style="left:90px;top:50px;width:1420px;height:800px;display:grid;grid-template-rows:72px 1fr">
+        <div style="display:flex;align-items:center;gap:30px;padding:0 34px;border-bottom:1px solid #4d3f33">
+          <span class="sc" style="font-size:36px;margin-right:6px">Crew board</span>
+          <span class="tab on"><span class="face" style="background-image:url(img/cycle4/portrait_brenner.jpg)"></span>Brenner</span>
+          <span class="tab"><span class="face" style="background-image:url(img/cycle4/portrait_nell.jpg);background-position:center 30%"></span>Nell</span>
+          <span class="sc dim" style="margin-left:auto;font-size:18px"><span class="key">Esc</span> close</span>
+        </div>
+        <div style="display:grid;grid-template-columns:230px 1fr;gap:36px;padding:22px 34px;min-height:0">
+          <div style="display:grid;gap:10px;align-content:start">
+            <div style="width:230px;height:180px;border:2px solid var(--iron);background:url(img/cycle4/portrait_brenner.jpg) center/cover"></div>
+            <div class="sc" style="font-size:32px;line-height:1">Hask Brenner</div>
+            <div style="display:grid;grid-template-columns:1fr auto;gap:3px 14px;font-size:20px;font-variant-numeric:tabular-nums">
+              <span>Level</span><span>12</span>
+              <span>Skills</span><span>15 of 18</span>
+            </div>
+          </div>
+          <div style="display:grid;gap:10px;align-content:start;min-width:0">
+            <div style="display:flex;align-items:baseline;gap:16px">
+              <span class="sc" style="font-size:32px">Skills</span>
+              <span class="ochre sc" style="font-size:20px">3 points to spend</span>
+              <span class="btn quiet" style="margin-left:auto;font-size:18px;padding:6px 14px">Reset, free here</span>
+            </div>
+            <svg width="900" height="300" viewBox="0 0 900 300" aria-label="Brenner's skill tree with a sixth node on each branch">
+              <g font-family="IM Fell English SC" fill="#e0d4b3">
+                <text x="0" y="48" font-size="25">Shieldwall</text><text x="0" y="138" font-size="25">Veteran</text><text x="0" y="228" font-size="25">The sword</text>
+              </g>
+              <g stroke-width="3" stroke="#c7994d">
+                <path d="M234 50 H706 M234 140 H706 M234 230 H596"/>
+              </g>
+              <path d="M596 230 H706" stroke="#4a3e31" stroke-width="3"/>
+              <g font-family="IM Fell English SC" text-anchor="middle">
+                <g fill="#c7994d" stroke="#f0d08f" stroke-width="2">
+                  <circle cx="195" cy="50" r="25"/><circle cx="305" cy="50" r="25"/><circle cx="415" cy="50" r="25"/><circle cx="525" cy="50" r="25"/><circle cx="635" cy="50" r="25"/>
+                  <circle cx="195" cy="140" r="25"/><circle cx="305" cy="140" r="25"/><circle cx="415" cy="140" r="25"/><circle cx="525" cy="140" r="25"/><circle cx="635" cy="140" r="25"/>
+                  <circle cx="195" cy="230" r="25"/><circle cx="305" cy="230" r="25"/><circle cx="415" cy="230" r="25"/><circle cx="525" cy="230" r="25"/>
+                </g>
+                <circle cx="635" cy="230" r="25" fill="#241d16" stroke="#c7994d" stroke-width="2.5"/>
+                <!-- The sixth: a crowned diamond, larger. -->
+                <rect x="722" y="26" width="48" height="48" transform="rotate(45 746 50)" fill="#241d16" stroke="#c7994d" stroke-width="3"/>
+                <circle cx="746" cy="50" r="40" fill="none" stroke="#c7994d" stroke-width="1.5" stroke-dasharray="4 4"/>
+                <rect x="722" y="116" width="48" height="48" transform="rotate(45 746 140)" fill="#241d16" stroke="#c7994d" stroke-width="2.5"/>
+                <rect x="722" y="206" width="48" height="48" transform="rotate(45 746 230)" fill="#15120f" stroke="#5c4d3d" stroke-width="2"/>
+                <g font-size="20"><text x="746" y="57" fill="#f0d08f">VI</text><text x="746" y="147" fill="#e3c27e">VI</text><text x="746" y="237" fill="#6e665a">VI</text></g>
+                <g font-size="15"><text x="746" y="102" fill="#c7994d">Iron wall</text><text x="746" y="192" fill="#e0d4b3">Second wind</text><text x="746" y="282" fill="#948a78">Executioner</text></g>
+              </g>
+            </svg>
+            <div class="detail">
+              <div style="display:flex;align-items:baseline;gap:14px"><span class="sc" style="font-size:28px">Iron wall</span><span class="it dim" style="font-size:18px">Shieldwall, the sixth</span></div>
+              <div style="font-size:22px;line-height:1.4">A perfect parry staggers every man within 3 m, not just the one who swung. Wade into a crowd, wait for a blow, and open them all at once.</div>
+              <div style="display:flex;align-items:center;gap:18px"><span class="dim" style="font-size:19px">Needs Hold the line <span class="teal">✓</span> · level 10 <span class="teal">✓</span> · costs 2 points</span><span class="btn primary" style="margin-left:auto;font-size:21px;padding:8px 20px">Learn</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="footnote">
+    <div><b>How these were made.</b> Same page style and plates as cycle 4 (the Old Baths and the crew board captures); the item art is left as plain boxes, since the game draws its own item icons (ItemView).</div>
+    <div><b>Coming with these, no new screens:</b> the apothecary sells field dressings and flasks without the Tallow deal (and the barrow keeps fire pots); two new kit items, a smoke bomb and a bitter draught; and a "Temper" row on the smith's screen for Masterwork pieces (Keen, Heavy or Light, for coin and a valuable).</div>
+  </section>
+</main>
+
+<script>
+// Scale each 1600x900 screen to its frame.
+const fit = () => document.querySelectorAll(".frame").forEach(frame => {
+  frame.querySelector(".screen").style.transform = `scale(${frame.clientWidth / 1600})`;
+});
+new ResizeObserver(fit).observe(document.body);
+fit();
+</script>
+</body>
+</html>
