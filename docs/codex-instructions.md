@@ -66,6 +66,12 @@ The user reviewed the art and it's off. Work through this list in order. **Do on
   - mark 2: a leg brace;
   - mark 3: a scar across the cheek and a torn coat.
 
+## Follow-ups from the user's review of items 1–5 (do these next, same rules)
+- **1a. Brenner's scar.** The face revert (`4947e6f`) brought back the stock Knight's face but dropped the scar. Add the old scar back, as part of the face texture or mesh, not a floating layer: a pale line through one eyebrow and down the cheek, readable at the close distance.
+- **1b. Brenner's hair.** His hair is almost the same beige as his skin, so his head reads as one blob. Make it a darker, greyer brown (an older soldier: dark with grey at the temples), so hair and face separate at raid-camera distance. Keep the stock haircut.
+- **3a. Check the officers at the raid camera.** In the review stills, Ferren's slung crossbow read as a grey plate, not a crossbow, and Strand's tally board was very small. If `ceadeaf` didn't already fix them: show the stock and both bow arms of Ferren's crossbow across her back, and make Strand's board bigger, hanging below his cloak. Show all twelve officers at the raid camera's distance.
+- **5a. Morrow's torn coat.** Mark 3's torn coat doesn't show. Add a ragged hem or a missing flap you can see.
+
 ## After items 1–5 are approved
 In this order, each with stills first:
 1. The Outlaw's leathers (brief part 8): finish your uncommitted work.
