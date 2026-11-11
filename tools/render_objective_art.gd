@@ -3,6 +3,7 @@ extends SceneTree
 var out := "user://objective_review"
 var pass_name := "after"
 var only := ""
+var subject := ""
 var art_script: Script
 var raid: Node3D
 var camera: Camera3D
@@ -11,6 +12,7 @@ func _initialize() -> void:
 		if arg.begins_with("--out="): out=arg.trim_prefix("--out=")
 		if arg.begins_with("--pass="): pass_name=arg.trim_prefix("--pass=")
 		if arg.begins_with("--district="): only=arg.trim_prefix("--district=")
+		if arg.begins_with("--subject="): subject=arg.trim_prefix("--subject=")
 	_run.call_deferred()
 
 func _run() -> void:
@@ -22,6 +24,7 @@ func _run() -> void:
 	root.get_node("Story").tips_seen.assign(load("res://scripts/story/story_data.gd").TIPS.keys())
 	var districts=[&"quays",&"saltmarket",&"tanners_row",&"shambles",&"weavers_steps",&"candle_lane",&"goldsmiths_walk",&"bourse",&"lindenhall",&"outer_ward",&"treasury",&"keep"]
 	for district: StringName in districts:
+		if subject!="" and subject!="supply":continue
 		if only!="" and String(district)!=only: continue
 		if pass_name=="before" and district!=&"quays": continue
 		await _make_raid(district,&"depot")
@@ -39,12 +42,15 @@ func _run() -> void:
 			await _shot("supply-quays-burning")
 		await _clear()
 	for district: StringName in [&"quays",&"tanners_row",&"weavers_steps",&"goldsmiths_walk",&"bourse",&"treasury"]:
+		if subject!="" and subject!="dispatch":continue
 		if only!="" and String(district)!=only: continue
 		if pass_name=="before" and district!=&"quays": continue
 		await _make_raid(district,&"dispatches")
 		var chest: Node3D=raid.dispatch_job.chest
 		chest.visible=true
-		if pass_name=="before": chest.get_node("Chest/DistrictDispatchArt").visible=false
+		if pass_name=="before":
+			chest.get_node("Chest/DistrictDispatchArt").visible=false
+			chest.get_node("Chest").find_child("ClosedLidFittings",true,false).visible=false
 		var at:=chest.global_position
 		raid.player.global_position=at+Vector3(-1.6,0,1.1)
 		raid.player.reset_physics_interpolation()
@@ -56,7 +62,7 @@ func _run() -> void:
 				await process_frame
 			await _views(at,"dispatch-"+String(district)+"-opened")
 		await _clear()
-	if only=="" or only=="lieutenant":
+	if (subject=="" or subject=="lieutenant") and (only=="" or only=="lieutenant"):
 		await _make_raid(&"saltmarket",&"target")
 		var section: Node3D=raid.sections.filter(func(s:Node3D)->bool:return s.kind=="objective")[0]
 		var at:Vector3=section.special_spot

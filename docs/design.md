@@ -137,6 +137,8 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 
 ## Art direction
 
+- **Sealed dispatch chests:** six district fittings distinguish the closed objectives: Quays tally boards, Tanners' stitched hide, Weavers' cloth and tape, Goldsmiths' iron strongbox, Bourse paybooks and Treasury register bands/keyplate. Lid fittings follow the existing hinge and the seal releases on opening. Contents, rewards, collision and navigation remain unchanged.
+
 - **Landmark visibility:** all twelve main fixtures rise above the generic stores; smaller trade fixtures replace existing eligible props throughout the sections. The Keep has a tall carved throne back and wider cloth. Existing blocked footprints, navigation and collision stay fixed; the Outer Ward's wall-only gatehouse has no eligible small-prop replacement.
 - **Palette:** soot-black, wet stone, bruised blue night, with fire as the only warm colour. Blood is dark, not bright.
 - **Lighting:** cold moonlight, hot fires, heavy fog. Each raid district has a restrained night palette and warm character fill for visibility: cool walls in the Citadel, smoky warmth in Low Town, and softer tones on the Terraces. Interiors are lit only by fires and candles.

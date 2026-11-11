@@ -28,21 +28,41 @@ func _run() -> void:
 		_expect(depot.lit and fire.visible and depot.get_node("Fire/Flames").emitting and not depot.can_interact(),"Original burn interaction still works")
 		depot.queue_free()
 		await process_frame
+	var closed_signatures:Array[String]=[]
 	for district in [&"quays",&"tanners_row",&"weavers_steps",&"goldsmiths_walk",&"bourse",&"treasury"]:
 		var chest:Node3D=load("res://scenes/raid/cache_chest.tscn").instantiate()
 		root.add_child(chest)
 		var collision:Shape3D=chest.get_node("Collision").shape
 		var lid:Node3D=chest.get_node("Chest").find_child("chest_lid",true,false)
 		var lid_start:=lid.transform
+		var lid_mesh:Mesh=lid.mesh
 		art.dress_chest(chest,district)
 		art.dress_chest(chest,district)
-		_expect(not chest.spent and lid.transform==lid_start,"Dispatch dressing preserves sealed state")
+		var body_art:Node3D=chest.get_node("Chest/DistrictDispatchArt/ClosedBodyFittings")
+		var lid_art:Node3D=lid.get_node("ClosedLidFittings")
+		var seal:Node3D=chest.get_node("Chest/DistrictDispatchArt/DispatchSeal")
+		var contents:Node3D=chest.get_node("Chest/DistrictDispatchArt/Contents")
+		var contents_before:String=_measure(contents).signature
+		var closed:=_closed_measure(chest,[body_art,lid_art,seal])
+		var closed_bounds:AABB=closed.bounds
+		_expect(closed_bounds.position.x>=-0.65 and closed_bounds.end.x<=0.65 and closed_bounds.position.z>=-0.55 and closed_bounds.end.z<=0.55 and closed_bounds.end.y<=1.0,"%s closed markings stay inside the original collision box"%district)
+		_expect(not closed.signature in closed_signatures,"%s is distinct while closed, without relying on hidden contents"%district)
+		closed_signatures.append(closed.signature)
+		_expect(lid_art.get_parent()==lid and lid.mesh==lid_mesh,"Existing shell and hinge remain; exterior lid pieces follow that hinge")
+		_expect(chest.find_children("ClosedLidFittings","Node3D",true,false).size()==1,"Repeated dressing adds only one set of lid fittings")
+		var fitting:Node3D=lid_art.get_child(0)
+		var fitting_before:=fitting.global_transform
+		var body_before:=body_art.global_transform
+		_expect(not chest.spent and seal.visible and lid.transform==lid_start,"Dispatch dressing preserves sealed state")
 		chest.visible=false
 		_expect(not chest.can_interact(),"Hidden dispatch objectives remain unavailable")
 		chest.visible=true
 		chest.interact(null)
 		art._open_chest(chest,false)
 		_expect(chest.spent and not chest.can_interact() and lid.rotation.x<-1.0,"Taking papers opens the existing lid and preserves one-shot state")
+		_expect(not seal.visible and body_art.global_transform==body_before,"Wax releases while the fixed body fittings stay on the box")
+		_expect(not fitting.global_transform.is_equal_approx(fitting_before),"Exterior markings and bound goods move with the opened lid")
+		_expect(_measure(contents).signature==contents_before,"Existing district contents retain their shape/material/position")
 		_expect(chest.get_node("Collision").shape==collision,"Dispatch collision preserved")
 		chest.queue_free()
 		await process_frame
@@ -92,6 +112,10 @@ func _run() -> void:
 	_expect(navigation.get_polygon_count()==polygons,"Repeated dressing leaves navigation unchanged")
 	raid.queue_free()
 	await process_frame
+	for sound:AudioStreamPlayer3D in root.get_node("Sfx").get_children():sound.stop()
+	for music:AudioStreamPlayer in root.get_node("Music").find_children("*","AudioStreamPlayer",true,false):music.stop()
+	await create_timer(0.1).timeout # Retire real interaction cues before shutting down the audio thread.
+	for frame in 3:await process_frame
 	if FileAccess.file_exists(campaign.save_path):DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
 	for failure in failures:printerr("FAIL: "+failure)
 	if failures.is_empty():print("OBJECTIVE ART TEST PASSED")
@@ -111,6 +135,20 @@ func _measure(node:Node3D)->Dictionary:
 		if material and material.albedo_texture:palette+=material.albedo_texture.resource_path
 		parts.append(str(bounds)+palette)
 	return {"bounds":box,"signature":"|".join(parts).sha256_text()}
+
+func _closed_measure(chest:Node3D,groups:Array)->Dictionary:
+	var box:=AABB()
+	var first:=true
+	var pieces:Array[String]=[]
+	for group:Node3D in groups:
+		for mesh:MeshInstance3D in group.find_children("*","MeshInstance3D",true,false):
+			var transform:Transform3D=chest.global_transform.affine_inverse()*mesh.global_transform
+			var bounds:AABB=transform*mesh.get_aabb()
+			box=bounds if first else box.merge(bounds)
+			first=false
+			var material:=mesh.get_active_material(0) as BaseMaterial3D
+			pieces.append(str(bounds)+str(material.albedo_color))
+	return {"bounds":box,"signature":"|".join(pieces).sha256_text()}
 
 func _expect(ok:bool,message:String)->void:
 	if not ok and message not in failures:failures.append(message)
