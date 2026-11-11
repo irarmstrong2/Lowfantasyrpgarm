@@ -24,12 +24,20 @@ The user approved fixes 1–5 and explicitly said to continue on 10 November 202
 
 The completed leather fitting work is committed as `cb054ab` in `brenner_leathers.gd`, its shader/test, and the small equipment/wrapper hooks. All four stages now fit the stock head and rig. The leather swap test passes, including switching back to the heavy set and retaining trophy anchors. The four-stage in-game gallery is `C:/Users/irarm/Documents/Corvasse-review/leathers-final-2026-11-10/four-stages.jpg`.
 
-The completed Old Baths furnishing pass is implemented in `hub_improvements_art.gd`, `environment_art_parts.gd`, `work_residue.gdshader` and the visual-only hook in `old_baths.gd`. Its purchase/restore test and in-game before/after views passed. The comparison is `C:/Users/irarm/Documents/Corvasse-review/hub-final-2026-11-10/comparison.jpg`. The approved district landmarks, objective/supply/dispatch skins, world things, events and lieutenant dressing are being finished by the art agents.
+The completed Old Baths furnishing pass is committed as `0c89c61` in `hub_improvements_art.gd`, `environment_art_parts.gd`, `work_residue.gdshader` and the visual-only hook in `old_baths.gd`. Its purchase/restore test and in-game before/after views passed. The comparison is `C:/Users/irarm/Documents/Corvasse-review/hub-final-2026-11-10/comparison.jpg`.
+
+Part 13 is complete: twelve fixture landmarks, twelve supply skins, six dispatch interiors, world objects, event dressing and a distinct lieutenant. All are visual children of the existing raid scene. The specific art tests pass. Landmarks also passed actual GPU checks in all twelve districts: exactly one fixture replaced, all other placements/collisions/navigation preserved. Headless Godot does not retain MultiMesh instance transforms, so its landmark test covers builders and candidate selection only. Review directories: `landmarks-2026-11-10`, `objectives-2026-11-10` and `world-art-2026-11-10` below the same Corvasse-review folder.
+
+After integration, `wardrobe`, `smoke`, `scripts`, `raid` and `roster` each passed once. Logs are `integrated-<suite>.log` in the review folder.
+
+The user approved the four new enemy looks on 10 November: Commission duellist, harbour warden, Tallow lad and Varn pavisier. Concept: `C:/Users/irarm/.codex/generated_images/01a1be1b-e8f5-7651-b7ca-bcb49fb7e1b8/exec-fe818450-a8e2-4639-8774-01430c3c8609.png`. Build on the existing rigs; preserve gameplay.
 
 ## Handoff to Claude
 
 The current Old Baths is still one 18 × 18 room. The brief's east infirmary, boiler room and upstairs map room do not yet exist in `old_baths.gd`. The furnishing pass uses existing bed, smith and map-table footprints until those rooms are supplied; it does not rebuild navigation or station interactions.
 
-`raid_events.gd` currently frees the prisoner's `Man` node on release. The brief describes a prisoner walking away; that behaviour still needs coding if desired. New character requests added while this review was underway need their own stills before new models are built.
+`raid_events.gd` currently frees the prisoner's `Man` node on release. The brief describes a prisoner walking away; that behaviour still needs coding if desired.
+
+A concurrent ItemData parse error was unblocked with the single type annotation `var base: Dictionary = entry.duplicate()` in `summary`. That line remains with Claude's ongoing item changes and is excluded from art commits.
 
 Claude's concurrent gameplay/configuration edits and unrelated generated UID files remain outside these art commits.

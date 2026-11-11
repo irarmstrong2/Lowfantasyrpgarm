@@ -1,0 +1,69 @@
+extends SceneTree
+## Actual generated districts, their existing lighting and raid camera. No new review UI.
+var out := "C:/Users/irarm/Documents/Corvasse-review/landmarks-2026-11-10"
+func _initialize() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--out="): out = arg.trim_prefix("--out=")
+	_run.call_deferred()
+func _run() -> void:
+	DirAccess.make_dir_recursive_absolute(out)
+	var camp: Node = root.get_node("Campaign")
+	camp.save_path = "user://landmark_review_%d.json" % Time.get_ticks_usec()
+	camp.new_campaign()
+	var data: Script = load("res://scripts/raid/district_data.gd")
+	var art_script: Script = load("res://scripts/fx/district_landmark_art.gd")
+	root.get_node("Story").tips_seen.assign(load("res://scripts/story/story_data.gd").TIPS.keys())
+	for id in data.DISTRICTS:
+		root.get_node("Raid").end()
+		var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
+		raid.district = id
+		raid.raid_seed = 4242
+		raid.show_card = false
+		root.add_child(raid)
+		current_scene = raid
+		raid.player.set_physics_process(false)
+		for area in raid.find_children("*","Area3D",true,false): area.set_deferred("monitoring",false)
+		while not raid.nav_ready: await process_frame
+		var art: Node3D
+		for child in raid.get_children():
+			if child.get_script() == art_script: art = child
+		if art == null:
+			art = art_script.new()
+			raid.add_child(art)
+		while not art.finished: await process_frame
+		if art.landmark == null:
+			push_error("No landmark for " + String(id))
+			raid.queue_free()
+			await process_frame
+			continue
+		var at: Vector3 = art.source_center
+		raid.player.global_position = at+Vector3(art.source_footprint.x*0.5+1.15,0,0.4)
+		raid.player.body.rotation_degrees.y = 180
+		raid.player.reset_physics_interpolation()
+		for enemy in raid.get_node("Enemies").get_children():
+			enemy.set_physics_process(false)
+			enemy.bt_player.active = false
+		var camera := Camera3D.new()
+		raid.add_child(camera)
+		camera.current = true
+		camera.fov = 32
+		camera.global_position = at+Vector3(12,12,12)
+		camera.look_at(at+Vector3(0,0.5,0))
+		await _shot(String(id)+"-raid")
+		camera.global_position = at+(Vector3(7,6,10) if id == &"lindenhall" else Vector3(5,4.8,7))
+		camera.look_at(at+Vector3(0,1.0,0))
+		await _shot(String(id)+"-close")
+		print("LANDMARK CAPTURED ",id," at ",at," marker ",art.source_marker)
+		raid.queue_free()
+		await process_frame
+		await process_frame
+	if FileAccess.file_exists(camp.save_path): DirAccess.remove_absolute(ProjectSettings.globalize_path(camp.save_path))
+	print("DISTRICT LANDMARK REVIEW RENDERED " + out)
+	quit()
+func _shot(name: String) -> void:
+	for layer in root.find_children("*","CanvasLayer",true,false): layer.visible = false
+	for label in root.find_children("*","Label3D",true,false): label.visible = false
+	for control in root.find_children("*","Control",true,false): control.visible = false
+	for frame in 12: await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(out.path_join(name+".png"))

@@ -5,6 +5,9 @@
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="3_rig"]
 [ext_resource type="Script" path="res://scripts/fx/quays_lighting.gd" id="4_quays_light"]
 [ext_resource type="Script" path="res://scripts/fx/district_surfaces.gd" id="5_district_surfaces"]
+[ext_resource type="Script" path="res://scripts/fx/raid_world_art.gd" id="6_world_art"]
+[ext_resource type="Script" path="res://scripts/fx/raid_objective_art.gd" id="7_objective_art"]
+[ext_resource type="Script" path="res://scripts/fx/district_landmark_art.gd" id="8_landmark_art"]
 
 [sub_resource type="NavigationMesh" id="NavMesh"]
 resource_local_to_scene = true
@@ -26,6 +29,15 @@ script = ExtResource("4_quays_light")
 
 [node name="DistrictSurfaces" type="Node" parent="."]
 script = ExtResource("5_district_surfaces")
+
+[node name="RaidWorldArt" type="Node3D" parent="."]
+script = ExtResource("6_world_art")
+
+[node name="RaidObjectiveArt" type="Node3D" parent="."]
+script = ExtResource("7_objective_art")
+
+[node name="DistrictLandmarkArt" type="Node3D" parent="."]
+script = ExtResource("8_landmark_art")
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
 navigation_mesh = SubResource("NavMesh")

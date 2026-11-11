@@ -25,6 +25,8 @@ All third-party content used in this project, with its license and source.
 | Inquirer Morrow's costume and sealed warrant | Project-created | Existing KayKit Knight skeleton and Mage clothing parts, with fitted hat, coat, satchel, exposed hand wraps, shin brace and integrated scar; cumulative wear and torn coat on the same rig |
 | Twelve district officers' faces and costumes | Project-created | Reshaped KayKit heads with original skin weights, fitted coats and exposed history props, held cleaver and wall shield; existing Knight/Rogue weapon slots and animation rig retained |
 | Old Baths improvement furnishings | Project-created adaptation | Existing KayKit bed and barrel assets, with fitted linens, work shelf, boiled-water pot, forge, anvil, bellows, maps and ledgers; shared matte-material and residue dressing |
+| District landmarks, stores and dispatch chests | Project-created adaptation | Original low-poly trade fixtures and goods, with existing KayKit barrels/chests and a Knight head reused as Lindenhall's stone bust |
+| Raid world props, events and lieutenant fittings | Project-created adaptation | Original notice board, satchel, crate fittings, bell, rope and chains; existing KayKit Mage prisoner, helmet and shock-trooper rig with fitted short mantle |
 | Cellar hatch fittings | Project-created | Planks, hinges, chain, padlock and interior dressing on the existing exit; existing Kenney lantern retained |
 | KayKit Dungeon Remastered 1.0 (Kay Lousberg) | CC0 | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 |
 | Fantasy Town Kit 2.0 (Kenney) | CC0 | https://kenney.nl/assets/fantasy-town-kit |

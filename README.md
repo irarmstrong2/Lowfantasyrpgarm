@@ -12,6 +12,8 @@ Brenner uses the stock KayKit Knight face, hair and body proportions. Equipment 
 
 The Outlaw's leather line is a complete four-stage hooded outfit on the same rig. It replaces plate clothing and the heavy cape, with its own plain round shield; swapping back restores the heavy set.
 
+Each district now has a trade or civic landmark within an existing fixture's footprint, distinct supply stores and dressed dispatch chests. Notice boards, courier satchels, breakable crates, alarm ropes and chained prisoners have fitted art; named lieutenants wear a ridged helmet and short ochre mantle. These additions keep the existing paths and interactions.
+
 ## Controls
 | Input | Action |
 |---|---|
