@@ -100,3 +100,21 @@ Only if the user reopens item 2: Brenner's Rusted tunic still has the stock meda
 - broken-open granary stores;
 - weapon racks;
 - townsfolk in the streets: cowering in fights, back on the streets of freed districts.
+
+## Review round 3: discipline first (Claude checked your last 15 commits)
+Your scope was clean (no gameplay numbers touched) and the stills for the shield, prisoner walk, landmarks, chests and bloodstain hold up. But:
+1. **Commit the open work as four separate commits now:** landmarks, chests, bloodstain, Halm's rings, each with its stills and its own README/design line. Your working tree has all four mixed.
+2. **Finish review round 2 before anything else.** No more unrequested previews, exports or behaviour. Four unrequested commits went in before the round-2 fixes.
+3. **Don't edit gameplay-owned files, even for one-line hooks:** `scripts/prologue/prologue.gd`, `scripts/old_baths.gd`, `scenes/raid/raid.tscn`, `scripts/raid/*`. Ask for a hook in `docs/codex-brief.md` and Claude will add it. Your prisoner walk reparents "Man" after the gameplay code queues it for deletion (`raid_world_art.gd:258-263`), which is fragile: ask Claude for a `released` signal instead.
+4. **Run `tests/scripts_test.gd` before every commit**, not just smoke. A half-written `SHAPES.build_small` call broke the parse and hung `district_landmark_art_test` mid-session.
+5. **The Tallow lad now has Brenner's stock Knight head with lighter hair**, so he reads as Brenner's double. Give him a flat cap, a different hair colour and stubble.
+6. **Halm's rings:** they show up close on one hand only. Make them read on both hands at the raid camera.
+7. **Jack previews, tiers 0–1:** cover the medal and use a rope belt.
+8. **Performance:** `scripts/fx/art_parts.gd:4-16` makes a new material for every part (about 300 meshes with 260–290 unique materials per district, so nothing batches). Cache one material per colour.
+
+**New to dress, when you're done with the above** (Claude's street life, `scripts/raid/street_life.gd`):
+- townsfolk in civilian clothes for each part of the city (tagged `costume = &"townsfolk"`);
+- a gibbet: weathered wood, a noose, a limp hanged figure, a TRAITOR placard;
+- edict boards with sealed Varn sheets;
+- a charred cart with smoke;
+- the uprising's chalk mark and its green banner.
