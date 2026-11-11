@@ -2,6 +2,7 @@ extends Node3D
 ## Dressing on the existing raid interactables; rewards, collision and event timing stay theirs.
 const P := preload("res://scripts/fx/art_parts.gd")
 const A := preload("res://scripts/fx/environment_art_parts.gd")
+const PRISONER_RELEASE := preload("res://scripts/fx/prisoner_release_art.gd")
 const WOOD := Color("594432")
 const IRON := Color("565b54")
 const ROPE := Color("9b8967")
@@ -225,7 +226,7 @@ func _prisoner(body: Node3D) -> void:
 		_chain(loose,Vector3(0,0.75,-0.08),Vector3(side*0.15,_floor_y(body)+0.025,0.18))
 	body.used.connect(func(_used: Node3D) -> void: loose.visible = true)
 	var man := body.get_node_or_null("Man") as Node3D
-	if man == null: return
+	if man == null or body.spent or man.is_queued_for_deletion(): return
 	_hide_placeholder(man)
 	var model: Node3D = load("res://scripts/character_model.gd").new()
 	model.name = "WorldPrisoner"
@@ -254,12 +255,20 @@ func _prisoner(body: Node3D) -> void:
 	model._player.play("Idle")
 	model._player.advance(0.25)
 	model._player.pause()
+	# The gameplay handler queues Man for deletion first. Detach this existing visual now,
+	# in the same signal emission, while the original chains are still removed with Man.
+	body.used.connect(func(_used: Node3D) -> void:
+		if is_instance_valid(model) and model.get_parent() == man:
+			PRISONER_RELEASE.release(_raid,model,body,self)
+	,CONNECT_ONE_SHOT)
 	_prisoner_chains.call_deferred(man,model)
 
 func _prisoner_chains(man: Node3D, model: Node3D) -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	if not is_instance_valid(man) or not is_instance_valid(model): return
+	if man.is_queued_for_deletion() or model.get_parent() != man: return
+	if man.get_parent() == null or man.get_parent().get("spent") == true: return
 	# Freeze a stock pose; chain endpoints use that real pose, not a guessed hand position.
 	var rig: Skeleton3D = model._instance.find_child("Skeleton3D",true,false)
 	for side in ["l","r"]:

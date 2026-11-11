@@ -12,9 +12,15 @@ Brenner keeps the stock KayKit Knight head shape, haircut, mouth and body propor
 
 The Outlaw's leather line is a complete four-stage hooded outfit on the same rig. It replaces plate clothing and the heavy cape, with its own plain round shield; swapping back restores the heavy set.
 
+The Rusted heavy set shows only its door-plank shield; switching armour restores the later heavy or leather shield correctly.
+
 Inventory and pickup previews now use the approved equipped axe, hooks, maul, cane and Brenner sword tiers. Oddo's bill also displays as a bill. These previews reuse the existing weapon geometry and finish.
 
+Heavy and leather armour previews now show the actual four-stage garments, using static torso, belt, shoulder and cowl pieces from the worn outfits.
+
 Each district now has a trade or civic landmark within an existing fixture's footprint, distinct supply stores and dressed dispatch chests. Notice boards, courier satchels, breakable crates, alarm ropes and chained prisoners have fitted art; named lieutenants wear a ridged helmet and short ochre mantle. These additions keep the existing paths and interactions.
+
+Rescued prisoners now walk away using the existing character and animation. Their short route stays within the current section and checks the existing obstacles; the original rescue reward is unchanged.
 
 The duellist, harbour warden, Tallow lad and pavisier now have their approved role-specific clothing and equipment on the existing rigs: fencing coat and blade, oilskins and boathook, smock and clay pots, and a tall painted pavise.
 
@@ -32,6 +38,9 @@ The duellist, harbour warden, Tallow lad and pavisier now have their approved ro
 | E | Interact: fire the stores, break the pens' locks, open strongboxes, sit in quiet rooms, use the hub's stations, talk to people |
 | G | Hold to aim a fire pot (a ring shows where it lands and how wide it burns), let go to throw. The burst staggers, and the ground burns for 4 s. |
 | V | Drink a flask: 10 health, and stamina comes back 60% faster for 20 s. |
+| X | Throw a smoke bomb: every man within 4 m loses you and reels for 2 s. |
+| B | Drink a bitter draught: all your stamina back at once. |
+| C | Call in the crew (raids): whoever's at the Old Baths does one thing for you, once (twice with Vant's keyring). The briefing says who. |
 | I | The stores in the Old Baths; your pack during a raid. |
 | J | Journal, anywhere: quests, the case board, people, and the city. Pauses the game. |
 | Tab | Raid map (in raids): what you've seen of the district, with the stores, the officer's yard and side rooms once glimpsed |

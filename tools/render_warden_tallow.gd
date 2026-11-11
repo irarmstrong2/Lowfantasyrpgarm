@@ -3,10 +3,12 @@ extends SceneTree
 const ART := preload("res://scripts/fx/enemy_warden_tallow_art.gd")
 var out := "C:/Users/irarm/Documents/Corvasse-review/warden-tallow-2026-11-10"
 var pass_name := "after"
+var only := ""
 func _initialize() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="): out=arg.trim_prefix("--out=")
 		if arg.begins_with("--pass="): pass_name=arg.trim_prefix("--pass=")
+		if arg.begins_with("--only="): only=arg.trim_prefix("--only=")
 	_run.call_deferred()
 func _run() -> void:
 	ART.enabled=pass_name=="after"
@@ -42,6 +44,7 @@ func _run() -> void:
 	camera.current=true
 	camera.fov=32
 	for id in ["warden","tallow_lad"]:
+		if only!="" and id!=only:continue
 		var actor: Node3D=load("res://scenes/enemies/%s.tscn"%id).instantiate()
 		stage.add_child(actor)
 		actor.set_physics_process(false)

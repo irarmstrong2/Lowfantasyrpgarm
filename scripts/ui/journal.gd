@@ -199,7 +199,7 @@ func _build_quests() -> void:
 
 	if chosen is StringName and StoryData.TIPS.has(chosen) and not StoryData.QUESTS.has(chosen):
 		page.add_child(UiTheme.text(StoryData.TIPS[chosen].title, 40, UiTheme.PARCHMENT, "sc"))
-		var tip_text := UiTheme.text(StoryData.TIPS[chosen].text, 25)
+		var tip_text := UiTheme.text(Story.tip_text(chosen), 25)
 		tip_text.custom_minimum_size.x = 760
 		page.add_child(tip_text)
 		return

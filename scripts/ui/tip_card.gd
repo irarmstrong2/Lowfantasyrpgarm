@@ -26,7 +26,8 @@ func _on_tip(id: StringName) -> void:
 func _next() -> void:
 	if _queue.is_empty():
 		return
-	var tip: Dictionary = StoryData.TIPS[_queue.pop_front()]
+	var id: StringName = _queue.pop_front()
+	var tip: Dictionary = StoryData.TIPS[id]
 	var card := UiTheme.panel(0)
 	var edge := StyleBoxFlat.new()
 	edge.bg_color = Color(0.063, 0.055, 0.047, 0.95)
@@ -44,7 +45,7 @@ func _next() -> void:
 	column.add_theme_constant_override("separation", 6)
 	card.add_child(column)
 	column.add_child(UiTheme.text(tip.title, 22, UiTheme.OCHRE, "sc", false))
-	var words := UiTheme.text(tip.text, 23)
+	var words := UiTheme.text(Story.tip_text(id), 23)
 	words.custom_minimum_size.x = 520
 	column.add_child(words)
 	column.add_child(UiTheme.text("Tips show once. Read them again in the journal.", 17, UiTheme.DIM, "italic", false))
@@ -63,11 +64,12 @@ func _next() -> void:
 	_tween = tween
 
 
-## A tip waits, hidden, while a menu or conversation is open.
+## A tip waits, hidden, while a menu or conversation is open, or while the game is held (the
+## district card over a raid's opening tips, an advantage to choose).
 func _process(_delta: float) -> void:
 	if _card == null or _tween == null:
 		return
-	var hidden := UiScreen.any_open()
+	var hidden := UiScreen.any_open() or get_tree().paused
 	_card.visible = not hidden
 	if hidden and _tween.is_running():
 		_tween.pause()

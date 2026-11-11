@@ -28,7 +28,26 @@ func _run()->void:
 		var source:Node3D=model._instance.find_child("2H_Axe" if id==&"warden" else "Throwable",true,false)
 		_expect(not source.visible and art.held.visible,"Only replacement held equipment visible: "+String(id))
 		_expect(art.held.get_parent()==source.get_parent() and art.held.position.is_equal_approx(source.position),"Original animated hand grip retained: "+String(id))
-		_expect(head.mesh==original_mesh and head.skin==original_skin and skeleton.get_bone_count()==bones,"Original head and rig retained: "+String(id))
+		_expect(skeleton.get_bone_count()==bones,"Original animation rig retained: "+String(id))
+		if id==&"warden":
+			_expect(head.mesh==original_mesh and head.skin==original_skin,"Warden head is unchanged by the Tallow fix")
+		else:
+			var donor:Node3D=load("res://assets/characters/Knight.glb").instantiate()
+			var approved:MeshInstance3D=donor.find_child("Knight_Head",true,false)
+			var donor_skeleton:Skeleton3D=donor.find_child("Skeleton3D",true,false)
+			_expect(head.mesh!=approved.mesh and head.mesh!=original_mesh,"Runner variant is private; original Knight and Rogue meshes remain untouched")
+			_expect(head.get_meta("tallow_head_variant","")=="knight_runner_crop","Head change stays scoped to the Tallow runner variant")
+			var vertices:PackedVector3Array=head.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			var originals:PackedVector3Array=approved.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			_expect(vertices.size()==originals.size() and head.mesh.get_aabb().end.y<2.15 and approved.mesh.get_aabb().end.y>2.31,"Crop lowers the tall forelock without rebuilding the head")
+			for attribute in [Mesh.ARRAY_BONES,Mesh.ARRAY_WEIGHTS,Mesh.ARRAY_INDEX]:
+				_expect(head.mesh.surface_get_arrays(0)[attribute]==approved.mesh.surface_get_arrays(0)[attribute],"Runner head keeps the kit's skin weights and topology")
+			for bind in head.skin.get_bind_count():
+				var name:StringName=approved.skin.get_bind_name(bind)
+				if name==&"":name=donor_skeleton.get_bone_name(approved.skin.get_bind_bone(bind))
+				_expect(skeleton.get_bone_name(head.skin.get_bind_bone(bind))==name,"Donor skin binds to the same named Rogue bone")
+			_expect(head.material_override.get_shader_parameter("hair")==Color("443d32"),"Short hair stays separate from the face in the raid light")
+			donor.free()
 		var count:=model.find_children("*","MeshInstance3D",true,false).size()
 		ART.apply(model,actor,id)
 		_expect(count==model.find_children("*","MeshInstance3D",true,false).size(),"Repeated dressing is idempotent")

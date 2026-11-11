@@ -266,6 +266,8 @@ func _branch_row(branch: Dictionary, learned: Array, points: int) -> Control:
 	for i in branch.nodes.size():
 		var node: Dictionary = branch.nodes[i]
 		var state := "learned" if learned.has(node.id) else ("open" if SkillData.can_learn(member_id, learned, node.id, points, _level()) else "locked")
+		if i == 5 and state == "open":
+			Story.show_tip(&"capstone")
 		row.add_child(_node(node, i, state))
 		if i < branch.nodes.size() - 1:
 			var link := ColorRect.new()

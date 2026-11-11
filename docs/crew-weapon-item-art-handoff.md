@@ -17,4 +17,14 @@ These entries use `tint: Color.WHITE`: their materials already carry the approve
 
 All six mappings are verified through the actual `ItemView` inspect widget and asynchronous icon baker. Before/after renders: `C:/Users/irarm/Documents/Corvasse-review/inventory-weapons-2026-11-10`. The existing item, crew-weapon art, wardrobe, smoke and scripts suites passed; the item suite's initial temper save was isolated through a review-only launcher outside the checkout.
 
-Remaining coder context: Ravel's primary saw currently shares the `sword` item id with Brenner. A distinct saw inventory entry needs its own item identity and the matching crew/UI context; globally replacing `sword` with a saw would affect Brenner. Armour item previews still use their existing stock item meshes; the approved worn leather and heavy outfits are complete in play.
+Heavy and leather armour previews are also integrated: `res://assets/items/crew_armour/jack_0.scn` through `jack_3.scn` and `leathers_0.scn` through `leathers_3.scn`. They use white tint and zero rotation. These garment-only exports preserve the approved worn geometry/materials without a character rig or head; `tools/export_armour_items.gd` reproduces them. Actual before/after and integrated views are in `armour-items-2026-11-10` below the review folder.
+
+Remaining coder context: Ravel's primary saw currently shares the `sword` item id with Brenner. A distinct saw inventory entry needs its own item identity or an explicit visual crew context; globally replacing `sword` with a saw would affect Brenner.
+
+## Ravel's saw asset is ready
+
+`res://assets/items/crew_weapons/saw_0.scn` is an export of his actual equipped handle, blade and five teeth. Source and saved/reloaded geometry, transforms and effective matte materials match across all four tiers; the existing primary saw has a single approved shape. `tools/export_ravel_saw_item.gd` reproduces the asset and its real ItemView fitting render, without changing shared sword metadata.
+
+The narrow visual hook is: when previewing Ravel's currently worn primary `sword`, use this asset, white tint and zero rotation. Other sword previews keep their normal paths. Thread an optional crew/model context through `ItemModel.build`, `ItemView.show_item`/constructor, `ItemView.icon` and its cache key, and the currently worn tiles/inspect calls in `stores_screen.gd`. Generic unassigned pack items and pickup toasts keep the ordinary sword preview. A new gameplay item id is an alternative, but is not needed for a display-only hook. These UI/coder files were not edited by the artist.
+
+The prepared asset's preview is `C:/Users/irarm/Documents/Corvasse-review/ravel-saw-item-2026-11-10/ravel-saw-item-view.png`; it shows the real viewer with the standalone asset supplied directly, not a falsely claimed wired inventory view.

@@ -40,6 +40,7 @@ func open(fence := false) -> void:
 	Items.changed.connect(_queue_rebuild)
 	Campaign.changed.connect(_queue_rebuild)
 	_rebuild()
+	Story.show_tip(&"quartermaster")
 
 
 func _queue_rebuild() -> void:

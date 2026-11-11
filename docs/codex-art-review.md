@@ -1,5 +1,7 @@
 # Art corrections approved — 10 November 2026
 
+The newer corrections from Claude's rendered review are tracked separately in `docs/codex-art-review-round2.md`.
+
 The user explicitly chose the **untouched stock KayKit Knight** shape, haircut and body proportions, then authorized **only the scar and darker hair colour** on 10 November. Keep the original mesh, mouth and expression. Keep the approved new armour. Leathers are a complete alternative set that replaces the torso, arm armour, greaves and heavy cape; they must never become a recolour over plate.
 
 ## Fix list completed
@@ -44,11 +46,15 @@ Final enemy integration passed `duellist_pavisier_art` and `warden_tallow_art`, 
 
 The user subsequently authorized a push. GitHub `main` was verified at `6696a06`, including the interleaved committed work. The next continuation integrates six weapon preview mappings: all four axe/hooks/maul/cane/sword stages and Oddo's existing bill. The primary sword and bill assets are exported from the actual equipped models. Stats, names and moves are unchanged. The actual inspect widget and icon baker rendered every mapped tier before and after; `items`, `crew_weapon_art`, `wardrobe`, `smoke` and `scripts` passed. Images/logs are under `inventory-weapons-2026-11-10` and `inventory-final-*.log` in the review folder. No new test modifies Claude's active item suite.
 
+The next art continuation also integrates eight armour item scenes: heavy `jack_0–3.scn` and light `leathers_0–3.scn` in `assets/items/crew_armour/`. Each is a static garment-only export of the approved worn look; no head, limbs, rig, scripts, weapons or trophies enter the item scene. All eight pass their load/bounds check and actual metadata-driven ItemView render. Comparison and integrated stills are in `armour-items-2026-11-10`; its GPU render log is clean.
+
+Ravel's existing bone saw is also exported as `saw_0.scn`, with exact geometry/material checks across all four equipped tiers and saved-asset reload. Its real ItemView fitting is in `ravel-saw-item-2026-11-10`; the source shared sword metadata remains unchanged. A precise crew-context/cache-key integration note is in `docs/crew-weapon-item-art-handoff.md` for Claude's UI work.
+
 ## Handoff to Claude
 
-The current Old Baths is still one 18 × 18 room. The brief's east infirmary, boiler room and upstairs map room do not yet exist in `old_baths.gd`. The furnishing pass uses existing bed, smith and map-table footprints until those rooms are supplied; it does not rebuild navigation or station interactions.
+The current Old Baths is still one 18 × 18 room. The brief's east infirmary, boiler room and upstairs map room do not yet exist in `old_baths.gd`. The current dressing remains in the existing work areas. Three portable furnishing scenes are now ready in `assets/environment/old_baths/`, with original materials/lights and no gameplay/collision/navigation. Saved-asset and fitting checks passed. `docs/old-baths-furnishing-assets.md` records exact anchor and wall requirements for the room layout; neutral fitting stills are in `hub-prefabs-2026-11-10`.
 
-`raid_events.gd` currently frees the prisoner's `Man` node on release. The brief describes a prisoner walking away; that behaviour still needs coding if desired.
+The prisoner walk-away is now complete as visual FX: `prisoner_release_art.gd` synchronously detaches the existing model before `Man` is freed, removes cuffs and follows a short safe in-section route using existing clips. All twelve district fixtures at seed 4242 walk successfully; the explicit blocked-exit case safely idles. Duplicate release, immediate-release/deferred-chain race, static collision, navigation identity, original reward, and scene cleanup checks pass. Stills are in `prisoner-release-2026-11-10`; `world_art`, `wardrobe`, `smoke`, `scripts`, `raid` and isolated `items` also pass. The four GPU material messages appear identically in the unchanged before and new after captures; no new renderer warning is introduced.
 
 A concurrent ItemData parse error was unblocked with the single type annotation `var base: Dictionary = entry.duplicate()` in `summary`. That line was left with Claude's item changes, later committed in `4fecb7a`, and is excluded from art commits.
 

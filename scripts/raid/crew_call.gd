@@ -41,10 +41,12 @@ static func pick(raider: String, crew: Dictionary) -> String:
 	return best
 
 
-## The briefing's line for it ("" when nobody's home).
-static func brief(raider: String, crew: Dictionary) -> String:
+## The briefing's line for it ("" when nobody's home): the key it's on, and how many calls the
+## raider has (Campaign.crew_bonus "call_ins": two with Vant's keyring).
+static func brief(raider: String, crew: Dictionary, calls := 1, key := "C") -> String:
 	var who := pick(raider, crew)
-	return "" if who == "" else "Call-in (C), once: %s." % CALLS[who].brief
+	var times: String = {1: "once", 2: "twice"}.get(calls, "%d times" % calls)
+	return "" if who == "" else "Call-in (%s), %s: %s." % [key, times, CALLS[who].brief]
 
 
 func _process(_delta: float) -> void:

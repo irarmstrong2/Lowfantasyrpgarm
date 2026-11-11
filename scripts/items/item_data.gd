@@ -13,7 +13,7 @@ const TIER_COLORS := [Color("9a7b5c"), Color("cfc3a3"), Color("78a39d"), Color("
 const SLOTS := ["weapon", "armour", "trinket"]
 const SLOT_NAMES := {"weapon": "Weapon", "armour": "Armour", "trinket": "Trinket"}
 ## Belt kit: the briefing fills these slots from the stores. Dressings come every raid.
-const KIT := [&"fire_pot", &"flask"]
+const KIT := [&"fire_pot", &"flask", &"smoke_bomb", &"draught"]
 const BELT_SLOTS := 3
 
 const ITEMS := {
@@ -26,10 +26,10 @@ const ITEMS := {
 		"damage_per_tier": 0.2, "worth": [10, 30, 60, 120]},
 	&"jack": {"kind": "gear", "slot": "armour",
 		"names": ["Condemned's jerkin", "Dead man's jack", "Pitch-black mail", "Defaced plate"],
-		"models": ["res://assets/items/armor_leather.fbx", "res://assets/items/armor_leather.fbx",
-			"res://assets/items/armor_metal.fbx", "res://assets/items/armor_metal2.fbx"],
+		"models": ["res://assets/items/crew_armour/jack_0.scn", "res://assets/items/crew_armour/jack_1.scn",
+			"res://assets/items/crew_armour/jack_2.scn", "res://assets/items/crew_armour/jack_3.scn"], "tint": Color.WHITE,
 		"text": "Prison padding, then kit off the Varn dead, then mail blacked with pitch, then an officer's plate with his crest hacked off. None of it shines.",
-		"health_per_tier": 15, "weight": [0, 0, 1, 2], "worth": [10, 30, 60, 120], "model_rot": [Vector3(-PI / 2, 0, 0), Vector3(-PI / 2, 0, 0), Vector3.ZERO, Vector3.ZERO]},
+		"health_per_tier": 15, "weight": [0, 0, 1, 2], "worth": [10, 30, 60, 120]},
 	# The light line: less health than the jack, but a second roll, and never any weight.
 	# Brenner's second weapon line: slower, heavier, and it breaks a guard (CrewData "lines").
 	&"axe": {"kind": "gear", "slot": "weapon",
@@ -40,7 +40,8 @@ const ITEMS := {
 		"damage_per_tier": 0.2, "worth": [12, 34, 66, 130]},
 	&"leathers": {"kind": "gear", "slot": "armour",
 		"names": ["Cutpurse's leathers", "Outlaw's leathers", "Smuggler's leathers", "Night leathers"],
-		"model": "res://assets/items/armor_leather.fbx", "model_rot": [Vector3(-PI / 2, 0, 0), Vector3(-PI / 2, 0, 0), Vector3(-PI / 2, 0, 0), Vector3(-PI / 2, 0, 0)],
+		"models": ["res://assets/items/crew_armour/leathers_0.scn", "res://assets/items/crew_armour/leathers_1.scn",
+			"res://assets/items/crew_armour/leathers_2.scn", "res://assets/items/crew_armour/leathers_3.scn"], "tint": Color.WHITE,
 		"text": "Oiled leather, dark and quiet. It won't stop much, but you won't be there when the blow lands.",
 		"health_per_tier": 7, "dodge_charges": 1, "worth": [10, 30, 60, 120]},
 	&"charm": {"kind": "gear", "slot": "trinket",

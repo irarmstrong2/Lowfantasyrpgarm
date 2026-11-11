@@ -541,6 +541,7 @@ func _check_operations() -> void:
 			continue
 		var rebel := [1, 2, 3].filter(func(stage: int) -> bool: return StringName(DistrictOperation.at_hold(district, 4 - stage).objective) in REBEL_JOBS)
 		_expect_true(not rebel.is_empty(), "%s has a rebellion job in its operation" % district)
+	root.get_node("Story").tips_seen.erase(&"lieutenant")
 	var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
 	raid.raid_seed = 77
 	raid.district = &"candle_lane"
@@ -552,6 +553,7 @@ func _check_operations() -> void:
 		if raid.nav_ready:
 			break
 	await _frames(3)
+	_expect_true(&"lieutenant" in root.get_node("Story").tips_seen, "a target job opens with the named man's tip")
 	var objective: Node3D = raid.sections.filter(func(s: Node3D) -> bool: return s.kind == "objective")[0]
 	var yard: Node3D = raid.sections.filter(func(s: Node3D) -> bool: return s.kind == "officer")[0]
 	await _teleport(raid.player, objective.global_position)
@@ -797,6 +799,9 @@ func _check_rebellion_outcomes() -> void:
 ## the patrol comes once the job is done; the prisoner can be cut loose.
 func _check_events() -> void:
 	root.get_node("Raid").end()
+	var story: Node = root.get_node("Story")
+	for id: StringName in [&"bell", &"patrol", &"prisoner"]:
+		story.tips_seen.erase(id)
 	for kind: String in ["bell", "patrol", "prisoner"]:
 		var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
 		raid.raid_seed = 4242
@@ -817,6 +822,7 @@ func _check_events() -> void:
 				var before: int = yard.enemy_ids.size()
 				job._on_body_entered(raid.player)
 				_expect_true(events.bell_left > 0.0 and raid.current_goal()[1] == "Bell-rope", "the bell rings at the job and marks its rope")
+				_expect_true(&"bell" in story.tips_seen, "the bell brings its tip")
 				events._process(BELL_SKIP)
 				_expect_true(yard.enemy_ids.size() == before + events.REINFORCEMENTS, "the bell rung out sends men to the yard (%d -> %d)" % [before, yard.enemy_ids.size()])
 			"patrol":
@@ -829,8 +835,23 @@ func _check_events() -> void:
 				events._process(0.1)
 				events._process(events.PATROL_AFTER + 0.1)
 				_expect_true(events.kind == "patrolled" and job.living_count() == events.PATROL, "a patrol comes on you once the job's done (%s, %d)" % [events.kind, job.living_count()])
+				_expect_true(&"patrol" in story.tips_seen, "the patrol brings its tip")
 			"prisoner":
 				_expect_true(events.thing != null and events.thing.can_interact(), "a prisoner waits to be cut loose")
+				# Coming into his fight brings his tip; an elite in it brings the elite's, and each
+				# district's own man his own.
+				var held: Node3D = events.thing.get_parent()
+				_expect_true(not &"prisoner" in story.tips_seen, "the prisoner's tip waits until you come near him")
+				held.elite_chance = 1.0
+				story.tips_seen.erase(&"elite")
+				held._on_body_entered(raid.player)
+				_expect_true(&"prisoner" in story.tips_seen, "coming on the prisoner brings his tip")
+				_expect_true(held.enemies.any(func(e: Node) -> bool: return e.elite != &"") and &"elite" in story.tips_seen, "an elite in the ambush brings the elite tip")
+				var own: Array[StringName] = [&"warden", &"tallow_lad", &"duellist", &"pavisier"]
+				for id: StringName in own:
+					story.tips_seen.erase(id)
+				held.spawn_wave(own, held.spawns)
+				_expect_true(own.all(func(id: StringName) -> bool: return id in story.tips_seen), "each district's own man brings his tip the first time (%s)" % [story.tips_seen])
 				events.thing.interact(raid.player)
 				_expect_true(not events.thing.can_interact(), "cut loose once")
 		raid.queue_free()
@@ -840,9 +861,16 @@ func _check_events() -> void:
 const BELL_SKIP := 61.0
 
 
-## A side goal in a campaign raid: smash every crate and it's done.
+## A side goal in a campaign raid: smash every crate and it's done. The tracker carries it under
+## the job; the raid opens with its tip, and the tips for the smoke bombs and draughts on the belt.
 func _check_side_goal() -> void:
 	var raid_state: Node = root.get_node("Raid")
+	var story: Node = root.get_node("Story")
+	var items: Node = root.get_node("Items")
+	for id: StringName in [&"side_goal", &"smoke", &"draught"]:
+		story.tips_seen.erase(id)
+	items.belt.clear()
+	items.belt.append_array([&"smoke_bomb", &"draught"])
 	raid_state.begin(&"saltmarket", "brenner", 4242)
 	var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
 	raid.show_card = false
@@ -854,15 +882,24 @@ func _check_side_goal() -> void:
 		if raid.nav_ready:
 			break
 	await _frames(3)
+	_expect_true([&"side_goal", &"smoke", &"draught"].all(func(id: StringName) -> bool: return id in story.tips_seen),
+		"the raid opens with the side goal's tip and the belt's (%s)" % [story.tips_seen])
+	var side := func() -> String: return story.tracker_entries()[0].get("side", "")
+	_expect_true(side.call().begins_with("Side goal: "), "the tracker shows the side goal under the job (%s)" % side.call())
 	raid_state.side = &"crates"
 	raid_state.side_done = false
+	await _idle(2)
+	_expect_true(side.call() == "Side goal: Smash every crate (20 coin)", "the tracker names the crates goal and its pay (%s)" % side.call())
 	for crate: Node3D in raid.world.crates:
 		_expect_true(not raid_state.side_done, "the crates goal waits for the last crate")
 		crate.interact(raid.player)
 	_expect_true(raid_state.side_done, "smashing every crate does the side goal")
+	await _idle(2)
+	_expect_true(side.call() == "Side goal done", "the tracker marks the side goal done (%s)" % side.call())
 	raid.queue_free()
 	await _frames(3)
 	raid_state.end()
+	items.belt.clear()
 
 
 func _check_quays_operation() -> void:

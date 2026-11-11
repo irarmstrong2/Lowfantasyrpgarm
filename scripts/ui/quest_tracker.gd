@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## The quest tracker in the top right (frames 3 and 14): the tracked quest and one errand,
-## with the current step and live progress such as stores fired.
+## with the current step and live progress such as stores fired. In a raid, the raid's own line
+## comes first, with its side goal under it.
 
 const WIDTH := 460.0
 
@@ -39,13 +40,20 @@ func _refresh() -> void:
 		head.add_child(_shadowed(UiTheme.text(entry.title, 23, UiTheme.PARCHMENT if main else UiTheme.DIM, "sc", false)))
 		head.add_child(UiTheme.diamond(entry.line))
 		_column.add_child(head)
-		var step := HBoxContainer.new()
-		step.alignment = BoxContainer.ALIGNMENT_END
-		step.add_theme_constant_override("separation", 10)
-		step.add_child(_shadowed(UiTheme.text(entry.step, 21, Color(0.85, 0.81, 0.71) if main else UiTheme.DIM, "body", false)))
-		if entry.progress != "":
-			step.add_child(_shadowed(UiTheme.text(entry.progress, 21, UiTheme.OCHRE, "body", false)))
-		_column.add_child(step)
+		if entry.step != "":
+			var step := HBoxContainer.new()
+			step.alignment = BoxContainer.ALIGNMENT_END
+			step.add_theme_constant_override("separation", 10)
+			step.add_child(_shadowed(UiTheme.text(entry.step, 21, Color(0.85, 0.81, 0.71) if main else UiTheme.DIM, "body", false)))
+			if entry.progress != "":
+				step.add_child(_shadowed(UiTheme.text(entry.progress, 21, UiTheme.OCHRE, "body", false)))
+			_column.add_child(step)
+		# The raid's side goal, smaller, under its job.
+		if entry.get("side", "") != "":
+			var side := HBoxContainer.new()
+			side.alignment = BoxContainer.ALIGNMENT_END
+			side.add_child(_shadowed(UiTheme.text(entry.side, 18, UiTheme.DIM, "italic", false)))
+			_column.add_child(side)
 
 
 func _shadowed(label: Label) -> Label:

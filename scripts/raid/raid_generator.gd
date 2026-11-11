@@ -319,7 +319,19 @@ static func _build_cell(cell: Dictionary, template: Dictionary, section: Node3D,
 					var size: Vector3 = prop[1]
 					if is_equal_approx(fmod(yaw, PI), PI * 0.5):
 						size = Vector3(size.z, size.y, size.x)
-					_box(solid, size, local + Vector3(0, size.y * 0.5, 0))
+					var at := local + Vector3(0, size.y * 0.5, 0)
+					# On an edge row, the collider runs on to the wall: a prop standing a body's
+					# width off it left a gap a man could be shoved into and wedged in for good.
+					for side: Vector2i in _wall_sides(row, col):
+						var gap := TILE * 0.5 - (size.x if side.x != 0 else size.z) * 0.5
+						if gap > 0.0:
+							if side.x != 0:
+								size.x += gap
+								at.x += side.x * gap * 0.5
+							else:
+								size.z += gap
+								at.z += side.y * gap * 0.5
+					_box(solid, size, at)
 			match char:
 				"f":
 					var brazier: Node3D = load(BRAZIER_SCENE).instantiate()
@@ -433,6 +445,21 @@ static func _back_blocked(template: Dictionary, back: Vector2i) -> bool:
 			WEST:
 				tiles.append(template.rows[i][0])
 	return tiles.any(func(t: String) -> bool: return t in ["#", "H"])
+
+
+## The walls a tile at (row, col) stands against: -1/+1 on x for the west/east edge, on y (z in the
+## world) for the north/south edge.
+static func _wall_sides(row: int, col: int) -> Array[Vector2i]:
+	var sides: Array[Vector2i] = []
+	if col == 0:
+		sides.append(Vector2i(-1, 0))
+	elif col == TILES - 1:
+		sides.append(Vector2i(1, 0))
+	if row == 0:
+		sides.append(Vector2i(0, -1))
+	elif row == TILES - 1:
+		sides.append(Vector2i(0, 1))
+	return sides
 
 
 static func _box(body: StaticBody3D, size: Vector3, at: Vector3) -> void:

@@ -32,6 +32,8 @@ const ENEMIES := {
 	# Low Town's own: Mother Grist's lads with their grease pots.
 	&"tallow_lad": preload("res://scenes/enemies/tallow_lad.tscn"),
 }
+## The districts' own men, each with a tip of the same id the first time one comes on (StoryData.TIPS).
+const SIGHT_TIPS: Array[StringName] = [&"warden", &"tallow_lad", &"duellist", &"pavisier"]
 
 var kind := "combat"
 var enemy_ids: Array[StringName] = []
@@ -165,6 +167,11 @@ func _spawn(id: StringName, at: Vector3) -> void:
 	enemy.defeated.connect(_on_enemy_defeated)
 	enemies.append(enemy)
 	_alive += 1
+	# The first elite, and the first of each district's own men, get a tip.
+	if enemy.elite != &"":
+		Story.show_tip(&"elite")
+	if id in SIGHT_TIPS:
+		Story.show_tip(id)
 
 
 func _on_enemy_defeated(enemy: EnemyBase) -> void:

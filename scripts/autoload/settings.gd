@@ -10,6 +10,7 @@ const ACTIONS := [
 	["move_up", "Move up"], ["move_down", "Move down"], ["move_left", "Move left"], ["move_right", "Move right"],
 	["attack", "Attack"], ["dodge", "Roll"], ["sprint", "Sprint"], ["block", "Block"], ["shove", "Shove"],
 	["lock_on", "Lock on"], ["bind", "Bind wounds"], ["throw", "Throw a fire pot"], ["drink", "Drink a flask"],
+	["smoke", "Throw a smoke bomb"], ["draught", "Drink a bitter draught"], ["call_in", "Call in the crew"],
 	["interact", "Interact"], ["stores", "Pack / stores"], ["journal", "Journal"], ["raid_map", "Raid map"],
 ]
 const MOUSE_NAMES := {1: "Left mouse", 2: "Right mouse", 3: "Middle mouse"}

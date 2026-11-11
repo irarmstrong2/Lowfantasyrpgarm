@@ -83,3 +83,20 @@ In this order, each with stills first:
 7. **The harbour warden** (new: `scenes/enemies/warden.tscn`, the Waterside). Right now he's the Barbarian with the two-handed axe. He should read as a dock official: an oilskin coat, a sou'wester hat, and a boathook (a long pole with a hook and spike, longer than the axe) on the hand slot.
 8. **The Tallow lad** (new: `scenes/enemies/tallow_lad.tscn`, Low Town). Right now he's the Rogue in a greasy tint. He should read as a gang runner, not a soldier: a grease-stained apron or smock, a sack of pots on his belt, and the pot in his hand an earthenware jug sealed with a rag, not the fire pot.
 9. **The pavisier** (new: `scenes/enemies/pavisier.tscn`, the Citadel). Right now he's the Knight with the rectangle shield. He needs a real pavise: a tall, flat-bottomed shield nearly his own height, painted with a Varn mark, so you can see from the raid camera why blows from the front don't land.
+
+## Review round 2 (Claude rendered your latest pushes; do these next, same rules)
+Most of it holds up: Brenner's head and scar, the officers' props, the weapon tiers, Morrow's marks and the duellist, warden and pavisier are all OK. Still off:
+1. **Brenner carries two shields at Rusted.** When the door plank shows, hide the `Round_Shield` mesh (`brenner_equipment.gd`, `_dress_shield`).
+2. **The Tallow lad reads as a girl, or as Nell's double.** He has the Rogue's face and long hair. Give him short cropped hair or a flat cap, and a harder face.
+3. **District landmarks are lost at the raid camera.** Each district has one man-high cluster, outweighed by the generic covered crates. Give each district one tall shape that reads from the raid camera (a crane at the Quays, salt heaps at Saltmarket, a hide frame in Tanners' Row, a carcass rail in the Shambles, dye-cloth lines on Weavers' Steps, a chandler's sign in Candle Lane, and so on), plus a smaller piece in each section. The Keep's throne needs a tall carved back; its banners need wider cloth.
+4. **Dispatch chests all look alike before they're opened.** Give each district's sealed chest its own shape or bold markings (the levy chest, Vane's tally chest, the ledger strongbox, the paybook chest, the register chest).
+5. **The courier's bloodstain barely shows.** Make it darker and larger (`scripts/raid/world_things.gd`, the satchel).
+6. **Halm's rings don't show** at either distance. Make them chunkier, or add a ring-heavy hand.
+Only if the user reopens item 2: Brenner's Rusted tunic still has the stock medal, a tidy buckled belt and an intact hem up close. Cover the medal, swap in a rope belt, and make the torn hem and shoulder patch readable.
+
+**Coming next from Claude, art needed when it lands:** rebellion jobs, each needing:
+- a gallows with three condemned townsfolk;
+- a townsman informer;
+- broken-open granary stores;
+- weapon racks;
+- townsfolk in the streets: cowering in fights, back on the streets of freed districts.

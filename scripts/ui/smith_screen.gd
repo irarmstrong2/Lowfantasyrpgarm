@@ -42,6 +42,7 @@ func _temper_row(crew_id: String, piece: Dictionary) -> void:
 		return  # its summary says how it was tempered
 	if not Campaign.can_temper(crew_id):
 		return
+	Story.show_tip(&"temper")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	var valuable := Campaign.temper_valuable()

@@ -61,7 +61,7 @@ func _ready() -> void:
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 20)
-	grid.add_theme_constant_override("v_separation", 4)
+	grid.add_theme_constant_override("v_separation", 2)
 	right.add_child(grid)
 	for pair: Array in Settings.ACTIONS:
 		if not InputMap.has_action(pair[0]):
@@ -70,7 +70,7 @@ func _ready() -> void:
 		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(name)
 		var key := Button.new()
-		key.custom_minimum_size = Vector2(170, 30)
+		key.custom_minimum_size = Vector2(170, 28)
 		for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 			var box := UiTheme._box(Color(0.13, 0.11, 0.09) if state == "hover" else Color(0.08, 0.07, 0.06),
 				UiTheme.OCHRE if state in ["focus", "pressed"] else UiTheme.IRON, 1, 3)
