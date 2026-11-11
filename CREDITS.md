@@ -18,6 +18,7 @@ All third-party content used in this project, with its license and source.
 | KayKit Character Pack: Adventurers 1.0 (Kay Lousberg) | CC0 | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 |
 | Character equipment and Oddo/Ravel portraits | Project-created | Equipment built on KayKit parts; portraits rendered from the in-game models |
 | Brenner's armor details and officer trophies | Project-created | Built on the existing KayKit character rig |
+| Brenner's cast-off tunic wear | Project-created adaptation | Surface wear and hem shaping on the existing KayKit torso; original skin weights retained |
 | Breakout sword and loose door boards | Project-created adaptation | Reuses the approved stage-zero KayKit blade, wardrobe material and plank-shield fittings |
 | Crew alternate weapons | Project-created | Axe, cargo hooks, stake maul and sword-cane fitted to the existing KayKit character rigs |
 | Inquirer Morrow's costume and sealed warrant | Project-created | Existing KayKit Knight skeleton and Mage clothing parts, with fitted hat, coat, satchel, bandage and brace |

@@ -15,6 +15,7 @@ uniform vec4 hair : source_color = vec4(0.27, 0.23, 0.18, 1.0);
 uniform bool scar_enabled = false;
 uniform bool sash_enabled = false;
 uniform int armor_stage = 0;
+uniform bool castoff_cloth = false;
 uniform vec4 sash_colour : source_color = vec4(0.58, 0.35, 0.30, 1.0);
 varying vec3 model_position;
 
@@ -68,6 +69,25 @@ void fragment() {
 		else if (y == 0 && x == 3) { dye = steel.rgb; metal = 0.25; }
 		else if (y == 2 && x == 7) { dye = linen.rgb; }
 		else if ((y == 1 && x == 2) || part == 6) { dye = leather.rgb; }
+	}
+	// Wear belongs to the actual cloth surface, never an offset overlay.
+	if (castoff_cloth && family == 0 && part == 0) {
+		if (y == 0 && x == 3) {
+			float uneven = 0.06 * sin(model_position.x * 31.0 + model_position.y * 17.0);
+			float hem = 1.0 - smoothstep(0.46, 0.72 + uneven, model_position.y);
+			vec2 stain_at = (model_position.xy - vec2(0.16,0.88)) / vec2(0.17,0.24);
+			float stain = 1.0 - smoothstep(0.45,1.0,length(stain_at)+uneven);
+			dye *= 1.0 - (armor_stage == 0 ? 0.34 : 0.18) * max(hem, stain);
+			// A sewn patch on the shoulder/chest, with irregular edges in the fabric itself.
+			vec2 patch_at = abs(model_position.xy - vec2(-0.21,1.12));
+			if (model_position.z > 0.18 && patch_at.x < 0.11 + uneven*0.12 && patch_at.y < 0.10) {
+				dye = linen.rgb * 0.74;
+				if ((patch_at.x > 0.085 || patch_at.y > 0.077) && sin((model_position.x+model_position.y)*170.0)>0.20) dye *= 0.57;
+			}
+		} else if (y == 0 && x == 6) {
+			float crack = step(0.92, sin(model_position.x*79.0 + model_position.y*23.0));
+			dye *= 1.0 - 0.35*crack;
+		}
 	}
 	// Defaced plate is dyed onto the existing shaped torso, keeping its fitted silhouette.
 	if (armor_stage >= 3 && part == 0 && abs(model_position.z) > 0.24

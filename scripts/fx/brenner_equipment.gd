@@ -5,6 +5,7 @@ const IRON := Color("53534e")
 const LEATHER := Color("655448")
 const WOOD := Color("63503b")
 const FITTED_SHADER := preload("res://shaders/brenner_fitted_armor.gdshader")
+const CASTOFFS := preload("res://scripts/fx/brenner_castoffs.gd")
 static var _blades := {}
 static var _capes := {}
 
@@ -92,6 +93,8 @@ static func apply(instance: Node, tier: int, armor_id: StringName = &"jack", ove
 	var parts := Node3D.new()
 	parts.name = "BrennerEquipment"
 	chest.add_child(parts)
+	if armor_id != &"leathers":
+		CASTOFFS.apply(instance, tier)
 	if tier >= 2 and armor_id != &"leathers":
 		_fitted_armor(parts, tier, overlay)
 	# Later shoulder pieces follow their arms instead of hanging rigidly from the chest.

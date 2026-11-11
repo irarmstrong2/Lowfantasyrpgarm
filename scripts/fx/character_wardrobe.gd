@@ -13,7 +13,7 @@ const LOOKS := {
 	&"varn": ["9b804f", "848b85", "4e4b3d", "b7a179", "aea48c", "b49b86", "5c5143"],
 }
 const KEYS := [&"cloth", &"steel", &"leather", &"trim", &"linen", &"skin", &"hair"]
-const BRENNER_CLOTH := ["847c6d", "665a4d", "454740", "343735"]
+const BRENNER_CLOTH := ["514d42", "605749", "454740", "343735"]
 const BRENNER_STEEL := ["514b41", "514b43", "424644", "353b39"]
 const BRENNER_CAPE := ["66594d", "50463d", "3d3b39", "303332"]
 const REBEL_SASH := "4a2523"
@@ -142,6 +142,11 @@ static func material(source: Material, mesh: MeshInstance3D, model_path: String,
 			result.set_shader_parameter(KEYS[i], Color.html(LOOKS[look][i]))
 		if look == &"brenner":
 			result.set_shader_parameter("armor_stage", armour_tier)
+			result.set_shader_parameter("castoff_cloth", armour_tier < 2)
+			if armour_tier < 2:
+				result.set_shader_parameter("linen", Color("6c6552") if armour_tier == 0 else Color("807460"))
+				result.set_shader_parameter("trim", Color("615746"))
+				result.set_shader_parameter("leather", Color("3e372c") if armour_tier == 0 else Color("514334"))
 			result.set_shader_parameter("cloth", Color.html(BRENNER_CAPE[armour_tier] if part == 2 else BRENNER_CLOTH[armour_tier]))
 			result.set_shader_parameter("steel", Color.html(BRENNER_STEEL[weapon_tier if part == 3 else armour_tier]))
 			result.set_shader_parameter("scar_enabled", part == 1)
