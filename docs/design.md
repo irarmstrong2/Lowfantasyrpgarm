@@ -137,6 +137,8 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 
 ## Art direction
 
+- **Plank-shield trophies:** the existing knot, seal and plume are fitted to the actual board/strap surface only when the stock round geometry is hidden. Other heavy shields and leather shields retain their original offsets. Repeated dressing detaches old trophy nodes before replacement so their names remain stable.
+
 - **Halm's hands:** three fitted bands and a thumb signet on each stock fist give two gold accents in his existing two-handed grip. Individual seals are close detail; forearms naturally occlude the hands in the stab wind-up. Original hand meshes, bone motion, sword, collision and combat remain unchanged.
 
 - **Courier blood:** the satchel's two existing floor planes form a broad dark-maroon pool and smaller drop. A blood-only mask removes the dry residue's broken speckle pattern; ordinary district residue keeps its existing shader settings. Floor height is taken from the actual support beneath the satchel. No collision or interaction changes.

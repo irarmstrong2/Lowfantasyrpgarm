@@ -25,6 +25,7 @@ const TROPHIES := {
 ## off any it hung before. `scenes` overrides the prop for a district (for tests).
 static func dress(model: Node, districts: Array, scenes := {}) -> int:
 	for old in model.find_children("Trophy_*", "", true, false):
+		old.get_parent().remove_child(old) # Keep the same names available for replacements.
 		old.queue_free()
 	var hung := 0
 	for id: StringName in districts:
@@ -44,8 +45,47 @@ static func dress(model: Node, districts: Array, scenes := {}) -> int:
 		var prop := scene.instantiate()
 		prop.name = "Trophy_%s" % id
 		at.add_child(prop)
+		if TROPHIES[id].on == "Round_Shield" and prop is Node3D:
+			_mount_on_plank(prop, at)
 		# The two chest pendants sit on top of the fitted plate, not inside it.
 		if id in [&"quays", &"goldsmiths_walk"] and model.find_child("BrennerFittedArmor", true, false):
 			prop.position.z += 0.20
 		hung += 1
 	return hung
+
+
+static func _mount_on_plank(prop: Node3D, shield: Node) -> void:
+	# Only the board replacement hides the kit's round geometry. Read the real
+	# surface instead of requiring CharacterModel state on every trophy holder.
+	if not shield is MeshInstance3D or shield.name != "Round_Shield" or shield.layers != 0:
+		return
+	var detail := shield.get_node_or_null("BrennerShieldDetail")
+	if detail == null:
+		return
+	var bounds := AABB()
+	for mesh: MeshInstance3D in prop.find_children("*", "MeshInstance3D", true, false):
+		if mesh.mesh:
+			var part := _bounds_at(mesh, shield)
+			bounds = part if bounds.size == Vector3.ZERO else bounds.merge(part)
+	if bounds.size == Vector3.ZERO:
+		return
+	var front := -INF
+	for mesh: MeshInstance3D in detail.find_children("*", "MeshInstance3D", true, false):
+		if mesh.mesh:
+			var part := _bounds_at(mesh, shield)
+			if bounds.position.x <= part.end.x and bounds.end.x >= part.position.x and bounds.position.y <= part.end.y and bounds.end.y >= part.position.y:
+				front = maxf(front, part.end.z)
+	if is_finite(front):
+		# Varga's knot meets the strap; Dask's seal meets the lower board. Their
+		# original x/y layout is retained, with no gap larger than the surface needs.
+		prop.position.z += maxf(0.0, front + 0.002 - bounds.position.z)
+
+
+static func _bounds_at(mesh: MeshInstance3D, ancestor: Node) -> AABB:
+	var relative := mesh.transform
+	var parent := mesh.get_parent()
+	while parent != ancestor:
+		if parent is Node3D:
+			relative = parent.transform * relative
+		parent = parent.get_parent()
+	return relative * mesh.mesh.get_aabb()

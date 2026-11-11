@@ -45,3 +45,9 @@ Both unchanged fists now carry fitted bands, raised seals and a thumb signet. At
 Final before/after sheet: `C:/Users/irarm/Documents/Corvasse-review/round3-halm-2026-11-10/halm-comparison.jpg`. Idle, slice and stab views preserve the original animation. `halm_rings_art`, `scripts` (202 loaded), `wardrobe` and `smoke` passed; the GPU log is clean. The dedicated test checks both hand anchors, contact with the stock fists, unchanged meshes/skins/combat for all twelve officers and no new collision. The shared wardrobe shutdown warnings match its pre-existing 21-object/8-resource baseline.
 
 Round-2 commits: shield `8886f01`, Tallow crop `42a0335`, landmarks `defddc4`, closed chests `fc774ca`, blood `9ca758e`. The latest review additionally requests a cap/stubble distinction for Tallow, two heavy-preview corrections, material caching, and an explicit coder-owned prisoner-release event. Halm's both-hand request is included here. The conditional worn-tunic change remains closed.
+
+## Separate follow-up: shield trophy mounting — complete
+
+The existing knot, seal and plume meet the contacted plank or strap surface, retaining their horizontal/vertical layout. All other shield offsets remain unchanged. Old trophy nodes are detached before queued deletion, avoiding name collisions during same-frame re-dressing.
+
+`shield_trophy_fit_test` passed 36 armour/arming cases, all eleven trophies, same-rig refresh and repeated dressing; original head, anchors and collision remain unchanged. Final `scripts`, `wardrobe` and `smoke` passed. Before/after and equipment-switch sheets: `C:/Users/irarm/Documents/Corvasse-review/shield-trophy-fit-2026-11-10/`. The long GPU switch sequence emits four native light-index diagnostics; an isolated run of the identical sequence against the committed baseline reproduces the same four messages (`shield-trophy-committed-control.log`).
