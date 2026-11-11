@@ -540,6 +540,8 @@ func _check_operations() -> void:
 		"each stage leans the pool toward its soldiers (%s)" % [leaned])
 	_expect_true(DistrictOperation.at_hold(&"bourse", 3).get("extra", 0) == 1 and DistrictOperation.at_hold(&"bourse", 2).get("extra", 0) == 0
 		and DistrictOperation.at_hold(&"shambles", 3).get("extra", 0) == 0, "the Terraces' first stage brings one more man an ambush")
+	_expect_true(DistrictOperation.at_hold(&"quays", 1).get("extra", 0) == 1 and DistrictOperation.at_hold(&"quays", 3).get("extra", 0) == 0
+		and DistrictOperation.at_hold(&"shambles", 1).get("extra", 0) == 0, "the Waterside's last stage brings one more man an ambush")
 	root.get_node("Raid").end()  # outside the campaign: the stage comes from raid.stage
 	# Every district but the Quays has a rebellion job among its three (scripts/raid/rebel_job.gd).
 	for district: StringName in DistrictData.DISTRICTS:

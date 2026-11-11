@@ -29,6 +29,9 @@ const FAVOUR := 3
 ## The first stage from the Terraces up: one more man in every ambush (regulars alone were no
 ## match for a level-7 crew: the bot took 39 damage a raid).
 const FIRST_STAGE_EXTRA_FROM_TIER := 3
+## The Waterside's last stage (the officer's raid): one more man in every ambush. Without it a
+## level-1 crew won 35 of 36 Waterside raids; the first two raids stay as they were.
+const LAST_STAGE_EXTRA_BELOW_TIER := 2
 const THINGS := {&"depot": "the Varn stores", &"dispatches": "the dispatches", &"checkpoint": "the checkpoint", &"target": "the lieutenant",
 	&"gallows": "the condemned", &"collaborator": "the informer", &"bread": "the flour stores", &"armoury": "the weapon racks"}
 
@@ -55,6 +58,8 @@ static func at_hold(district: StringName, hold: int, liberated := false) -> Dict
 		if not stage.has("pool"):
 			stage.pool = stage_pool(district, index)
 		if index == 0 and int(data.get("tier", 1)) >= FIRST_STAGE_EXTRA_FROM_TIER:
+			stage.extra = int(stage.get("extra", 0)) + 1
+		if index == 2 and int(data.get("tier", 1)) < LAST_STAGE_EXTRA_BELOW_TIER:
 			stage.extra = int(stage.get("extra", 0)) + 1
 	# Before the last stage the officer keeps to his yard: a rearguard holds the way out.
 	if stage.get("encounter", "") == "rearguard" and not stage.has("officer"):
