@@ -77,7 +77,7 @@ Pell: Mind yourself, Sergeant.
 Pell: The roof leaks, the cellar floods and the east hall's full of pigeons. What did you have in mind?
 - Not yet.
 	Pell: The pigeons thank you.
-- An infirmary in the east hall, {{Campaign.IMPROVEMENTS.infirmary.cost}} coin: wounded back sooner, one more dressing. [if Campaign.can_build("infirmary") /]
+- An infirmary in the east hall, {{Campaign.IMPROVEMENTS.infirmary.cost}} coin: the wounded out half as long, one more dressing. [if Campaign.can_build("infirmary") /]
 	do Campaign.build("infirmary")
 	Pell: Clean straw, boiled water and a door that shuts. Half the bread line will want to be wounded.
 - A forge in the boiler room, {{Campaign.IMPROVEMENTS.forge.cost}} coin: the smith's reforging a quarter cheaper. [if Campaign.can_build("forge") /]

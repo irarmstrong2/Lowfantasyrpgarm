@@ -62,7 +62,7 @@ func can_go_quiet() -> bool:
 ## Building out the Old Baths (bought from Pell, dialogue/pell.dialogue): once each, for coin.
 const IMPROVEMENTS := {
 	&"infirmary": {"name": "An infirmary", "cost": 150,
-		"does": "wounded crew are back a raid sooner, and everyone carries one more field dressing"},
+		"does": "wounded crew are out half as long (never less than a raid), and everyone carries one more field dressing"},
 	&"forge": {"name": "A forge", "cost": 200, "does": "the smith works here: reforging costs a quarter less"},
 	&"map_room": {"name": "A map room", "cost": 120, "does": "charts and runners: Varn notice falls by one every week"},
 }
@@ -489,6 +489,15 @@ func build(id) -> bool:
 	return true
 
 
+## Raids a crew member sits out after falling: the apothecary takes one off; the infirmary halves
+## what's left, never below one (so the physician's quicker mending still matters).
+func wound_raids() -> int:
+	var out_for := WOUND_RAIDS - (1 if has_service(&"apothecary") else 0)
+	if has_built(&"infirmary"):
+		out_for = ceili(out_for / 2.0)
+	return maxi(out_for, 0)
+
+
 ## Field dressings a crew member carries into a raid (Varga's penny adds one, the infirmary one).
 func dressings_for_raid(crew_id := "brenner") -> int:
 	var base := (3 if has_service(&"apothecary") else 2) + (1 if has_built(&"infirmary") else 0)
@@ -651,7 +660,7 @@ func finish_raid(won: bool, coins: int, elites: int, go_to_hub := true) -> Dicti
 			if not has_service(data.service):
 				services.append(data.service)
 	else:
-		member.wounded = maxi(WOUND_RAIDS - (1 if has_service(&"apothecary") else 0) - (1 if has_built(&"infirmary") else 0), 0) + 1
+		member.wounded = wound_raids() + 1
 		report.wounded = member.wounded - 1
 		var scar := _scar(Raid.crew_id)
 		if scar != &"":
