@@ -15,6 +15,12 @@ extends RefCounted
 ##  n  small barrels          j  broken long table            q  vat on a trestle
 ##  a  carved pillar          e  bench                        H  timber house (3 m)
 ##  W  loaded cart            Z  stone stairs, rising west (up to a house on that side)
+##  The Terraces and the Citadel:
+##  A  gold chest (strongbox)  D  long clothed table          E  clothed table
+##  F  round fountain (6 m: keep the tiles round it open)     L  tall tree
+##  I  stone pillar            N  bed frame                   Q  coin stack
+##  i  shop stall              z  trunk                       J  stone balustrade (3 m, east-west)
+##  y  chair
 
 const TEMPLATES := {
 	&"quays_burned_store": {"floor": "dungeon/floor_wood_large", "rows": [
@@ -128,6 +134,78 @@ const TEMPLATES := {
 		"..f..f..",
 		"........",
 		"p..x...p"]},
+	# --- The Terraces (Goldsmiths' Walk, the Bourse, Lindenhall) ----------------------
+	# Shopfronts: houses with their stalls out, strongboxes by the doors.
+	&"goldsmiths_row": {"floor": "town/road", "rows": [
+		"H#i..i#H",
+		"#bns..c#",
+		"A.....sA",
+		".im..gi.",
+		"..b.....",
+		"A..f...A",
+		"#cs..u.#",
+		"H#i..i#H"]},
+	# The trading floor: pillars, clothed tables, the day's coin still out.
+	&"bourse_floor": {"floor": "dungeon/floor_wood_large_dark", "rows": [
+		"a......a",
+		"yDys.yDy",
+		".y....y.",
+		"..QE.E..",
+		"....s...",
+		"aE....Ea",
+		"f......f",
+		"a.y..y.a"]},
+	# The summer gardens: a fountain, tall trees, stone rails and benches.
+	&"lindenhall_garden": {"floor": "dungeon/floor_dirt_large", "rows": [
+		"L.I..I.L",
+		"..s..s..",
+		".J....J.",
+		"...F....",
+		".e....e.",
+		".J....J.",
+		"L...f..L",
+		"I.L..L.I"]},
+	# --- The Citadel (the Outer Ward, the Treasury, the Keep) ------------------------
+	# The wall-walk: crenellated wall either end, barricades and balustrades between.
+	&"ward_wallwalk": {"floor": "town/road", "rows": [
+		"##h..h##",
+		"#s....s#",
+		"..J..J..",
+		"........",
+		".h.C..h.",
+		"..J..J..",
+		"kbf.s.bk",
+		"##h..h##"]},
+	# The vaults: shelved walls, gold chests, coin on the floor.
+	&"treasury_vault": {"floor": "dungeon/floor_tile_large", "rows": [
+		"SSA..ASS",
+		"A..s...A",
+		".p.Q..p.",
+		"........",
+		"..A..A..",
+		".p..Q.p.",
+		".zf..s.z",
+		"SSA..ASS"]},
+	# The great hall: carved pillars, long tables, braziers at the high end.
+	&"keep_hall": {"floor": "dungeon/floor_tile_large", "rows": [
+		"a.f..f.a",
+		"y.s..s.y",
+		"aD....Da",
+		"........",
+		".y.EE.y.",
+		"aD....Da",
+		"...s....",
+		"a.f..f.a"]},
+	# A barracks: rows of beds, trunks at their feet.
+	&"barracks": {"floor": "dungeon/floor_wood_large", "rows": [
+		"N.N..N.N",
+		"zsz..zsz",
+		"........",
+		".N.TT.N.",
+		"........",
+		"z.f..z.z",
+		".s..T...",
+		"N.N..N.N"]},
 	&"quiet": {"floor": "dungeon/floor_wood_large", "rows": [
 		"##....##",
 		"#..t...#",

@@ -242,7 +242,7 @@ const DISTRICTS := {
 		"tip": "Shock troopers guard the strongrooms here. Make them charge, then make them miss.",
 		"rumour": "Halm melts down what the Commission seizes and sends the bars home. Some of the bars are lighter than they should be.",
 		"card": "res://assets/ui/districts/goldsmiths_walk.jpg",
-		"sections": [&"market_square", &"harbour_street", &"chapel_lane"],
+		"sections": [&"goldsmiths_row", &"market_square", &"chapel_lane"],
 		# Its operation (DistrictOperation): one stage per raid.
 		"operation": [
 			{"title": "1 / 3 · The assay gate",
@@ -279,7 +279,7 @@ const DISTRICTS := {
 		"tip": "Crossbowmen hold the counting-house galleries. Fight under them, not across from them.",
 		"rumour": "Every Varn soldier in the city is paid from the Bourse on the first of the month. Miss one payday and see how loyal they are.",
 		"card": "res://assets/ui/districts/bourse.jpg",
-		"sections": [&"harbour_warehouse", &"market_square", &"dispatches"],
+		"sections": [&"bourse_floor", &"goldsmiths_row", &"dispatches"],
 		# Its operation (DistrictOperation): one stage per raid.
 		"operation": [
 			{"title": "1 / 3 · Paper money",
@@ -317,7 +317,7 @@ const DISTRICTS := {
 		"tip": "Grenadiers lob from the terraces above. Keep moving and the pots land behind you.",
 		"rumour": "Aster dines with the Council's widows every Sunday. He's the only Varn officer they invite, and he knows exactly why.",
 		"card": "res://assets/ui/districts/lindenhall_gardens.jpg",
-		"sections": [&"market_square", &"chapel_lane", &"tannery_yard"],
+		"sections": [&"lindenhall_garden", &"chapel_lane", &"bourse_floor"],
 		# Its operation (DistrictOperation): one stage per raid.
 		"operation": [
 			{"title": "1 / 3 · The adjutant",
@@ -353,7 +353,7 @@ const DISTRICTS := {
 		"tip": "The garrison here fights in pairs. Break one off from the other before you commit.",
 		"rumour": "Kask has walked the Outer Ward every night since the uprising began. She sleeps in her armour, if she sleeps.",
 		"card": "res://assets/ui/districts/outer_ward.jpg",
-		"sections": [&"checkpoint", &"harbour_street", &"lowtown_alley"],
+		"sections": [&"ward_wallwalk", &"barracks", &"checkpoint"],
 		# Its operation (DistrictOperation): one stage per raid.
 		"operation": [
 			{"title": "1 / 3 · The wall-stair",
@@ -389,7 +389,7 @@ const DISTRICTS := {
 		"tip": "The vaults are narrow. Let them come to you through the doors one at a time.",
 		"rumour": "Vant still can't account for what went missing on the Night of the Gate. Dorrow has asked him about it every Thursday for a year.",
 		"card": "res://assets/ui/districts/treasury.jpg",
-		"sections": [&"harbour_warehouse", &"dispatches", &"checkpoint"],
+		"sections": [&"treasury_vault", &"dispatches", &"checkpoint"],
 		# Its operation (DistrictOperation): one stage per raid.
 		"operation": [
 			{"title": "1 / 3 · The key register",
@@ -428,7 +428,7 @@ const DISTRICTS := {
 		"tip": "Haldt's guard fight to the last. Thin them before you face him, or face them all at once.",
 		"rumour": "Haldt has sent to the Confederacy for more men. If they come before the Keep falls, they won't need to.",
 		"card": "res://assets/ui/districts/keep.jpg",
-		"sections": [&"checkpoint", &"harbour_warehouse", &"market_square"],
+		"sections": [&"keep_hall", &"barracks", &"ward_wallwalk"],
 		# Its operation (DistrictOperation): one stage per raid.
 		"operation": [
 			{"title": "1 / 3 · The barracks stores",

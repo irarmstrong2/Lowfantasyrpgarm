@@ -18,7 +18,7 @@ func _run() -> void:
 	await _check_pens_raid()
 	_check_lowtown_templates()
 	_check_cold_cellar_layouts()
-	for district: StringName in [&"shambles", &"weavers_steps", &"candle_lane"]:
+	for district: StringName in [&"shambles", &"weavers_steps", &"candle_lane", &"goldsmiths_walk", &"bourse", &"lindenhall", &"outer_ward", &"treasury", &"keep"]:
 		await _check_lowtown_raid(district)
 	await _check_cold_cellar_raid()
 	await _check_quays_operation()
@@ -51,7 +51,8 @@ func _solid(tile: String) -> bool:
 ## Low Town's districts: every section they name exists, and each of their fight templates has
 ## enemy spawns, a fire for light, and no floor cut off from the openings.
 func _check_lowtown_templates() -> void:
-	for district: StringName in [&"shambles", &"weavers_steps", &"candle_lane"]:
+	# Low Town, and the Terraces' and Citadel's own places since.
+	for district: StringName in [&"shambles", &"weavers_steps", &"candle_lane", &"goldsmiths_walk", &"bourse", &"lindenhall", &"outer_ward", &"treasury", &"keep"]:
 		var data := DistrictData.get_district(district)
 		for key in ["name", "tier", "service", "officer", "officer_line", "flavor", "tip", "rumour", "card", "sections", "pool"]:
 			if not data.has(key):

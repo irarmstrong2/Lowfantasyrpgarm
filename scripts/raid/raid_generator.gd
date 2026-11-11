@@ -71,6 +71,19 @@ const PROPS := {
 	"H": ["town/wall-wood-block", Vector3(3, 3, 3), false],
 	"W": ["town/cart-high", Vector3(2.7, 2.6, 4.2), false],
 	"Z": ["town/stairs-stone", Vector3(3.0, 3.0, 1.5), false],
+	# The Terraces and the Citadel: shops, the Bourse, the gardens, the wall, the vaults, the Keep.
+	"A": ["dungeon/chest_gold", Vector3(1.3, 1.0, 1.1), true],
+	"D": ["dungeon/table_long_tablecloth", Vector3(1.5, 0.8, 3.0), false],
+	"E": ["dungeon/table_medium_tablecloth_decorated_B", Vector3(1.5, 0.8, 1.5), false],
+	"F": ["town/fountain-round", Vector3(5.4, 0.9, 5.4), false],
+	"L": ["town/tree-high-round", Vector3(0.8, 3.0, 0.8), false],
+	"I": ["town/pillar-stone", Vector3(0.6, 3.0, 0.6), false],
+	"N": ["dungeon/bed_frame", Vector3(1.1, 0.8, 2.25), false],
+	"Q": ["dungeon/coin_stack_large", Vector3(1.1, 0.85, 1.25), true],
+	"i": ["town/stall", Vector3(1.95, 1.2, 3.0), false],
+	"z": ["dungeon/trunk_large_B", Vector3(1.1, 0.8, 0.95), true],
+	"J": ["dungeon/barrier_column", Vector3(3.0, 1.05, 0.5), false],
+	"y": ["dungeon/chair", Vector3(0.55, 0.9, 0.55), true],
 }
 
 
