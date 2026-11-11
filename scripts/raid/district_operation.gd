@@ -23,6 +23,9 @@ const STAGE_FAVOURS := [
 	[&"shieldman", &"shock_trooper", &"butcher"],
 ]
 const FAVOUR := 3
+## The first stage from the Terraces up: one more man in every ambush (regulars alone were no
+## match for a level-7 crew: the bot took 39 damage a raid).
+const FIRST_STAGE_EXTRA_FROM_TIER := 3
 const THINGS := {&"depot": "the Varn stores", &"dispatches": "the dispatches", &"checkpoint": "the checkpoint", &"target": "the lieutenant"}
 
 
@@ -47,6 +50,8 @@ static func at_hold(district: StringName, hold: int, liberated := false) -> Dict
 		stage = stages[index].duplicate(true)
 		if not stage.has("pool"):
 			stage.pool = stage_pool(district, index)
+		if index == 0 and int(data.get("tier", 1)) >= FIRST_STAGE_EXTRA_FROM_TIER:
+			stage.extra = int(stage.get("extra", 0)) + 1
 	# Before the last stage the officer keeps to his yard: a rearguard holds the way out.
 	if stage.get("encounter", "") == "rearguard" and not stage.has("officer"):
 		stage.officer = "%s's rearguard" % short_officer(district)

@@ -9,7 +9,8 @@ const POT := preload("res://scripts/enemies/grenade.gd")
 const BARKS := ["Catch!", "Keep still.", "Warm yourself, then.", "Here's one for you."]
 
 ## From the start of the wind-up to the pot leaving his hand. The ring is down from the start.
-@export var windup := 0.45
+## Long enough to read the ring and step clear of it (it was 0.45: fire was the top killer).
+@export var windup := 0.6
 ## Seconds the pot is in the air.
 @export var flight := 0.55
 ## After the throw: reaching into the satchel for the next pot.

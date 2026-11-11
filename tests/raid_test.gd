@@ -522,6 +522,8 @@ func _check_operations() -> void:
 	_expect_true(leaned[0][&"footman"] == base[&"footman"] * 3 and leaned[1][&"crossbowman"] == base[&"crossbowman"] * 3
 		and leaned[2][&"shock_trooper"] == base[&"shock_trooper"] * 3 and leaned[2][&"footman"] == base[&"footman"],
 		"each stage leans the pool toward its soldiers (%s)" % [leaned])
+	_expect_true(DistrictOperation.at_hold(&"bourse", 3).get("extra", 0) == 1 and DistrictOperation.at_hold(&"bourse", 2).get("extra", 0) == 0
+		and DistrictOperation.at_hold(&"shambles", 3).get("extra", 0) == 0, "the Terraces' first stage brings one more man an ambush")
 	root.get_node("Raid").end()  # outside the campaign: the stage comes from raid.stage
 	var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
 	raid.raid_seed = 77

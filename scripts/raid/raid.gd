@@ -82,6 +82,7 @@ func _ready() -> void:
 			for key: String in ["sections", "pool"]:
 				if operation.has(key):
 					options[key] = operation[key]
+			options.extra_per_ambush = int(options.get("extra_per_ambush", 0)) + int(operation.get("extra", 0))
 	if encounter != "":
 		options.encounter = encounter
 	if objective != &"":

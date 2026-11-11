@@ -179,7 +179,8 @@ func _burst() -> void:
 		_halo = null
 	_fill.visible = false
 	_area.visible = false
-	_ring_material.albedo_color.a = 0.35
+	# The ring stays bright while the ground burns, so you can see where it hurts.
+	_ring_material.albedo_color.a = 0.8
 	_burn_left = FIRE_POT.BURN_TIME
 	_tick_left = TICK
 	var fire_script: Script = load(FIRE_FX)
