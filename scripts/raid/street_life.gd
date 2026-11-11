@@ -80,7 +80,7 @@ static func place(raid: Node3D, layout: Dictionary, sections: Array, templates: 
 	var out := {"townsfolk": [], "dressing": [], "gibbet": null, "freed": freed}
 	# Taken spots: [section, local position] of everything standing already.
 	var taken: Array = []
-	for thing: Node3D in [world.get("board"), world.get("satchel")] + world.get("crates", []):
+	for thing: Node3D in [world.get("board"), world.get("satchel"), world.get("event_thing")] + world.get("crates", []):
 		if is_instance_valid(thing):
 			taken.append([thing.get_parent(), thing.position])
 

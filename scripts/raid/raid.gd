@@ -109,11 +109,13 @@ func _ready() -> void:
 	quiet_corners = built.quiet
 	caches = built.caches
 	world = WorldThings.place(self, layout, sections, SectionTemplates.TEMPLATES, raid_seed)
-	# The city's people and the occupation's marks (scripts/raid/street_life.gd).
-	world.street = load("res://scripts/raid/street_life.gd").place(self, layout, sections, SectionTemplates.TEMPLATES, raid_seed, world)
+	# The raid's event first (its rope or prisoner needs a spot), then the city's people and the
+	# occupation's marks round everything already standing (scripts/raid/street_life.gd).
 	events = load("res://scripts/raid/raid_events.gd").new()
 	add_child(events)
 	events.setup(self, events.pick(raid_seed) if event == "?" else event)
+	world.event_thing = events.thing
+	world.street = load("res://scripts/raid/street_life.gd").place(self, layout, sections, SectionTemplates.TEMPLATES, raid_seed, world)
 	if StringName(options.get("objective", "")) == &"dispatches":
 		var counting_house: Node3D = sections.filter(func(s: Node3D) -> bool: return s.kind == "objective")[0]
 		dispatch_job = load("res://scripts/raid/dispatch_job.gd").new()
