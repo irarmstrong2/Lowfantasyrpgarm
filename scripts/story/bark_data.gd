@@ -34,6 +34,10 @@ const ENEMY := {
 		"spot": ["Fresh meat!", "Let's see what you're made of."],
 		"hurt": ["You'll pay for that!"],
 		"ally_down": ["More for me."]},
+	&"tallow_lad": {
+		"spot": ["Grist sends her love!", "Grease him up!"],
+		"hurt": ["Ow! You'll pay for that."],
+		"ally_down": ["Leg it!"]},
 	&"warden": {
 		"spot": ["Something's come up out of the water!", "Gaff him!"],
 		"hurt": ["Bastard!"],

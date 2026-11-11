@@ -29,6 +29,8 @@ const ENEMIES := {
 	&"pavisier": preload("res://scenes/enemies/pavisier.tscn"),
 	# The Waterside's own: harbour wardens with boathooks.
 	&"warden": preload("res://scenes/enemies/warden.tscn"),
+	# Low Town's own: Mother Grist's lads with their grease pots.
+	&"tallow_lad": preload("res://scenes/enemies/tallow_lad.tscn"),
 }
 
 var kind := "combat"

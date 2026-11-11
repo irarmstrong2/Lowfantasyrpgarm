@@ -165,7 +165,7 @@ const DISTRICTS := {
 				"place": "the knacker's yard",
 				"target": "Foreman Grell"},
 		],
-		"pool": {&"footman": 3, &"crossbowman": 4, &"grenadier": 1, &"shock_trooper": 1, &"butcher": 1},
+		"pool": {&"footman": 3, &"crossbowman": 4, &"grenadier": 1, &"shock_trooper": 1, &"butcher": 1, &"tallow_lad": 1},
 		"officer_health": 1.3,
 	},
 	&"weavers_steps": {
@@ -204,7 +204,7 @@ const DISTRICTS := {
 				"brief": "Vane holds the top of the Steps. Break the landing and climb to her.",
 				"place": "the landing barricade"},
 		],
-		"pool": {&"footman": 2, &"crossbowman": 3, &"grenadier": 1, &"gang_tough": 2, &"shieldman": 1},
+		"pool": {&"footman": 2, &"crossbowman": 3, &"grenadier": 1, &"gang_tough": 2, &"shieldman": 1, &"tallow_lad": 1},
 		"officer_health": 1.35,
 	},
 	&"candle_lane": {
@@ -242,7 +242,7 @@ const DISTRICTS := {
 				"brief": "Dask has barricaded the chapel lane. Break it, and mind her pots.",
 				"place": "the chapel barricade"},
 		],
-		"pool": {&"gang_tough": 4, &"footman": 2, &"grenadier": 1, &"crossbowman": 1, &"shock_trooper": 1, &"butcher": 1},
+		"pool": {&"gang_tough": 4, &"footman": 2, &"grenadier": 1, &"crossbowman": 1, &"shock_trooper": 1, &"butcher": 1, &"tallow_lad": 1},
 		"officer_health": 1.35,
 	},
 	# The Terraces and the Citadel use their own district cards.
