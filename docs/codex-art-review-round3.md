@@ -8,7 +8,7 @@ A fitted flat cap follows the original head bone. Dull auburn hair and subtle st
 
 Actual full-art before/after close, raid and rear stills, plus twelve motion samples: `C:/Users/irarm/Documents/Corvasse-review/tallow-flatcap-2026-11-10/tallow-flatcap-comparison.jpg` and `tallow-flatcap-motion.jpg`. The first cap's reversed crown winding was corrected before final review. Final GPU logs are clean. `warden_tallow_art` passed with two known headless material warnings; `scripts` passed with 202 scripts loaded. Shared `wardrobe` and `smoke` results are recorded in that folder.
 
-Next requested items: early heavy-armour previews only, then shared prop material caching. The worn starting-tunic redesign remains closed. New rebellion-job concepts await the user's pending design response.
+Early heavy-armour previews and shared prop material caching are complete below. The worn starting-tunic redesign remains closed. New rebellion-job concepts await the user's pending design response.
 
 ## Urgent prisoner-placement regression — complete
 
@@ -43,3 +43,9 @@ The existing edicts reuse the already approved notice-board builder, fitted to t
 A tiny FireFX subclass starts only the existing smoke system. The private preset uses size 0.80, twelve particles, the original 3.2-second lifetime/texture/lit shading/turbulence, a cool-grey ramp and a gentle updraft. Its origin plus inherited emission offset meets the actual tilted bed. The original dark, slow brazier smoke was hidden by the cart's tall rubble; the private drift and tint now give a restrained visible wisp without altering the wreck. No cart/rubble mesh, material, transform, collider, navigation, light, sound or gameplay behaviour was changed.
 
 `street_fixture_art` passed five naturally generated carts across the twelve occupied layouts, normal-event Quays and a freed no-op, including bed-triangle contact, footprint, original resource preservation, smoke-only output, repeated dressing and cleanup. `scripts` passed with 207 loaded; `wardrobe`, `smoke`, `world_art` and `raid` passed on the frozen code. Real matched close/raid before/after views and clean GPU logs: `C:/Users/irarm/Documents/Corvasse-review/cart-smoke-2026-11-11/comparison.html`. Smoke density, rain and NPC idle poses naturally vary between frames. The original before source and initial captures are retained in that folder.
+
+## Final continuation record — 11 November
+
+Commits: Tallow distinction `9cf38bc`; prisoner placement regression `302e7bb`; early previews `a58d60f`; material sharing `897fdd2`; edict reuse `de1f908`; cart smoke `33c8de7`. Final street-life checks also pass through the isolated-save wrapper. Common checks and the 207-script load ran after production changes were frozen. An independent read-only review found no actionable issues in the prisoner correction or material-sharing pass.
+
+The five proposed new model looks remain on the user's pending concept review: gallows/condemned, informer, opened grain stores, weapon racks and townsfolk. Sheet: `C:/Users/irarm/.codex/generated_images/01a1c89d-410b-7940-bdb9-7316e0f6cc62/exec-5b546894-94cc-4e48-ae9b-80c272258084.png`. Do not build those new models until the requested yes arrives. Existing approved notice-board reuse and existing smoke FX are completed independently. The release-event, crew-context saw preview and separate hub rooms remain coder handoffs in the existing brief.
