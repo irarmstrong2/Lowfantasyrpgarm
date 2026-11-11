@@ -5,14 +5,14 @@ The story bible is [story.md](story.md). This document covers the systems and th
 ## The core loop
 **Hub (the Old Baths) → pick a district and a crew member on the city map → raid (a roguelite run) → result → week passes (news, hanging, reprisals) → hub**
 
-One raid takes 15 to 25 minutes. A full campaign is roughly 40 to 60 raids, plus 12 flashbacks.
+One raid takes a few minutes (the bot gets through one in about two to two and a half). A full campaign is roughly 40 to 60 raids, plus 12 flashbacks.
 
 ## The city map
 - **12 districts in 4 tiers** (see story.md).
 - **Hold:** each district starts at **Hold 3**. A successful raid takes off 1. At **Hold 0** the district **flips**: it becomes free and unlocks its hub service.
 - **Tier unlock:** a tier opens once **2 of the 3** districts below it are free.
 - **Reprisals** (built in cycle 4; the numbers and words are in `scripts/story/faction_data.gd`):
-  - **The roll:** at the end of each week (after a raid or a quiet week), every free district has a chance of a reprisal: **10% + 3% × Varn Notice − 4% × Morale** (Morale is "The people" on screen), minimum 0. Nothing rolls below **Notice 3**, and a district freed or won back in the last **2 weeks** is safe. The roll comes from a seed saved with the campaign, mixed with the week, so a save rolls the same way twice.
+  - **The roll:** at the end of each week (after a raid or a quiet week), every free district has a chance of a reprisal: **10% + 3% × Varn notice − 4% × Morale** (Morale is "The people" on screen), minimum 0. Nothing rolls below **Notice 3**, and a district freed or won back in the last **2 weeks** is safe. The roll comes from a seed saved with the campaign, mixed with the week, so a save rolls the same way twice.
   - **A reprisal:** the district goes back to **Hold 1**, **contested** (striped ochre over teal on the City page). Its service is **suspended** until the Varn are driven out: no smith, the fence turns back into Pell's man, and the apothecary's third dressing goes. The people lose **1**. The week's Gazette boxes it under the proclamation, the report says what was lost, and the bread line talks about it while it lasts.
   - **Driving them out:** an ordinary raid on the contested district ("Drive them out" on the City page opens the usual briefing). Winning restores **Hold 0** and the service, and the people gain **1**; there's no second unlock. A contested district still counts toward opening the tier above.
 
@@ -21,8 +21,8 @@ One raid takes 15 to 25 minutes. A full campaign is roughly 40 to 60 raids, plus
 |---|---|---|
 | The Quays | **Smith** | Upgrade gear a tier (costs Coin); repair |
 | Saltmarket | **Fence** | Sell loot for Coin; buy one random piece of gear per week |
-| Tanners' Row | **Apothecary** | Wounded crew recover 1 raid sooner; sells flasks you start a raid with |
-| Tier 2 | Informants, Printer, Recruiter | Side rooms on the raid map; Notice −1 a week; a fifth more experience |
+| Tanners' Row | **Apothecary** | Wounded crew recover 1 raid sooner; a third field dressing; sells flasks, smoke bombs and bitter draughts (25 each; fire pots only from Wick) |
+| Tier 2 | Informants, Printer, Recruiter | Side rooms on the raid map; Varn notice −1 a week; a fifth more experience |
 | Tier 3 | Moneylender, Agitators, Physician | +20 coin a week; the people +1 every second week (to 7); the wounded mend twice as fast |
 | Tier 4 | Armoury, Treasury, the Keep | A fire pot a week; +50 coin a week; the Keep's is the trial |
 
@@ -47,8 +47,8 @@ Only Strand drops his duty roster and Named piece. Failed raids repeat the curre
 Every district falls over three raids the same way (`DistrictData` "operation"): two stages that hit the occupation, each ending at a cellar rearguard, then the officer in his own yard. Besides burning stores, taking papers, breaking a post and killing a named lieutenant, every district but the Quays has at least one of the rebellion's jobs, with people at stake (`scripts/raid/rebel_job.gd` and its four; the outcome in `scripts/raid/rebellion.gd`):
 
 - **The gallows: stop the hanging.** Three condemned on a scaffold, each with a name over them. Walking in starts the hangman: every **12 s**, while any of the garrison there still stands, the next one drops and stays hanging, unless you cut their rope (E) first. Done once nobody's left on the boards and the garrison's down. Each one hanged costs the people **1** and is named in next week's Gazette; saving two or more lifts the people **1**. A lost or abandoned raid hangs all three.
-- **The informer.** A Varn-paid townsman with a trade, by his own sign, out of reach until his guards are down. E on him opens a three-way choice: hang him from his sign (the people **+1**, Notice **+1**), let him run to the Commission with a message (Notice **−1**, the people **−1**), or keep him (nothing now; while you keep one, every raid's side rooms show on the map, and the Gazette carries his word). Done once chosen.
-- **Bread: feed the bread line.** Three stores to break open (E); each brings **2** of the quartermaster's men. Done once all are open and the section is clear. Won: the people **+1**, Notice **+1**. Lost after opening one: the Varn hang people for the flour (the people **−1**, the Gazette's lead).
+- **The informer.** A Varn-paid townsman with a trade, by his own sign, out of reach until his guards are down. E on him opens a three-way choice: hang him from his sign (the people **+1**, Varn notice **+1**), let him run to the Commission with a message (Varn notice **−1**, the people **−1**), or keep him (nothing now; while you keep one, every raid's side rooms show on the map, and the Gazette carries his word). Done once chosen.
+- **Bread: feed the bread line.** Three stores to break open (E); each brings **2** of the quartermaster's men. Done once all are open and the section is clear. Won: the people **+1**, Varn notice **+1**. Lost after opening one: the Varn hang people for the flour (the people **−1**, the Gazette's lead).
 - **The armoury: arm the people.** Four weapon racks to break open (E). The first open brings **2** men, then **2** more every **12 s** while a rack is shut (three waves at most). Won: the people **+1**, and the district's next reprisal is **half** as likely. Lost after opening one: the Varn hang whoever they find arms on (the people **−1**).
 
 | District | 1 | 2 | 3 (the officer) |
@@ -68,7 +68,7 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 ### General raid structure
 
 - **Layout:** a generated chain of **6 to 9 sections** (streets, yards, interiors) in the district's style. It branches by one or two side sections, which hold caches or **quiet rooms**.
-- **Objective section:** about 60% of the way through. One of: *free prisoners* (break the pens, then protect them for 20 s), *burn the depot* (light 3 points), *seize dispatches* (kill the courier before he escapes), or *silence the bell-ringer* (stop the alarm). Built so far: burning the depot (the default) and freeing prisoners, which a quest step asks for as a raid **job** (A Name in the Pens, in Saltmarket); the operations' own jobs, including the gallows, the informer, bread and the armoury (above).
+- **Objective section:** about 60% of the way through. One of: *free prisoners* (break the pens, then protect them for 20 s), *burn the depot* (light 3 points), *seize dispatches* (kill the courier before he escapes), or *silence the bell-ringer* (stop the alarm). Built: burning stores, seizing dispatches, breaking a checkpoint, killing a named lieutenant, freeing prisoners (the pens, the conscripts and the cold cellar, as quest **jobs**), and the rebellion's four jobs (above). The bell-ringer became a raid event (Seventh cycle).
 - **Officer's yard:** the last section. The district's garrison officer fights here with escorts. Killing him wins the raid, and the exit opens.
 - **Ambushes:** entering a combat section triggers it. The exits lock until it's cleared.
 - **Healing in raids:** nothing else restores health, so the raid's length is the real enemy.
@@ -82,17 +82,18 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
   - Captured buckler: +15 poise
   - Crossbow bolts: +1 throwable
   - Plus more in the same spirit
-- **Loot:** Coin from caches. **Gear drops** come from the officer and from elite fights.
+- **Loot:** Coin from strongboxes and off some of the dead (gang toughs, clerks, butchers, Tallow lads, duellists, pavisiers; elites carry twice). **Gear drops** come from the officer, the cellar rearguard (a weapon) and sometimes a shock trooper.
 - **Win:** Hold −1, crew experience, and you keep the loot.
-- **Lose:** the crew member is **Wounded** for 2 raids (1 with the apothecary), and the run's loot is lost. Nobody dies permanently.
+- **Lose:** the crew member is **Wounded** for 2 raids (1 with the apothecary; the infirmary halves it, never below 1), and the run's loot is lost. Nobody dies permanently.
 
 ## Crew progression (kept for good)
 - **Experience:** win a raid: **100**. Lose: **40**. Each elite killed: **+10**. Each flashback: **+150**.
 - **Levels:** from level L to L+1 takes **80 + 40 × L** experience. The cap is **20**.
-- **Skill trees:** each crew member has **3 branches of 5 nodes**, each needing the one before. They get 1 point per level and 1 per flashback, and resetting is free in the Old Baths. Brenner's:
-  - **Shieldwall:** cheaper blocks, a longer parry window, a harder shove, a faster guard recovery, then *Hold the line* (blocking is free for 2 s after a parry).
-  - **Veteran:** more stamina, cheaper rolls, faster binding, shorter hurt time, then *Second wind* (once a raid, below 25% health, heal 25).
-  - **Looter:** more strongbox coin, more gear from shock troopers, better prices, a fourth belt slot, then *Light fingers* (officers drop better gear). The tree itself admits what he is.
+- **Skill trees:** each crew member has **3 branches of 6 nodes**, each needing the one before. The sixth (the capstone) also needs level 10 and costs 2 points. They get 1 point per level and 1 per flashback, and resetting is free in the Old Baths. Brenner's:
+  - **Shieldwall:** cheaper blocks, a longer parry window, a harder shove, *Light fingers* (officers drop a tier better), *Hold the line* (blocking is free for 2 s after a parry), then *Iron wall* (a perfect parry staggers everyone within 3 m).
+  - **Veteran:** more stamina, cheaper rolls, a fourth belt slot, shorter hurt time, *Second wind* (once a raid, below 25% health, heal 25), then *Long night* (8 health a kill).
+  - **The sword:** see the Sixth cycle; its capstone is *Executioner* (a heavy blow kills a staggered man below a third of his health).
+  - Nell's are Knives, Light feet and Thief; Oddo's Polearm, The wall and Soldier; Ravel's The saw, Bottles and Physician.
 
 ## Gear (kept for good)
 - **Slots:** weapon, armour, trinket.
@@ -100,13 +101,12 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 - **Stats:** damage, max health, poise, stamina, dodge cost. Each tier up adds roughly **+12%** to its main stat. Named pieces trade numbers for one special trait.
 
 ## Factions (kept for good)
-- **Varn Notice**, 0 to 10:
-  - +1 for each raid.
-  - +2 if a raid burns a depot or kills a famous officer.
-  - −1 from the printer service or quiet weeks.
-  - Higher Notice means more and better garrison troops, and more reprisals.
+- **Varn notice**, 0 to 10:
+  - +1 for each raid (none for a raid gone quiet).
+  - −1 a week from the printer, −1 from the map room, −1 for a week lying low; −2 for killing Inquirer Morrow; the "Bind no wounds" side goal cancels a raid's +1; the rebellion's jobs and Coss's calls move it by 1.
+  - Higher notice means more garrison troops (from 6), Morrow, hangings of people you know (from 7) and more reprisals.
 - **Morale**, 0 to 10: goes up when districts flip, prisoners are freed and bread lines are protected. Goes down with hangings you didn't stop and contested districts.
-- **Influence** with the Council and the Tallow Men, −3 to +3, set by choices in hub conversations and some objectives. It unlocks their offers (Coin, black-market goods) and decides whom they back at the trial.
+- **Influence** with the Council and the Tallow Men, −3 to +3, set by choices in hub conversations and some objectives. It unlocks their offers (Coin, black-market goods); the trial doesn't weigh it yet.
   - **How it's built (cycle 4):** influence starts at 0. Each faction sends an envoy to the Old Baths, and the tracker points to him. Each choice in his conversation shows what it changes under it. The People page shows each faction as a bar out from the middle once you've met its envoy.
   - **The Old Council's man, Master Ilian Coss** (secretary to Alderwoman Orlo), comes the week after the second district falls free:
     - *Take the stipend:* **+40 coin a week** while the deal stands; the Council **+1**, the people **−1**.
@@ -120,9 +120,9 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
   - **Offers at +2:** the Council's stipend rises to **60** a week. The Tallow Men sell kit at **15** and leave a free fire pot in the stores after every raid.
   - While a deal stands, its envoy calls again every 3 weeks. Keeping it costs something each time: Coss's clerks talk (Varn notice +1); Wick's lads lean on the bread line (the people −1).
   - Ending it at a call: the stipend (the Council −1, the people +1), or the Tallow deal (the Tallow Men −2, a grudge, and Wick takes his barrow).
-  - The Council stops paying on its own once Varn notice reaches 7. Raids on the Terraces (tier 3, not built) are another natural end.
+  - The Council stops paying on its own once Varn notice reaches 7.
 
-## Tier 1 enemies (The Waterside)
+## Enemies
 | Enemy | Role | Key numbers (start) |
 |---|---|---|
 | **Varn footman** | Basic melee (sword and shield); telegraphed thrust | Health 70, poise 30, damage 18, wind-up 0.7 s |
@@ -134,6 +134,11 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 | **Butcher** | A telegraphed cut, two quick ones, then he's open; a stagger breaks the chain | Health 45, poise 12, 8 a cut |
 | **Commission clerk** | Keeps away; six seconds after he sees you he whistles once and two footmen come; one to an ambush | Health 30, poise 8 |
 | **Skirmisher** | Circles to your back before he stabs, then does it again | Health 40, poise 12, stab 14 |
+| **Grenadier** (Low Town up) | Hangs back 6 to 9 m and lobs fire pots; a ring shows where each lands, and the ground burns | Health 50, poise 12, wind-up 0.6 s |
+| **Harbour warden** (the Waterside's own) | Casts a boathook 3 to 6 m along a thin line; if it lands he drags you to his feet; jabs up close | Health 65, poise 30 |
+| **Tallow lad** (Low Town's own) | Lobs pots of fat: on the slick you move at half speed and can't roll | Health 45, poise 10, coin 2 to 6 |
+| **Commission duellist** (the Terraces' own) | No shield: turns the first 2 blows from the front with a riposte, then his guard is spent for 3 s | Health 60, poise 25, coin 4 to 9 |
+| **Pavisier** (the Citadel's own) | Plants a tall pavise between you and the nearest crossbowman; blows from the front barely wear him | Health 90, poise 50, coin 5 to 10 |
 
 ## Art direction
 
@@ -178,7 +183,7 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 - **Quests** (`scripts/story/story_data.gd`): each step moves on when its condition holds: a flag, talking to someone, stores fired or kills of a kind on raids (counted live), a raid won in a district, or a district freed. Rewards are coin, morale, or a sword tier. The tracker shows the tracked main quest and one errand; in a raid, the raid's next step comes first, with its side goal under it ("Side goal done" once it is).
 - **The case board:** evidence cards come from the prologue and conversations; pairs that can't both be true get a red stamp. Next cycle, a contradiction unlocks the flashback that settles it.
 - **People:** what you've learned about each person, dated by week, and the choices they'll remember.
-- **Each week:** the raid report, then the Gazette. Its proclamation follows Varn Notice: thanks at 0–1, a curfew after a raid at 2–3, a warning against sheltering fugitives at 4–5, a bounty on Brenner at 6–7, and doubled patrols beyond. A wanted notice for Brenner appears from Notice 3.
+- **Each week:** the raid report, then the Gazette. Its proclamation follows Varn notice: thanks at 0–1, a curfew after a raid at 2–3, a warning against sheltering fugitives at 4–5, a bounty on Brenner at 6–7, and doubled patrols beyond. A wanted notice for Brenner appears from Notice 3.
 - **Tips:** shown once each, kept in the journal under Lessons. A key a tip names is the one bound now. The newer systems each have one, the first time they come up: elites, the alarm bell, a patrol, a prisoner, the side goal, a target job's named man, each district's own soldier (warden, Tallow lad, duellist, pavisier), smoke bombs and bitter draughts on the belt, the quartermaster, tempering and a sixth skill.
 
 ## Third cycle: sound, items, skills, difficulty, the pens and the first flashback
@@ -235,5 +240,21 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 - **Crew call-ins:** on C, once a raid, the highest-level crew member at home helps (Nell staggers everyone near, Oddo's bill sweeps, Ravel's fire pot, Brenner's rally). Vant's keyring makes it twice.
 - **Memories:** Nell's postern as it was (the scouts' orders, shown to her); Oddo's sea wall and the signal fire (fills the case board's last gap); Ravel's corpse cart, a sneak past lookouts (the poppy ledger, a Terraces strongbox). The trial's Nell, heir and Council-with-evidence verdicts need them.
 - **The week's condition** (from the campaign seed): rain (crossbows misfire), fog (strikes from behind x1.5), curfew (one more per ambush, fuller strongboxes), a feast day (slower enemy wind-ups), or quiet. Named in the briefing; the Gazette warns of next week's.
-- **The Old Baths improve** (bought from Pell): an infirmary (150: wounds a raid shorter, one more dressing), a forge (200: reforging a quarter cheaper), a map room (120: Notice falls one more each week).
+- **The Old Baths improve** (bought from Pell): an infirmary (150: wounds half as long, never under a raid, and one more dressing), a forge (200: reforging a quarter cheaper), a map room (120: Varn notice falls by one each week).
 - **Balance:** officer health rises by tier (x1.2 to x1.6); Low Town adds one man per ambush, the Terraces and Citadel two.
+
+## Seventh cycle: the raid's texture and the long game
+- **Stage mixes:** each operation stage leans its district's pool three times toward a sort of soldier: regulars first (footmen, clerks, toughs), then specialists (crossbows, grenadiers, skirmishers, duellists, wardens, Tallow lads), then heavies for the officer (shieldmen, shock troopers, butchers, pavisiers). From the Terraces up the first stage has one more man an ambush.
+- **Each tier's own soldier:** the harbour warden (Waterside), the Tallow lad (Low Town), the Commission duellist (Terraces) and the pavisier (Citadel), with a tip the first time each is seen (see Enemies).
+- **Elites:** 5%, 12%, 18% or 22% of soldiers by tier carry a word over their heads: Armoured (health ×1.5, guard ×2), Swift (faster), Burning (sets you alight) or Hardened (health and blows ×1.25). Each carries twice the coin.
+- **Named lieutenants:** a target job's man is an elite shock trooper with a name, among the objective's men; killing him opens the yard.
+- **Officers' arenas:** each officer fights in his own yard (`DistrictData` "yard"), and the stages' cellar rearguards fight there too. The way out is a chained **cellar hatch** against the yard's back wall: it opens once the yard is clear, and a marker points to it. A rearguard leaves a weapon from the crew's lines, at an officer's tier.
+- **Raid events** (`raid_events.gd`, 60% of raids): an alarm **bell** at the job (cut its rope inside 60 s, or 3 more men wait in the yard), a **patrol** of 2 that finds you 20 s after the job, or a chained **prisoner** to cut loose (the people +1 if you get out).
+- **World things** (`world_things.gd`): a notice board with the district's news, a courier's satchel with a letter, and two or three crates to smash, placed from the raid's seed.
+- **Side goals** (one a raid, from the seed, shown in the briefing): smash every crate (20 coin), get out inside four minutes (25 coin), bind no wounds (no Varn notice from the raid), or, from Low Town, kill an elite (a valuable).
+- **Kit:** fire pots (G), flasks (V), smoke bombs (X) and bitter draughts (B) on a three-slot belt. Wick sells all four at 20 (15 at +2) while the Tallow deal stands; the apothecary sells all but fire pots at 25.
+- **Tempering** at the smith: a worn Masterwork weapon that isn't Named, once, for 120 coin and the cheapest valuable in the stores: Keen (+10% damage), Heavy (15 more guard broken a blow) or Light (swings 2 stamina cheaper).
+- **Crew talk:** after a crew member falls, Brenner falls while they're home, a district is freed or an improvement is built, one of the crew wants a word: comfort them (the people +1) or tell it hard (the people −1, 60 experience).
+- **Scars:** whoever falls on a raid keeps a scar they don't have yet (three at most), each a cost and a gift: a torn ear, a bad knee, cracked ribs, a burned hand.
+- **Inquirer Morrow,** the Commission's hunter: from Varn notice 6 he joins one fight in about half the raids, and the briefing warns of him. Each raid he lives through makes him tougher (three times at most). Killing him takes 2 off Varn notice for good and leaves his warrant (strikes from behind ×1.75).
+- **The Tallow Men:** while their deal stands, no Tallow lads fight you, and the briefing can send a raid **quiet** (one fewer man in every ambush of two or more, strikes from behind ×1.5, no Varn notice, strongboxes a third lighter). Insult Wick or end the deal and it's a **grudge**: two Tallow lads join one fight in every Waterside and Low Town raid.

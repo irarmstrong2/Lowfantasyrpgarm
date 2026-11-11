@@ -88,7 +88,7 @@ const RETAKEN := {
 	&"quays": {"what": "the Quays' warehouses", "notice": "the Quays warehouses",
 		"rumour": "The Varn are back in the Quays warehouses. They brought a list of everyone who cheered."},
 	&"saltmarket": {"what": "the salt sheds", "notice": "the Saltmarket salt sheds",
-		"rumour": "Varn crossbowmen are back on the Saltmarket steps, weighing the salt again. And the men who carry it."},
+		"rumour": "Varn crossbowmen are back on the Saltmarket steps, and the salt goes out by permit again."},
 	&"tanners_row": {"what": "the tannery yards", "notice": "the tannery yards of Tanners' Row",
 		"rumour": "The Varn are back in the tannery yards. Nobody will say who showed them the way in."},
 }
@@ -102,7 +102,7 @@ const SERVICE_LINES := {
 }
 
 ## The City page's last word on a contested district.
-const WARNING := "Reprisals come when Varn Notice runs high and the people's spirits run low."
+const WARNING := "Reprisals come when Varn notice runs high and the people's spirits run low."
 const LEGEND := "Contested: the Varn came back"
 ## (A no-break space keeps "‘to restore" together on the page.)
 const NOTICE_TAIL := "‘to restore order’. Residents are reminded that order is a privilege."

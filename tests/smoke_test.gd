@@ -625,7 +625,7 @@ func _chain_cuts(player: CharacterBody3D) -> Array[String]:
 
 
 ## Her skills, learned in the campaign and put on the player by apply_loadout(): Quick hands and
-## Flurry, Red ribbon, Opening and Ghost, and Long roll.
+## Flurry, Red ribbon, Blind side and Ghost, and Long roll.
 func _nell_skills(player: CharacterBody3D, foe: CharacterBody3D, ahead: Vector3, failures: Array[String]) -> void:
 	var campaign: Node = root.get_node("Campaign")
 	var base: Dictionary = CrewData.get_crew("nell")
@@ -661,9 +661,9 @@ func _nell_skills(player: CharacterBody3D, foe: CharacterBody3D, ahead: Vector3,
 	if absf(bled - (base.combo[0].damage + 6.0)) > 0.01 or not is_equal_approx(500.0 - foe.health, bled):
 		failures.append("with Red ribbon a cut did %.1f in all, then %.1f (want %.0f: the cut and 3 x 2)" % [bled, 500.0 - foe.health, base.combo[0].damage + 6.0])
 
-	# Opening and Ghost: from behind is three quarters more; a blow rolled through sets up the next
+	# Blind side and Ghost: from behind is three quarters more; a blow rolled through sets up the next
 	# cut the same way, even from the front, once.
-	learn.call([&"nell_opening", &"nell_ghost"])
+	learn.call([&"nell_blind_side", &"nell_ghost"])
 	await _stand(foe, player, ahead * 1.3, false)
 	var before: float = foe.health
 	await _tap("attack")
@@ -686,7 +686,7 @@ func _nell_skills(player: CharacterBody3D, foe: CharacterBody3D, ahead: Vector3,
 	var plain_cut: float = before - foe.health
 	var first: float = base.combo[0].damage
 	if not is_equal_approx(behind_cut, first * 1.75) or not primed or not is_equal_approx(ghost_cut, first * 1.75) or not is_equal_approx(plain_cut, first):
-		failures.append("Opening and Ghost: behind %.1f, primed %s, after the roll %.1f, then %.1f (want %.2f, true, %.2f, %.1f)" % [behind_cut, primed, ghost_cut, plain_cut, first * 1.75, first * 1.75, first])
+		failures.append("Blind side and Ghost: behind %.1f, primed %s, after the roll %.1f, then %.1f (want %.2f, true, %.2f, %.1f)" % [behind_cut, primed, ghost_cut, plain_cut, first * 1.75, first * 1.75, first])
 
 	# Long roll: a fifth further.
 	_place(foe, Vector3(-1, 0, 16) + Vector3(7, 0, 7))

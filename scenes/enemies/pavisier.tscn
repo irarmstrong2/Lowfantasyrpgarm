@@ -10,6 +10,7 @@ script = ExtResource("2_script")
 max_health = 90.0
 max_poise = 50.0
 move_speed = 2.9
+coin_drop = Vector2i(5, 10)
 
 [node name="Model" parent="Body"]
 transform = Transform3D(-0.8, 0, 0, 0, 0.8, 0, 0, 0, -0.8, 0, 0, 0)

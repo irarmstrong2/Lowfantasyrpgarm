@@ -1,7 +1,7 @@
 extends Node3D
 ## One raid on a district: generates the map from a seed, drops the player at the start, and
 ## runs the flow: fight through → fire the stores (objective) → the officer's yard unbars →
-## kill the officer → slip away through the cellar exit. Emits `finished` with the result.
+## kill the officer → slip away through the cellar hatch. Emits `finished` with the result.
 ## Campaign raids open behind the district card (scripts/ui/district_card.gd), feed the Story
 ## (stores fired, kills) and carry the quest tracker, tips and the Tab raid map.
 
@@ -190,7 +190,7 @@ func _ready() -> void:
 		section.cleared.connect(_on_section_cleared)
 		section.officer_health = data.get("officer_health", 1.0)
 		section.officer_signature = data.get("officer_signature", {}).merged({"district": district})
-		section.officer_words = BarkData.OFFICERS.get(district, "")
+		section.officer_words = BarkData.officer_line(district, Raid.crew_id if Raid.active else "brenner")
 		section.target_name = operation.get("target", "")
 		section.elite_chance = ELITE_CHANCE.get(int(data.get("tier", 1)), 0.0)
 		if section.kind == "officer":
@@ -211,7 +211,7 @@ func _ready() -> void:
 ## The raid's music and weather: wind always, the harbour on the Quays, rain on some seeds.
 ## The crew member says something about the place, once the opening words have gone.
 func _arrival_line() -> void:
-	var lines: Array = BarkData.ARRIVALS.get(district, [])
+	var lines: Array = BarkData.arrival_lines(district, Raid.crew_id if Raid.active else "brenner")
 	if lines.is_empty():
 		return
 	await get_tree().create_timer(6.0, false).timeout
@@ -330,7 +330,7 @@ func _side_text() -> String:
 ## until you're in it, or the cellar hatch. Empty while the pens' own marks show the way.
 func current_goal() -> Array:
 	if exit.active:
-		return [exit, "Cellar exit"]
+		return [exit, "Cellar hatch"]
 	# The alarm bell ringing: its rope first.
 	if events and events.bell_left > 0.0 and is_instance_valid(events.thing):
 		return [events.thing, "Bell-rope"]
@@ -634,9 +634,7 @@ func _officer_drops() -> void:
 		piece.from = from
 		Items.pick_up(piece)
 	else:
-		# Up the city, better kit: Waterside 0-1, Low Town 1-2, the Terraces and Citadel 2-3.
-		var top := clampi(int(data.get("tier", 1)), 1, 3)
-		var tier := clampi(randi_range(top - 1, top) + int(_crew_bonus().get("officer_tier", 0)), 0, 3)
+		var tier := _officer_tier()
 		var line: StringName = [&"sword", &"jack", &"charm"].pick_random()
 		if line == &"jack" and randf() < 0.4:
 			line = &"leathers"
@@ -647,6 +645,13 @@ func _officer_drops() -> void:
 	# Fingersmith (Nell): one more valuable than he meant to carry.
 	for i in int(_crew_bonus().get("officer_valuables", 0)):
 		Items.pick_up([&"commission_seal", &"paymasters_purse"].pick_random())
+
+
+## The tier of an officer's piece: up the city, better kit (Waterside 0-1, Low Town 1-2, the
+## Terraces and Citadel 2-3), and Light fingers makes it one better.
+func _officer_tier() -> int:
+	var top := clampi(int(DistrictData.get_district(district).get("tier", 1)), 1, 3)
+	return clampi(randi_range(top - 1, top) + int(_crew_bonus().get("officer_tier", 0)), 0, 3)
 
 
 func _trooper_drops() -> void:
@@ -720,8 +725,11 @@ func _on_section_cleared(section: Node3D) -> void:
 		if section.kind == "officer" and objective_done():
 			exit.active = true
 			hud.show_message("The yard is clear. Escape through the cellar hatch.", 6.0)
+			# The rearguard leaves a weapon from one of the crew's lines, at an officer's tier.
 			if operation.get("encounter", "") == "rearguard" and Raid.active:
-				Items.pick_up(ItemData.gear(&"sword", randi_range(0, 1)))
+				var piece := ItemData.gear(Campaign.weapon_drop(), _officer_tier())
+				piece.from = "Off the rearguard, week %d" % Campaign.week
+				Items.pick_up(piece)
 	if section.enemy_ids.is_empty() or not player.is_alive():
 		return
 	player.heal(BREATHER_HEAL)

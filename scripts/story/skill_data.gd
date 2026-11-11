@@ -61,7 +61,7 @@ const TREES := {
 				"text": "Your cuts do a tenth more damage."},
 			{"id": &"nell_nimble_fingers", "name": "Nimble fingers", "effect": {"+swing_discount": 3.0},
 				"text": "Each swing costs 3 less stamina. Knives swing often, so it adds up."},
-			{"id": &"nell_opening", "name": "Opening", "effect": {"behind_mult": 1.75},
+			{"id": &"nell_blind_side", "name": "Blind side", "effect": {"behind_mult": 1.75},
 				"text": "A strike from behind does ×1.75 instead of ×1.5."},
 			{"id": &"nell_red_ribbon", "name": "Red ribbon", "effect": {"bleed": 2.0},
 				"text": "Your cuts make them bleed: 2 a second for three seconds."},

@@ -5,7 +5,7 @@ extends EnemyBase
 ## seconds). From behind, or once his guard is broken by a shove or a kick, he's a man like any
 ## other. Wait out his guard, or get round him.
 
-const LINES := ["En garde.", "Clumsy.", "Again?", "You telegraph, sergeant."]
+const LINES := ["En garde.", "Clumsy.", "Again?", "You telegraph."]
 const SPENT_LINES := ["Hm. Not bad.", "Lucky.", "Enough of that."]
 ## How many blows from the front he turns before his guard is spent.
 const PARRIES := 2

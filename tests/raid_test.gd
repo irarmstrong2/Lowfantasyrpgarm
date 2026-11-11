@@ -272,7 +272,7 @@ func _check_pens_layouts() -> void:
 		if not same:
 			failures.append("saltmarket/%d: the pens job changed the map" % seed)
 			return
-	# The Tallow grudge: two more gang toughs, all in one fight that isn't the yard.
+	# The Tallow grudge: two Tallow lads, both in one fight that isn't the yard.
 	var plain := RaidGenerator.generate(7, &"saltmarket", {})
 	var grudged := RaidGenerator.generate(7, &"saltmarket", {"tallow_toughs": 2})
 	var grown: Array = []
@@ -280,8 +280,14 @@ func _check_pens_layouts() -> void:
 		var more: int = grudged.cells[i].enemies.size() - plain.cells[i].enemies.size()
 		if more != 0:
 			grown.append([more, grudged.cells[i].kind, grudged.cells[i].enemies.slice(-2)])
-	_expect_true(grown.size() == 1 and grown[0][0] == 2 and grown[0][1] != "officer" and grown[0][2] == [&"gang_tough", &"gang_tough"],
-		"the Tallow grudge puts two toughs in one fight (%s)" % [grown])
+	_expect_true(grown.size() == 1 and grown[0][0] == 2 and grown[0][1] != "officer" and grown[0][2] == [&"tallow_lad", &"tallow_lad"],
+		"the Tallow grudge puts two Tallow lads in one fight (%s)" % [grown])
+	# While the Tallow deal stands, no Tallow lads in Candle Lane's ambushes (their pool has them).
+	var lads := 0
+	for s in 40:
+		for cell: Dictionary in RaidGenerator.generate(500 + s, &"candle_lane", {"tallow_friends": true, "extra_per_ambush": 2}).cells:
+			lads += cell.enemies.count(&"tallow_lad")
+	_expect_true(lads == 0, "no Tallow lads fight you while the Tallow deal stands (%d)" % lads)
 	# The Commission's hunter: one of him, in a fight that isn't the yard.
 	var hunted := RaidGenerator.generate(7, &"saltmarket", {"hunter": true})
 	var found: Array = []
@@ -665,8 +671,8 @@ func _check_collaborator() -> void:
 	await _idle(2)
 	var screens: Array = raid.get_children().filter(func(n: Node) -> bool: return n is CanvasLayer and n.get_script() == load("res://scripts/ui/informer_choice.gd"))
 	var buttons: Array = screens[0].find_children("*", "Button", true, false) if not screens.is_empty() else []
-	_expect_true(paused and buttons.size() == 3 and "Hang him from his own sign" in buttons[0].text and "The people +1, Notice +1" in buttons[0].text
-		and "Notice −1, the people −1" in buttons[1].text, "the choice pauses the raid: three options, their costs shown (%s)" % [buttons.map(func(b: Button) -> String: return b.text)])
+	_expect_true(paused and buttons.size() == 3 and "Hang him from his own sign" in buttons[0].text and "The people +1, Varn notice +1" in buttons[0].text
+		and "Varn notice −1, the people −1" in buttons[1].text, "the choice pauses the raid: three options, their costs shown (%s)" % [buttons.map(func(b: Button) -> String: return b.text)])
 	if not buttons.is_empty():
 		buttons[0].emit_signal("pressed")
 	await _idle(2)
@@ -940,7 +946,7 @@ func _check_quays_operation() -> void:
 	_expect_true(line.call().step == "Clear the cellar rearguard" and raid.current_goal()[1] == "The yard", "then the rearguard's yard (%s)" % [line.call()])
 	raid.exit.active = true
 	await _idle(2)
-	_expect_true(line.call().step == "Get out through the cellar hatch" and raid.current_goal()[1] == "Cellar exit", "then the way out")
+	_expect_true(line.call().step == "Get out through the cellar hatch" and raid.current_goal()[1] == "Cellar hatch", "then the way out")
 	raid.queue_free()
 	await _frames(3)
 	_expect_true(story.tracker_entries().all(func(e: Dictionary) -> bool: return e.id != &"raid"), "the raid's line goes with the raid")

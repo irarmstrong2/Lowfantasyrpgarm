@@ -137,6 +137,9 @@ func _run() -> void:
 	_expect(int(campaign.crew_bonus("brenner").call_ins) == 2, "Vant's keyring: the call-in answers twice")
 	items.wearing("brenner").trinket = ItemData.gear(&"asters_gloves")
 	_expect(is_equal_approx(campaign.crew_bonus("brenner").riposte_mult, 2.5), "Aster's gloves: ripostes x2.5")
+	items.wearing("brenner").trinket = ItemData.gear(&"morrows_warrant")
+	_expect(is_equal_approx(campaign.crew_bonus("brenner").behind_mult, 1.75) and is_equal_approx(campaign.crew_bonus("brenner").riposte_mult, 2.0),
+		"Morrow's warrant: strikes from behind x1.75, ripostes as they were")
 	items.wearing("brenner").trinket = trinket
 	_expect(int(campaign.crew_bonus("brenner").call_ins) == 1 and is_equal_approx(campaign.crew_bonus("brenner").riposte_mult, 2.0), "and back without them")
 	# Defaced plate: the garrison knows him. Trophies follow the order the officers fell.
@@ -164,6 +167,15 @@ func _run() -> void:
 	_expect(report.title == "A quiet week" and report.has("gazette"), "a quiet week has its news and a Gazette")
 	campaign.lie_low()
 	_expect(campaign.available_crew().has("brenner"), "two quiet weeks heal him")
+	# The infirmary halves the time out, never below a raid: with the apothecary too, still one.
+	campaign.flags["built_infirmary"] = true
+	var halved: int = campaign.wound_raids()
+	campaign.services.append(&"apothecary")
+	var both: int = campaign.wound_raids()
+	campaign.services.erase(&"apothecary")
+	campaign.flags.erase("built_infirmary")
+	_expect(halved == 1 and both == 1 and campaign.wound_raids() == 2,
+		"the infirmary halves the wound, and with the apothecary a lost raid still costs one raid out (%d, %d)" % [halved, both])
 
 	campaign.services.append(&"apothecary")
 	_expect(campaign.dressings_for_raid() == 3, "the apothecary adds a third dressing")
@@ -977,8 +989,24 @@ func _reprisals() -> bool:
 	briefing.open(&"quays")
 	await _frames(2)
 	_expect("Win here and the smith's forge is lit again." in _all_words(briefing), "the briefing says what driving them out wins back")
+	# Going quiet needs the Tallow deal: without it the button is dead and the briefing says why.
+	var deals_were: Dictionary = campaign.deals.duplicate()
+	campaign.deals.erase(&"tallow")
+	briefing.toggle_quiet()
+	_expect(not briefing._quiet and briefing._quiet_button.disabled and "strike a deal with Mother Grist" in briefing._quiet_line.text,
+		"without the Tallow deal there's no going quiet, and the briefing says so (%s)" % briefing._quiet_line.text)
 	briefing.close()
 	await _frames(2)
+	campaign.deals[&"tallow"] = campaign.week
+	briefing = load("res://scripts/ui/raid_briefing.gd").new()
+	root.add_child(briefing)
+	briefing.open(&"quays")
+	await _frames(2)
+	briefing.toggle_quiet()
+	_expect(briefing._quiet and not briefing._quiet_button.disabled, "with the Tallow deal the briefing can go quiet")
+	briefing.close()
+	await _frames(2)
+	campaign.deals = deals_were
 
 	# A real week's end that rolls a reprisal on Saltmarket: the Gazette's box, the bread line,
 	# and the quiet week's news.

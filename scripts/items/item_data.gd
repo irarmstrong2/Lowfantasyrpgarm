@@ -192,7 +192,7 @@ const ITEMS := {
 	&"morrows_warrant": {"kind": "gear", "slot": "trinket", "named": true,
 		"name": "Morrow's warrant", "model": "res://assets/costumes/morrow/warrant.tscn",
 		"text": "Your name, your crimes, and three pages on how you fight, in a careful hand. He was thorough.",
-		"trait": "Ripostes do x2.5: you've read what he knew about you", "riposte_mult": 2.5, "worth": 90},
+		"trait": "Strikes from behind do x1.75: his notes say where a man never looks", "behind_mult": 1.75, "worth": 90},
 	&"vants_keyring": {"kind": "gear", "slot": "trinket", "named": true,
 		"name": "Vant's keyring", "model": "res://assets/items/padlock.fbx", "officer": &"treasury",
 		"text": "Every key to every vault, and to the cells under them. The warden counted them each night, like the gold.",
@@ -288,7 +288,7 @@ static func stats(entry) -> Dictionary:
 	if data.has("weight") and tier < data.weight.size() and int(data.weight[tier]) > 0:
 		out.weight = int(data.weight[tier])
 	for key in ["health", "strongbox_coin", "free_bolt_blocks", "dressings", "burn_resist", "belt_slots", "dressing_heal",
-			"valuable_price", "officer_valuables", "riposte_mult", "shove_poise", "call_ins", "dodge_charges"]:
+			"valuable_price", "officer_valuables", "riposte_mult", "shove_poise", "call_ins", "dodge_charges", "behind_mult"]:
 		if data.has(key):
 			out[key] = data[key]
 	# Tempered at the smith: its effect on top.

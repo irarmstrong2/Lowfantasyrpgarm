@@ -211,7 +211,7 @@ func _skills() -> void:
 				ids[node.id] = ids.get(node.id, 0) + 1
 	_expect(ids.size() == 36 and ids.values().all(func(n: int) -> bool: return n == 1), "no skill id is in both trees")
 	_expect(SkillData.find("brenner", &"nell_keen_edge").is_empty() and SkillData.find("nell", &"braced").is_empty(), "each crew member learns only from their own tree")
-	var nell_learned: Array = [&"nell_keen_edge", &"nell_nimble_fingers", &"nell_opening", &"nell_soft_feet", &"nell_third_roll", &"nell_fences_friend", &"nell_deep_pockets"]
+	var nell_learned: Array = [&"nell_keen_edge", &"nell_nimble_fingers", &"nell_blind_side", &"nell_soft_feet", &"nell_third_roll", &"nell_fences_friend", &"nell_deep_pockets"]
 	effects = SkillData.effects("nell", nell_learned)
 	_expect(is_equal_approx(effects.damage, 0.1) and is_equal_approx(effects.swing_discount, 3.0) and is_equal_approx(effects.behind_mult, 1.75)
 		and is_equal_approx(effects.dodge_cost, CrewData.get_crew("nell").dodge_cost - 4.0) and effects.dodge_charges == 1

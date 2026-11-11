@@ -19,8 +19,8 @@ const ARMED_REPRISAL := 0.5
 ## What to do with the informer, in the choice screen's order: what you do ("%s" is what he
 ## hangs from), what it costs as shown, and the change it makes.
 const CHOICES := {
-	&"hang": {"does": "Hang him from %s", "costs": "The people +1, Notice +1", "morale": 1, "notice": 1},
-	&"run": {"does": "Let him run to the Commission with a message", "costs": "Notice −1, the people −1", "morale": -1, "notice": -1},
+	&"hang": {"does": "Hang him from %s", "costs": "The people +1, Varn notice +1", "morale": 1, "notice": 1},
+	&"run": {"does": "Let him run to the Commission with a message", "costs": "Varn notice −1, the people −1", "morale": -1, "notice": -1},
 	&"keep": {"does": "Keep him alive, and informing for us", "costs": "No change now. His word comes later", "morale": 0, "notice": 0},
 }
 const COUNTS := ["Nobody", "One", "Two", "Three", "Four", "Five"]
@@ -89,10 +89,10 @@ static func _collaborator(job: Dictionary, out: Dictionary) -> void:
 	out.notice += int(CHOICES[choice].notice)
 	match choice:
 		&"hang":
-			out.rows.append(["The informer", "%s hangs from %s. Nobody has cut him down, and nobody will." % [name, from], "The people: +1  ·  Notice: +1", true])
+			out.rows.append(["The informer", "%s hangs from %s. Nobody has cut him down, and nobody will." % [name, from], "The people: +1  ·  Varn notice: +1", true])
 			out.rumours.append("Somebody hanged %s the %s from %s. People walk past him and don't look up." % [name, trade, from])
 		&"run":
-			out.rows.append(["The informer", "%s ran to the Commission with your message, every word of it wrong. The street saw an informer walk away alive." % name, "Notice: −1  ·  The people: −1", false])
+			out.rows.append(["The informer", "%s ran to the Commission with your message, every word of it wrong. The street saw an informer walk away alive." % name, "Varn notice: −1  ·  The people: −1", false])
 			out.rumours.append("%s the %s walked off with Varn coin in his pocket and his neck whole. People are asking whose side Brenner's on." % [name, trade])
 		&"keep":
 			out.flags["informer_" + String(job.get("district", ""))] = name
@@ -104,7 +104,7 @@ static func _bread(job: Dictionary, won: bool, out: Dictionary) -> void:
 	if won:
 		out.morale += 1
 		out.notice += 1
-		out.rows.append(["The bread line", _or(job.get("won", ""), "The flour went out on the bread line before dawn, and the ovens ran all night."), "The people: +1  ·  Notice: +1", true])
+		out.rows.append(["The bread line", _or(job.get("won", ""), "The flour went out on the bread line before dawn, and the ovens ran all night."), "The people: +1  ·  Varn notice: +1", true])
 		out.rumours.append(_or(job.get("rumour", ""), "Flour on the bread line and nobody asking where it came from. The Varn are asking."))
 	elif int(job.get("opened", 0)) > 0:
 		out.morale -= 1

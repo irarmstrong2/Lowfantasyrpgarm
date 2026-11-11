@@ -40,9 +40,9 @@ const FEAST_WINDUP := 1.2
 ## Scars: a crew member who falls in a raid keeps one they don't have yet (up to MAX_SCARS).
 ## Each costs something and gives something; crew_bonus applies them.
 const SCARS := {
-	&"torn_ear": {"name": "A torn ear", "says": "8 less health, 5% more damage: he fights angrier for it",
+	&"torn_ear": {"name": "A torn ear", "says": "8 less health, 5% more damage: it makes for an angrier fighter",
 		"health": -8.0, "damage": 0.05},
-	&"bad_knee": {"name": "A bad knee", "says": "4% slower, but a shove breaks 10 more guard: he plants his feet",
+	&"bad_knee": {"name": "A bad knee", "says": "4% slower, but a shove breaks 10 more guard: the feet stay planted",
 		"speed": -0.04, "shove_poise": 10.0},
 	&"cracked_ribs": {"name": "Cracked ribs", "says": "10 less stamina, 12 more health: they knit thick",
 		"stamina": -10.0, "health": 12.0},
@@ -53,12 +53,18 @@ const MAX_SCARS := 3
 ## Going quiet: strongboxes hold this share of their coin.
 const QUIET_COIN := 0.67
 
+
+## Going quiet takes the Tallow Men's back ways in and out (Wick's "quiet way out"): only while
+## their deal stands.
+func can_go_quiet() -> bool:
+	return has_deal(&"tallow")
+
 ## Building out the Old Baths (bought from Pell, dialogue/pell.dialogue): once each, for coin.
 const IMPROVEMENTS := {
 	&"infirmary": {"name": "An infirmary", "cost": 150,
-		"does": "wounded crew are back a raid sooner, and everyone carries one more field dressing"},
+		"does": "wounded crew are out half as long (never less than a raid), and everyone carries one more field dressing"},
 	&"forge": {"name": "A forge", "cost": 200, "does": "the smith works here: reforging costs a quarter less"},
-	&"map_room": {"name": "A map room", "cost": 120, "does": "charts and runners: Varn Notice falls by one more every week"},
+	&"map_room": {"name": "A map room", "cost": 120, "does": "charts and runners: Varn notice falls by one every week"},
 }
 const DAMAGE_PER_LEVEL := 0.05
 ## While you take the Council's coin and the people's spirits reach this, the Alderwoman gets
@@ -76,7 +82,7 @@ const WEAPON_TIERS := ["Rusted", "Issue", "Forged", "Masterwork"]
 ## The week's hanging, read in order: the Gazette's front page.
 const HANGINGS := [
 	"The Commission hanged a ferryman on Thursday. The placard said he opened the gate.",
-	"Two dockers hanged for 'conspiracy'. Dorrow attended, and sneezed throughout.",
+	"Two dockers hanged for 'conspiracy'. Jessen attended, and sneezed throughout.",
 	"A schoolmaster hanged. He had written a pamphlet about bread prices.",
 	"The Commission hanged a woman for hiding her son from the levy.",
 	"Nobody hanged this week. The gallows were being repaired. People are calling it a mercy.",
@@ -273,6 +279,9 @@ func crew_bonus(crew_id: String) -> Dictionary:
 		# The hanged man come back: in Defaced plate, the garrison knows who he is.
 		"dread": crew_id == "brenner" and Items.armour_stage(crew_id) == 3 and Items.wearing(crew_id).armour.get("id", &"") != &"leathers",
 	}, true)
+	# Morrow's warrant: strikes from behind, the better of it and their own (Nell's Blind side).
+	if gear.has("behind_mult"):
+		bonus.behind_mult = maxf(float(bonus.get("behind_mult", base.get("behind_mult", 1.0))), float(gear.behind_mult))
 	return bonus
 
 
@@ -282,7 +291,9 @@ func crew_bonus(crew_id: String) -> Dictionary:
 func raid_options(district: StringName = &"") -> Dictionary:
 	var curfew := 1 if week_condition() == &"curfew" else 0
 	return {"extra_per_ambush": DIFFICULTIES[difficulty].extra_per_ambush + garrison_extra(district) + curfew,
-		"tallow_toughs": GRUDGE_TOUGHS if tallow_hunting(district) else 0, "hunter": hunter_comes(district)}
+		"tallow_toughs": GRUDGE_TOUGHS if tallow_hunting(district) else 0, "hunter": hunter_comes(district),
+		# Mother Grist doesn't send her lads against a crew that pays her.
+		"tallow_friends": has_deal(&"tallow")}
 
 
 ## The Commission's hunter. From HEAVY_NOTICE, Inquirer Morrow can join one fight in a raid
@@ -315,8 +326,8 @@ func hunter_marks() -> int:
 	return int(flags.get("hunter_marks", 0))
 
 
-## The Tallow Men's grudge (an insult to Wick, or a deal ended): Mother Grist's lads join one
-## fight in every raid in Waterside and Low Town, their streets.
+## The Tallow Men's grudge (an insult to Wick, or a deal ended): two of Mother Grist's Tallow lads
+## join one fight in every raid in Waterside and Low Town, their streets.
 const GRUDGE_TOUGHS := 2
 const GRUDGE_TIERS := 2
 
@@ -398,7 +409,7 @@ func scar_effects(crew_id: String) -> Dictionary:
 const SIDE_GOALS := {
 	&"crates": {"says": "Smash every crate", "reward": "20 coin", "coin": 20},
 	&"elite": {"says": "Kill an elite soldier", "reward": "something worth selling", "valuable": true, "from_tier": 2},
-	&"unbound": {"says": "Bind no wounds", "reward": "no Notice from the raid", "notice": -1},
+	&"unbound": {"says": "Bind no wounds", "reward": "no Varn notice from the raid", "notice": -1},
 	&"swift": {"says": "Get out inside four minutes", "reward": "25 coin", "coin": 25, "seconds": 240.0},
 }
 const SIDE_VALUABLES: Array[StringName] = [&"varn_silver", &"silver_chalice", &"paymasters_purse"]
@@ -478,6 +489,15 @@ func build(id) -> bool:
 	return true
 
 
+## Raids a crew member sits out after falling: the apothecary takes one off; the infirmary halves
+## what's left, never below one (so the physician's quicker mending still matters).
+func wound_raids() -> int:
+	var out_for := WOUND_RAIDS - (1 if has_service(&"apothecary") else 0)
+	if has_built(&"infirmary"):
+		out_for = ceili(out_for / 2.0)
+	return maxi(out_for, 0)
+
+
 ## Field dressings a crew member carries into a raid (Varga's penny adds one, the infirmary one).
 func dressings_for_raid(crew_id := "brenner") -> int:
 	var base := (3 if has_service(&"apothecary") else 2) + (1 if has_built(&"infirmary") else 0)
@@ -526,7 +546,7 @@ func smith_cost(crew_id: String, slot := "weapon") -> int:
 
 func start_raid(district: StringName, crew_id: String, raid_seed := 0, quiet := false) -> void:
 	Raid.begin(district, crew_id, raid_seed if raid_seed != 0 else randi_range(1, 2_000_000_000))
-	Raid.quiet = quiet
+	Raid.quiet = quiet and can_go_quiet()
 	get_tree().change_scene_to_file(RAID_SCENE)
 
 
@@ -640,7 +660,7 @@ func finish_raid(won: bool, coins: int, elites: int, go_to_hub := true) -> Dicti
 			if not has_service(data.service):
 				services.append(data.service)
 	else:
-		member.wounded = maxi(WOUND_RAIDS - (1 if has_service(&"apothecary") else 0) - (1 if has_built(&"infirmary") else 0), 0) + 1
+		member.wounded = wound_raids() + 1
 		report.wounded = member.wounded - 1
 		var scar := _scar(Raid.crew_id)
 		if scar != &"":
@@ -657,7 +677,7 @@ func finish_raid(won: bool, coins: int, elites: int, go_to_hub := true) -> Dicti
 	if Raid.hunter == Raid.HUNTER_KILLED:
 		flags["hunter_dead"] = true
 		notice = maxi(notice - HUNTER_KILL_NOTICE, 0)
-		report.hunter = "%s is dead. Notice −%d." % [HUNTER.name, HUNTER_KILL_NOTICE]
+		report.hunter = "%s is dead. Varn notice −%d." % [HUNTER.name, HUNTER_KILL_NOTICE]
 	elif Raid.hunter == Raid.HUNTER_MET:
 		flags["hunter_marks"] = mini(hunter_marks() + 1, int(HUNTER.max_marks))
 		report.hunter = "%s lived through it. He'll come back harder." % HUNTER.name
