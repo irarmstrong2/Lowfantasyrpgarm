@@ -23,7 +23,8 @@ static var _queue: Array = []
 static var _baking := false
 
 
-func _init(entry = null, pixels := Vector2i(560, 560)) -> void:
+## `crew`: whose it is, when he wears it (see ItemModel.build).
+func _init(entry = null, pixels := Vector2i(560, 560), crew := "") -> void:
 	stretch = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_viewport = SubViewport.new()
@@ -36,13 +37,13 @@ func _init(entry = null, pixels := Vector2i(560, 560)) -> void:
 	_pivot = stage.pivot
 	_camera = stage.camera
 	if entry != null:
-		show_item(entry)
+		show_item(entry, crew)
 
 
-func show_item(entry) -> void:
+func show_item(entry, crew := "") -> void:
 	for child in _pivot.get_children():
 		child.queue_free()
-	_pivot.add_child(ItemModel.build(entry))
+	_pivot.add_child(ItemModel.build(entry, crew))
 	_apply()
 
 
@@ -111,17 +112,20 @@ static func _stage(viewport: SubViewport) -> Dictionary:
 # --- Icons ----------------------------------------------------------------------------
 
 ## A square render of the item, for tiles and toasts. Returned at once; the picture arrives
-## a frame or two later. Cached per item, tier and size.
-static func icon(entry, pixels := 128) -> Texture2D:
+## a frame or two later. Cached per item, tier and size, and per crew member when his own
+## look changes it (`crew`: whose it is, when he wears it).
+static func icon(entry, pixels := 128, crew := "") -> Texture2D:
 	var id: StringName = entry.id if entry is Dictionary else StringName(entry)
-	var key := "%s/%d/%d" % [id, ItemData.tier_of(entry), pixels]
+	if ItemData.crew_look(entry, crew) == "":
+		crew = ""
+	var key := "%s/%d/%d/%s" % [id, ItemData.tier_of(entry), pixels, crew]
 	if _icons.has(key):
 		return _icons[key]
 	var blank := Image.create(pixels, pixels, false, Image.FORMAT_RGBA8)
 	var texture := ImageTexture.create_from_image(blank)
 	_icons[key] = texture
 	if DisplayServer.get_name() != "headless":
-		_queue.append({"entry": entry, "texture": texture, "pixels": pixels})
+		_queue.append({"entry": entry, "texture": texture, "pixels": pixels, "crew": crew})
 		if not _baking:
 			_baking = true
 			Callable(ItemView, "_bake").call_deferred()
@@ -140,7 +144,7 @@ static func _bake() -> void:
 		viewport.msaa_3d = Viewport.MSAA_4X
 		viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 		var stage := _stage(viewport)
-		var model := ItemModel.build(job.entry)
+		var model := ItemModel.build(job.entry, job.crew)
 		model.rotation = Vector3(-0.35, 0.6, 0)
 		stage.pivot.add_child(model)
 		stage.camera.position = Vector3(0, 0, 2.0)

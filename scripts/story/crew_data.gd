@@ -145,6 +145,8 @@ const CREW := {
 			"lunge": 0.5, "cost": 15.0, "animation": "Throw", "blunt": true},
 		"tree": "ravel",
 		"start_gear": {"weapon": &"sword", "armour": &"jack"},
+		# How his gear looks in the stores when he wears it: the sword line is his bone saw.
+		"item_looks": {&"sword": "res://assets/items/crew_weapons/saw_0.scn"},
 		# The sword-cane: four quick, cheap thrusts, the last a long lunge.
 		"lines": {&"cane": {"attack_cost": 7.0, "combo": [
 			{"windup": 0.06, "active": 0.08, "recovery": 0.2, "damage": 8.0, "lunge": 3.0, "animation": "1H_Melee_Attack_Stab", "next": 1},

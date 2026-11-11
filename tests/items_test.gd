@@ -21,6 +21,7 @@ func _run() -> void:
 	_selling()
 	_saving()
 	_skills()
+	_crew_looks()
 	await _quartermaster()
 	if failures.is_empty():
 		print("ITEMS TEST PASSED")
@@ -81,6 +82,31 @@ func _data() -> void:
 		_expect(model != null and model.get_child_count() > 0, "%s builds" % id)
 		model.free()
 
+
+
+## Ravel's sword line is his bone saw in the stores: his worn piece shows the saw, everyone
+## else's (and a sword no one wears) the sword, and the icons are cached apart.
+func _crew_looks() -> void:
+	const SAW := "res://assets/items/crew_weapons/saw_0.scn"
+	var sword := ItemData.gear(&"sword", 2)
+	_expect(ItemData.crew_look(sword, "ravel") == SAW and ItemData.crew_look(sword, "brenner") == ""
+		and ItemData.crew_look(sword) == "" and ItemData.crew_look(ItemData.gear(&"cane"), "ravel") == ""
+		and ItemData.crew_look({}, "ravel") == "", "only Ravel's sword takes his saw look")
+	var meshes := func(node: Node) -> Array: return node.find_children("*", "MeshInstance3D", true, false).map(func(m: MeshInstance3D) -> Mesh: return m.mesh)
+	var saw: Node = load(SAW).instantiate()
+	var plain: Node = load(ItemData.model_path(sword)).instantiate()
+	var his := ItemModel.build(sword, "ravel")
+	var theirs := ItemModel.build(sword, "brenner")
+	_expect(meshes.call(his) == meshes.call(saw) and meshes.call(theirs) == meshes.call(plain) and meshes.call(saw) != meshes.call(plain),
+		"Ravel's worn sword builds as the saw, Brenner's as the sword")
+	_expect(his.get_child(0).rotation == Vector3.ZERO, "the saw stands as exported")
+	for node: Node in [saw, plain, his, theirs]:
+		node.free()
+	var view_script: Script = load("res://scripts/ui/item_view.gd")
+	var plain_icon: Texture2D = view_script.icon(sword, 128)
+	_expect(view_script.icon(sword, 128, "ravel") != plain_icon and view_script.icon(sword, 128, "brenner") == plain_icon
+		and view_script.icon(sword, 128, "ravel") == view_script.icon(sword, 128, "ravel"),
+		"the saw's icon is cached apart from the sword's, and Brenner shares the sword's")
 
 func _gear() -> void:
 	items.reset()

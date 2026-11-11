@@ -8,9 +8,12 @@ extends RefCounted
 const TIER_TINTS := [Color(0.62, 0.47, 0.36), Color(0.86, 0.84, 0.79), Color(0.82, 0.95, 0.94), Color(1.08, 0.96, 0.74), Color(1, 1, 1)]
 
 
-static func build(entry) -> Node3D:
+## `crew`: whose it is, when he wears it; his own look (ItemData.crew_look) replaces the model,
+## with its own finish (no tint) and no rotation.
+static func build(entry, crew := "") -> Node3D:
 	var id: StringName = entry.id if entry is Dictionary else StringName(entry)
-	var path := ItemData.model_path(entry)
+	var look := ItemData.crew_look(entry, crew)
+	var path := look if look != "" else ItemData.model_path(entry)
 	var model: Node3D = null
 	if path.begins_with("code:"):
 		model = _shape(path.trim_prefix("code:"))
@@ -21,9 +24,9 @@ static func build(entry) -> Node3D:
 	if model == null:
 		model = _shape("box")
 	var tint: Color = TIER_TINTS[ItemData.tier_of(entry)] if ItemData.is_gear(id) else Color.WHITE
-	tint = ItemData.get_item(id).get("tint", tint)
+	tint = Color.WHITE if look != "" else ItemData.get_item(id).get("tint", tint)
 	_restyle(model, path.ends_with(".fbx"), tint)
-	model.rotation = ItemData.model_rotation(entry)
+	model.rotation = Vector3.ZERO if look != "" else ItemData.model_rotation(entry)
 	var root := Node3D.new()
 	root.name = "Item_" + String(id)
 	root.add_child(model)

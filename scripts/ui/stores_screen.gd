@@ -139,7 +139,7 @@ func _wearing(column: VBoxContainer) -> void:
 		var piece: Dictionary = gear.get(slot, {})
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)
-		row.add_child(_tile(piece, false, null))
+		row.add_child(_tile(piece, false, null, TILE, crew_id))
 		var words := VBoxContainer.new()
 		words.add_theme_constant_override("separation", 1)
 		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -335,7 +335,8 @@ func _inspect(id: StringName) -> void:
 # --- Tiles ----------------------------------------------------------------------------
 
 ## A square with the item's icon; gear gets its tier colour along the bottom.
-func _tile(entry, selected: bool, on_press, size := TILE) -> Control:
+## `crew`: whose it is, for a piece someone wears (his own look can change the picture).
+func _tile(entry, selected: bool, on_press, size := TILE, crew := "") -> Control:
 	var tile := Button.new()
 	tile.custom_minimum_size = Vector2(size, size)
 	tile.focus_mode = Control.FOCUS_NONE
@@ -356,7 +357,7 @@ func _tile(entry, selected: bool, on_press, size := TILE) -> Control:
 		tile.add_theme_stylebox_override(state, copy)
 	if not empty:
 		var picture := TextureRect.new()
-		picture.texture = ItemView.icon(entry, 128)
+		picture.texture = ItemView.icon(entry, 128, crew)
 		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
