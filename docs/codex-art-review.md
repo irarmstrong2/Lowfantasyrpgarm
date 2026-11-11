@@ -46,6 +46,8 @@ The user subsequently authorized a push. GitHub `main` was verified at `6696a06`
 
 The next art continuation also integrates eight armour item scenes: heavy `jack_0–3.scn` and light `leathers_0–3.scn` in `assets/items/crew_armour/`. Each is a static garment-only export of the approved worn look; no head, limbs, rig, scripts, weapons or trophies enter the item scene. All eight pass their load/bounds check and actual metadata-driven ItemView render. Comparison and integrated stills are in `armour-items-2026-11-10`; its GPU render log is clean.
 
+Ravel's existing bone saw is also exported as `saw_0.scn`, with exact geometry/material checks across all four equipped tiers and saved-asset reload. Its real ItemView fitting is in `ravel-saw-item-2026-11-10`; the source shared sword metadata remains unchanged. A precise crew-context/cache-key integration note is in `docs/crew-weapon-item-art-handoff.md` for Claude's UI work.
+
 ## Handoff to Claude
 
 The current Old Baths is still one 18 × 18 room. The brief's east infirmary, boiler room and upstairs map room do not yet exist in `old_baths.gd`. The furnishing pass uses existing bed, smith and map-table footprints until those rooms are supplied; it does not rebuild navigation or station interactions.
