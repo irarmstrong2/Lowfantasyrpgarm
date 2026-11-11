@@ -20,6 +20,7 @@ All third-party content used in this project, with its license and source.
 | Brenner's armor details and officer trophies | Project-created | Built on the existing KayKit character rig |
 | Brenner's four hooded leather outfits | Project-created adaptation | KayKit Rogue clothing and hood shell fitted to the original Knight skeleton; original Knight head retained, with project-created cowls, straps and bracers |
 | Brenner's cast-off tunic wear | Project-created adaptation | Surface wear and hem shaping on the existing KayKit torso; original skin weights retained |
+| Brenner's scar and hair finish | Project-created adaptation | Selective surface colour on the unchanged KayKit Knight head, using its original mesh, skin texture and rig |
 | Breakout sword and loose door boards | Project-created adaptation | Reuses the approved stage-zero KayKit blade, wardrobe material and plank-shield fittings |
 | Crew alternate weapons | Project-created | Axe, cargo hooks, stake maul and sword-cane fitted to the existing KayKit character rigs; four shaped tiers and existing two-handed carry pose; standalone item scenes exported from the same equipped geometry |
 | Inquirer Morrow's costume and sealed warrant | Project-created | Existing KayKit Knight skeleton and Mage clothing parts, with fitted hat, coat, satchel, exposed hand wraps, shin brace and integrated scar; cumulative wear and torn coat on the same rig |

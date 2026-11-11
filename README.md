@@ -8,7 +8,7 @@ A year ago the harbour city of Corvasse fell to the Varn in a single night, and 
 
 **New campaign** offers **Begin on Thursday** (the opening cards, then the playable breakout) or **Skip to the Old Baths** for when you've played the breakout before.
 
-Brenner uses the stock KayKit Knight face, hair and body proportions. Equipment still follows his earned armour and weapon stages; the head is not reshaped or repainted by upgrades. His starting tunic uses dull cast-off cloth with a patched, worn surface and a damaged hem; the later mail and plate retain their existing shapes. District officers have clearer coats and history props; Sorn carries a cleaver, and Kask carries her wall shield through the existing attack animations. The crew's alternate weapons grow broader and darker across their four tiers; Oddo carries his maul head-up.
+Brenner keeps the stock KayKit Knight head shape, haircut, mouth and body proportions, with the approved darker brown-grey hair and a pale healed scar across one eyebrow and cheek. Equipment follows his earned armour and weapon stages; upgrades never reshape his head. His starting tunic uses dull cast-off cloth with a patched, worn surface and a damaged hem; the later mail and plate retain their existing shapes. District officers have clearer coats and history props; Sorn carries a cleaver, and Kask carries her wall shield through the existing attack animations. The crew's alternate weapons grow broader and darker across their four tiers; Oddo carries his maul head-up.
 
 The Outlaw's leather line is a complete four-stage hooded outfit on the same rig. It replaces plate clothing and the heavy cape, with its own plain round shield; swapping back restores the heavy set.
 

@@ -14,6 +14,7 @@ const TRAVELLING := ["Dodge_Forward", "Dodge_Backward", "Dodge_Left", "Dodge_Rig
 const WARDROBE := preload("res://scripts/fx/character_wardrobe.gd")
 const BRENNER_EQUIPMENT := preload("res://scripts/fx/brenner_equipment.gd")
 const BRENNER_TROPHIES := preload("res://scripts/fx/brenner_trophies.gd")
+const BRENNER_HEAD_DETAILS := preload("res://scripts/fx/brenner_head_details.gd")
 const CREW_WEAPON_ART := preload("res://scripts/fx/crew_weapon_art.gd")
 const MORROW_ART := preload("res://scripts/fx/morrow_art.gd")
 const OFFICER_ART := preload("res://scripts/fx/officer_art.gd")
@@ -94,7 +95,7 @@ func _build() -> void:
 			mesh.visible = mesh.name in gear
 		if mesh.name in hidden_parts:
 			mesh.visible = false
-		# Brenner keeps the kit's original face and anatomy; only his equipment changes.
+		# Brenner keeps the kit's original face shape, expression and anatomy.
 		mesh.material_overlay = _overlay
 		for i in mesh.get_surface_override_material_count():
 			var source := mesh.get_active_material(i)
@@ -113,6 +114,8 @@ func _build() -> void:
 				copy.rim_tint = 0.35
 				materials[source] = copy
 			mesh.set_surface_override_material(i, materials[source])
+	if _wardrobe_look == &"brenner":
+		BRENNER_HEAD_DETAILS.apply(instance.find_child("Knight_Head", true, false) as MeshInstance3D)
 	_configure_brenner_gear()
 	if _wardrobe_look == &"brenner":
 		BRENNER_EQUIPMENT.apply(_instance, _wardrobe_tiers.x, _wardrobe_armour_id, _overlay)
