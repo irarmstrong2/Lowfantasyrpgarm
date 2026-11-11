@@ -142,6 +142,8 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 
 ## Art direction
 
+- **Informers:** the chandler, goldsmith and turnkey retain stock Knight, Mage and Barbarian heads and rigs, with stock Mage clothing, plain caps, a letter and their own trade sign. The observer follows the original guarded/kneeling/choice states; the existing hanging and escape movements remain authoritative. Fitted ropes meet the real collar, boots stay above the floor when kneeling, and the letter is hidden after the choice. Original interactions, choices, costs, collision and navigation remain unchanged.
+
 - **Gallows and condemned:** approved timber, iron, planked traps, nooses and bound civilians dress the original job. Rogue, Mage and Barbarian heads/rigs stay stock at normal scale, with fitted stock hood cloth. Visible cords meet their actual collars without changing logical neck anchors. Visual rear-edge hinges clear the figures while gameplay rotations, short drop, interactions, navigation and rewards remain unchanged. Freed figures remove hood/bindings and use the existing run clip under the original walk-off movement.
 
 - **Smouldering carts:** a smoke-only variant of the existing fire FX sits on the exposed tilted cart bed. Twelve small particles use the same lit smoke texture, lifetime and turbulence, with a cool-grey ramp and private updraft to clear the existing rubble. Cart/rubble geometry, materials and transforms remain unchanged. The effect adds no flame, glow, light, sound, collision or damage, and retires with its owning cart.

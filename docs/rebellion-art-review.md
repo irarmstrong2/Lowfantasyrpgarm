@@ -16,7 +16,11 @@ Shared `wardrobe`, `smoke` and `raid` suites passed on the frozen gallows implem
 
 ## Informer
 
-Next. Use the existing waiting/choosing/hang/run/keep states, a plain cap and coat with a letter, and chandler/goldsmith/turnkey signs and trade details. Retain names, choices and original motion.
+Complete. Plain caps, stock coat clothing, a sealed letter and trade details distinguish the chandler, goldsmith and turnkey. Their stock heads and 41-bone rigs remain intact. The existing job owns guarded/cleared states, the three choices, hanging movement, escape route and visibility cleanup. The art follows those states, fitting its visible noose to the actual collar and putting the letter away after the choice.
+
+The actual choice UI was exercised for all nine trade/choice combinations, plus late attachment to an already hanged informer. The focused test preserves original anchors, rope resource, sign, labels, prompts, options/costs, colliders and baked navigation, and verifies repeat attachment, one completion, running/walking and cleanup. CPU-skinned kneel checks exposed boots folding below the floor; preserving their sole orientation corrected the final minimum to +0.0019 m without moving the whole figure. The gallows defaults remain unchanged.
+
+Matched close and raid-camera views are in `C:/Users/irarm/Documents/Corvasse-review/informer-2026-11-11/comparison.html`. Both GPU capture logs are clean. The focused informer test, gallows regression, `wardrobe`, `smoke` and `scripts` (212 loaded) passed. The shared roster suite also passed during this batch. No gameplay script or scene was edited.
 
 ## Opened grain stores
 

@@ -5,6 +5,7 @@ const A := preload("res://scripts/fx/environment_art_parts.gd")
 const PRISONER_RELEASE := preload("res://scripts/fx/prisoner_release_art.gd")
 const CART_SMOKE := preload("res://scripts/fx/cart_smoke_art.gd")
 const GALLOWS := preload("res://scripts/fx/rebellion_gallows_art.gd")
+const INFORMER := preload("res://scripts/fx/rebellion_informer_art.gd")
 const WOOD := Color("594432")
 const IRON := Color("565b54")
 const ROPE := Color("9b8967")
@@ -32,6 +33,7 @@ func dress() -> void:
 	dressed = true
 	var world: Dictionary = _raid.world
 	GALLOWS.dress(_raid.rebel_job)
+	INFORMER.dress(_raid.rebel_job)
 	if is_instance_valid(world.get("board")): _board(world.board)
 	if is_instance_valid(world.get("satchel")): _satchel(world.satchel)
 	for crate in world.get("crates",[]):

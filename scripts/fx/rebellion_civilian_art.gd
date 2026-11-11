@@ -11,22 +11,28 @@ var hood: Node3D
 var bindings: Node3D
 var state: StringName
 var _standing_neck := Vector3.ZERO
+var _bound := true
+var _floor_offset := 0.06
 static var _hood: ArrayMesh
 static var _clothing: Dictionary = {}
 
-static func build(parent:Node3D,family:String,cloth:Color,hooded:=true)->Node3D:
+static func build(parent:Node3D,family:String,cloth:Color,hooded:=true,options:Dictionary={})->Node3D:
 	var result:=new()
 	result.name="CivilianArt"
 	parent.add_child(result)
-	result._build(family,cloth,hooded)
+	result._build(family,cloth,hooded,options)
 	return result
 
-func _build(family:String,cloth:Color,hooded:bool)->void:
+func _build(family:String,cloth:Color,hooded:bool,options:Dictionary)->void:
+	_bound=options.get("bound",true)
+	_floor_offset=options.get("floor_offset",0.06)
+	var body_family:String=options.get("body_family",family)
+	var plain_coat:bool=options.get("plain_coat",false)
 	model=load("res://scripts/character_model.gd").new()
 	model.name="StockCivilian"
 	model.model=load("res://assets/characters/"+family+".glb")
 	model.costume=&"civilian"
-	model.hidden_parts=PackedStringArray([family+"_Hat",family+"_Cape"])
+	model.hidden_parts=PackedStringArray([family+"_Hat",family+"_Cape",family+"_Helmet"])
 	model.scale=Vector3.ONE*0.78
 	model.tint=Color(0.86,0.82,0.75)
 	add_child(model)
@@ -34,28 +40,37 @@ func _build(family:String,cloth:Color,hooded:bool)->void:
 	model.set_process(false)
 	rig=model._instance.find_child("Skeleton3D",true,false)
 	head=model._instance.find_child(family+"_Head",true,false)
+	if body_family!=family:
+		# These stock clothes share all 41 named bones; the head and owning rig stay original.
+		var donor:Node3D=load("res://assets/characters/"+body_family+".glb").instantiate()
+		for suffix in ["Body","ArmLeft","ArmRight","LegLeft","LegRight"]:
+			var target:MeshInstance3D=model._instance.find_child(family+"_"+suffix,true,false)
+			var source:MeshInstance3D=donor.find_child(body_family+"_"+suffix,true,false)
+			target.mesh=source.mesh
+			target.skin=source.skin
+		donor.free()
 	for mesh:MeshInstance3D in model._instance.find_children("*","MeshInstance3D",true,false):
 		if mesh==head:continue
 		var part:=5 if "Arm" in String(mesh.name) else (6 if "Leg" in String(mesh.name) else 0)
-		var key:=[family,part,cloth]
+		var key:=[body_family,part,cloth,plain_coat]
 		if not _clothing.has(key):
 			var finish:=ShaderMaterial.new()
 			finish.shader=PALETTE
-			finish.set_shader_parameter("family",["Knight","Rogue","Mage","Barbarian"].find(family))
+			finish.set_shader_parameter("family",["Knight","Rogue","Mage","Barbarian"].find(body_family))
 			finish.set_shader_parameter("part",part)
 			finish.set_shader_parameter("cloth",cloth)
 			finish.set_shader_parameter("linen",cloth.lightened(0.12))
 			finish.set_shader_parameter("leather",Color("453d32"))
 			finish.set_shader_parameter("trim",cloth.darkened(0.14))
 			finish.set_shader_parameter("steel",cloth.darkened(0.08))
-			finish.set_shader_parameter("skin",Color("af9177"))
+			finish.set_shader_parameter("skin",cloth if plain_coat and part==0 else Color("af9177"))
 			_clothing[key]=finish
 		mesh.material_override=_clothing[key]
 		# The garment override covers every surface. Release unused wrapper copies before drawing.
 		for surface in mesh.mesh.get_surface_count():mesh.set_surface_override_material(surface,null)
 	_stock_pose("Idle")
-	model.position.y=0.06
-	_bind_arms()
+	model.position.y=_floor_offset
+	if _bound:_bind_arms()
 	_standing_neck=to_local(neck_point())
 	hood=MeshInstance3D.new()
 	hood.name="ClothHood"
@@ -69,7 +84,8 @@ func _build(family:String,cloth:Color,hooded:bool)->void:
 	bindings=Node3D.new()
 	bindings.name="WristBindings"
 	add_child(bindings)
-	_make_bindings()
+	bindings.visible=_bound
+	if _bound:_make_bindings()
 	state=&"waiting"
 
 static func _hood_mesh()->ArrayMesh:
@@ -164,7 +180,7 @@ func set_pose(next:StringName)->void:
 		model.rotation=Vector3(PI/2,0,0)
 		model.position=Vector3.ZERO
 		model.position=_standing_neck-to_local(neck_point())
-		_make_bindings()
+		if _bound:_make_bindings()
 	elif next in [&"cut",&"running"]:
 		hood.visible=false
 		bindings.visible=false
@@ -172,3 +188,22 @@ func set_pose(next:StringName)->void:
 		model.position=Vector3.ZERO
 		_stock_pose("Idle" if next==&"cut" else "Running_A")
 		if next==&"running":model._player.play("Running_A")
+	elif next in [&"idle",&"walking",&"kneeling"]:
+		model.rotation=Vector3.ZERO
+		model.position=Vector3(0,_floor_offset,0)
+		_stock_pose("Walking_A" if next==&"walking" else "Idle")
+		if next==&"walking":model._player.play("Walking_A")
+		elif next==&"kneeling":
+			var hips:=rig.find_bone("hips")
+			rig.set_bone_pose_position(hips,rig.get_bone_pose_position(hips)+Vector3(0,-0.25,0))
+			rig.force_update_all_bone_transforms()
+			for side in ["l","r"]:
+				var x:=0.18 if side=="l" else -0.18
+				var foot:=rig.find_bone("foot."+side)
+				var foot_basis:=rig.get_bone_global_pose(foot).basis
+				_aim(rig.find_bone("upperleg."+side),rig.find_bone("lowerleg."+side),Vector3(x,0.07,0.25))
+				_aim(rig.find_bone("lowerleg."+side),foot,Vector3(x,0.22,-0.20))
+				# Fold the shins behind the knees while keeping the stock boot soles on the floor.
+				var local:=rig.get_bone_global_pose(rig.get_bone_parent(foot)).basis.inverse()*foot_basis
+				rig.set_bone_pose_rotation(foot,local.get_rotation_quaternion())
+				rig.force_update_all_bone_transforms()

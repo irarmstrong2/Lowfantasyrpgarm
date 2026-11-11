@@ -38,6 +38,7 @@ All third-party content used in this project, with its license and source.
 | Street edict finish | Project-created reuse | Approved notice-board timber, paper, seal and chalk details reused on the existing edict fixtures; original headings retained |
 | Smouldering cart FX | Project-created reuse | Existing fire-effect smoke texture, lit particle material and turbulence, with a fitted smoke-only preset on the unchanged cart |
 | Rebellion gallows and condemned | Project-created adaptation | Braced timber, trap fittings, nooses and bindings; existing KayKit Rogue, Mage and Barbarian heads/rigs with extracted stock Rogue_Hooded hood cloth and existing pose/run clips |
+| Rebellion informers and trade signs | Project-created adaptation | Stock KayKit Knight, Mage and Barbarian heads/rigs with stock Mage clothing; fitted plain caps, coat details, letters, trade emblems and ropes; existing pose/walk/run clips |
 | Commission duellist, harbour warden, Tallow lad and Varn pavisier | Project-created adaptation | Existing KayKit Knight, Barbarian, Rogue and Mage parts on their original rigs; fitted fencing coat/blade, oilskins/boathook, apron/clay jugs, private cropped Tallow head and painted pavise |
 | Tallow's flat cap and face finish | Project-created adaptation | Two fitted low-poly cap parts, private cropped KayKit hair and existing project face shader for auburn hair and surface stubble |
 | Cellar hatch fittings | Project-created | Planks, hinges, chain, padlock and interior dressing on the existing exit; existing Kenney lantern retained |
