@@ -245,6 +245,8 @@ func _run() -> void:
 	_expect(finished == true, "the known hangings checks ran to the end")
 	finished = _upper_city()
 	_expect(finished == true, "the Terraces and Citadel checks ran to the end")
+	finished = await _city_reacts()
+	_expect(finished == true, "the city's reaction checks ran to the end")
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
 	if failures.is_empty():
@@ -1113,6 +1115,92 @@ func _reprisals() -> bool:
 	_expect(int(upgraded.version) == 4 and upgraded.has("contested") and upgraded.has("influence") and int(upgraded.rng_seed) == campaign.rng_seed, "it saves again as version 4")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
 	campaign.save_path = save_path
+	return true
+
+
+## The city reacts to the uprising: freed and contested districts' notice boards carry the
+## broadsheet, and the Gazette reports the raid's deeds (the gallows, the informer, a prisoner,
+## a district freed and its officer, Morrow) in the Commission's voice and the bread line's.
+func _city_reacts() -> bool:
+	campaign.new_campaign()
+	campaign.morale = 10
+	var world: GDScript = load("res://scripts/raid/world_things.gd")
+	var sheets: Dictionary = world.BROADSHEETS
+	var said: String = world.broadsheet(&"quays", 5)
+	_expect(said == world.broadsheet(&"quays", 5), "a board's broadsheet comes from the raid's seed")
+	campaign.hold[&"quays"] = 0
+	said = world.broadsheet(&"quays", 5)
+	_expect("in a dozen hands" in said and sheets[1].written.any(func(l: String) -> bool: return l in said),
+		"a freed district without the printer has the people's own words (%s)" % said)
+	campaign.services.append(&"printer")
+	said = world.broadsheet(&"quays", 5)
+	_expect("broadsheet" in said and sheets[1].printed.any(func(l: String) -> bool: return l in said),
+		"with the printer working, the board has his broadsheet (%s)" % said)
+	campaign.contested[&"weavers_steps"] = campaign.week
+	said = world.broadsheet(&"weavers_steps", 5)
+	_expect("still there" in said and sheets[2].written.any(func(l: String) -> bool: return l in said),
+		"a contested Weavers' Steps suspends the printer, and the Varn have scraped at the people's words (%s)" % said)
+	campaign.contested.clear()
+	campaign.services.clear()
+
+	var finish := func(district: StringName, job: Dictionary, won: bool) -> Dictionary:
+		campaign.hold[district] = 2
+		campaign.notice = 0
+		raid_state.begin(district, "brenner", 6263)
+		raid_state.job = job.duplicate(true)
+		return campaign.finish_raid(won, 0, 0, false)
+	# The gallows lost: the Commission's headline, and the bread line on the bodies left up.
+	var gallows := {"kind": "gallows", "district": &"saltmarket", "condemned": ["Agna Pruett", "Tobin Shaw", "Cuddy Marl"],
+		"who": ["a widow", "a porter", "a net-mender"], "saved": [], "place": "the salt gallows", "crime": "for salt debts"}
+	var report: Dictionary = finish.call(&"saltmarket", gallows, false)
+	_expect(report.gazette.headline == "Three hanged at the salt gallows"
+		and report.gazette.rumours.any(func(r: String) -> bool: return "for the crows" in r and "Cuddy Marl" in r),
+		"a lost gallows: the paper's headline, and the bread line talks of the bodies left up (%s)" % [report.gazette.rumours])
+	# The informer: hanged, run off, or kept.
+	var informer := {"kind": "collaborator", "district": &"candle_lane", "informer": "Hobb Tarrant", "trade": "chandler", "hang_from": "his own sign"}
+	report = finish.call(&"candle_lane", informer.merged({"choice": "hang"}), true)
+	_expect(report.gazette.briefs.size() == 1 and "Hobb Tarrant, a chandler and a loyal subject" in report.gazette.briefs[0]
+		and report.gazette.rumours.any(func(r: String) -> bool: return "Hobb Tarrant" in r and "his own sign" in r),
+		"the informer hanged: the Commission calls it murder, the bread line doesn't look up (%s, %s)" % [report.gazette.briefs, report.gazette.rumours])
+	report = finish.call(&"candle_lane", informer.merged({"choice": "run"}), true)
+	_expect(report.gazette.briefs.size() == 1 and "thanks Hobb Tarrant, a chandler of Candle Lane" in report.gazette.briefs[0],
+		"the informer run off: the Commission thanks him in print (%s)" % [report.gazette.briefs])
+	report = finish.call(&"candle_lane", informer.merged({"choice": "keep"}), true)
+	_expect(report.gazette.briefs.is_empty() and report.gazette.rumours.any(func(r: String) -> bool: return "generous with his neighbours" in r),
+		"the informer kept: the paper says nothing, and the bread line notices (%s)" % [report.gazette.briefs])
+	# Bread handed out.
+	report = finish.call(&"shambles", {"kind": "bread", "district": &"shambles", "opened": 3}, true)
+	_expect(report.gazette.briefs.size() == 1 and "Crown stores in the Shambles" in report.gazette.briefs[0], "bread handed out: the Commission's notice (%s)" % [report.gazette.briefs])
+	# The Quays freed with a prisoner cut loose: Strand's death, and the prisoner home.
+	raid_state.begin(&"quays", "brenner", 77)
+	raid_state.prisoner_freed = true
+	campaign.hold[&"quays"] = 1
+	campaign.notice = 0
+	report = campaign.finish_raid(true, 0, 0, false)
+	_expect(report.gazette.briefs.size() == 1 and "Captain Ebbe Strand has been recalled with honours" in report.gazette.briefs[0],
+		"a district freed: the Commission says its officer was recalled (%s)" % [report.gazette.briefs])
+	_expect(report.gazette.rumours.any(func(r: String) -> bool: return "not the right number" in r)
+		and report.gazette.rumours.any(func(r: String) -> bool: return "chained up in the Quays" in r),
+		"the bread line has Strand's last words and the prisoner home (%s)" % [report.gazette.rumours])
+	# The paper shows its notice, and the bread line gives it the third rumour's room.
+	var paper: CanvasLayer = load("res://scripts/ui/gazette.gd").new()
+	root.add_child(paper)
+	paper.open(report.gazette)
+	await _frames(2)
+	var words := _all_words(paper)
+	_expect("Captain Ebbe Strand has been recalled" in words and words.count("chained up in the Quays") + words.count("not the right number") == 2,
+		"the Gazette prints the notice and two rumours")
+	paper.close()
+	await _frames(2)
+	# Morrow killed: the Commission's notice of it leads.
+	raid_state.begin(&"saltmarket", "brenner", 78)
+	raid_state.hunter = raid_state.HUNTER_KILLED
+	campaign.hold[&"saltmarket"] = 2
+	report = campaign.finish_raid(true, 0, 0, false)
+	_expect(report.gazette.briefs.size() == 1 and "Inquirer Morrow has died" in report.gazette.briefs[0] and not report.has("hunter_killed"),
+		"Morrow killed: the Commission prints his death (%s)" % [report.gazette.briefs])
+	raid_state.end()
+	campaign.new_campaign()
 	return true
 
 

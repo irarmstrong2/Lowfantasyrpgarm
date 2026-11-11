@@ -44,6 +44,8 @@ static func compose(week: int, hanging: int, hanging_line: String, notice: int, 
 		"wanted": notice >= 3, "proclamation": proclamation,
 		"prices": "Bread: %d pennies the loaf.\nSalt: by permit only." % (3 + notice / 3),
 		"rumours": rumours, "note": pell_known,
+		# The Commission's notice of what the uprising did (Campaign adds one; the first shows).
+		"briefs": [],
 	}
 
 
@@ -108,9 +110,18 @@ func open(issue: Dictionary) -> void:
 	columns.add_child(side)
 	side.add_child(_headline("Prices fixed", 26, ink))
 	side.add_child(_column_text(issue.prices, ink))
+	# The Commission's notice of what the uprising did; it takes the bread line's third rumour's
+	# room, so the paper still fits.
+	var briefs: Array = issue.get("briefs", [])
+	if not briefs.is_empty():
+		side.add_child(_thin_rule())
+		side.add_child(_headline("Notice", 26, ink))
+		var notice := UiTheme.text(briefs[0], 18, ink)
+		notice.custom_minimum_size.x = 340
+		side.add_child(notice)
 	side.add_child(_thin_rule())
 	side.add_child(_headline("Overheard on the bread line", 26, ink))
-	for rumour: String in issue.rumours:
+	for rumour: String in issue.rumours.slice(0, 3 if briefs.is_empty() else 2):
 		var said := UiTheme.text(rumour, 20, ink, "italic")
 		said.custom_minimum_size.x = 340
 		side.add_child(said)
