@@ -73,3 +73,4 @@ In this order, each with stills first:
 3. The district landmarks, supply stacks and chests (part 13).
 4. The notice board, satchel, crates, bell-rope and prisoner (part 13).
 5. The lieutenant's look (part 13).
+6. **The Commission duellist** (new: `scenes/enemies/duellist.tscn`, the Terraces). Right now he's the Knight with only a sword, no helmet, tinted slate. He should read as a fencer, not a soldier: a long dark coat, a thin straight blade (not the broad 1H_Sword), a small buckler or none, and a bare head or a flat cap. Swap the blade on the hand slot as for Sorn's cleaver.
