@@ -634,9 +634,7 @@ func _officer_drops() -> void:
 		piece.from = from
 		Items.pick_up(piece)
 	else:
-		# Up the city, better kit: Waterside 0-1, Low Town 1-2, the Terraces and Citadel 2-3.
-		var top := clampi(int(data.get("tier", 1)), 1, 3)
-		var tier := clampi(randi_range(top - 1, top) + int(_crew_bonus().get("officer_tier", 0)), 0, 3)
+		var tier := _officer_tier()
 		var line: StringName = [&"sword", &"jack", &"charm"].pick_random()
 		if line == &"jack" and randf() < 0.4:
 			line = &"leathers"
@@ -647,6 +645,13 @@ func _officer_drops() -> void:
 	# Fingersmith (Nell): one more valuable than he meant to carry.
 	for i in int(_crew_bonus().get("officer_valuables", 0)):
 		Items.pick_up([&"commission_seal", &"paymasters_purse"].pick_random())
+
+
+## The tier of an officer's piece: up the city, better kit (Waterside 0-1, Low Town 1-2, the
+## Terraces and Citadel 2-3), and Light fingers makes it one better.
+func _officer_tier() -> int:
+	var top := clampi(int(DistrictData.get_district(district).get("tier", 1)), 1, 3)
+	return clampi(randi_range(top - 1, top) + int(_crew_bonus().get("officer_tier", 0)), 0, 3)
 
 
 func _trooper_drops() -> void:
@@ -720,8 +725,11 @@ func _on_section_cleared(section: Node3D) -> void:
 		if section.kind == "officer" and objective_done():
 			exit.active = true
 			hud.show_message("The yard is clear. Escape through the cellar hatch.", 6.0)
+			# The rearguard leaves a weapon from one of the crew's lines, at an officer's tier.
 			if operation.get("encounter", "") == "rearguard" and Raid.active:
-				Items.pick_up(ItemData.gear(&"sword", randi_range(0, 1)))
+				var piece := ItemData.gear(Campaign.weapon_drop(), _officer_tier())
+				piece.from = "Off the rearguard, week %d" % Campaign.week
+				Items.pick_up(piece)
 	if section.enemy_ids.is_empty() or not player.is_alive():
 		return
 	player.heal(BREATHER_HEAL)
