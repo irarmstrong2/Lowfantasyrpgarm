@@ -33,6 +33,9 @@ func dress() -> void:
 	if is_instance_valid(world.get("satchel")): _satchel(world.satchel)
 	for crate in world.get("crates",[]):
 		if is_instance_valid(crate): _crate(crate)
+	for fixture in world.get("street",{}).get("dressing",[]):
+		if is_instance_valid(fixture) and fixture is StaticBody3D and String(fixture.name).contains("EdictBoard"):
+			_edict_board(fixture)
 	if not is_instance_valid(_raid.events) or not is_instance_valid(_raid.events.thing): return
 	match _raid.events.kind:
 		"bell", "cut": _alarm(_raid.events.thing)
@@ -59,6 +62,15 @@ func _hide_placeholder(parent: Node3D) -> void:
 	for child in parent.get_children():
 		if child is MeshInstance3D or (child is Node3D and child.scene_file_path.begins_with("res://assets/")):
 			child.visible = false
+
+func _edict_board(body:Node3D)->void:
+	if body.has_node("WorldNoticeArt"):return
+	_board(body)
+	# Fit the approved frame to this existing 1.6 m collider, retaining the original heading.
+	body.get_node("WorldNoticeArt").scale.x=1.6/1.61
+	for heading:Label3D in body.find_children("*","Label3D",true,false):
+		heading.position=Vector3(0,1.94,0.125)
+		heading.pixel_size=0.0026
 
 func _board(body: Node3D) -> void:
 	_hide_placeholder(body)

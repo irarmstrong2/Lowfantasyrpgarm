@@ -35,6 +35,7 @@ All third-party content used in this project, with its license and source.
 | Sealed dispatch chest identities | Project-created adaptation | District tally boards, hide bindings, cloth, iron corners, paybooks and register fittings on the existing KayKit chest and hinge |
 | Raid world props, events and lieutenant fittings | Project-created adaptation | Original notice board, satchel, crate fittings, bell, rope and chains; existing KayKit Mage prisoner and walking clip, helmet and shock-trooper rig with fitted short mantle |
 | Courier blood pool | Project-created | Irregular blood-only mask and colour on the existing two residue planes |
+| Street edict finish | Project-created reuse | Approved notice-board timber, paper, seal and chalk details reused on the existing edict fixtures; original headings retained |
 | Commission duellist, harbour warden, Tallow lad and Varn pavisier | Project-created adaptation | Existing KayKit Knight, Barbarian, Rogue and Mage parts on their original rigs; fitted fencing coat/blade, oilskins/boathook, apron/clay jugs, private cropped Tallow head and painted pavise |
 | Tallow's flat cap and face finish | Project-created adaptation | Two fitted low-poly cap parts, private cropped KayKit hair and existing project face shader for auburn hair and surface stubble |
 | Cellar hatch fittings | Project-created | Planks, hinges, chain, padlock and interior dressing on the existing exit; existing Kenney lantern retained |
