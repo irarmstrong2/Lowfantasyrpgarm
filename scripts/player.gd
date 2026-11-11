@@ -434,6 +434,11 @@ func apply_loadout(bonus: Dictionary) -> void:
 	var data := CrewData.get_crew(crew_id)
 	var moves: Dictionary = data.get("lines", {}).get(bonus.get("weapon_line", &""), {})
 	combo = (moves.combo if moves.has("combo") else data.get("combo", COMBO)).duplicate(true)
+	# A Heavy-tempered weapon: every blow breaks more guard.
+	var heavy := float(bonus.get("swing_poise", 0.0))
+	if heavy > 0.0:
+		for swing: Dictionary in combo:
+			swing.poise = float(swing.get("poise", swing.get("damage", 0.0))) + heavy
 	attack_cost = float(moves.get("attack_cost", data.get("attack_cost", attack_cost)))
 	_swing = combo[0]
 	swing_discount = bonus.get("swing_discount", 0.0)

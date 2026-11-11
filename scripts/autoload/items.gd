@@ -309,7 +309,10 @@ func from_weapon_tier(tier: int) -> void:
 static func _entry(value) -> Dictionary:
 	if not (value is Dictionary) or value.is_empty():
 		return {}
-	return {"id": StringName(value.id), "tier": int(value.get("tier", 0))}
+	var entry := {"id": StringName(value.id), "tier": int(value.get("tier", 0))}
+	if value.has("temper"):
+		entry.temper = StringName(value.temper)
+	return entry
 
 
 static func _counts(value) -> Dictionary:

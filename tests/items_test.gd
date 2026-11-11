@@ -42,6 +42,23 @@ func _data() -> void:
 		var moves: Dictionary = CrewData.get_crew(who).get("lines", {}).get(second, {})
 		_expect(second != &"" and ItemData.get_item(second).get("slot", "") == "weapon" and moves.has("attack_cost")
 			and moves.get("combo", []).size() >= 3 and moves.combo[-1].get("heavy", false), "%s has a second weapon line (%s)" % [who, lines])
+	# Tempering: a Masterwork weapon takes one, for coin and a valuable; it shows, it's saved.
+	var campaign_node: Node = root.get_node("Campaign")
+	var items_node: Node = root.get_node("Items")
+	var worn_before: Dictionary = items_node.wearing("brenner").weapon.duplicate()
+	items_node.wearing("brenner").weapon = ItemData.gear(&"sword", 3)
+	var coin_before: int = campaign_node.coin
+	campaign_node.coin = 200
+	items_node.valuables[&"varn_silver"] = 1
+	var tempered: bool = campaign_node.temper("brenner", &"keen")
+	var piece: Dictionary = items_node.wearing("brenner").weapon
+	_expect(tempered and piece.get("temper", &"") == &"keen" and is_equal_approx(ItemData.stats(piece).damage, 0.7)
+		and ItemData.summary(piece).contains("Keen") and campaign_node.coin == 200 - campaign_node.TEMPER_COST
+		and not items_node.valuables.has(&"varn_silver") and not campaign_node.temper("brenner", &"heavy"),
+		"tempering a Masterwork weapon: once, for coin and a valuable, and it shows (%s)" % ItemData.summary(piece))
+	_expect(items_node._entry(piece).get("temper", &"") == &"keen", "a tempered piece keeps its temper in the save")
+	items_node.wearing("brenner").weapon = worn_before
+	campaign_node.coin = coin_before
 	# The new kit: each on its own key, and the apothecary sells kit without Wick (never fire pots).
 	_expect(ItemData.get_item(&"smoke_bomb").get("key", "") == "smoke" and ItemData.get_item(&"draught").get("key", "") == "draught"
 		and InputMap.has_action("smoke") and InputMap.has_action("draught"), "smoke bombs and bitter draughts have their own keys")

@@ -258,6 +258,14 @@ static func worth(entry) -> int:
 ## What a worn piece adds: {"damage": 0.18} (a fraction), {"health": 10}, {"stamina": 8},
 ## plus a Named piece's own keys (strongbox_coin, free_bolt_blocks, dressings, burn_resist,
 ## belt_slots, dressing_heal).
+## The smith's tempering of a Masterwork weapon (Campaign.temper): one, for good.
+const TEMPERS := {
+	&"keen": {"name": "Keen", "says": "+10% damage", "damage": 0.1},
+	&"heavy": {"name": "Heavy", "says": "every blow breaks 15 more guard", "swing_poise": 15.0},
+	&"light": {"name": "Light", "says": "swings cost 2 less stamina", "swing_discount": 2.0},
+}
+
+
 static func stats(entry) -> Dictionary:
 	if entry == null or not (entry is Dictionary) or entry.is_empty():
 		return {}
@@ -277,6 +285,11 @@ static func stats(entry) -> Dictionary:
 			"valuable_price", "officer_valuables", "riposte_mult", "shove_poise", "call_ins", "dodge_charges"]:
 		if data.has(key):
 			out[key] = data[key]
+	# Tempered at the smith: its effect on top.
+	var temper: Dictionary = TEMPERS.get(StringName(entry.get("temper", "")), {})
+	for key: String in temper:
+		if not key in ["name", "says"]:
+			out[key] = out.get(key, 0.0) + float(temper[key])
 	return out
 
 
@@ -288,6 +301,11 @@ static func summary(entry) -> String:
 	if data.has("trait"):
 		return data.trait
 	var s := stats(entry)
+	if TEMPERS.has(StringName(entry.get("temper", ""))):
+		var temper: Dictionary = TEMPERS[StringName(entry.temper)]
+		var base: Dictionary = entry.duplicate()
+		base.erase("temper")
+		return "%s · %s: %s" % [summary(base), temper.name, temper.says]
 	if s.has("damage"):
 		return "Damage +%d%%" % roundi(s.damage * 100.0)
 	if s.has("health"):

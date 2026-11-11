@@ -36,6 +36,28 @@ func open() -> void:
 	UiTheme.center_later(frame)
 
 
+## Tempering (Campaign.temper): a Masterwork weapon, once. Says what it's been, or offers the three.
+func _temper_row(crew_id: String, piece: Dictionary) -> void:
+	if piece.has("temper"):
+		return  # its summary says how it was tempered
+	if not Campaign.can_temper(crew_id):
+		return
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var valuable := Campaign.temper_valuable()
+	var says := "Temper it, once: %d coin and %s" % [Campaign.TEMPER_COST, ItemData.display_name(valuable).to_lower() if valuable != &"" else "a valuable (you have none)"]
+	row.add_child(UiTheme.text(says, 18, UiTheme.DIM, "italic", false))
+	for kind: StringName in ItemData.TEMPERS:
+		var data: Dictionary = ItemData.TEMPERS[kind]
+		var button := UiTheme.key_button("", "%s: %s" % [data.name, data.says], func() -> void:
+			if Campaign.temper(crew_id, kind):
+				Sfx.play("coins", Vector3.ZERO)
+			_fill(), true)
+		button.disabled = Campaign.coin < Campaign.TEMPER_COST or valuable == &""
+		row.add_child(button)
+	_list.add_child(row)
+
+
 func _fill() -> void:
 	for child in _list.get_children():
 		child.queue_free()
@@ -66,3 +88,5 @@ func _fill() -> void:
 				reforge.disabled = Campaign.coin < cost
 				row.add_child(reforge)
 			_list.add_child(row)
+			if slot == "weapon":
+				_temper_row(id, piece)

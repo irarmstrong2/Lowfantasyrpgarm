@@ -260,6 +260,9 @@ func crew_bonus(crew_id: String) -> Dictionary:
 		"dressing_heal": gear.get("dressing_heal", 0.0) + skills.get("dressing_heal", 0.0),
 		# The upper city's Named pieces add to the same numbers as skills.
 		"shove_poise": skills.get("shove_poise", 0.0) + gear.get("shove_poise", 0.0) + scarred.get("shove_poise", 0.0),
+		# A tempered weapon: lighter swings, or heavier blows (ItemData.TEMPERS).
+		"swing_discount": skills.get("swing_discount", 0.0) + gear.get("swing_discount", 0.0),
+		"swing_poise": gear.get("swing_poise", 0.0),
 		"officer_valuables": skills.get("officer_valuables", 0.0) + gear.get("officer_valuables", 0.0),
 		"riposte_mult": maxf(skills.get("riposte_mult", 2.0), gear.get("riposte_mult", 2.0)),
 		"call_ins": 1 + int(gear.get("call_ins", 0)),
@@ -554,6 +557,40 @@ func raid_data(district: StringName) -> Dictionary:
 	if Story.job_in(district).is_empty():
 		data.merge(operation(district), true)
 	return data
+
+
+## Tempering at the smith (ItemData.TEMPERS): a worn Masterwork weapon, not Named, not tempered
+## yet, for TEMPER_COST coin and the cheapest valuable in the stores.
+const TEMPER_COST := 120
+
+
+func can_temper(crew_id: String) -> bool:
+	var piece: Dictionary = Items.wearing(crew_id).get("weapon", {})
+	return not piece.is_empty() and int(piece.get("tier", 0)) >= 3 and not ItemData.is_named(piece.id) and not piece.has("temper")
+
+
+## The valuable tempering would take: the cheapest one in the stores, or &"" with none.
+func temper_valuable() -> StringName:
+	var best := &""
+	for id: StringName in Items.valuables:
+		if int(Items.valuables[id]) > 0 and (best == &"" or ItemData.worth(id) < ItemData.worth(best)):
+			best = id
+	return best
+
+
+func temper(crew_id: String, kind: StringName) -> bool:
+	var valuable := temper_valuable()
+	if not can_temper(crew_id) or not ItemData.TEMPERS.has(kind) or coin < TEMPER_COST or valuable == &"":
+		return false
+	coin -= TEMPER_COST
+	Items.valuables[valuable] = int(Items.valuables[valuable]) - 1
+	if int(Items.valuables[valuable]) <= 0:
+		Items.valuables.erase(valuable)
+	Items.wearing(crew_id).weapon.temper = kind
+	Items.changed.emit()
+	save_game()
+	changed.emit()
+	return true
 
 
 ## Applies the raid result, advances the week, saves and optionally returns to the hub.
