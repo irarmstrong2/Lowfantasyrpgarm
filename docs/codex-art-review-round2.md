@@ -19,3 +19,9 @@ The runner now uses a private, cropped Knight-derived head on his original Rogue
 The actual current costume was captured before editing; the matching after includes close, raid and back views, throw/run/hit/death poses and the actual jug release. `warden_tallow_art_test` passed after updating only the explicitly revised Tallow head expectations. Before/after and motion sheets: `C:/Users/irarm/Documents/Corvasse-review/tallow-face-2026-11-10/`. The original head script snapshot is preserved with the before captures.
 
 The shield correction is committed as `8886f01`.
+
+## 3. District landmarks — complete
+
+All twelve main landmarks now have tall silhouettes, with smaller trade fixtures replacing eligible existing props in each section. The Keep has a tall carved throne back and wider banners. Original collider/navigation data and untouched prop transforms are retained. Only the Outer Ward's wall-only gatehouse lacks an eligible smaller replacement.
+
+Real GPU before/after comparisons and section proofs: `C:/Users/irarm/Documents/Corvasse-review/landmarks-round2-2026-11-10/gallery.html`. All twelve district placement checks and five-seed candidate checks passed with the GPU; render logs are clean. Headless MultiMesh transforms are zero, so placement assertions use the real renderer. The final common `wardrobe`, `smoke`, `raid` and `world_art` checks passed; `scripts` passed again immediately before this commit (202 scripts).

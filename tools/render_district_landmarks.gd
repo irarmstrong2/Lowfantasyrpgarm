@@ -1,9 +1,11 @@
 extends SceneTree
 ## Actual generated districts, their existing lighting and raid camera. No new review UI.
 var out := "C:/Users/irarm/Documents/Corvasse-review/landmarks-2026-11-10"
+var only := ""
 func _initialize() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="): out = arg.trim_prefix("--out=")
+		if arg.begins_with("--district="): only = arg.trim_prefix("--district=")
 	_run.call_deferred()
 func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
@@ -14,6 +16,7 @@ func _run() -> void:
 	var art_script: Script = load("res://scripts/fx/district_landmark_art.gd")
 	root.get_node("Story").tips_seen.assign(load("res://scripts/story/story_data.gd").TIPS.keys())
 	for id in data.DISTRICTS:
+		if only != "" and only != String(id): continue
 		root.get_node("Raid").end()
 		var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
 		raid.district = id
@@ -50,10 +53,20 @@ func _run() -> void:
 		camera.global_position = at+Vector3(12,12,12)
 		camera.look_at(at+Vector3(0,0.5,0))
 		await _shot(String(id)+"-raid")
-		camera.global_position = at+(Vector3(7,6,10) if id == &"lindenhall" else Vector3(5,4.8,7))
-		camera.look_at(at+Vector3(0,1.0,0))
+		camera.global_position = at+Vector3(7,7,10)
+		camera.look_at(at+Vector3(0,2.0,0))
 		await _shot(String(id)+"-close")
 		print("LANDMARK CAPTURED ",id," at ",at," marker ",art.source_marker)
+		for i in art.placements.size():
+			var fixture: Dictionary = art.placements[i]
+			if fixture.main: continue
+			at = fixture.at
+			raid.player.global_position = at+Vector3(fixture.size.x*0.5+1.15,0,0.4)
+			raid.player.reset_physics_interpolation()
+			camera.global_position = at+Vector3(12,12,12)
+			camera.look_at(at+Vector3(0,0.5,0))
+			await _shot("%s-%s-trade-%d-raid" % [id,fixture.kind,i])
+		print("TRADE FIXTURES ",id," count=",art.placements.size()-1," skipped=",art.skipped_sections)
 		raid.queue_free()
 		await process_frame
 		await process_frame

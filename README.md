@@ -19,6 +19,7 @@ Inventory and pickup previews now use the approved equipped axe, hooks, maul, ca
 Heavy and leather armour previews now show the actual four-stage garments, using static torso, belt, shoulder and cowl pieces from the worn outfits.
 
 Each district now has a trade or civic landmark within an existing fixture's footprint, distinct supply stores and dressed dispatch chests. Notice boards, courier satchels, breakable crates, alarm ropes and chained prisoners have fitted art; named lieutenants wear a ridged helmet and short ochre mantle. These additions keep the existing paths and interactions.
+The twelve district landmarks now have taller silhouettes, with smaller trade fixtures replacing eligible props in each section; the Keep has a higher carved throne and wider banners.
 
 Rescued prisoners now walk away using the existing character and animation. Their short route stays within the current section and checks the existing obstacles; the original rescue reward is unchanged.
 Raids have street life: a few townsfolk who cower or flee when a fight starts, a gibbet, Varn edict boards and a barricade or burned cart in occupied districts, and in freed ones people who stay, the uprising's chalk mark and its green banner.

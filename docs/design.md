@@ -136,6 +136,8 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 | **Skirmisher** | Circles to your back before he stabs, then does it again | Health 40, poise 12, stab 14 |
 
 ## Art direction
+
+- **Landmark visibility:** all twelve main fixtures rise above the generic stores; smaller trade fixtures replace existing eligible props throughout the sections. The Keep has a tall carved throne back and wider cloth. Existing blocked footprints, navigation and collision stay fixed; the Outer Ward's wall-only gatehouse has no eligible small-prop replacement.
 - **Palette:** soot-black, wet stone, bruised blue night, with fire as the only warm colour. Blood is dark, not bright.
 - **Lighting:** cold moonlight, hot fires, heavy fog. Each raid district has a restrained night palette and warm character fill for visibility: cool walls in the Citadel, smoky warmth in Low Town, and softer tones on the Terraces. Interiors are lit only by fires and candles.
 - **District wear:** Saltmarket has crusted salt near stocked stalls and stores, Tanners' Row has lye-worn surfaces, cloth and tubs around its vats, and the Shambles has dark stains, provisions and blades near its butchers' work areas. Existing kit pieces dress the workspaces without changing collision or paths.
