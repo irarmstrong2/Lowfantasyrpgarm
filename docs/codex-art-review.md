@@ -36,7 +36,11 @@ Follow-up 5a moves Morrow's shortened final-mark coat tail onto the exposed side
 
 Follow-ups 1a–1b are complete: Brenner has darker brown-grey hair with grey temples and a pale healed scar through one brow into the cheek. The helper retains the exact original head mesh resource, every vertex, UV, normal, bone weight, stock skin texture, mouth and hit-flash overlay. A small material lookup attaches the surface colour to the original face in motion; there is no face shell. Specific tests `brenner_head_details`, `stock_knight_art` and `leathers_art` pass. Matched flat light and actual Quays stills are in `brenner-surface-2026-11-10/surface-comparison.jpg`.
 
-The user approved the four new enemy looks on 10 November: Commission duellist, harbour warden, Tallow lad and Varn pavisier. Concept: `C:/Users/irarm/.codex/generated_images/01a1be1b-e8f5-7651-b7ca-bcb49fb7e1b8/exec-fe818450-a8e2-4639-8774-01430c3c8609.png`. Build on the existing rigs; preserve gameplay.
+The user approved the four new enemy looks on 10 November: Commission duellist, harbour warden, Tallow lad and Varn pavisier. Concept: `C:/Users/irarm/.codex/generated_images/01a1be1b-e8f5-7651-b7ca-bcb49fb7e1b8/exec-fe818450-a8e2-4639-8774-01430c3c8609.png`. They are built on the existing rigs, through two scoped FX helpers and the character wrapper's visual hook. The duellist replaces plate with civilian coat parts and a thin blade. The warden has fitted oilskins, hat and boathook; the Tallow lad has a smock, pot sack and sealed clay jug. The pavisier has a tall painted wooden shield and uses the existing guard layer while active. Body collision, action timings and damage profiles remain unchanged. Review folders: `duellist-pavisier-2026-11-10`, `warden-tallow-2026-11-10` and actual district views in `new-enemy-raids-2026-11-10`.
+
+Additional local commits: district/world art `dda339d`; Morrow's exposed hem `95dbafa`; standalone item assets `c308b86`; Brenner's surface-only finish `54c55b3`. The combined review gallery is `C:/Users/irarm/Documents/Corvasse-review/approved-art-progress-2026-11-10.html`.
+
+Final enemy integration passed `duellist_pavisier_art` and `warden_tallow_art`, then `wardrobe`, `smoke` and `scripts` after both helpers were frozen. Actual district captures rendered cleanly for all four enemies. Head surface checks also passed their final `wardrobe`, `smoke` and `scripts` run. No push was made.
 
 ## Handoff to Claude
 
@@ -44,6 +48,8 @@ The current Old Baths is still one 18 × 18 room. The brief's east infirmary, bo
 
 `raid_events.gd` currently frees the prisoner's `Man` node on release. The brief describes a prisoner walking away; that behaviour still needs coding if desired.
 
-A concurrent ItemData parse error was unblocked with the single type annotation `var base: Dictionary = entry.duplicate()` in `summary`. That line remains with Claude's ongoing item changes and is excluded from art commits.
+A concurrent ItemData parse error was unblocked with the single type annotation `var base: Dictionary = entry.duplicate()` in `summary`. That line was left with Claude's item changes, later committed in `4fecb7a`, and is excluded from art commits.
+
+During the sixth-skill edits, `player.gd` declared `second_wind` and `_second_wind_used` twice. Only the two newly duplicated declarations were removed to unblock art rendering; the original declarations and all gameplay code remain. This correction is left with Claude's player changes, outside art commits. The coder should review the two separate Second wind effect blocks while finishing that feature.
 
 Claude's concurrent gameplay/configuration edits and unrelated generated UID files remain outside these art commits.

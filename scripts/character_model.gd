@@ -18,6 +18,8 @@ const BRENNER_HEAD_DETAILS := preload("res://scripts/fx/brenner_head_details.gd"
 const CREW_WEAPON_ART := preload("res://scripts/fx/crew_weapon_art.gd")
 const MORROW_ART := preload("res://scripts/fx/morrow_art.gd")
 const OFFICER_ART := preload("res://scripts/fx/officer_art.gd")
+const DUELLIST_PAVISIER_ART := preload("res://scripts/fx/enemy_duellist_pavisier_art.gd")
+const WARDEN_TALLOW_ART := preload("res://scripts/fx/enemy_warden_tallow_art.gd")
 ## Bones the guard layer takes over; the hips and legs keep walking underneath.
 const UPPER_BODY := ["spine", "chest", "head", "upperarm.l", "lowerarm.l", "wrist.l", "hand.l", "handslot.l",
 	"upperarm.r", "lowerarm.r", "wrist.r", "hand.r", "handslot.r"]
@@ -128,6 +130,12 @@ func _build() -> void:
 		idle_animation = "Idle"
 	elif owner_node and owner_node.get_script() and owner_node.get_script().resource_path.ends_with("/officer.gd"):
 		OFFICER_ART.apply(self, owner_node, StringName(owner_node.signature.get("district", &"")))
+	if owner_node and owner_node.get_script():
+		var enemy_kind := StringName(owner_node.get_script().resource_path.get_file().get_basename())
+		if enemy_kind in [&"duellist", &"pavisier"]:
+			DUELLIST_PAVISIER_ART.apply(self, enemy_kind)
+		elif enemy_kind in [&"warden", &"tallow_lad"]:
+			WARDEN_TALLOW_ART.apply(self, owner_node, enemy_kind)
 	var current_crew: String = str(owner_node.get("crew_id")) if owner_node else ""
 	var ancestor := get_parent()
 	var in_memory := false
