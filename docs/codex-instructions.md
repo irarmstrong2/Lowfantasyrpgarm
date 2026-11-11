@@ -1,0 +1,75 @@
+# Instructions for Codex: fix first, then finish
+
+The user reviewed the art and it's off. Work through this list in order. **Do one item at a time. Finish it, show it, commit it, then start the next.** Don't start new art (leathers, the Old Baths rooms, landmarks) until items 1–5 are done and the user has approved them.
+
+## Rules for every item
+1. **Before you start:** run `git status`. Commit or stash your unfinished work first: right now that's `brenner_leathers.gd`, `hub_improvements_art.gd`, `environment_art_parts.gd`, `work_residue.gdshader`, and your edits to `character_model.gd`, `brenner_equipment.gd`, `character_wardrobe.gd` and `old_baths.gd`. Don't mix it into a fix commit.
+2. **Keep to your own files.** Art lives in `scripts/fx/*`, `shaders/*`, `assets/*` and `scripts/character_model.gd`, plus their tests and `tools/render_wardrobe.gd`. Don't edit gameplay scripts: `scripts/raid/*`, `scripts/autoload/*`, `scripts/enemies/*` (except reading `hunter`, `signature`, `elite`), `scripts/ui/*`, `scripts/player.gd`. If you need a hook there, write it in `docs/codex-brief.md` and Claude will add it.
+3. **Show it before you commit.** Render a before and an after with `godot --path . --resolution 1600x900 -s res://tools/render_wardrobe.gd -- --out=<dir>`. Add to that tool if the item isn't in it (officers, Morrow, crew weapons). Look at the two side by side yourself. If the after isn't clearly better at both the close and the raid-camera distance, it's not done.
+4. **Run the suites before each commit:** your art test, plus `wardrobe_test`, `smoke_test` and `scripts_test`. All must pass. Headless: `godot --headless --path . -s res://tests/<name>.gd`.
+5. **One item, one commit,** with a message that says what changed and what it fixes. Don't amend old commits, and don't push.
+6. **Stay inside the kit's style:** low-poly, flat-shaded, chunky shapes, the KayKit proportions. No see-through layers, no painted-on detail that floats over a mesh, no new shading models.
+
+## The items
+
+### 1. Brenner's face and head (most urgent)
+- **Wrong now:** his head is a squared block with a grey face overlay that looks see-through, like a mask. In `scenes/player.tscn` (`set_crew("brenner")`) his skin renders chalk-white.
+- **Cause:** your commits `a23fa23`, `3ef37ad`, `77740c1`, `d225d97`, `bb25dec`, `eb0fcdd` (`brenner_proportions.gd` and the face overlay in `character_model.gd`).
+- **Done when:**
+  - his head has the kit's round shape;
+  - his skin tone is in the same family as Nell's and the footmen's, under the same light;
+  - the old scar and the hard set of the mouth are part of the face texture or mesh, not a floating layer;
+  - he's still recognisably the Knight model.
+- **If you can't get it clean in one pass,** revert to the look before `a23fa23` (`git show a23fa23^:<file>`) and add only the scar. That's acceptable.
+
+### 2. Brenner's starting armour reads clean
+- **Wrong now:** the Rusted-stage tunic is bright cream with a tidy belt. It reads as a fresh recruit.
+- **Done when:**
+  - Rusted (stage 0) looks like a gaoler's cast-offs: dull brown-grey cloth, stains, a torn hem, a patched shoulder, a rope or cracked belt;
+  - Issue (stage 1) is one step better but still shabby;
+  - Forged and Masterwork keep their current darkening and spikes;
+  - in the progression render, the four stages read as a climb from wretched to menacing.
+
+### 3. The officers are footmen with new heads
+- **Wrong now:** all twelve wear the same grey Varn armour and carry the same greatsword. Mostly only the head changes (`scripts/fx/officer_art.gd`, `officer_faces.gd`).
+- **Done when:** each officer has its one prop and a silhouette you can tell apart from the raid camera:
+
+| Officer | District id | Must show |
+|---|---|---|
+| Strand | `quays` | Spotless coat, tally board on his belt |
+| Ferren | `saltmarket` | Salt-crusted greatcoat, crossbow slung on her back |
+| Varga | `tanners_row` | Helmet too big, armour that doesn't fit (already good) |
+| Sorn | `shambles` | Bloody apron (good), **a cleaver in his hand instead of the sword** |
+| Vane | `weavers_steps` | Red cord and tailor's tape (good) |
+| Dask | `candle_lane` | Wax-stained coat, **lantern on her belt** |
+| Halm | `goldsmiths_walk` | Rings on his fingers, ledger on a chain |
+| Corbel | `bourse` | Purse belt, coin pouches |
+| Aster | `lindenhall` | Dress uniform (plume is good) |
+| Kask | `outer_ward` | Scarred face, **heavy wall shield** |
+| Vant | `treasury` | Prison grey, big keyring, lantern |
+| Haldt | `keep` | Black cloak, greatsword, old scars |
+
+- **Weapon swaps** (Sorn's cleaver, Kask's shield) replace the sword mesh on the hand slot. Don't add a second weapon floating beside it.
+
+### 4. Weapon tiers look the same
+- **Wrong now:** tier 0 and tier 3 of the axe, hooks, maul and cane render identically (`scripts/fx/crew_weapon_art.gd`).
+- **Done when:**
+  - each tier is visibly heavier and darker than the one below (tier 0 rusted and notched; tier 3 blackened, bigger head, wrapped grip);
+  - Brenner's axe reads at raid-camera distance;
+  - Oddo's maul is held like his bill, head up, not hanging as a box at his side.
+- **Check:** render all four tiers of each in one row.
+
+### 5. Morrow doesn't change with his marks
+- **Wrong now:** marks 0–3 (`Campaign.hunter_marks()`, `scripts/fx/morrow_art.gd`) look identical.
+- **Done when:** each mark adds one sign of wear you can see from the raid camera, and they build up:
+  - mark 1: a bandaged hand;
+  - mark 2: a leg brace;
+  - mark 3: a scar across the cheek and a torn coat.
+
+## After items 1–5 are approved
+In this order, each with stills first:
+1. The Outlaw's leathers (brief part 8): finish your uncommitted work.
+2. The Old Baths rooms (part 9).
+3. The district landmarks, supply stacks and chests (part 13).
+4. The notice board, satchel, crates, bell-rope and prisoner (part 13).
+5. The lieutenant's look (part 13).
