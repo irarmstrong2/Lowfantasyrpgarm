@@ -142,6 +142,8 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 
 ## Art direction
 
+- **Smouldering carts:** a smoke-only variant of the existing fire FX sits on the exposed tilted cart bed. Twelve small particles use the same lit smoke texture, lifetime and turbulence, with a cool-grey ramp and private updraft to clear the existing rubble. Cart/rubble geometry, materials and transforms remain unchanged. The effect adds no flame, glow, light, sound, collision or damage, and retires with its owning cart.
+
 - **Street edicts:** the existing boards reuse the approved notice-board finish and retain the same heading label and wording on the top rail. The art fits their existing 1.6 m footprint, handles generated node names and dresses once even when a raid has no optional event. Other street fixtures, freed districts, collision and navigation are unchanged.
 
 - **Shared prop finishes:** `art_parts.gd` caches exact-colour matte materials, with separate normal and two-sided variants. Local lantern/ember emission and apron textures duplicate the shared base before specialization; existing hit overlays remain per character. Twelve actual raid measurements reduced unique effective materials from 383–769 to 129–153 with identical geometry and visual-property signatures. Separate meshes still have separate draw submissions; no mesh batching or frame-rate claim is included.

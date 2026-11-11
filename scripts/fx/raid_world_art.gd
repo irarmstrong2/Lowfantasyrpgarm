@@ -3,6 +3,7 @@ extends Node3D
 const P := preload("res://scripts/fx/art_parts.gd")
 const A := preload("res://scripts/fx/environment_art_parts.gd")
 const PRISONER_RELEASE := preload("res://scripts/fx/prisoner_release_art.gd")
+const CART_SMOKE := preload("res://scripts/fx/cart_smoke_art.gd")
 const WOOD := Color("594432")
 const IRON := Color("565b54")
 const ROPE := Color("9b8967")
@@ -36,10 +37,20 @@ func dress() -> void:
 	for fixture in world.get("street",{}).get("dressing",[]):
 		if is_instance_valid(fixture) and fixture is StaticBody3D and String(fixture.name).contains("EdictBoard"):
 			_edict_board(fixture)
+		elif is_instance_valid(fixture) and fixture is StaticBody3D and String(fixture.name).contains("BurnedCart"):
+			_burned_cart(fixture)
 	if not is_instance_valid(_raid.events) or not is_instance_valid(_raid.events.thing): return
 	match _raid.events.kind:
 		"bell", "cut": _alarm(_raid.events.thing)
 		"prisoner": _prisoner(_raid.events.thing)
+
+func _burned_cart(body: Node3D) -> void:
+	if body.has_node("WorldCartSmoke"): return
+	var smoke := CART_SMOKE.new()
+	smoke.name = "WorldCartSmoke"
+	# The inherited offset adds 0.44m, placing smoke on the exposed, tilted bed.
+	smoke.position = Vector3(-0.28,0.245,-0.15)
+	body.add_child(smoke)
 
 func _process(_delta: float) -> void:
 	if not is_instance_valid(_bell) or not is_instance_valid(_raid.events):
