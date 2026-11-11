@@ -61,6 +61,8 @@ const ROLL_LEAD := 0.18
 ## Without a shield, a roll from a swing goes this many degrees off the line to the swordsman:
 ## past his shoulder rather than away.
 const FLANK_ANGLE := 50.0
+## Further than this from the navmesh, the bot walks back onto it before following a path.
+const OFF_MESH := 0.35
 
 var results: Array[Dictionary] = []
 var raid_state: Node
@@ -876,6 +878,14 @@ func _walk_to(goal: Vector3) -> void:
 		if Vector2(path[i].x - player.global_position.x, path[i].z - player.global_position.z).length() > 0.6:
 			target = path[i]
 			break
+	# Knocked off the navmesh (into the slot behind a corner tree, or between two crates against a
+	# wall): get out of the gap first, toward the middle of the room it's in. (The mesh's nearest
+	# point can be on the far side of the wall, and a path from off the mesh runs into the prop.)
+	var on_mesh := NavigationServer3D.map_get_closest_point(map, player.global_position)
+	if Vector2(on_mesh.x - player.global_position.x, on_mesh.z - player.global_position.z).length() > OFF_MESH:
+		var cell := RaidGenerator.CELL
+		var middle := Vector3(roundf(player.global_position.x / cell) * cell, player.global_position.y, roundf(player.global_position.z / cell) * cell)
+		target = player.global_position + (middle - player.global_position).normalized() * 1.5
 	var dir := target - player.global_position
 	dir.y = 0.0
 	# Burning ground ahead: wait for it to go out rather than walk into it.
