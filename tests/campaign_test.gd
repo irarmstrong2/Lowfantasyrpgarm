@@ -137,6 +137,9 @@ func _run() -> void:
 	_expect(int(campaign.crew_bonus("brenner").call_ins) == 2, "Vant's keyring: the call-in answers twice")
 	items.wearing("brenner").trinket = ItemData.gear(&"asters_gloves")
 	_expect(is_equal_approx(campaign.crew_bonus("brenner").riposte_mult, 2.5), "Aster's gloves: ripostes x2.5")
+	items.wearing("brenner").trinket = ItemData.gear(&"morrows_warrant")
+	_expect(is_equal_approx(campaign.crew_bonus("brenner").behind_mult, 1.75) and is_equal_approx(campaign.crew_bonus("brenner").riposte_mult, 2.0),
+		"Morrow's warrant: strikes from behind x1.75, ripostes as they were")
 	items.wearing("brenner").trinket = trinket
 	_expect(int(campaign.crew_bonus("brenner").call_ins) == 1 and is_equal_approx(campaign.crew_bonus("brenner").riposte_mult, 2.0), "and back without them")
 	# Defaced plate: the garrison knows him. Trophies follow the order the officers fell.

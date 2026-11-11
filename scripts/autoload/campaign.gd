@@ -279,6 +279,9 @@ func crew_bonus(crew_id: String) -> Dictionary:
 		# The hanged man come back: in Defaced plate, the garrison knows who he is.
 		"dread": crew_id == "brenner" and Items.armour_stage(crew_id) == 3 and Items.wearing(crew_id).armour.get("id", &"") != &"leathers",
 	}, true)
+	# Morrow's warrant: strikes from behind, the better of it and their own (Nell's Blind side).
+	if gear.has("behind_mult"):
+		bonus.behind_mult = maxf(float(bonus.get("behind_mult", base.get("behind_mult", 1.0))), float(gear.behind_mult))
 	return bonus
 
 
