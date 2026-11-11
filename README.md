@@ -33,6 +33,7 @@ Street edicts reuse the approved timber, paper and sealed-order finish, with the
 The gallows has a braced timber scaffold, hinged trap boards and three hooded civilians whose poses follow hanging, rescue and escape.
 Informers wear plain coats and flat caps, hold a sealed letter, and have signs and details for their own trades. Their stock heads remain intact through kneeling, hanging, running and walking away.
 Rebellion stores have sealed sacks on fitted timber pallets, revealing torn bags and shallow floor spills when opened. The Shambles keeps its wrapped salt rations; Lindenhall also has its officers' wine.
+Armoury racks show upright pikes, with the approved bill polearms in the Outer Ward, behind linked chains and padlocks. Opening leaves empty timber frames through the existing interaction.
 
 The duellist, harbour warden, Tallow lad and pavisier now have their approved role-specific clothing and equipment on the existing rigs: fencing coat and blade, oilskins and boathook, smock and clay pots, and a tall painted pavise.
 Tallow's fitted flat cap, dull auburn hair and subtle surface stubble distinguish him from Brenner while retaining his existing face shape and Rogue rig.

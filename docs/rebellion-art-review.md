@@ -32,7 +32,11 @@ Matched close and raid views: `C:/Users/irarm/Documents/Corvasse-review/stores-2
 
 ## Weapon racks
 
-Next. Fit existing bill geometry and simple pikes head-up within the original rack envelope, with linked chain and lock. Art follows the original `Arms` and `Bar` visibility; opening leaves an empty frame.
+Complete. Tanners' Row has five upright pikes; the Outer Ward mixes three approved bill item assets with two pikes. Linked chains and padlocks belong beneath original `Bar`, and weapons beneath original `Arms`; opening leaves an empty timber frame. Source mesh resources, transforms and colliders remain intact.
+
+The full weapons fit the existing 2.1 × 0.5 m envelope and 2.05 m tip height. Independent triangle clipping exposed a small rear-blade/upper-rail intersection. Reducing only replacement rail depth to 0.08 m at z −0.02 m clears the blades and shafts while retaining the original staggered bill positions and orientation. The focused test also guards crossrail clearance and upright head-to-haft widths.
+
+Actual Tanners' Row and Outer Ward jobs, normal and late attachment, passed: original anchors/resources/prompts/visibility, unchanged collision/navigation/timer, first and timed second reinforcement waves, no more waves after all four openings, one completion on the real cleared event, idempotence and cleanup. `wardrobe`, `smoke`, `raid` and `scripts` (216 loaded) passed. Final GPU logs are clean and independent fit/state review found no remaining defects. Matched close and raid views: `C:/Users/irarm/Documents/Corvasse-review/racks-2026-11-11/comparison.html`. No gameplay script or scene was edited.
 
 ## Townsfolk
 
