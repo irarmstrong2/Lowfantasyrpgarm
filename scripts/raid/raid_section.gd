@@ -48,6 +48,10 @@ var officer_words := ""
 var encounter := ""
 ## A target job's lieutenant: his name over his head (the raid sets it).
 var target_name := ""
+## The chance a soldier in this section's fights is an elite (EnemyBase.ELITES); the raid sets it
+## by tier. Never the officer, the hunter, a lieutenant or a clerk.
+var elite_chance := 0.0
+const NO_ELITE := [&"officer", &"hunter", &"lieutenant", &"clerk"]
 const LIEUTENANT_HEALTH := 1.8
 
 var _alive := 0
@@ -125,7 +129,10 @@ func _spawn(id: StringName, at: Vector3) -> void:
 		enemy.signature = officer_signature
 		if encounter in ["strand", "haldt"]:
 			enemy.commands_enabled = true
-	elif id == &"lieutenant":
+	elif kind != "officer" and not id in NO_ELITE and randf() < elite_chance:
+		var traits: Array = EnemyBase.ELITES.keys()
+		enemy.apply_elite(traits[randi() % traits.size()])
+	if id == &"lieutenant":
 		enemy.max_health *= LIEUTENANT_HEALTH
 		enemy.set_meta(&"lieutenant", true)
 		var tag := Label3D.new()

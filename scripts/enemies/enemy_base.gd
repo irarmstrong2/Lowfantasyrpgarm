@@ -23,6 +23,21 @@ const MELEE_DEFAULTS := {
 ## charge tell in their scripts. Campaign sets it from the difficulty (1.15 on Recruit).
 ## Read when an enemy spawns (aim, charge) or starts a swing (melee).
 static var windup_mult := 1.0
+## Elite soldiers (apply_elite, rolled by the raid's sections): a trait, its tag over him, and
+## more coin. "health"/"poise"/"speed" multiply his own; "pace" his wind-ups; "hit" his blows;
+## "burn" sets you alight for that many seconds when he lands one.
+const ELITES := {
+	&"armoured": {"name": "Armoured", "color": Color(0.72, 0.78, 0.9), "health": 1.5, "poise": 2.0},
+	&"swift": {"name": "Swift", "color": Color(0.55, 0.88, 0.55), "speed": 1.35, "pace": 0.75},
+	&"burning": {"name": "Burning", "color": Color(1.0, 0.52, 0.2), "burn": 3},
+	&"veteran": {"name": "Veteran", "color": Color(0.92, 0.8, 0.42), "health": 1.25, "hit": 1.25, "pace": 0.9},
+}
+const ELITE_COIN := 2
+const BURN_DPS := 7.0
+var elite := &""
+var pace := 1.0
+var hit_mult := 1.0
+var burn_seconds := 0
 
 @export var move_speed := 3.6
 @export var turn_speed := 8.0
@@ -130,6 +145,50 @@ func _physics_process(delta: float) -> void:
 	_process_poise(delta)
 
 
+## Makes him an elite (ELITES): call before he's added to the tree. A tag in the trait's colour
+## goes over his head.
+func apply_elite(id: StringName) -> void:
+	var data: Dictionary = ELITES.get(id, {})
+	if data.is_empty():
+		return
+	elite = id
+	max_health *= float(data.get("health", 1.0))
+	max_poise *= float(data.get("poise", 1.0))
+	move_speed *= float(data.get("speed", 1.0))
+	pace = float(data.get("pace", 1.0))
+	hit_mult = float(data.get("hit", 1.0))
+	burn_seconds = int(data.get("burn", 0))
+	coin_drop *= ELITE_COIN
+	var tag := Label3D.new()
+	tag.name = "EliteTag"
+	tag.text = data.name
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.no_depth_test = true
+	tag.pixel_size = 0.005
+	tag.font_size = 40
+	tag.outline_size = 10
+	tag.modulate = data.color
+	tag.position = Vector3(0, 2.6, 0)
+	add_child(tag)
+	if burn_seconds > 0:
+		var glow := OmniLight3D.new()
+		glow.light_color = data.color
+		glow.light_energy = 1.2
+		glow.omni_range = 2.5
+		glow.position = Vector3(0, 1.2, 0)
+		add_child(glow)
+
+
+## A burning elite's blow: the player burns once a second for burn_seconds (their burn_taken
+## meta scales it, as it does burning ground).
+func _set_alight(target: Node3D) -> void:
+	for i in burn_seconds:
+		await get_tree().create_timer(1.0, false).timeout
+		if not is_instance_valid(target) or not target.is_alive():
+			return
+		target.take_damage(BURN_DPS * float(target.get_meta(&"burn_taken", 1.0)), target.global_position)
+
+
 # --- Called by behavior tree tasks -------------------------------------------
 
 ## How hard a killing blow throws the body back (m/s, bled off like any knockback).
@@ -192,7 +251,7 @@ func start_action(action_name: StringName, target: Node3D) -> void:
 	_hit_landed = false
 	if melee_actions.has(action_name):
 		_action = MELEE_DEFAULTS.merged(melee_actions[action_name], true)
-		_action.windup = float(_action.windup) * windup_mult
+		_action.windup = float(_action.windup) * windup_mult * pace
 		_begin_melee()
 	else:
 		_action = {}
@@ -359,8 +418,10 @@ func _process_melee(delta: float) -> Vector3:
 		if not _hit_landed:
 			for target in hitbox.get_overlapping_bodies():
 				if target.is_in_group("player"):
-					target.take_damage(_action.damage, global_position, self)
+					target.take_damage(float(_action.damage) * hit_mult, global_position, self)
 					_hit_landed = true
+					if burn_seconds > 0:
+						_set_alight(target)
 		return -body.global_basis.z * float(_action.lunge)
 
 	if _state_time >= strike_end + float(_action.recovery):

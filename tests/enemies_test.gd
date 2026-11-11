@@ -16,6 +16,7 @@ func _run() -> void:
 	await _skirmisher()
 	await _officers()
 	_flavour()
+	_elites()
 	if failures.is_empty():
 		print("ENEMIES TEST PASSED")
 	else:
@@ -199,6 +200,24 @@ class _YardStub extends Node:
 	var called: Array = []
 	func spawn_wave(ids: Array[StringName], _points: Array[Vector3]) -> void:
 		called.append_array(ids)
+
+
+## Elite soldiers (EnemyBase.ELITES): each trait does what it says, with its tag and more coin.
+func _elites() -> void:
+	var base: Script = load("res://scripts/enemies/enemy_base.gd")  # by path: autoloads first
+	var scene: PackedScene = load("res://scenes/enemies/footman.tscn")
+	var plain: Node = scene.instantiate()
+	for id: StringName in base.ELITES:
+		var man: Node = scene.instantiate()
+		man.apply_elite(id)
+		var data: Dictionary = base.ELITES[id]
+		_expect(man.elite == id and man.has_node("EliteTag") and man.coin_drop == plain.coin_drop * base.ELITE_COIN
+			and is_equal_approx(man.max_health, plain.max_health * float(data.get("health", 1.0)))
+			and is_equal_approx(man.move_speed, plain.move_speed * float(data.get("speed", 1.0)))
+			and is_equal_approx(man.pace, float(data.get("pace", 1.0))) and man.burn_seconds == int(data.get("burn", 0)),
+			"an elite %s footman is what it says" % id)
+		man.free()
+	plain.free()
 
 
 func _flavour() -> void:

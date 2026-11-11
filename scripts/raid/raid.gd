@@ -11,6 +11,8 @@ const BREATHER_HEAL := 15.0
 const CARD := "res://scripts/ui/district_card.gd"
 const PENS_JOB := "res://scripts/raid/pens_job.gd"
 const WorldThings := preload("res://scripts/raid/world_things.gd")
+## How often a soldier is an elite (EnemyBase.ELITES), by tier.
+const ELITE_CHANCE := {1: 0.05, 2: 0.12, 3: 0.18, 4: 0.22}
 ## Valuables a strongbox may hold, and how often one does.
 const BOX_VALUABLES: Array[StringName] = [&"varn_silver", &"salt_permit", &"silver_chalice", &"paymasters_purse"]
 const BOX_VALUABLE_CHANCE := 0.4
@@ -164,6 +166,7 @@ func _ready() -> void:
 		section.officer_signature = data.get("officer_signature", {}).merged({"district": district})
 		section.officer_words = BarkData.OFFICERS.get(district, "")
 		section.target_name = operation.get("target", "")
+		section.elite_chance = ELITE_CHANCE.get(int(data.get("tier", 1)), 0.0)
 		if section.kind == "officer":
 			for gate in section.gates:
 				gate.hold("barred")
