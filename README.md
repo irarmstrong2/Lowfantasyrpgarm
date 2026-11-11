@@ -8,7 +8,7 @@ A year ago the harbour city of Corvasse fell to the Varn in a single night, and 
 
 **New campaign** offers **Begin on Thursday** (the opening cards, then the playable breakout) or **Skip to the Old Baths** for when you've played the breakout before.
 
-Brenner uses the stock KayKit Knight face, hair and body proportions. Equipment still follows his earned armour and weapon stages; the head is not reshaped or repainted by upgrades. His starting tunic uses dull cast-off cloth with a patched, worn surface and a damaged hem; the later mail and plate retain their existing shapes. District officers have clearer coats and history props; Sorn carries a cleaver, and Kask carries her wall shield through the existing attack animations.
+Brenner uses the stock KayKit Knight face, hair and body proportions. Equipment still follows his earned armour and weapon stages; the head is not reshaped or repainted by upgrades. His starting tunic uses dull cast-off cloth with a patched, worn surface and a damaged hem; the later mail and plate retain their existing shapes. District officers have clearer coats and history props; Sorn carries a cleaver, and Kask carries her wall shield through the existing attack animations. The crew's alternate weapons grow broader and darker across their four tiers; Oddo carries his maul head-up.
 
 ## Controls
 | Input | Action |
