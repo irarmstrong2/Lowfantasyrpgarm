@@ -10,6 +10,9 @@ signal finished(won: bool)
 const BREATHER_HEAL := 15.0
 const CARD := "res://scripts/ui/district_card.gd"
 const PENS_JOB := "res://scripts/raid/pens_job.gd"
+## The rebellion's jobs, by objective (scripts/raid/rebel_job.gd).
+const REBEL_JOBS := {&"gallows": "res://scripts/raid/gallows_job.gd", &"collaborator": "res://scripts/raid/collaborator_job.gd",
+	&"bread": "res://scripts/raid/bread_job.gd", &"armoury": "res://scripts/raid/armoury_job.gd"}
 const WorldThings := preload("res://scripts/raid/world_things.gd")
 ## How often a soldier is an elite (EnemyBase.ELITES), by tier.
 const ELITE_CHANCE := {1: 0.05, 2: 0.12, 3: 0.18, 4: 0.22}
@@ -54,6 +57,8 @@ var events: Node
 ## A target job's lieutenant is down.
 var target_down := false
 var dispatch_job: Node
+## A rebellion job (gallows, collaborator, bread, armoury) in the objective section.
+var rebel_job: Node
 var checkpoint_cleared := false
 ## The tracker's raid line as last set, so it's only rewritten when it changes.
 var _raid_line: Array = []
@@ -117,6 +122,12 @@ func _ready() -> void:
 		if operation.has("chest"):
 			dispatch_job.chest.prompt = "Seize " + String(operation.chest)
 		dispatch_job.done.connect(_on_dispatches_secured)
+	if REBEL_JOBS.has(StringName(options.get("objective", ""))):
+		var job_section: Node3D = sections.filter(func(s: Node3D) -> bool: return s.kind == "objective")[0]
+		rebel_job = load(REBEL_JOBS[StringName(options.objective)]).new()
+		add_child(rebel_job)
+		rebel_job.setup(self, job_section, operation)
+		rebel_job.done.connect(_on_rebel_job_done)
 	if not built.pens.is_empty():
 		pens_job = load(PENS_JOB).new()
 		add_child(pens_job)
@@ -185,7 +196,7 @@ func _ready() -> void:
 		if section.kind == "officer":
 			for gate in section.gates:
 				gate.hold("barred")
-	var job: String = pens_job.job.order if pens_job else "Fire " + DistrictOperation.thing(operation)
+	var job: String = pens_job.job.order if pens_job else (rebel_job.order() if rebel_job else "Fire " + DistrictOperation.thing(operation))
 	if not operation.is_empty():
 		job = operation.order
 	hud.show_message.call_deferred("%s. %s." % [data.name, job], 7.0)
@@ -287,6 +298,10 @@ func _update_raid_line() -> void:
 			text = "Press %s at %s" % [Settings.key_text("interact"), operation.get("chest", "the dispatch chest")]
 		else:
 			text = "Clear " + DistrictOperation.place(operation)
+	elif rebel_job:
+		var said: Array = rebel_job.line()
+		text = said[0]
+		progress = said[1]
 	elif _job_is(&"checkpoint"):
 		text = "Break " + DistrictOperation.place(operation)
 	elif _job_is(&"target"):
@@ -322,6 +337,8 @@ func current_goal() -> Array:
 	if not objective_done():
 		if pens_job:
 			return []
+		if rebel_job:
+			return rebel_job.goal()
 		var nearest: Node3D = null
 		for depot: Node3D in depots:
 			if not depot.lit and (nearest == null or player.global_position.distance_to(depot.global_position) < player.global_position.distance_to(nearest.global_position)):
@@ -352,6 +369,8 @@ func _exit_tree() -> void:
 
 
 func objective_done() -> bool:
+	if rebel_job:
+		return rebel_job.complete
 	if dispatch_job:
 		return dispatch_job.complete
 	if _job_is(&"checkpoint"):
@@ -424,6 +443,12 @@ func _on_dispatches_secured() -> void:
 	hud.show_message("%s are ours. %s." % [DistrictOperation.label(DistrictOperation.thing(operation)), _yard_order()], 5.0)
 
 
+func _on_rebel_job_done() -> void:
+	_open_yard()
+	_update_raid_line()
+	hud.show_message("%s %s." % [rebel_job.done_line(), _yard_order()], 6.0)
+
+
 ## What waits in the yard, as an order.
 func _yard_order() -> String:
 	match operation.get("encounter", ""):
@@ -437,6 +462,8 @@ func _yard_order() -> String:
 
 
 func objective_label() -> String:
+	if rebel_job:
+		return DistrictOperation.label(rebel_job.place())
 	if dispatch_job:
 		return DistrictOperation.label(operation.get("chest", "the dispatch chest"))
 	if _job_is(&"checkpoint") or _job_is(&"target"):

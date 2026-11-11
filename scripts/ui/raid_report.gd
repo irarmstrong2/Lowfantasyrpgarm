@@ -116,6 +116,9 @@ func _raid_page(column: VBoxContainer) -> void:
 		_row(grid, "Side goal", UiTheme.text(report.side, 22, UiTheme.TEAL, "body", false))
 	if report.get("prisoner", "") != "":
 		_row(grid, "A prisoner", UiTheme.text(report.prisoner, 22, UiTheme.TEAL, "body", false))
+	# A rebellion job: who was cut down or hanged, the bread line, the arms, the informer.
+	for row: Array in report.get("job", []):
+		_job_row(grid, row)
 	if report.get("hunter", "") != "":
 		_row(grid, "The hunter", UiTheme.text(report.hunter, 22, UiTheme.OCHRE, "body", false))
 	if report.get("scar", "") != "":
@@ -226,6 +229,19 @@ func _contested_note(data: Dictionary, note: String) -> String:
 	if report.get("contested", false):
 		return FactionData.still_held_line(report.district)
 	return note
+
+
+## A rebellion job's row (scripts/raid/rebellion.gd): [label, words, note, good], the note in the
+## colour of a gain or a loss.
+func _job_row(grid: GridContainer, row: Array) -> void:
+	var lines := VBoxContainer.new()
+	lines.add_theme_constant_override("separation", 2)
+	var words := UiTheme.text(row[1], 21, UiTheme.PARCHMENT)
+	words.custom_minimum_size.x = 690
+	lines.add_child(words)
+	if String(row[2]) != "":
+		lines.add_child(UiTheme.text(row[2], 17, FactionMarks.UP if row[3] else FactionMarks.DOWN, "sc", false))
+	_row(grid, row[0], lines)
 
 
 ## The rest of the week, a row each (Campaign's report.news): reprisals, the Council's coin, the

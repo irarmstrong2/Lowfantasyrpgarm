@@ -29,7 +29,7 @@ const NOTICES := {
 		"Chalked under it: \"Sorn chops after every sweep. Wait for the second blow.\""],
 	&"weavers_steps": ["Every weaver to register her loom with Major Vane.",
 		"Pinned under it: \"Vane fights to a count. Two cuts, then the lunge.\""],
-	&"candle_lane": ["Tallow tithe due Thursday. Corporal Reek will collect.",
+	&"candle_lane": ["Tallow tithe due Thursday. Corporal Bollen will collect.",
 		"Chalked under it: \"Dask throws her pots at anyone standing back. Stay close.\""],
 	&"goldsmiths_walk": ["All gold to be assayed at the Walk gate. Unassayed gold is Varn gold.",
 		"Scratched under it: \"Halm shouts for men when he bleeds. Kill him fast.\""],

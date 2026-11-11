@@ -43,10 +43,32 @@ Strand has **270 health** and retains his sweep and lunge. His sweep winds up fo
 
 Only Strand drops his duty roster and Named piece. Failed raids repeat the current operation. A successful final extraction records his death; subsequent Quays raids and reprisals use replacement troops and a checkpoint, rather than resurrecting him. Briefings, loading cards, raid goals and map labels follow the current operation. Burned warehouse sections replace intact stores in stages two and three.
 
+### Every district's operation, and the rebellion's jobs
+Every district falls over three raids the same way (`DistrictData` "operation"): two stages that hit the occupation, each ending at a cellar rearguard, then the officer in his own yard. Besides burning stores, taking papers, breaking a post and killing a named lieutenant, every district but the Quays has at least one of the rebellion's jobs, with people at stake (`scripts/raid/rebel_job.gd` and its four; the outcome in `scripts/raid/rebellion.gd`):
+
+- **The gallows: stop the hanging.** Three condemned on a scaffold, each with a name over them. Walking in starts the hangman: every **12 s**, while any of the garrison there still stands, the next one drops and stays hanging, unless you cut their rope (E) first. Done once nobody's left on the boards and the garrison's down. Each one hanged costs the people **1** and is named in next week's Gazette; saving two or more lifts the people **1**. A lost or abandoned raid hangs all three.
+- **The informer.** A Varn-paid townsman with a trade, by his own sign, out of reach until his guards are down. E on him opens a three-way choice: hang him from his sign (the people **+1**, Notice **+1**), let him run to the Commission with a message (Notice **−1**, the people **−1**), or keep him (nothing now; while you keep one, every raid's side rooms show on the map, and the Gazette carries his word). Done once chosen.
+- **Bread: feed the bread line.** Three stores to break open (E); each brings **2** of the quartermaster's men. Done once all are open and the section is clear. Won: the people **+1**, Notice **+1**. Lost after opening one: the Varn hang people for the flour (the people **−1**, the Gazette's lead).
+- **The armoury: arm the people.** Four weapon racks to break open (E). The first open brings **2** men, then **2** more every **12 s** while a rack is shut (three waves at most). Won: the people **+1**, and the district's next reprisal is **half** as likely. Lost after opening one: the Varn hang whoever they find arms on (the people **−1**).
+
+| District | 1 | 2 | 3 (the officer) |
+|---|---|---|---|
+| Saltmarket | Burn the salt | **Gallows**: the salt debtors | The salt gate, Ferren |
+| Tanners' Row | The levy rolls | **Armoury**: the levy's pikes | Sergeant Mauer, Varga |
+| The Shambles | **Bread**: the meat ration | The slaughter gate | Foreman Grell, Sorn |
+| Weavers' Steps | **Gallows**: short by one loom | Vane's tallies | The landing, Vane |
+| Candle Lane | Corporal Bollen | **Informer**: Hobb Tarrant, chandler | The chapel barricade, Dask |
+| Goldsmiths' Walk | **Informer**: Aldous Fitch, goldsmith | Halm's ledger | The melting house, Halm |
+| The Bourse | Burn the scrip | **Bread**: the Council's grain | Corbel's paybooks, Corbel |
+| Lindenhall Gardens | Captain Dallow | **Bread**: the officers' larder | The garden gate, Aster |
+| The Outer Ward | The wall-stair | **Armoury**: the Ward armoury | Wall-Sergeant Wendel, Kask |
+| The Treasury | The key register | **Informer**: Abner Slade, turnkey | The counting room, Vant |
+| The Keep | **Gallows**: the duke's household | Knight-Captain Oake | The keep gate, Haldt's squad |
+
 ### General raid structure
 
 - **Layout:** a generated chain of **6 to 9 sections** (streets, yards, interiors) in the district's style. It branches by one or two side sections, which hold caches or **quiet rooms**.
-- **Objective section:** about 60% of the way through. One of: *free prisoners* (break the pens, then protect them for 20 s), *burn the depot* (light 3 points), *seize dispatches* (kill the courier before he escapes), or *silence the bell-ringer* (stop the alarm). Built so far: burning the depot (the default) and freeing prisoners, which a quest step asks for as a raid **job** (A Name in the Pens, in Saltmarket).
+- **Objective section:** about 60% of the way through. One of: *free prisoners* (break the pens, then protect them for 20 s), *burn the depot* (light 3 points), *seize dispatches* (kill the courier before he escapes), or *silence the bell-ringer* (stop the alarm). Built so far: burning the depot (the default) and freeing prisoners, which a quest step asks for as a raid **job** (A Name in the Pens, in Saltmarket); the operations' own jobs, including the gallows, the informer, bread and the armoury (above).
 - **Officer's yard:** the last section. The district's garrison officer fights here with escorts. Killing him wins the raid, and the exit opens.
 - **Ambushes:** entering a combat section triggers it. The exits lock until it's cleared.
 - **Healing in raids:** nothing else restores health, so the raid's length is the real enemy.
