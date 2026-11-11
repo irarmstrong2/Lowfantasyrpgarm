@@ -61,3 +61,9 @@ A concurrent ItemData parse error was unblocked with the single type annotation 
 During the sixth-skill edits, `player.gd` declared `second_wind` and `_second_wind_used` twice. Only the two newly duplicated declarations were removed to unblock art rendering; the original declarations and all gameplay code remain. This correction is left with Claude's player changes, outside art commits. The coder should review the two separate Second wind effect blocks while finishing that feature.
 
 Claude's concurrent gameplay/configuration edits and unrelated generated UID files remain outside these art commits.
+
+## Review rounds 2–3 continuation
+
+The six second-review fixes are now separately committed: shield `8886f01`, Tallow crop `42a0335`, taller landmarks `defddc4`, sealed chests `fc774ca`, blood pool `9ca758e`, and both-hand Halm signets `0766b8e`. Existing plank-shield trophies are fitted separately in `a6c92b2`. Detailed evidence, test results and the remaining third-review requests are in `docs/codex-art-review-round2.md`. GitHub main was verified at `9ca758ec210bf518ebfb483efd3d0652bec28701`; subsequent finished corrections will be pushed under the user's existing authorization.
+
+The updated brief requests a dedicated coder-owned prisoner-release event to replace listener-order reliance. No gameplay file was edited for that request. The combined local gallery now uses the newer district/chest/blood views and records the current prisoner walk and prepared inventory assets. Rebellion-job concepts still await the user's pending design response; no model from that new sheet has been built.
