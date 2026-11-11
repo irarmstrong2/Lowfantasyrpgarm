@@ -23,6 +23,7 @@ func _run() -> void:
 	await _check_cold_cellar_raid()
 	await _check_quays_operation()
 	await _check_operations()
+	await _check_events()
 	if failures.is_empty():
 		print("RAID TEST PASSED")
 	else:
@@ -550,6 +551,53 @@ func _check_operations() -> void:
 		"his death does the job and opens the yard")
 	raid.queue_free()
 	await _frames(3)
+
+
+## Raid events: the bell rings at the job and sends men to the yard unless its rope is cut;
+## the patrol comes once the job is done; the prisoner can be cut loose.
+func _check_events() -> void:
+	root.get_node("Raid").end()
+	for kind: String in ["bell", "patrol", "prisoner"]:
+		var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
+		raid.raid_seed = 4242
+		raid.district = &"saltmarket"
+		raid.event = kind
+		raid.finished.connect(func(_won: bool) -> void: pass)
+		root.add_child(raid)
+		for i in 600:
+			await physics_frame
+			if raid.nav_ready:
+				break
+		await _frames(3)
+		var events: Node = raid.events
+		var job: Node3D = raid.sections.filter(func(s: Node3D) -> bool: return s.kind == "objective")[0]
+		var yard: Node3D = raid.sections.filter(func(s: Node3D) -> bool: return s.kind == "officer")[0]
+		match kind:
+			"bell":
+				var before: int = yard.enemy_ids.size()
+				job._on_body_entered(raid.player)
+				_expect_true(events.bell_left > 0.0 and raid.current_goal()[1] == "Bell-rope", "the bell rings at the job and marks its rope")
+				events._process(BELL_SKIP)
+				_expect_true(yard.enemy_ids.size() == before + events.REINFORCEMENTS, "the bell rung out sends men to the yard (%d -> %d)" % [before, yard.enemy_ids.size()])
+			"patrol":
+				await _teleport(raid.player, job.global_position)
+				for enemy in job.enemies.duplicate():
+					enemy.take_damage(99999.0, raid.player.global_position)
+				for depot in raid.depots:
+					depot.interact(raid.player)
+				await _idle(2)
+				events._process(0.1)
+				events._process(events.PATROL_AFTER + 0.1)
+				_expect_true(events.kind == "patrolled" and job.living_count() == events.PATROL, "a patrol comes on you once the job's done (%s, %d)" % [events.kind, job.living_count()])
+			"prisoner":
+				_expect_true(events.thing != null and events.thing.can_interact(), "a prisoner waits to be cut loose")
+				events.thing.interact(raid.player)
+				_expect_true(not events.thing.can_interact(), "cut loose once")
+		raid.queue_free()
+		await _frames(3)
+
+
+const BELL_SKIP := 61.0
 
 
 func _check_quays_operation() -> void:

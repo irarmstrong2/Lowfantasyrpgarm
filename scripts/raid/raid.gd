@@ -44,6 +44,10 @@ var stage := 0
 ## Things in the world (scripts/raid/world_things.gd): the notice board, the courier's satchel,
 ## the crates. {"board", "satchel", "crates", "notice", "letter"}.
 var world := {}
+## This raid's event (scripts/raid/raid_events.gd): "?" picks one from the seed, "" none; tests
+## and the bot can name one.
+var event := "?"
+var events: Node
 ## A target job's lieutenant is down.
 var target_down := false
 var dispatch_job: Node
@@ -97,6 +101,9 @@ func _ready() -> void:
 	quiet_corners = built.quiet
 	caches = built.caches
 	world = WorldThings.place(self, layout, sections, SectionTemplates.TEMPLATES, raid_seed)
+	events = load("res://scripts/raid/raid_events.gd").new()
+	add_child(events)
+	events.setup(self, events.pick(raid_seed) if event == "?" else event)
 	if StringName(options.get("objective", "")) == &"dispatches":
 		var counting_house: Node3D = sections.filter(func(s: Node3D) -> bool: return s.kind == "objective")[0]
 		dispatch_job = load("res://scripts/raid/dispatch_job.gd").new()
@@ -289,6 +296,9 @@ func _update_raid_line() -> void:
 func current_goal() -> Array:
 	if exit.active:
 		return [exit, "Cellar exit"]
+	# The alarm bell ringing: its rope first.
+	if events and events.bell_left > 0.0 and is_instance_valid(events.thing):
+		return [events.thing, "Bell-rope"]
 	if not objective_done():
 		if pens_job:
 			return []

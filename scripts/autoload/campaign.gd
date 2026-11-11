@@ -562,6 +562,10 @@ func finish_raid(won: bool, coins: int, elites: int, go_to_hub := true) -> Dicti
 		report.coin = coins
 		report.coin_note = _coin_note(coins)
 		_won_in(district, report)
+		# A prisoner cut loose on the raid got home, and the city hears of it.
+		if Raid.prisoner_freed:
+			morale = mini(morale + 1, 10)
+			report.prisoner = "The prisoner you cut loose got home. The people: +1."
 		# Only on the raid that flips it: a free district raided again for a quest's job
 		# (the pens) doesn't count twice.
 		if hold[district] == 0 and int(report.hold_before) > 0:

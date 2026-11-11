@@ -788,7 +788,9 @@ func _upper_city() -> bool:
 	var raid_node: Node = root.get_node("Raid")
 	raid_node.begin(&"shambles", "brenner", 5)
 	raid_node.hunter = raid_node.HUNTER_MET
+	raid_node.prisoner_freed = true  # and a prisoner cut loose on it: the people hear
 	var hunted_report: Dictionary = campaign.finish_raid(true, 0, 0, false)
+	_expect(hunted_report.get("prisoner", "") != "", "a prisoner cut loose on a won raid gets home (the people +1)")
 	_expect(campaign.hunter_marks() == 1 and hunted_report.hunter.contains("harder"), "he lives through a raid and remembers it")
 	campaign.week = seen[1] if seen.size() > 1 else seen[0]
 	var notice_before: int = campaign.notice
