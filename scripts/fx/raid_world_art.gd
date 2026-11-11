@@ -211,7 +211,7 @@ func _bell_shell(parent: Node3D) -> void:
 			for i in [0,1,2,0,2,3]: surface.add_vertex(corners[i])
 	surface.generate_normals()
 	var shell := P.mesh(parent,surface.commit(),Vector3.ZERO,IRON.darkened(0.12))
-	shell.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
+	shell.material_override = P.material(IRON.darkened(0.12), true)
 
 func _prisoner(body: Node3D) -> void:
 	_hide_placeholder(body)

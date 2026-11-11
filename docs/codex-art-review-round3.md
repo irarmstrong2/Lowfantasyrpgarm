@@ -23,3 +23,11 @@ The two static early-jack assets remove medal/ribbon and buckle faces. Original 
 Actual ItemView inspect and small-icon captures, source measurements and preservation hashes are under `C:/Users/irarm/Documents/Corvasse-review/early-jack-previews-2026-11-10/`.
 
 `early_jack_preview` passed chest/waist ray coverage, eight-angle rope contact, knot/end bounds, live worn-mesh and skin checks, and eleven protected SHA comparisons. The other six previews, stock Knight, worn equipment/castoffs sources and wardrobe shader are byte-identical. `armour_item_assets`, `scripts` (203 loaded), `wardrobe` and `smoke` passed. The final GPU log is clean and lists only the two intended exports. The matched sheet is `early-jack-comparison.jpg` in that folder.
+
+## Shared prop materials — complete
+
+Exact `Color` keys share the matte base, with separate one-sided and two-sided variants. Hood and bell request the correct culling variant. Ember and lantern glow and Tallow's apron texture duplicate the base before specialization; Halm's metal variants were already private. Existing overlays stay per wrapper.
+
+Before/after measurement covers all twelve actual raids and seven sensitive variants (hood, bell, ember, both lanterns, apron, rings). Unique effective materials fell from 383–769 to 129–153 per raid. Every captured geometry, material-property/texture-pixel signature and overlay matches. Evidence is under `C:/Users/irarm/Documents/Corvasse-review/material-cache-2026-11-10/`; `wardrobe`, `smoke`, `world_art` and `raid` passed on the frozen code. Material sharing reduces duplication; this does not combine separately created meshes or establish a frame-rate improvement.
+
+The mean count is 513.7 to 141.8 (72.4% fewer). All fourteen matched close/raid PNG pairs are byte-identical. `art_material_cache` passed 48 exact-key, variant-isolation and overlay checks; `scripts` passed with 204 loaded. GPU logs are clean; the focused headless run has one known dummy-material diagnostic. The side-by-side evidence is `comparison.html` in the same folder.

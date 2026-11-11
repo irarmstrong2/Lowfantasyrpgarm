@@ -1,11 +1,20 @@
 extends RefCounted
 ## Small, matte costume and environment parts. These meshes add no collision.
 
-static func material(colour: Color) -> StandardMaterial3D:
-	var result := StandardMaterial3D.new()
-	result.albedo_color = colour
-	result.roughness = 0.95
-	return result
+static var _materials: Dictionary[Color, StandardMaterial3D] = {}
+static var _two_sided_materials: Dictionary[Color, StandardMaterial3D] = {}
+
+## Shared immutable finish. Duplicate before adding a texture, emission or another private variant.
+static func material(colour: Color, two_sided: bool = false) -> StandardMaterial3D:
+	var cache := _two_sided_materials if two_sided else _materials
+	if not cache.has(colour):
+		var result := StandardMaterial3D.new()
+		result.albedo_color = colour
+		result.roughness = 0.95
+		if two_sided:
+			result.cull_mode = BaseMaterial3D.CULL_DISABLED
+		cache[colour] = result
+	return cache[colour]
 
 static func mesh(parent: Node3D, geometry: Mesh, at: Vector3, colour: Color, overlay: Material = null) -> MeshInstance3D:
 	var part := MeshInstance3D.new()
@@ -45,5 +54,5 @@ static func panel(parent: Node3D, vertices: PackedVector3Array, colour: Color, o
 			tool.add_vertex(vertices[index])
 	tool.generate_normals()
 	var result := mesh(parent, tool.commit(), Vector3.ZERO, colour, overlay)
-	(result.material_override as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+	result.material_override = material(colour, true)
 	return result

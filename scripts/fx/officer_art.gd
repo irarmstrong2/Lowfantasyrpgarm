@@ -277,6 +277,7 @@ func _lantern(parent: Node3D, at: Vector3) -> void:
 	lamp.scale = Vector3.ONE * 1.35
 	parent.add_child(lamp)
 	var glass := _box(lamp, Vector3(0.16, 0.22, 0.14), Vector3.ZERO, Color("d6a956"))
+	glass.material_override = glass.material_override.duplicate()
 	glass.material_override.emission_enabled = true
 	glass.material_override.emission = Color("b87c31")
 	glass.material_override.emission_energy_multiplier = 0.45

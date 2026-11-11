@@ -32,6 +32,7 @@ Raids have street life: a few townsfolk who cower or flee when a fight starts, a
 
 The duellist, harbour warden, Tallow lad and pavisier now have their approved role-specific clothing and equipment on the existing rigs: fencing coat and blade, oilskins and boathook, smock and clay pots, and a tall painted pavise.
 Tallow's fitted flat cap, dull auburn hair and subtle surface stubble distinguish him from Brenner while retaining his existing face shape and Rogue rig.
+Repeated costume and prop finishes now share materials by exact colour and culling mode, preserving the existing appearance while reducing duplicate material instances.
 
 ## Controls
 | Input | Action |

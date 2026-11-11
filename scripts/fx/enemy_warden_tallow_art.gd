@@ -284,6 +284,7 @@ func _grease_panel(parent:Node3D,points:Array)->void:
 			tool.add_vertex(vertex)
 	tool.generate_normals()
 	var panel:=PARTS.mesh(parent,tool.commit(),Vector3.ZERO,CLOTH,wrapper._overlay)
+	panel.material_override=panel.material_override.duplicate()
 	panel.material_override.albedo_texture=_apron_texture
 	panel.material_override.cull_mode=BaseMaterial3D.CULL_DISABLED
 

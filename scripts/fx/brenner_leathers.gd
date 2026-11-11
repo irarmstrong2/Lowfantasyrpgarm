@@ -61,8 +61,7 @@ static func apply(instance: Node, tier: int, overlay: Material) -> void:
 	hood.mesh = _hood(source_hood.mesh, tier)
 	hood.skin = source_hood.skin
 	hood.skeleton = NodePath("..")
-	hood.material_override = PARTS.material(colour)
-	hood.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
+	hood.material_override = PARTS.material(colour, true)
 	hood.material_overlay = overlay
 	skeleton.add_child(hood)
 	donor.free()

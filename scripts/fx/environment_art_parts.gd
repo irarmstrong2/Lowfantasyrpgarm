@@ -87,6 +87,7 @@ static func pot(parent: Node3D, at: Vector3, radius := 0.26) -> void:
 
 static func ember(parent: Node3D, at: Vector3, size: Vector3) -> void:
 	var coal := P.box(parent,size,at,Color("9b4324"))
+	coal.material_override = coal.material_override.duplicate()
 	coal.material_override.emission_enabled = true
 	coal.material_override.emission = Color("c65d27")
 	coal.material_override.emission_energy_multiplier = 1.4
