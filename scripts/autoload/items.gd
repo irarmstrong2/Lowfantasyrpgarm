@@ -3,6 +3,7 @@ extends Node
 ## - Worn gear per crew member (weapon, armour, trinket) and the spare gear in the stores.
 ## - Kit in the stores (fire pots, flasks) and the belt filled from it in the raid briefing.
 ## - Valuables in the stores, sold to Pell's man (half worth) or the fence (full worth).
+## - Pell's man's weekly stock of gear for sale (the quartermaster), and the fence's piece.
 ## - Keepsakes: story items, each pinning a card to the case board.
 ## - The raid's pack: gear and valuables found on this raid, lost if the raid fails.
 ## Gear is stored as {"id", "tier"} (see ItemData). Saved inside the campaign save.
@@ -27,6 +28,12 @@ var stage := {}  # crew_id -> int
 ## The fence's piece for sale this week (a gear entry, or {}), and the week it was set.
 var fence_offer := {}
 var fence_week := 0
+## Pell's man's stock (the quartermaster, docs/mockups/cycle5.html frame 1): six gear entries for
+## the week, a sold mark for each, the week they were set, and whether the last is the fence's piece.
+var stock: Array = []
+var stock_sold: Array = []
+var stock_week := 0
+var stock_fence := false
 
 ## The raid in progress.
 var belt: Array[StringName] = []  # one kit id per slot, &"" when empty
@@ -49,6 +56,10 @@ func reset() -> void:
 	named_dropped.clear()
 	fence_offer = {}
 	fence_week = 0
+	stock = []
+	stock_sold = []
+	stock_week = 0
+	stock_fence = false
 	_clear_raid()
 	changed.emit()
 
@@ -267,11 +278,133 @@ func valuables_worth(at_fence := true) -> int:
 	return total
 
 
+# --- Pell's man's stock (the quartermaster) -------------------------------------------
+
+const STOCK_SIZE := 6
+## He sells at two and a half times a piece's worth: Forged about 150, Masterwork about 300.
+const STOCK_MARKUP := 2.5
+## Three weapons, two armour, a charm.
+const STOCK_SLOTS := ["weapon", "weapon", "weapon", "armour", "armour", "trinket"]
+## How likely each tier is, by how far it is below the best the city allows (best, one below,
+## two below); anything further down isn't stocked.
+const STOCK_TIER_WEIGHTS := [5, 3, 1]
+
+
+## The best tier he can get: Issue from the start, Forged once a Low Town (tier 2) district is
+## free, Masterwork once a Terraces (tier 3) one is.
+func stock_best_tier() -> int:
+	for tier in [3, 2]:
+		if DistrictData.in_tier(tier).any(func(id: StringName) -> bool: return Campaign.is_free(id)):
+			return tier
+	return 1
+
+
+## The lines he stocks, by slot: every crew member's weapons (second lines too), both armour
+## lines, and charms.
+func stock_lines() -> Dictionary:
+	var weapons: Array[StringName] = []
+	for id: String in Campaign.crew:
+		for line: StringName in CrewData.weapon_lines(id):
+			if line not in weapons:
+				weapons.append(line)
+	if weapons.is_empty():
+		weapons.append(&"sword")
+	return {"weapon": weapons, "armour": [&"jack", &"leathers"], "trinket": [&"charm"]}
+
+
+## This week's six pieces: the same all week, new after a raid (like fence_piece). One is always
+## the best tier the city allows; the rest lean that way. Once the fence deals here (Saltmarket
+## freed), his piece of the week takes the last place, in place of one of its kind.
+func quartermaster_stock(week: int) -> Array:
+	if stock_week == week and stock.size() == STOCK_SIZE:
+		return stock
+	stock_week = week
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([Campaign.rng_seed, week, "quartermaster"])
+	var slots: Array = STOCK_SLOTS.duplicate()
+	var fence := {}
+	stock_fence = Campaign.has_service(&"fence")
+	if stock_fence:
+		fence = fence_piece(week)
+		var kind: String = ItemData.get_item(fence.id).slot if not fence.is_empty() else "weapon"
+		slots.remove_at(slots.rfind(kind))
+	var best := stock_best_tier()
+	var lead := rng.randi() % slots.size()
+	var lines := stock_lines()
+	var bags := {}
+	stock = []
+	for i in slots.size():
+		var slot: String = slots[i]
+		var piece := {}
+		# A line not yet drawn for this slot where there is one, and no piece twice.
+		for attempt in 8:
+			if bags.get(slot, []).is_empty():
+				bags[slot] = lines[slot].duplicate()
+			var line: StringName = bags[slot][rng.randi() % bags[slot].size()]
+			piece = ItemData.gear(line, best if i == lead else _stock_tier(rng, best))
+			if piece not in stock:
+				bags[slot].erase(line)
+				break
+		stock.append(piece)
+	if stock_fence:
+		stock.append(fence)
+	stock_sold = []
+	for piece: Dictionary in stock:
+		stock_sold.append(piece.is_empty())
+	return stock
+
+
+func _stock_tier(rng: RandomNumberGenerator, best: int) -> int:
+	var total := 0
+	for tier in best + 1:
+		total += _tier_weight(tier, best)
+	var roll := rng.randi() % total
+	for tier in range(best, -1, -1):
+		roll -= _tier_weight(tier, best)
+		if roll < 0:
+			return tier
+	return best
+
+
+func _tier_weight(tier: int, best: int) -> int:
+	# Never Rusted: everyone starts in it, so nobody would pay for it.
+	if tier < 1:
+		return 0
+	var below := best - tier
+	return STOCK_TIER_WEIGHTS[below] if below < STOCK_TIER_WEIGHTS.size() else 0
+
+
+## Whether stock piece `index` is still for sale.
+func stock_open(index: int) -> bool:
+	return index >= 0 and index < stock.size() and not stock[index].is_empty() and not bool(stock_sold[index])
+
+
+## What he asks for stock piece `index`; -1 when there's nothing there.
+func stock_price(index: int) -> int:
+	if index < 0 or index >= stock.size() or stock[index].is_empty():
+		return -1
+	return roundi(ItemData.worth(stock[index]) * STOCK_MARKUP)
+
+
+## Stock piece `index` into the stores, its place marked sold (Campaign.buy_gear takes the coin).
+## False when it's gone already.
+func buy_stock(index: int) -> bool:
+	if not stock_open(index):
+		return false
+	spare.append(stock[index].duplicate())
+	stock_sold[index] = true
+	if stock_fence and index == stock.size() - 1:
+		fence_offer = {}
+	changed.emit()
+	return true
+
+
 # --- Saving ---------------------------------------------------------------------------
 
 func to_dict() -> Dictionary:
 	return {"worn": worn, "spare": spare, "kit": kit, "valuables": valuables, "keepsakes": keepsakes,
-		"named_dropped": named_dropped, "fence_offer": fence_offer, "fence_week": fence_week, "stage": stage}
+		"named_dropped": named_dropped, "fence_offer": fence_offer, "fence_week": fence_week, "stage": stage,
+		"stock": stock, "stock_sold": stock_sold, "stock_week": stock_week, "stock_fence": stock_fence}
 
 
 func from_dict(data: Dictionary) -> void:
@@ -296,6 +429,14 @@ func from_dict(data: Dictionary) -> void:
 	stage = {}
 	for crew_id: String in data.get("stage", {}):
 		stage[crew_id] = int(data.stage[crew_id])
+	# Optional: saves from before the quartermaster have no stock; it's drawn on the first visit.
+	stock = data.get("stock", []).map(_entry)
+	var sold: Array = data.get("stock_sold", [])
+	stock_sold = []
+	for i in stock.size():
+		stock_sold.append(stock[i].is_empty() or (i < sold.size() and bool(sold[i])))
+	stock_week = int(data.get("stock_week", 0))
+	stock_fence = bool(data.get("stock_fence", false))
 	changed.emit()
 
 

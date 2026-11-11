@@ -1270,6 +1270,20 @@ func buy_kit(id: StringName) -> bool:
 	return true
 
 
+## Pell's man's stock (Items.quartermaster_stock): piece `index` into the stores for
+## Items.STOCK_MARKUP times its worth. False when it's sold already or the coin isn't there.
+func buy_gear(index: int) -> bool:
+	Items.quartermaster_stock(week)
+	var price := Items.stock_price(index)
+	if not Items.stock_open(index) or coin < price:
+		return false
+	coin -= price
+	Items.buy_stock(index)
+	save_game()
+	changed.emit()
+	return true
+
+
 ## After a won raid: the Tallow Men's tenth of the coin, and a district at Hold 0 is free from
 ## this week (its grace from reprisals starts again); a contested one is won back.
 func _won_in(district: StringName, report: Dictionary) -> void:

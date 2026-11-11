@@ -65,7 +65,8 @@ The twelve district officers have individual faces, hair and history-related cos
 5. **Items:**
    - **Gear:** weapon, armour and trinket, in tiers from Rusted to Masterwork; the smith reforges worn pieces a tier for coin. Brenner's sword and heavy armor develop heavier silhouettes independently, and he wears trophies from officers he has defeated. Officers always drop a piece, and their **Named** piece the first time each one falls (Strand's tally-stick, Ferren's bracer, Varga's lucky penny). Shock troopers sometimes drop one.
    - **Kit:** the briefing fills three belt slots with fire pots and flasks from the stores; field dressings come every raid as before.
-   - **Valuables** come from strongboxes and officers. They ride in the pack, which is lost if the raid fails, and sell to Pell's man at half their worth or, once Saltmarket is free, to the fence at full worth (he also sells one piece of gear a week).
+   - **Valuables** come from strongboxes and officers. They ride in the pack, which is lost if the raid fails, and sell to Pell's man at half their worth (spare gear too) or, once Saltmarket is free, to the fence at full worth.
+   - **Pell's man sells as well** (the quartermaster): six pieces of gear a week, from the crew's weapon lines (second weapons among them), both armour lines and charms, at two and a half times their worth. Rusted and Issue from the start, Forged once a Low Town district is free, Masterwork once a Terraces one is. The fence's piece of the week joins the stock once Saltmarket is free, and the apothecary's shelf (dressings, flasks, smoke bombs, bitter draughts) once Tanners' Row is. The stock turns over after every raid.
    - **Keepsakes** are story items with a close-up you can turn; evidence pins to the case board.
 6. **Skills:** the crew dossier holds Brenner's three branches of five (Shieldwall, Veteran, Looter). Each node needs the one before; a point comes with each level and each flashback, and resetting is free in the Old Baths.
 7. **Difficulty:** Recruit, Sergeant or Veteran, chosen at New campaign and changeable in Settings.
@@ -105,7 +106,7 @@ Run each from this folder with Godot's console executable:
 ```
 godot --headless --path . -s res://tests/scripts_test.gd    # every script and new scene compiles (quick first check)
 godot --headless --path . -s res://tests/music_test.gd      # each mood has a track, ambush drums come and go, ambience fades
-godot --headless --path . -s res://tests/items_test.gd      # gear, the belt, the raid pack, selling, the fence, saves, skills
+godot --headless --path . -s res://tests/items_test.gd      # gear, the belt, the raid pack, selling, the fence, saves, skills, the quartermaster
 godot --headless --path . -s res://tests/wardrobe_test.gd   # Brenner's equipped looks, Varn uniforms and flashback appearance
 godot --headless --path . -s res://tests/smoke_test.gd      # momentum, combat, effects, lock-on strafe and rolls, shield, sprint, first enemy
 godot --headless --path . -s res://tests/roster_test.gd     # crossbow aim and lock, trooper wall stun, tough flees, officer

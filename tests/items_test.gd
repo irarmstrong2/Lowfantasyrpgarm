@@ -1,8 +1,8 @@
 extends SceneTree
 ## Headless checks for items and skills: names, tiers and worth; wearing and swapping gear;
 ## gear bonuses; filling and using the belt; the raid pack kept on a win and lost on a loss;
-## selling at half and full worth; the fence's weekly piece; saving and old saves; and the
-## skill tree's order, points and effects.
+## selling at half and full worth; the fence's weekly piece; saving and old saves; the skill
+## tree's order, points and effects; and Pell's man's stock (the quartermaster) and his screen.
 ## Run: godot --headless --path . -s res://tests/items_test.gd
 
 var failures: Array[String] = []
@@ -21,6 +21,7 @@ func _run() -> void:
 	_selling()
 	_saving()
 	_skills()
+	await _quartermaster()
 	if failures.is_empty():
 		print("ITEMS TEST PASSED")
 	else:
@@ -221,6 +222,91 @@ func _skills() -> void:
 		and SkillData.points(1, 0, [], CrewData.get_crew("brenner").start_points) == 0, "Nell joins with three points to spend; Brenner with none")
 	_expect(SkillData.find("nell", &"nell_nimble_fingers").name == "Nimble fingers" and SkillData.find("nell", &"nell_soft_feet").name == "Soft feet",
 		"her second Knives and first Light feet nodes are Nimble fingers and Soft feet")
+
+
+## The quartermaster (docs/mockups/cycle5.html frame 1): Pell's man's six pieces a week from the
+## crew's lines, armour and charms; tiers that follow the city; buying at two and a half times
+## worth; the stock and its sold marks saved; the fence's piece; and the screen opening.
+func _quartermaster() -> void:
+	var campaign: Node = root.get_node("Campaign")
+	campaign.save_path = "user://test_items_quartermaster.json"
+	campaign.new_campaign()
+	campaign.add_crew("nell")
+	var allowed: Array = [&"jack", &"leathers", &"charm"]
+	for id: String in campaign.crew:
+		allowed.append_array(CrewData.weapon_lines(id))
+	var week: int = campaign.week
+	var stock: Array = items.quartermaster_stock(week)
+	_expect(stock.size() == 6 and stock.all(func(p: Dictionary) -> bool: return not p.is_empty() and p.id in allowed),
+		"Pell's man stocks six pieces, all from the crew's lines, armour or charms (%s)" % [stock])
+	_expect(items.quartermaster_stock(week) == stock and not items.stock_fence, "the stock stays the same all week; no fence's piece before Saltmarket")
+	# Tiers follow the city: one piece is always the best it allows, and nothing better.
+	for step: Array in [[[], 1, "before Low Town"], [[&"shambles"], 2, "once a Low Town district is free"], [[&"goldsmiths_walk"], 3, "once a Terraces district is free"]]:
+		for district: StringName in step[0]:
+			campaign.hold[district] = 0
+		var best: int = step[1]
+		var seen := {}
+		var always_best := true
+		for w in range(1000 * best, 1000 * best + 30):
+			var top := -1
+			for piece: Dictionary in items.quartermaster_stock(w):
+				seen[piece.tier] = true
+				top = maxi(top, piece.tier)
+			always_best = always_best and top == best
+		# Never Rusted; with only Issue to offer (before Low Town), all Issue.
+		_expect(always_best and seen.keys().all(func(t: int) -> bool: return t <= best and t >= maxi(best - 2, 1)) and (seen.size() >= 2 or best == 1),
+			"the stock's best is tier %d %s, with some variety (%s)" % [best, step[2], seen.keys()])
+	campaign.hold[&"shambles"] = campaign.START_HOLD
+	campaign.hold[&"goldsmiths_walk"] = campaign.START_HOLD
+	# Buying: two and a half times its worth, into the stores, and the place marked sold.
+	campaign.week += 1
+	week = campaign.week
+	stock = items.quartermaster_stock(week)
+	campaign.coin = 1000
+	var price := roundi(ItemData.worth(stock[0]) * 2.5)
+	var spare_before: int = items.spare.size()
+	_expect(items.stock_price(0) == price and roundi(ItemData.worth(ItemData.gear(&"sword", 2)) * items.STOCK_MARKUP) == 150,
+		"he asks two and a half times worth (%d; a Forged sword 150)" % items.stock_price(0))
+	_expect(campaign.buy_gear(0) and campaign.coin == 1000 - price and items.spare.size() == spare_before + 1 and items.spare[-1] == stock[0] and items.stock_sold[0],
+		"buying spends %d, puts the piece in the stores, and marks it sold" % price)
+	_expect(not campaign.buy_gear(0) and campaign.coin == 1000 - price, "a sold piece can't be bought twice")
+	campaign.coin = 0
+	_expect(not campaign.buy_gear(1) and not items.stock_sold[1] and campaign.coin == 0, "no coin, no sale")
+	# Saved: the stock and its sold marks; a save from before the quartermaster draws a fresh one.
+	var before := var_to_str([items.stock, items.stock_sold, items.stock_week])
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(items.to_dict()))
+	items.reset()
+	items.from_dict(saved)
+	_expect(var_to_str([items.stock, items.stock_sold, items.stock_week]) == before and items.quartermaster_stock(week)[0] == stock[0] and items.stock_sold[0],
+		"the stock and its sold marks survive a save")
+	for key in ["stock", "stock_sold", "stock_week", "stock_fence"]:
+		saved.erase(key)
+	items.from_dict(saved)
+	_expect(items.stock.is_empty() and items.quartermaster_stock(week).size() == 6 and not items.stock_sold.has(true), "a save from before the quartermaster loads, and draws a fresh stock")
+	# The fence's piece joins the stock once Saltmarket is free; bought here, it's off his hands.
+	campaign.services.append(&"fence")
+	campaign.week += 1
+	week = campaign.week
+	stock = items.quartermaster_stock(week)
+	var fence_piece: Dictionary = items.fence_piece(week)
+	_expect(items.stock_fence and stock.size() == 6 and not fence_piece.is_empty() and stock[5] == fence_piece, "the fence's piece joins the stock once Saltmarket is free (%s)" % [stock])
+	campaign.coin = 1000
+	_expect(campaign.buy_gear(5) and items.fence_piece(week).is_empty(), "buying the fence's piece here takes it off his hands")
+	# The screen: six cards, and it fits the 1600 x 900 canvas, at Pell's man's and the fence's.
+	campaign.services.append(&"apothecary")
+	items.valuables = {&"varn_silver": 3, &"salt_permit": 1}
+	for fence in [false, true]:
+		var screen: CanvasLayer = load("res://scripts/ui/sell_screen.gd").new()
+		root.add_child(screen)
+		screen.open(fence)
+		for i in 4:
+			await process_frame
+		var frame: Control = screen._frame
+		_expect(screen._cards.size() == 6 and screen.selected >= 0 and frame.size.x <= 1460.5 and frame.size.y <= 780.5,
+			"the quartermaster's screen%s shows six stock cards and fits (%s)" % [" (the fence buying)" if fence else "", frame.size])
+		screen.close()
+		await process_frame
+	items.reset()
 
 
 func _expect(condition: bool, what: String) -> void:

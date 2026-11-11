@@ -149,7 +149,7 @@ Only Strand drops his duty roster and Named piece. Failed raids repeat the curre
 ## Third cycle: sound, items, skills, difficulty, the pens and the first flashback
 - **Sound:** music by mood (title, prologue, hub, raid, officer), ambush drums that come and go, stings for a won or lost raid, and ambience loops (wind, harbour, rain on some seeds, cellar drips, braziers' fire). Credits in CREDITS.md and on a credits screen.
 - **Difficulty:** Recruit (damage taken ×0.75, wind-ups +15%), Sergeant, Veteran (damage taken ×1.25, one more enemy per ambush). The bot wins about 97%, 40% and 10% of raids.
-- **Items:** gear (weapon, armour, trinket; Rusted to Masterwork, plus each tier-1 officer's Named piece), kit on a three-slot belt (fire pots, flasks), valuables sold to Pell's man at half or the fence at full worth, and keepsakes with a turning close-up.
+- **Items:** gear (weapon, armour, trinket; Rusted to Masterwork, plus each tier-1 officer's Named piece), kit on a three-slot belt (fire pots, flasks), valuables sold to Pell's man at half or the fence at full worth, Pell's man's weekly stock of six pieces of gear at two and a half times worth (tiers follow the freed districts; the fence's piece and the apothecary's kit join it), and keepsakes with a turning close-up.
 - **Skill trees:** Brenner's three branches, in the crew dossier.
 - **A Name in the Pens:** when the Quays fall the smith says the Varn marched their prisoners up to Saltmarket's salt sheds. While the quest asks for it, a Saltmarket raid's job is the pens:
   - three cages; E breaks each lock, and its prisoner stands;
