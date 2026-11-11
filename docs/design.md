@@ -250,7 +250,7 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 - **Balance:** officer health rises by tier (x1.2 to x1.6); Low Town adds one man per ambush, the Terraces and Citadel two.
 
 ## Seventh cycle: the raid's texture and the long game
-- **Stage mixes:** each operation stage leans its district's pool three times toward a sort of soldier: regulars first (footmen, clerks, toughs), then specialists (crossbows, grenadiers, skirmishers, duellists, wardens, Tallow lads), then heavies for the officer (shieldmen, shock troopers, butchers, pavisiers). From the Terraces up the first stage has one more man an ambush.
+- **Stage mixes:** each operation stage leans its district's pool three times toward a sort of soldier: regulars first (footmen, clerks, toughs), then specialists (crossbows, grenadiers, skirmishers, duellists, wardens, Tallow lads), then heavies for the officer (shieldmen, shock troopers, butchers, pavisiers). From the Terraces up the first stage has one more man an ambush; on the Waterside the last stage does.
 - **Each tier's own soldier:** the harbour warden (Waterside), the Tallow lad (Low Town), the Commission duellist (Terraces) and the pavisier (Citadel), with a tip the first time each is seen (see Enemies).
 - **Elites:** 5%, 12%, 18% or 22% of soldiers by tier carry a word over their heads: Armoured (health ×1.5, guard ×2), Swift (faster), Burning (sets you alight) or Hardened (health and blows ×1.25). Each carries twice the coin.
 - **Named lieutenants:** a target job's man is an elite shock trooper with a name, among the objective's men; killing him opens the yard.
