@@ -22,7 +22,7 @@ All third-party content used in this project, with its license and source.
 | Breakout sword and loose door boards | Project-created adaptation | Reuses the approved stage-zero KayKit blade, wardrobe material and plank-shield fittings |
 | Crew alternate weapons | Project-created | Axe, cargo hooks, stake maul and sword-cane fitted to the existing KayKit character rigs |
 | Inquirer Morrow's costume and sealed warrant | Project-created | Existing KayKit Knight skeleton and Mage clothing parts, with fitted hat, coat, satchel, bandage and brace |
-| Twelve district officers' faces and costumes | Project-created | Reshaped KayKit heads with original skin weights, fitted coat and history props; existing Knight swords, Rogue crossbow and animation rig retained |
+| Twelve district officers' faces and costumes | Project-created | Reshaped KayKit heads with original skin weights, fitted coats and exposed history props, held cleaver and wall shield; existing Knight/Rogue weapon slots and animation rig retained |
 | Cellar hatch fittings | Project-created | Planks, hinges, chain, padlock and interior dressing on the existing exit; existing Kenney lantern retained |
 | KayKit Dungeon Remastered 1.0 (Kay Lousberg) | CC0 | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 |
 | Fantasy Town Kit 2.0 (Kenney) | CC0 | https://kenney.nl/assets/fantasy-town-kit |

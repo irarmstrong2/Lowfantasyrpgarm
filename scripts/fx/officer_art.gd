@@ -55,23 +55,24 @@ func _dress() -> void:
 				arm.material_overlay = wrapper._overlay
 		&"shambles":
 			_apron(chest)
-			stowed = _anchor(skeleton, "hips", "OfficerStowedCleaver")
-			stowed.position = Vector3(-0.41, 0.22, 0.04)
-			stowed.rotation_degrees = Vector3(0, 0, 165)
-			_cleaver(stowed)
 			secondary = _hand(sword, "OfficerCleaver")
 			_cleaver(secondary)
-			secondary.visible = false
+			sword.visible = false
 		&"outer_ward":
-			_wall_shield(chest)
+			# Both existing hands hold the wall shield's central bar. It replaces the sword,
+			# following the same sweep/stab poses and gameplay reach rather than floating on his back.
+			secondary = _hand(sword, "OfficerWallShield")
+			_wall_shield(secondary)
+			sword.visible = false
 			_belt(chest)
 		&"keep":
 			var cape := instance.find_child("Knight_Cape", true, false) as MeshInstance3D
 			cape.visible = true
 			cape.material_override = PARTS.material(Color("2d3230"))
-			cape.scale = Vector3(1.07, 1.05, 1.04)
+			cape.scale = Vector3(1.22, 1.13, 1.04)
 			# A plain shoulder-fastened cloak, with no new coat obscuring his armor.
 			_panel(chest, [Vector3(-0.40, 0.17, 0.12), Vector3(0.35, 0.14, 0.08), Vector3(0.31, -0.02, 0.37), Vector3(-0.39, 0.01, 0.30)], Color("303632"))
+			_mantlet(chest, Color("303632"), 0.62)
 			_box(chest, Vector3(0.11, 0.10, 0.045), Vector3(-0.22, 0.02, 0.35), Color("8c7b58"))
 		_:
 			_coat(chest, district == &"saltmarket", district == &"lindenhall")
@@ -80,9 +81,10 @@ func _dress() -> void:
 		&"saltmarket":
 			stowed = _anchor(skeleton, "chest", "OfficerStowedCrossbow")
 			var bow := _crossbow(stowed)
-			bow.position = Vector3(0.10, -0.09, -0.53)
-			bow.rotation_degrees = Vector3(0, 0, -28)
-			bow.scale = Vector3.ONE * 0.78
+			bow.position = Vector3(0.07, -0.10, -0.49)
+			bow.rotation_degrees = Vector3(-90, 0, 24)
+			bow.scale = Vector3.ONE * 0.92
+			_mantlet(chest, Color("70736b"), 0.59)
 			var strap := _box(chest, Vector3(0.075, 0.66, 0.035), Vector3(0.03, 0.02, 0.41), LEATHER)
 			strap.rotation.z = -0.63
 			secondary = _hand(sword, "OfficerCrossbow")
@@ -90,8 +92,8 @@ func _dress() -> void:
 			secondary.visible = false
 		&"weavers_steps": _tailor(chest)
 		&"candle_lane":
-			_lantern(chest, Vector3(-0.43, -0.40, 0.13))
-			for x in [0.31, 0.47]: _pot(chest, Vector3(x, -0.43, 0.19))
+			_lantern(chest, Vector3(0.50, -0.40, 0.46))
+			for x in [-0.31, -0.47]: _pot(chest, Vector3(x, -0.39, 0.42))
 			secondary = _hand(sword, "OfficerTallowPot")
 			_pot(secondary, Vector3(0, 0.04, 0))
 			secondary.visible = false
@@ -103,15 +105,31 @@ func _dress() -> void:
 		&"goldsmiths_walk": _ledger(chest, skeleton)
 		&"bourse":
 			for i in 4:
-				_pouch(chest, Vector3(-0.36 + i * 0.24, -0.40 - 0.04 * (i % 2), 0.35), 0.8 + 0.12 * (i % 2))
-		&"lindenhall": _helm(head)
+				_pouch(chest, Vector3(-0.43 + i * 0.28, -0.36 - 0.04 * (i % 2), 0.46), 1.1 + 0.12 * (i % 2))
+		&"lindenhall":
+			_helm(head)
+			for side in [-1.0,1.0]:
+				_box(chest, Vector3(0.25,0.08,0.43), Vector3(side*0.43,0.20,0), OCHRE)
 		&"treasury":
 			_keys(chest)
-			_lantern(chest, Vector3(-0.42, -0.40, 0.17))
+			_lantern(chest, Vector3(-0.49, -0.41, 0.42))
 	set_process(secondary != null or district == &"candle_lane")
 
 func _process(_delta: float) -> void:
 	if not is_instance_valid(actor): return
+	if district in [&"shambles", &"outer_ward"]:
+		# Their identifying equipment stays in hand during idles, attacks and interruption.
+		secondary.visible = true
+		sword.visible = false
+		if district == &"outer_ward":
+			if actor.state == actor.State.DEAD:
+				set_process(false) # Keep the last local grip, then fall with the animated hands.
+				return
+			var shield := secondary.get_node("KaskWallShield") as Node3D
+			# The inherited sword clips roll their hilt; counter that roll for a wall-shield
+			# grip, so the existing lunge reads as a two-handed bash rather than a tray.
+			shield.global_transform = Transform3D(wrapper.global_basis, secondary.global_position + wrapper.global_basis * Vector3(0,-0.05,0.22))
+		return
 	var action: StringName = actor.get("_action_name")
 	var active: bool = actor.state == actor.State.ACTION
 	var selected: bool = active and ((district == &"saltmarket" and action == &"shoot") or (district == &"shambles" and action == &"chop") or (district == &"candle_lane" and action == &"throw" and not actor.get("_ranged_done")))
@@ -155,23 +173,37 @@ func _bar(parent: Node3D, from: Vector3, to: Vector3, radius: float, colour: Col
 	return part
 
 func _coat(chest: Node3D, salt := false, dress := false) -> void:
-	var colour := COAT if district != &"treasury" else Color("74776c")
+	var colour := Color({&"quays":"525e5b", &"saltmarket":"6b6d62", &"candle_lane":"544c3e", &"goldsmiths_walk":"5a6052", &"bourse":"494f48", &"lindenhall":"4b5b60", &"treasury":"79796d"}.get(district,"626962"))
+	var hem := -0.76 if salt or district == &"treasury" else (-0.42 if district in [&"bourse",&"goldsmiths_walk"] else -0.65)
+	# The actual torso receives the same dye as its coat. No ochre shirt or plate shows through.
+	var body := wrapper._instance.find_child("Knight_Body",true,false) as MeshInstance3D
+	var dyed := body.get_active_material(0).duplicate() as ShaderMaterial
+	if dyed:
+		dyed.set_shader_parameter("cloth", colour)
+		dyed.set_shader_parameter("linen", colour.lightened(0.03))
+		body.material_override = dyed
 	for side in [-1.0, 1.0]:
 		_panel(chest, [Vector3(side * 0.20, 0.29, 0.24), Vector3(side * 0.38, 0.16, 0.24), Vector3(side * 0.32, -0.27, 0.36), Vector3(side * 0.09, -0.27, 0.40)], colour)
 		_panel(chest, [Vector3(side * 0.20, 0.29, 0.26), Vector3(side * 0.30, 0.13, 0.39), Vector3(side * 0.14, 0.06, 0.415)], colour.lightened(0.14))
-		_panel(chest, [Vector3(side * 0.09, -0.26, 0.41), Vector3(side * 0.36, -0.26, 0.32), Vector3(side * 0.43, -0.65, 0.30), Vector3(side * 0.11, -0.68, 0.40)], colour)
-		_panel(chest, [Vector3(side * 0.02, 0.23, -0.33), Vector3(side * 0.35, 0.15, -0.29), Vector3(side * 0.44, -0.65, -0.31), Vector3(side * 0.03, -0.67, -0.39)], colour)
-		_panel(chest, [Vector3(side * 0.35, 0.10, -0.29), Vector3(side * 0.35, 0.10, 0.23), Vector3(side * 0.43, -0.65, 0.30), Vector3(side * 0.44, -0.65, -0.31)], colour.darkened(0.05))
+		_panel(chest, [Vector3(side * 0.09, -0.26, 0.44), Vector3(side * 0.36, -0.26, 0.36), Vector3(side * 0.46, hem, 0.32), Vector3(side * 0.11, hem-0.025, 0.44)], colour)
+		_panel(chest, [Vector3(side * 0.02, 0.23, -0.40), Vector3(side * 0.37, 0.15, -0.34), Vector3(side * 0.46, hem, -0.36), Vector3(side * 0.03, hem-0.025, -0.43)], colour)
+		_panel(chest, [Vector3(side * 0.37, 0.10, -0.34), Vector3(side * 0.37, 0.10, 0.27), Vector3(side * 0.46, hem, 0.32), Vector3(side * 0.46, hem, -0.36)], colour.darkened(0.05))
 		if dress:
-			_bar(chest, Vector3(side * 0.12, -0.24, 0.42), Vector3(side * 0.14, -0.65, 0.40), 0.014, OCHRE)
+			_bar(chest, Vector3(side * 0.12, -0.24, 0.46), Vector3(side * 0.14, hem, 0.46), 0.026, OCHRE)
 		if salt:
 			for i in 8:
 				var x: float = side * (0.13 + i * 0.035)
-				_box(chest, Vector3(0.035, 0.03 + (i % 3) * 0.015, 0.014), Vector3(x, -0.60 + 0.025 * sin(i * 4.0), 0.40 - (i * 0.012)), Color("b5b1a0"))
+				_box(chest, Vector3(0.045, 0.05 + (i % 3) * 0.025, 0.014), Vector3(x, hem+0.06 + 0.025 * sin(i * 4.0), 0.44 - (i * 0.012)), Color("b5b1a0"))
 	_belt(chest)
 	for y in [0.10, -0.03, -0.16]:
 		for side in [-1.0, 1.0]:
 			_box(chest, Vector3(0.035, 0.035, 0.02), Vector3(side * 0.13, y, 0.41), OCHRE)
+
+func _mantlet(chest: Node3D, colour: Color, width: float) -> void:
+	# Four broad cloth facets produce a readable shoulder silhouette, not extra armor.
+	for side in [-1.0,1.0]:
+		_panel(chest,[Vector3(side*0.18,0.32,0.20),Vector3(side*width,0.10,0.26),Vector3(side*0.48,-0.05,0.43),Vector3(side*0.18,0.12,0.43)],colour)
+		_panel(chest,[Vector3(side*0.18,0.32,-0.23),Vector3(side*width,0.10,-0.31),Vector3(side*width,0.10,0.26),Vector3(side*0.18,0.32,0.20)],colour)
 
 func _belt(chest: Node3D) -> void:
 	_box(chest, Vector3(0.76, 0.085, 0.065), Vector3(0, -0.28, 0.39), LEATHER)
@@ -181,7 +213,8 @@ func _belt(chest: Node3D) -> void:
 func _tally(chest: Node3D) -> void:
 	var board := Node3D.new()
 	board.name = "StrandTallyBoard"
-	board.position = Vector3(-0.39, -0.47, 0.21)
+	board.position = Vector3(0.43, -0.43, 0.48)
+	board.scale = Vector3.ONE * 1.4
 	board.rotation.z = -0.12
 	chest.add_child(board)
 	_box(board, Vector3(0.23, 0.28, 0.045), Vector3.ZERO, Color("89754c"))
@@ -204,9 +237,9 @@ func _apron(chest: Node3D) -> void:
 	_belt(chest)
 
 func _cleaver(parent: Node3D) -> void:
-	_bar(parent, Vector3(0, -0.17, 0), Vector3(0, 0.28, 0), 0.055, LEATHER)
-	_box(parent, Vector3(0.31, 0.49, 0.07), Vector3(0.10, 0.48, 0), IRON)
-	_box(parent, Vector3(0.025, 0.46, 0.076), Vector3(0.26, 0.48, 0), IRON.lightened(0.15))
+	_bar(parent, Vector3(0, -0.36, 0), Vector3(0, 0.28, 0), 0.062, LEATHER)
+	_box(parent, Vector3(0.46, 1.22, 0.08), Vector3(0.12, 0.88, 0), IRON.darkened(0.16))
+	_box(parent, Vector3(0.035, 1.18, 0.086), Vector3(0.35, 0.88, 0), IRON.lightened(0.15))
 	for y in [-0.10, 0.08]:
 		_box(parent, Vector3(0.02, 0.025, 0.115), Vector3(0, y, 0), OCHRE)
 
@@ -241,8 +274,12 @@ func _lantern(parent: Node3D, at: Vector3) -> void:
 	var lamp := Node3D.new()
 	lamp.name = "OfficerLantern"
 	lamp.position = at
+	lamp.scale = Vector3.ONE * 1.35
 	parent.add_child(lamp)
-	_box(lamp, Vector3(0.16, 0.22, 0.14), Vector3.ZERO, Color("9e7840"))
+	var glass := _box(lamp, Vector3(0.16, 0.22, 0.14), Vector3.ZERO, Color("d6a956"))
+	glass.material_override.emission_enabled = true
+	glass.material_override.emission = Color("b87c31")
+	glass.material_override.emission_energy_multiplier = 0.45
 	for y in [-0.13, 0.13]: _box(lamp, Vector3(0.21, 0.045, 0.18), Vector3(0, y, 0), Color("514a38"))
 	for x in [-0.08, 0.0, 0.08]: _box(lamp, Vector3(0.018, 0.22, 0.16), Vector3(x, 0, 0), Color("514a38"))
 	PARTS.ring(lamp, 0.07, Vector3(0, 0.20, 0), IRON, wrapper._overlay).rotation.x = PI * 0.5
@@ -254,42 +291,50 @@ func _pot(parent: Node3D, at: Vector3) -> void:
 	_box(pot, Vector3(0.04, 0.22, 0.17), Vector3(0, 0.015, 0), LEATHER.darkened(0.1))
 
 func _ledger(chest: Node3D, skeleton: Skeleton3D) -> void:
-	_box(chest, Vector3(0.26, 0.31, 0.10), Vector3(-0.40, -0.43, 0.17), Color("4f4433"))
-	_box(chest, Vector3(0.22, 0.25, 0.04), Vector3(-0.40, -0.43, 0.23), Color("b2a385"))
-	_box(chest, Vector3(0.27, 0.32, 0.025), Vector3(-0.40, -0.43, 0.26), LEATHER)
+	var book := Node3D.new()
+	book.name = "HalmLedger"
+	book.position = Vector3(0.42,-0.42,0.46)
+	book.rotation.z = 0.13
+	chest.add_child(book)
+	_box(book, Vector3(0.36, 0.42, 0.10), Vector3.ZERO, Color("4f4433"))
+	_box(book, Vector3(0.32, 0.36, 0.04), Vector3(0,0,0.06), Color("b2a385"))
+	_box(book, Vector3(0.37, 0.43, 0.025), Vector3(0,0,0.09), LEATHER)
+	_box(book, Vector3(0.05,0.43,0.035),Vector3(0.08,0,0.11),OCHRE)
 	for i in 5:
-		var link := PARTS.ring(chest, 0.032, Vector3(-0.35 - i * 0.01, -0.22 - i * 0.035, 0.25), OCHRE, wrapper._overlay)
+		var link := PARTS.ring(chest, 0.042, Vector3(0.30 + i * 0.025, -0.16 - i * 0.035, 0.50), OCHRE, wrapper._overlay)
 		link.rotation_degrees.x = 90 if i % 2 == 0 else 0
 	for side in ["l", "r"]:
 		var hand := _anchor(skeleton, "hand." + side, "OfficerSignetRings")
 		for i in 3:
-			_box(hand, Vector3(0.037, 0.035, 0.04), Vector3(-0.06 + i * 0.06, 0.08, 0.11), OCHRE)
+			_box(hand, Vector3(0.048, 0.047, 0.055), Vector3(-0.06 + i * 0.06, 0.08, 0.11), OCHRE)
 
 func _pouch(parent: Node3D, at: Vector3, size: float) -> void:
 	var pouch := _box(parent, Vector3(0.19, 0.20, 0.12) * size, at, LEATHER)
+	pouch.name = "CorbelPurse"
 	_box(pouch, Vector3(0.20, 0.075, 0.14) * size, Vector3(0, 0.065 * size, 0.01), LEATHER.lightened(0.06))
 	_box(pouch, Vector3(0.035, 0.035, 0.02), Vector3(0, 0.02, 0.085 * size), OCHRE)
 
 func _keys(chest: Node3D) -> void:
-	var ring := PARTS.ring(chest, 0.105, Vector3(0.33, -0.34, 0.38), IRON, wrapper._overlay)
+	var ring := PARTS.ring(chest, 0.13, Vector3(0.39, -0.28, 0.50), IRON, wrapper._overlay)
+	ring.name = "VantKeyring"
 	ring.rotation.x = PI * 0.5
 	for i in 4:
-		var x := 0.26 + i * 0.05
-		_bar(chest, Vector3(x, -0.42, 0.38), Vector3(x + 0.025, -0.63 + (i % 2) * 0.04, 0.38), 0.016, IRON)
-		_box(chest, Vector3(0.06, 0.045, 0.035), Vector3(x + 0.04, -0.62 + (i % 2) * 0.04, 0.38), IRON)
+		var x := 0.28 + i * 0.065
+		_bar(chest, Vector3(x, -0.38, 0.50), Vector3(x + 0.025, -0.70 + (i % 2) * 0.04, 0.50), 0.021, IRON)
+		_box(chest, Vector3(0.08, 0.06, 0.04), Vector3(x + 0.04, -0.69 + (i % 2) * 0.04, 0.50), IRON)
 
 func _wall_shield(chest: Node3D) -> void:
 	var shield := Node3D.new()
 	shield.name = "KaskWallShield"
-	shield.position = Vector3(0.09, -0.15, -0.47)
-	shield.rotation_degrees.z = -8
+	shield.position = Vector3(0,0,0.22)
 	chest.add_child(shield)
 	_box(shield, Vector3(0.83, 1.24, 0.09), Vector3.ZERO, Color("59615c"))
 	for side in [-1.0, 1.0]:
 		_box(shield, Vector3(0.06, 1.24, 0.12), Vector3(side * 0.40, 0, 0), IRON)
 		_box(shield, Vector3(0.83, 0.065, 0.12), Vector3(0, side * 0.59, 0), IRON)
 		for y in [-0.49, 0.49]: _box(shield, Vector3(0.045, 0.045, 0.14), Vector3(side * 0.35, y, 0), OCHRE)
-	_box(shield, Vector3(0.10, 0.60, 0.015), Vector3(0, 0, -0.06), OCHRE.darkened(0.20))
+	_box(shield, Vector3(0.10, 0.60, 0.015), Vector3(0, 0, 0.06), OCHRE.darkened(0.20))
+	_bar(shield,Vector3(-0.17,0,-0.13),Vector3(0.17,0,-0.13),0.035,LEATHER)
 
 func _helm(head: Node3D) -> void:
 	# Use the original helmet shell, open the front lower rim to expose the old duellist's face.

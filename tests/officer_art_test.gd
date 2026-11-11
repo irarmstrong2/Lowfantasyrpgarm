@@ -28,7 +28,8 @@ func _run() -> void:
 		_expect(officer.find_children("*", "CollisionShape3D", true, false).size() == control.find_children("*", "CollisionShape3D", true, false).size(), str(id) + " adds no collision")
 		var sword: MeshInstance3D = model.find_child("2H_Sword", true, false)
 		var original_sword: MeshInstance3D = control.model.find_child("2H_Sword", true, false)
-		_expect(sword.mesh == original_sword.mesh and sword.transform == original_sword.transform and sword.visible, str(id) + " keeps the exact sword reach and grip")
+		_expect(sword.mesh == original_sword.mesh and sword.transform == original_sword.transform, str(id) + " retains the original hand-slot reference")
+		_expect(sword.visible == (id not in [&"shambles",&"outer_ward"]), str(id) + " shows exactly its equipped weapon")
 		var skeleton: Skeleton3D = model.find_child("Skeleton3D", true, false)
 		_expect(skeleton.get_bone_count() == 41, str(id) + " retains the original rig")
 		for animation in ["2H_Melee_Attack_Slice", "2H_Melee_Attack_Stab", "Running_A", "Death_A"]:
@@ -43,9 +44,9 @@ func _run() -> void:
 		_expect(model.find_child("Knight_Helmet", true, false).visible == (id in [&"tanners_row", &"lindenhall"]), str(id) + " uses the approved headwear")
 		if id == &"outer_ward":
 			var shield: Node = model.find_child("KaskWallShield", true, false)
-			_expect(shield != null and shield.get_parent().bone_name == "chest" and shield.position.z < 0.0, "Kask carries her shield on her back")
+			_expect(shield != null and shield.get_parent() == art.secondary and art.secondary.get_parent() == sword.get_parent(), "Kask's wall shield follows the actual hand slot")
 		if art.secondary:
-			var action: StringName = {&"saltmarket": &"shoot", &"shambles": &"chop", &"candle_lane": &"throw"}[id]
+			var action: StringName = {&"saltmarket": &"shoot", &"shambles": &"chop", &"candle_lane": &"throw", &"outer_ward": &"lunge"}[id]
 			officer.state = officer.State.ACTION
 			officer._action_name = action
 			officer._ranged_done = false
@@ -59,7 +60,10 @@ func _run() -> void:
 				_expect(not art.secondary.visible and not sword.visible, "Dask releases the held pot before recovering")
 			officer.state = officer.State.STAGGER
 			art._process(0.0)
-			_expect(sword.visible and not art.secondary.visible, str(id) + " restores the sword after interruption")
+			if id in [&"shambles",&"outer_ward"]:
+				_expect(not sword.visible and art.secondary.visible, str(id) + " keeps its equipped weapon after interruption")
+			else:
+				_expect(sword.visible and not art.secondary.visible, str(id) + " restores the sword after interruption")
 		officer.queue_free()
 		control.queue_free()
 		await process_frame
