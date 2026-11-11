@@ -206,6 +206,30 @@ func _run() -> void:
 	var after := var_to_str([campaign.week, campaign.coin, campaign.notice, campaign.hold, campaign.services, campaign.crew, story.to_dict()])
 	_expect(before == after, "the save round-trips")
 
+	# The whole file round-trips: every saved field set off its default, saved, loaded, saved
+	# again, and the two files must match. Catches a new field that's saved but not loaded.
+	var trip_items: Node = root.get_node("Items")
+	campaign.morale = 2
+	campaign.play_seconds = 4321
+	campaign.flags["round_trip"] = true
+	campaign.last_report = {"title": "Round trip", "lines": ["One.", "Two."], "district": &"quays", "dead": 3}
+	campaign.contested[&"weavers_steps"] = 4
+	campaign.freed_week[&"quays"] = 2
+	campaign.influence[&"council"] = -2
+	campaign.deals[&"stipend"] = 5
+	campaign.envoys[&"coss"] = -1
+	campaign.rng_seed = 987654
+	trip_items.quartermaster_stock(campaign.week)
+	trip_items.fence_piece(campaign.week)
+	trip_items.take_keepsake(&"signet_ring")
+	campaign.save_game()
+	var first_file := FileAccess.get_file_as_string(campaign.save_path)
+	campaign.new_campaign()
+	_expect(campaign.load_game(), "the full save loads")
+	campaign.save_game()
+	var second_file := FileAccess.get_file_as_string(campaign.save_path)
+	_expect(first_file == second_file, "save, load, save gives the same file%s" % _first_difference(first_file, second_file))
+
 	# A save from before the story loads as if the prologue had been played.
 	var save_path: String = campaign.save_path
 	campaign.save_path = "user://test_save_v1.json"
@@ -1239,6 +1263,18 @@ func _windup_mult() -> float:
 func _expect(condition: bool, what: String) -> void:
 	if not condition:
 		failures.append(what)
+
+
+## " (first difference at line n: a | b)" for two texts, or "" when they match.
+func _first_difference(a: String, b: String) -> String:
+	var la := a.split("\n")
+	var lb := b.split("\n")
+	for i in maxi(la.size(), lb.size()):
+		var x := la[i] if i < la.size() else "<end>"
+		var y := lb[i] if i < lb.size() else "<end>"
+		if x != y:
+			return " (first difference at line %d: %s | %s)" % [i + 1, x.strip_edges(), y.strip_edges()]
+	return ""
 
 
 func _frames(count: int) -> void:
