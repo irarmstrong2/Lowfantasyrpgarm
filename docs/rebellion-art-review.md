@@ -24,7 +24,11 @@ Matched close and raid-camera views are in `C:/Users/irarm/Documents/Corvasse-re
 
 ## Opened grain stores
 
-Next. Keep original `Top` and used state, show sealed sacks while closed, then torn sacks and a low flour spill on the actual floor. Preserve waves, counters and collision.
+Complete. Original pallets receive sealed sacks and wrapped bundles using approved goods builders. Opening reveals a torn bag and shallow flour residue at the measured floor height; the generic floating disc remains present with its original resource/transform, but hidden. The Shambles retains wrapped salt rations without flour, and Lindenhall includes the officers' wine crate.
+
+Actual Bourse, Shambles and Lindenhall jobs, plus late attachment after opening, passed the focused test: original nodes/resources/transforms/prompts/Top/collision/navigation, footprint fit, shallow floor contact, repeated dressing and cleanup. Each store still brings two soldiers, and the job only completes once all stores are open and the real section-cleared event fires. `wardrobe`, `smoke`, `scripts` (214 loaded) and `raid` passed. Both GPU logs are clean, and independent visual review found no defects.
+
+Matched close and raid views: `C:/Users/irarm/Documents/Corvasse-review/stores-2026-11-11/comparison.html`. No gameplay script or scene was edited.
 
 ## Weapon racks
 

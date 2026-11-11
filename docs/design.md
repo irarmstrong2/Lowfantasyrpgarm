@@ -142,6 +142,8 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 
 ## Art direction
 
+- **Rebellion stores:** reusable approved sack, parcel and crate parts fit the original pallets. Sealed goods inherit the original `Top` visibility; a visual observer reveals a torn sack and low flour residue after the existing opening callback. Powder meets the measured floor height, replacing only the generic floating disc's visibility. Shambles ration bundles have no flour; Lindenhall includes a small wine crate. Original store nodes, resources, prompts, counters, reinforcement waves, colliders and navigation remain unchanged.
+
 - **Informers:** the chandler, goldsmith and turnkey retain stock Knight, Mage and Barbarian heads and rigs, with stock Mage clothing, plain caps, a letter and their own trade sign. The observer follows the original guarded/kneeling/choice states; the existing hanging and escape movements remain authoritative. Fitted ropes meet the real collar, boots stay above the floor when kneeling, and the letter is hidden after the choice. Original interactions, choices, costs, collision and navigation remain unchanged.
 
 - **Gallows and condemned:** approved timber, iron, planked traps, nooses and bound civilians dress the original job. Rogue, Mage and Barbarian heads/rigs stay stock at normal scale, with fitted stock hood cloth. Visible cords meet their actual collars without changing logical neck anchors. Visual rear-edge hinges clear the figures while gameplay rotations, short drop, interactions, navigation and rewards remain unchanged. Freed figures remove hood/bindings and use the existing run clip under the original walk-off movement.
