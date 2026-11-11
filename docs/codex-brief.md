@@ -130,4 +130,5 @@ Claude has given every district a three-stage operation (`DistrictData` `"operat
   - **District-skinned supply stacks** for `depot` (`scenes/raid/supply_depot.tscn`): the salt sacks, hide stacks, salted meat, dye vats, wax barrels, charcoal, scrip, the officers' larder, bolt stores, ledgers, barracks stores. The words are the stage's `"thing"`; key the look on district.
   - **A dispatch chest per district** (the stage's `"chest"`: the levy chest, Vane's tally chest, the ledger strongbox, the paybook chest, the register chest).
 - **A colour per district** in the lighting (warm tallow in Candle Lane, cold blue at the Quays, green shade in Lindenhall), through your district lighting work (`quays_lighting_test` shows the pattern).
-- **Things in the world** (coming in Claude's step 5): a notice board, a dead man with a letter, and breakable crates.
+- **Things in the world** (`scripts/raid/world_things.gd`, wired): a notice board, a dead courier's satchel with a bloodstain, and crates to smash. All plain shapes for now.
+- **Raid events** (`scripts/raid/raid_events.gd`, wired): an alarm bell on a post, with a rope to cut (it rings while the timer runs), and a prisoner chained to a post who walks off once he's cut loose. Both are plain shapes for now.

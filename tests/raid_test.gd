@@ -24,6 +24,7 @@ func _run() -> void:
 	await _check_quays_operation()
 	await _check_operations()
 	await _check_events()
+	await _check_side_goal()
 	if failures.is_empty():
 		print("RAID TEST PASSED")
 	else:
@@ -310,6 +311,7 @@ func _check_pens_raid() -> void:
 		if raid.nav_ready:
 			break
 	await _frames(3)
+	await _nav_settled(raid)  # a fresh bake takes the map a few frames to sync
 	var job: Node = raid.pens_job
 	if job == null or job.pens.size() != 3 or not raid.depots.is_empty():
 		failures.append("the pens raid built no pens job with three cages (%s)" % [job])
@@ -598,6 +600,31 @@ func _check_events() -> void:
 
 
 const BELL_SKIP := 61.0
+
+
+## A side goal in a campaign raid: smash every crate and it's done.
+func _check_side_goal() -> void:
+	var raid_state: Node = root.get_node("Raid")
+	raid_state.begin(&"saltmarket", "brenner", 4242)
+	var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
+	raid.show_card = false
+	raid.event = ""
+	raid.finished.connect(func(_won: bool) -> void: pass)
+	root.add_child(raid)
+	for i in 600:
+		await physics_frame
+		if raid.nav_ready:
+			break
+	await _frames(3)
+	raid_state.side = &"crates"
+	raid_state.side_done = false
+	for crate: Node3D in raid.world.crates:
+		_expect_true(not raid_state.side_done, "the crates goal waits for the last crate")
+		crate.interact(raid.player)
+	_expect_true(raid_state.side_done, "smashing every crate does the side goal")
+	raid.queue_free()
+	await _frames(3)
+	raid_state.end()
 
 
 func _check_quays_operation() -> void:

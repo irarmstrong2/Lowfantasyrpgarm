@@ -47,6 +47,9 @@ var world := {}
 ## This raid's event (scripts/raid/raid_events.gd): "?" picks one from the seed, "" none; tests
 ## and the bot can name one.
 var event := "?"
+## The side goal (Raid.side): game seconds so far, and the dressings brought in.
+var elapsed := 0.0
+var _dressings_in := 0
 var events: Node
 ## A target job's lieutenant is down.
 var target_down := false
@@ -129,6 +132,8 @@ func _ready() -> void:
 		EnemyBase.dread = bonus.get("dread", false)
 		_apply_condition()
 		player.set_dressings(Campaign.dressings_for_raid(Raid.crew_id))
+		_dressings_in = player.dressings
+		Raid.side = Campaign.side_goal(district)
 		apply_traits(bonus)
 		# Somebody at the Old Baths answers once, on C (scripts/raid/crew_call.gd).
 		var call: Node = load("res://scripts/raid/crew_call.gd").new()
@@ -186,6 +191,7 @@ func _ready() -> void:
 	_add_screens()
 	_start_sound()
 	_arrival_line.call_deferred()
+	_side_line.call_deferred()
 
 
 ## The raid's music and weather: wind always, the harbour on the Quays, rain on some seeds.
@@ -343,8 +349,28 @@ func objective_done() -> bool:
 	return depots.all(func(depot: Node3D) -> bool: return depot.lit)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	elapsed += delta
 	_update_raid_line()
+
+
+## The side goal is done (Raid.side_done): Campaign pays it on a won raid.
+func _side_done() -> void:
+	if not Raid.active or Raid.side_done or Raid.side == &"":
+		return
+	Raid.side_done = true
+	var goal: Dictionary = Campaign.SIDE_GOALS[Raid.side]
+	hud.show_message("Side goal done: %s. Get out with it for %s." % [goal.says, goal.reward], 4.0)
+
+
+## Says the side goal, once the opening words have gone.
+func _side_line() -> void:
+	if not Raid.active or Raid.side == &"":
+		return
+	await get_tree().create_timer(14.0, false).timeout
+	if is_inside_tree() and not Raid.side_done:
+		var goal: Dictionary = Campaign.SIDE_GOALS[Raid.side]
+		hud.show_message("Side goal: %s, for %s." % [goal.says, goal.reward], 5.0)
 
 
 func _on_depot_burned(_depot: Node3D) -> void:
@@ -438,6 +464,8 @@ func _on_crate_smashed(crate: Node3D) -> void:
 	Sfx.play("door", crate.global_position)
 	if crate.has_node("Crate"):
 		crate.get_node("Crate").queue_free()
+	if Raid.side == &"crates" and world.crates.all(func(c: Node3D) -> bool: return c.spent):
+		_side_done()
 	for shape in crate.find_children("*", "CollisionShape3D", false, false):
 		shape.set_deferred("disabled", true)
 	if Raid.active:
@@ -597,6 +625,8 @@ func _on_enemy_defeated(enemy: EnemyBase) -> void:
 		_add_coins(randi_range(enemy.coin_drop.x, enemy.coin_drop.y))
 	if Raid.active and (enemy.max_poise >= 60.0):
 		Raid.elites += 1
+	if Raid.side == &"elite" and enemy.elite != &"":
+		_side_done()
 	if enemy.has_meta(&"lieutenant") and _job_is(&"target"):
 		target_down = true
 		_open_yard()
@@ -667,6 +697,12 @@ func _finish(won: bool) -> void:
 		return
 	outcome = "won" if won else "lost"
 	Music.sting(&"victory" if won else &"defeat")
+	# Side goals judged on the way out.
+	if won and Raid.active:
+		if Raid.side == &"unbound" and player.dressings >= _dressings_in:
+			_side_done()
+		elif Raid.side == &"swift" and elapsed <= float(Campaign.SIDE_GOALS[&"swift"].seconds):
+			_side_done()
 	if Raid.active:
 		finished.emit(won)
 		hud.show_message("You slip away into the alleys." if won else "Hands drag you out of the gutter.", 2.5)

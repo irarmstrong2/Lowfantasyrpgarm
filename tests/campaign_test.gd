@@ -789,8 +789,18 @@ func _upper_city() -> bool:
 	raid_node.begin(&"shambles", "brenner", 5)
 	raid_node.hunter = raid_node.HUNTER_MET
 	raid_node.prisoner_freed = true  # and a prisoner cut loose on it: the people hear
+	raid_node.side = &"crates"  # and its side goal done: 20 coin
+	raid_node.side_done = true
+	var side_coin_was: int = campaign.coin
 	var hunted_report: Dictionary = campaign.finish_raid(true, 0, 0, false)
 	_expect(hunted_report.get("prisoner", "") != "", "a prisoner cut loose on a won raid gets home (the people +1)")
+	_expect(hunted_report.get("side", "").begins_with("Smash every crate") and campaign.coin >= side_coin_was + 20, "a side goal done pays its reward")
+	var goals := {}
+	for w in range(2, 30):
+		campaign.week = w
+		goals[campaign.side_goal(&"quays")] = true
+		_expect(campaign.side_goal(&"quays") != &"elite", "no elite goal in the Waterside, where elites are rare")
+	_expect(goals.size() == 3, "the side goals vary by week (%s)" % [goals.keys()])
 	_expect(campaign.hunter_marks() == 1 and hunted_report.hunter.contains("harder"), "he lives through a raid and remembers it")
 	campaign.week = seen[1] if seen.size() > 1 else seen[0]
 	var notice_before: int = campaign.notice

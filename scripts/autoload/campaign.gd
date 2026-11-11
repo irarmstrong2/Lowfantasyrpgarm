@@ -388,6 +388,25 @@ func scar_effects(crew_id: String) -> Dictionary:
 	return out
 
 
+## Side goals: one optional goal a raid, on top of its job, picked from the campaign's seed, the
+## week and the district (so the briefing knows it). Done on a won raid, it pays its reward.
+const SIDE_GOALS := {
+	&"crates": {"says": "Smash every crate", "reward": "20 coin", "coin": 20},
+	&"elite": {"says": "Kill an elite soldier", "reward": "something worth selling", "valuable": true, "from_tier": 2},
+	&"unbound": {"says": "Bind no wounds", "reward": "no Notice from the raid", "notice": -1},
+	&"swift": {"says": "Get out inside four minutes", "reward": "25 coin", "coin": 25, "seconds": 240.0},
+}
+const SIDE_VALUABLES: Array[StringName] = [&"varn_silver", &"silver_chalice", &"paymasters_purse"]
+
+
+func side_goal(district: StringName) -> StringName:
+	var tier := int(DistrictData.get_district(district).get("tier", 1))
+	var open: Array = SIDE_GOALS.keys().filter(func(id: StringName) -> bool: return tier >= int(SIDE_GOALS[id].get("from_tier", 1)))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([rng_seed, week, district, "side goal"])
+	return open[rng.randi_range(0, open.size() - 1)]
+
+
 ## Crew talk at the Old Baths: after something that marks the crew, one of them wants a word
 ## (a marker over them, and their dialogue's "talk" branch). Kinds: "fell" (they fell on a
 ## raid), "carried" (Brenner did, and they were at home), "freed" (a district freed), "built" (an
@@ -562,6 +581,14 @@ func finish_raid(won: bool, coins: int, elites: int, go_to_hub := true) -> Dicti
 		report.coin = coins
 		report.coin_note = _coin_note(coins)
 		_won_in(district, report)
+		# The side goal, done: its reward.
+		var side: Dictionary = SIDE_GOALS.get(Raid.side, {})
+		if Raid.side_done and not side.is_empty():
+			coin += int(side.get("coin", 0))
+			notice = clampi(notice + int(side.get("notice", 0)), 0, 10)
+			if side.get("valuable", false):
+				Items.pick_up(SIDE_VALUABLES[randi() % SIDE_VALUABLES.size()], "for the side goal")
+			report.side = "%s: %s." % [side.says, side.reward]
 		# A prisoner cut loose on the raid got home, and the city hears of it.
 		if Raid.prisoner_freed:
 			morale = mini(morale + 1, 10)

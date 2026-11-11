@@ -217,6 +217,9 @@ func open(id: StringName) -> void:
 	_refresh_call()
 	_quiet_line = UiTheme.text(LOUD_SAYS, 19, UiTheme.DIM, "italic")
 	right.add_child(_quiet_line)
+	# The raid's side goal (Campaign.SIDE_GOALS).
+	var side: Dictionary = Campaign.SIDE_GOALS[Campaign.side_goal(id)]
+	right.add_child(UiTheme.text("Side goal: %s, for %s." % [side.says, side.reward], 19, UiTheme.TEAL, "italic"))
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	buttons.add_theme_constant_override("separation", 16)
