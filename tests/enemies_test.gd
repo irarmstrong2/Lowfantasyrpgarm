@@ -206,7 +206,7 @@ func _flavour() -> void:
 	var sections := load("res://scripts/raid/raid_section.gd")
 	var districts := load("res://scripts/raid/district_data.gd")
 	for id: StringName in sections.ENEMIES:
-		if id not in [&"officer", &"hunter"]:  # the hunter is an officer, with his shouts
+		if id not in [&"officer", &"hunter", &"lieutenant"]:  # the hunter is an officer and the lieutenant a shock trooper, with their shouts
 			_expect(["spot", "hurt", "ally_down"].all(func(kind: String) -> bool: return barks.line(id, kind) != ""), "%s has its shouts" % id)
 	for id: StringName in districts.DISTRICTS:
 		_expect(barks.OFFICERS.has(id) and barks.ARRIVALS.get(id, []).size() >= 2, "%s has its officer's line and arrival lines" % id)
