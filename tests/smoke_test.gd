@@ -102,6 +102,18 @@ func _run() -> void:
 		if not says_riposte or not says_open:
 			failures.append("the label shows a ready riposte and an opening (riposte %s, open %s)" % [says_riposte, says_open])
 
+		# The sixth skills: Iron wall's parry staggers every man close.
+		player.iron_wall = true
+		dummy._recover()
+		dummy.global_position = player.global_position + player._body_forward() * 2.0
+		player._parry_left = 0.2
+		player._take_on_shield(10.0, dummy.global_position, null)
+		var walled: bool = dummy.state == dummy.State.STAGGER
+		player.iron_wall = false
+		dummy._recover()
+		if not walled:
+			failures.append("Iron wall: a parry staggers the men close")
+
 		# A smoke bomb: every man near reels; a bitter draught: all your wind back.
 		dummy._recover()
 		dummy.global_position = player.global_position + Vector3(2.0, 0, 0)

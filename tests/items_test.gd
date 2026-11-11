@@ -169,9 +169,15 @@ func _skills() -> void:
 	_expect(is_equal_approx(effects.block_cost, 0.65) and is_equal_approx(effects.max_stamina, 15.0) and is_equal_approx(effects.damage, 0.15), "effects merge (%s)" % [effects])
 	# The sword branch: Brenner's killing end.
 	var sword: Dictionary = SkillData.branches("brenner")[2]
-	_expect(sword.id == "sword" and sword.nodes.map(func(n: Dictionary) -> StringName: return n.id) == [&"edge", &"riposte", &"cleave", &"butchers_work", &"momentum"],
+	_expect(sword.id == "sword" and sword.nodes.map(func(n: Dictionary) -> StringName: return n.id) == [&"edge", &"riposte", &"cleave", &"butchers_work", &"momentum", &"executioner"],
 		"Brenner's third branch is the sword")
 	_expect(SkillData.points(2, 0, learned) == 0 and not SkillData.can_learn("brenner", learned, &"quick_hands", 0), "no points, no learning")
+	# The sixth of a branch: the five before it, level 10, and two points.
+	var wall: Array = [&"braced", &"quick_hands", &"shoulder_in", &"light_fingers", &"hold_the_line"]
+	_expect(not SkillData.can_learn("brenner", wall, &"iron_wall", 2, 9) and not SkillData.can_learn("brenner", wall, &"iron_wall", 1, 10)
+		and not SkillData.can_learn("brenner", wall.slice(0, 4), &"iron_wall", 2, 10) and SkillData.can_learn("brenner", wall, &"iron_wall", 2, 10),
+		"the sixth needs its branch, level 10 and two points")
+	_expect(SkillData.points(12, 0, wall + [&"iron_wall"], 0, "brenner") == 11 - 7, "the sixth costs two points")
 
 	# The look's stage: the best ordinary armour worn, kept under a Named piece.
 	items.stage.clear()
@@ -196,13 +202,13 @@ func _skills() -> void:
 
 	# Nell's tree: three branches of five, ids shared with nobody, and her effects.
 	var hers: Array = SkillData.branches("nell")
-	_expect(hers.size() == 3 and hers.all(func(b: Dictionary) -> bool: return b.nodes.size() == 5), "Nell's tree has three branches of five")
+	_expect(hers.size() == 3 and hers.all(func(b: Dictionary) -> bool: return b.nodes.size() == 6), "Nell's tree has three branches of six")
 	var ids := {}
 	for crew_id in ["brenner", "nell"]:
 		for branch: Dictionary in SkillData.branches(crew_id):
 			for node: Dictionary in branch.nodes:
 				ids[node.id] = ids.get(node.id, 0) + 1
-	_expect(ids.size() == 30 and ids.values().all(func(n: int) -> bool: return n == 1), "no skill id is in both trees")
+	_expect(ids.size() == 36 and ids.values().all(func(n: int) -> bool: return n == 1), "no skill id is in both trees")
 	_expect(SkillData.find("brenner", &"nell_keen_edge").is_empty() and SkillData.find("nell", &"braced").is_empty(), "each crew member learns only from their own tree")
 	var nell_learned: Array = [&"nell_keen_edge", &"nell_nimble_fingers", &"nell_opening", &"nell_soft_feet", &"nell_third_roll", &"nell_fences_friend", &"nell_deep_pockets"]
 	effects = SkillData.effects("nell", nell_learned)

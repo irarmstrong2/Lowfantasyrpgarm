@@ -6,7 +6,7 @@ extends UiScreen
 ## per crew member, and Nell's page.
 
 const NUMERALS := ["I", "II", "III", "IV", "V"]
-const ORDINALS := ["first", "second", "third", "fourth", "fifth"]
+const ORDINALS := ["first", "second", "third", "fourth", "fifth", "sixth"]
 
 var member_id := "brenner"
 var _selected: StringName = &""
@@ -37,7 +37,11 @@ func _learned() -> Array:
 
 func _points() -> int:
 	var member: Dictionary = Campaign.crew[member_id]
-	return SkillData.points(member.level, member.get("flashbacks", 0), _learned(), CrewData.get_crew(member_id).get("start_points", 0))
+	return SkillData.points(member.level, member.get("flashbacks", 0), _learned(), CrewData.get_crew(member_id).get("start_points", 0), member_id)
+
+
+func _level() -> int:
+	return int(Campaign.crew[member_id].level)
 
 
 func _rebuild() -> void:
@@ -235,7 +239,10 @@ func _skills() -> Control:
 		sources.append("%d from levels" % (member.level - 1))
 	if start == 0 or flashbacks > 0:
 		sources.append("%d from %s" % [flashbacks, "a flashback" if flashbacks == 1 else "flashbacks"])
-	sources.append("%d spent" % learned.size())
+	var spent := 0
+	for id in learned:
+		spent += int(SkillData.find(member_id, id).get("cost", 1))
+	sources.append("%d spent" % spent)
 	middle.add_child(UiTheme.text(", ".join(sources), 17, UiTheme.DIM, "body", false))
 	for branch: Dictionary in SkillData.branches(member_id):
 		middle.add_child(_branch_row(branch, learned, points))
@@ -258,7 +265,7 @@ func _branch_row(branch: Dictionary, learned: Array, points: int) -> Control:
 	row.add_child(label)
 	for i in branch.nodes.size():
 		var node: Dictionary = branch.nodes[i]
-		var state := "learned" if learned.has(node.id) else ("open" if SkillData.can_learn(member_id, learned, node.id, points) else "locked")
+		var state := "learned" if learned.has(node.id) else ("open" if SkillData.can_learn(member_id, learned, node.id, points, _level()) else "locked")
 		row.add_child(_node(node, i, state))
 		if i < branch.nodes.size() - 1:
 			var link := ColorRect.new()
@@ -301,14 +308,15 @@ func _node(node: Dictionary, index: int, state: String) -> Control:
 		style.set_border_width_all(3)
 	for name in ["normal", "hover", "pressed", "focus"]:
 		button.add_theme_stylebox_override(name, style)
-	if index == 4:
-		# The last node of a branch is a diamond: a square turned in a plain holder, since a
-		# container would undo the turn.
-		button.custom_minimum_size = Vector2(36, 36)
-		button.size = Vector2(36, 36)
-		button.pivot_offset = Vector2(18, 18)
+	if index >= 4:
+		# The fifth node of a branch is a diamond, the sixth a bigger one: a square turned in a
+		# plain holder, since a container would undo the turn.
+		var side := 42.0 if index == 5 else 36.0
+		button.custom_minimum_size = Vector2(side, side)
+		button.size = Vector2(side, side)
+		button.pivot_offset = Vector2(side, side) * 0.5
 		button.rotation = PI / 4
-		button.position = Vector2(7, 7)
+		button.position = Vector2(25.0 - side * 0.5, 25.0 - side * 0.5)
 	else:
 		button.text = NUMERALS[index]
 		button.add_theme_font_override("font", UiTheme.FONT)
@@ -319,7 +327,7 @@ func _node(node: Dictionary, index: int, state: String) -> Control:
 	button.pressed.connect(func() -> void:
 		_selected = node.id
 		_rebuild())
-	if index == 4:
+	if index >= 4:
 		var holder := Control.new()
 		holder.custom_minimum_size = Vector2(50, 50)
 		holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -352,7 +360,7 @@ func _detail(id: StringName, learned: Array, points: int) -> Control:
 	var title := HBoxContainer.new()
 	title.add_theme_constant_override("separation", 12)
 	title.add_child(UiTheme.text(node.name, 28, UiTheme.PARCHMENT, "sc", false))
-	title.add_child(UiTheme.text("%s, %s of five" % [branch.name, ORDINALS[where.y]], 18, UiTheme.DIM, "italic", false))
+	title.add_child(UiTheme.text("%s, %s of %d" % [branch.name, ORDINALS[where.y], branch.nodes.size()], 18, UiTheme.DIM, "italic", false))
 	column.add_child(title)
 	var text := UiTheme.text(node.text, 22)
 	text.custom_minimum_size.x = 600
@@ -361,7 +369,11 @@ func _detail(id: StringName, learned: Array, points: int) -> Control:
 	foot.add_theme_constant_override("separation", 12)
 	var need := SkillData.requires(member_id, id)
 	var needs := "The first of its branch" if need == &"" else "Needs %s %s" % [SkillData.find(member_id, need).name, "✓" if learned.has(need) else "first"]
-	var needs_line := UiTheme.text(needs + "  ·  costs 1 point", 19, UiTheme.DIM, "body", false)
+	var cost := int(node.get("cost", 1))
+	var level_need := int(node.get("level", 1))
+	if level_need > 1:
+		needs += "  ·  level %d %s" % [level_need, "✓" if _level() >= level_need else "first"]
+	var needs_line := UiTheme.text(needs + "  ·  costs %d point%s" % [cost, "" if cost == 1 else "s"], 19, UiTheme.DIM, "body", false)
 	needs_line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	foot.add_child(needs_line)
 	var spacer := Control.new()
@@ -371,7 +383,7 @@ func _detail(id: StringName, learned: Array, points: int) -> Control:
 		foot.add_child(UiTheme.text("Learned", 19, UiTheme.OCHRE, "sc", false))
 	else:
 		var learn := UiTheme.key_button("Enter", "Learn it", _learn.bind(id), true)
-		learn.disabled = not SkillData.can_learn(member_id, learned, id, points)
+		learn.disabled = not SkillData.can_learn(member_id, learned, id, points, _level())
 		foot.add_child(learn)
 	column.add_child(foot)
 	return card
@@ -386,7 +398,7 @@ func _next_open(learned: Array) -> StringName:
 
 
 func _learn(id: StringName) -> void:
-	if not SkillData.can_learn(member_id, _learned(), id, _points()):
+	if not SkillData.can_learn(member_id, _learned(), id, _points(), _level()):
 		return
 	_learned().append(id)
 	Campaign.save_game()

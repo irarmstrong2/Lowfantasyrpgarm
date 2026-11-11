@@ -191,6 +191,15 @@ const BLEED_TICKS := 3
 var swing_discount := 0.0
 var bleed_dps := 0.0
 var flurry := false
+## The sixth skills (SkillData): Iron wall, Long night (kill_heal), Executioner, Unseen, Smoke and
+## mirrors (vanish), Old sweat, and Wildfire's wider pots.
+var iron_wall := false
+var kill_heal := 0.0
+var executioner := false
+var unseen := false
+var vanish := false
+var old_sweat := false
+var pot_radius := 1.0
 ## Cleave (Brenner's sword): the heavy blow sweeps everyone within CLEAVE_REACH in front.
 var cleave := false
 const CLEAVE_REACH := 2.2
@@ -444,6 +453,13 @@ func apply_loadout(bonus: Dictionary) -> void:
 	swing_discount = bonus.get("swing_discount", 0.0)
 	bleed_dps = bonus.get("bleed", 0.0)
 	flurry = bonus.get("flurry", false)
+	iron_wall = bonus.get("iron_wall", false)
+	kill_heal = float(bonus.get("kill_heal", 0.0))
+	executioner = bonus.get("executioner", false)
+	unseen = bonus.get("unseen", false)
+	vanish = bonus.get("vanish", false)
+	old_sweat = bonus.get("old_sweat", false)
+	pot_radius = float(bonus.get("pot_radius", 1.0))
 	opening_mult = bonus.get("opening_mult", 1.5)
 	riposte_mult = bonus.get("riposte_mult", 2.0)
 	cleave = bonus.get("cleave", false)
@@ -470,6 +486,9 @@ func take_damage(amount: float, from_position: Vector3, attacker: Node = null) -
 			return
 		_take_on_shield(amount, from_position, attacker)
 		return
+	# Old sweat: in a crowd, he's been here before.
+	if old_sweat and _enemies_within(4.0).size() >= 3:
+		amount *= 0.85
 	health = maxf(health - amount, 0.0)
 	health_changed.emit(health, max_health)
 	model.flash()
@@ -582,6 +601,7 @@ func _throw(target: Vector3) -> void:
 	Sfx.play("swing", global_position)
 	var pot: Node3D = load("res://scripts/items/fire_pot.gd").new()
 	get_tree().current_scene.add_child(pot)
+	pot.radius = pot.RADIUS * pot_radius  # Wildfire burns wider
 	pot.launch(global_position + Vector3.UP * 1.5 + _body_forward() * 0.3, target)
 
 
@@ -823,6 +843,9 @@ func _apply_hits() -> void:
 			damage *= opening_mult
 			telling = true
 			_tip(&"opening")
+			# Executioner: a heavy blow on a staggered man near the end finishes him.
+			if executioner and heavy and target.get("health") != null and float(target.health) < float(target.max_health) / 3.0:
+				damage = maxf(damage, float(target.health) + 1.0)
 		if _riposte_left > 0.0:
 			damage *= riposte_mult
 			_riposte_left = 0.0
@@ -832,6 +855,9 @@ func _apply_hits() -> void:
 			damage *= behind_mult
 			_ghost_ready = false
 			struck_from_behind.emit(target)
+			# Unseen: the blow they never saw gives back a roll.
+			if unseen:
+				_dodges_left = mini(_dodges_left + 1, dodge_charges)
 		if bleed_dps > 0.0 and not _swing.get("blunt", false):
 			# Red ribbon: a fresh cut keeps an open wound bleeding three more seconds.
 			var wound: Dictionary = _bleeding.get(target, {"wait": 1.0})
@@ -839,6 +865,9 @@ func _apply_hits() -> void:
 			_bleeding[target] = wound
 		target.take_damage(damage, global_position)
 		var killed: bool = target.has_method("is_alive") and not target.is_alive()
+		# Long night: every man killed gives some blood back.
+		if killed and kill_heal > 0.0:
+			heal(kill_heal)
 		if killed and kill_stamina > 0.0:
 			stamina = minf(stamina + kill_stamina, max_stamina)
 			stamina_changed.emit(stamina, max_stamina)
@@ -972,6 +1001,10 @@ func _take_on_shield(amount: float, from_position: Vector3, attacker: Node) -> v
 		model.play_action("Block", 0.3)
 		if attacker and attacker.has_method("break_poise"):
 			attacker.break_poise(parry_poise)
+		# Iron wall: the parry staggers everyone close, not just the man who swung.
+		if iron_wall:
+			for enemy: Node3D in _enemies_within(3.0):
+				enemy.stagger(Vector3.ZERO, 1.2)
 		if hold_the_line:
 			_free_block_left = 2.0
 		_riposte_left = RIPOSTE_TIME
@@ -1049,10 +1082,24 @@ func _catch_blow(from_position: Vector3, attacker: Node) -> void:
 	model.play_action("Block", 0.3)
 	if attacker and attacker.has_method("break_poise"):
 		attacker.break_poise(parry_poise)
+	# Smoke and mirrors: a caught blade and she's gone; every man near reels.
+	if vanish:
+		for enemy: Node3D in _enemies_within(4.0):
+			enemy.stagger(Vector3.ZERO, 2.0)
 	_riposte_left = RIPOSTE_TIME
 	_tip(&"riposte")
 	blocked.emit(true)
 	_hitstop(0.07)
+
+
+## Living enemies within `reach` of the player.
+func _enemies_within(reach: float) -> Array:
+	var out := []
+	for enemy: Node in get_tree().get_nodes_in_group("enemies"):
+		if enemy is Node3D and enemy.has_method("is_alive") and enemy.is_alive() and enemy.has_method("stagger") \
+				and (enemy as Node3D).global_position.distance_to(global_position) <= reach:
+			out.append(enemy)
+	return out
 
 
 ## True when `from_position` is within block_arc_degrees of straight ahead.
