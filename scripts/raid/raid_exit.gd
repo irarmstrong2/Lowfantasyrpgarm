@@ -5,7 +5,7 @@ extends Node3D
 ## rearguard) is down the chain falls, the doors swing open onto steps going down into the dark, the
 ## lantern beside it brightens and lamplight shows from below. Using it ends the raid. (The raid's
 ## marker names it on screen.)
-## Built from plain shapes and the kit's lantern for now; Codex dresses it (brief part 13).
+## Built from plain shapes and the kit's torch for now; Codex dresses it (brief part 13).
 
 signal used
 
@@ -23,10 +23,11 @@ const DEPTH := 1.8
 const FRONT := 0.45
 const BACK := 0.95
 const KERB := 0.22
-const LANTERN := "res://assets/town/lantern.glb"
-## The kit's lantern at the decor's street-lamp size (raid_decor.gd LAMP_SCALE at town scale).
-const LANTERN_SCALE := 2.1
-const LAMP_HEIGHT := 2.53
+## A lit torch on a wooden post beside the hatch (the kit's street lamp looked modern there).
+const LANTERN := "res://assets/dungeon/torch_lit.gltf.glb"
+const LANTERN_SCALE := 0.9
+const POST_HEIGHT := 1.5
+const LAMP_HEIGHT := 1.75
 const STONE := Color(0.52, 0.48, 0.43)
 const WOOD := Color(0.44, 0.29, 0.16)
 ## The lantern: low while the yard holds (so the hatch can be found), full once it's open.
@@ -94,11 +95,13 @@ func _build() -> void:
 		link.rotation.y = angle
 	_mesh(Vector3(0.18, 0.2, 0.08), Vector3(0, 0.05, 0.02), IRON.lightened(0.15), _chain)
 	# The lantern beside it, lit once it's open (the Glow light under its cap).
+	var post_at := Vector3(WIDTH * 0.5 + 0.45, 0, -0.4)
+	_mesh(Vector3(0.14, POST_HEIGHT, 0.14), post_at + Vector3.UP * POST_HEIGHT * 0.5, WOOD.darkened(0.3))
 	var lantern: Node3D = load(LANTERN).instantiate()
 	lantern.scale = Vector3.ONE * LANTERN_SCALE
-	lantern.position = Vector3(WIDTH * 0.5 + 0.5, 0, -0.4)
+	lantern.position = post_at + Vector3.UP * POST_HEIGHT
 	add_child(lantern)
-	$Glow.position = lantern.position + Vector3.UP * LAMP_HEIGHT
+	$Glow.position = post_at + Vector3.UP * LAMP_HEIGHT
 	$Glow.light_color = Color(1.0, 0.68, 0.38)
 	# Lamplight from the cellar below, once the doors are up.
 	_below = OmniLight3D.new()

@@ -132,3 +132,26 @@ Claude has given every district a three-stage operation (`DistrictData` `"operat
 - **A colour per district** in the lighting (warm tallow in Candle Lane, cold blue at the Quays, green shade in Lindenhall), through your district lighting work (`quays_lighting_test` shows the pattern).
 - **Things in the world** (`scripts/raid/world_things.gd`, wired): a notice board, a dead courier's satchel with a bloodstain, and crates to smash. All plain shapes for now.
 - **Raid events** (`scripts/raid/raid_events.gd`, wired): an alarm bell on a post, with a rope to cut (it rings while the timer runs), and a prisoner chained to a post who walks off once he's cut loose. Both are plain shapes for now.
+
+## 14. Fix list from the user's review (do these before new art)
+The user looked at the current renders and thinks the art is off. Claude rendered it under flat light (`tools/render_wardrobe.gd`, plus a lineup of the officers, Morrow, the crew's weapons and the hatch) and found the following. Please work through them in order. Show the user before-and-after stills for each, and commit each one separately so it can be undone on its own.
+
+1. **Brenner's face and head (most urgent).** After the latest face commits (`a23fa23` reshape, `3ef37ad`, `77740c1`, `d225d97`, `bb25dec`, `eb0fcdd`), his head reads as a squared block with a greyish face overlay that looks see-through, like a mask. In the player scene (`scenes/player.tscn`, `set_crew("brenner")`) his skin renders chalk-white. Nell and the footmen in the same light have warm, round heads. What it should be: the kit's round head shape, a skin tone in the same family as the rest of the cast, and the scar and set expression painted on as part of the face, not as a separate layer. If it can't be fixed cleanly, go back to the look before `a23fa23` and add only the scar.
+2. **Brenner's starting armour reads clean (brief part 5).** The Rusted stage tunic is bright cream with a tidy belt. It should look disgraced: stained, frayed, patched, a dull colour, the gaoler's cast-offs. Issue can stay close to it. The darkening and the spikes on Forged and Masterwork work; keep them.
+3. **The officers are footmen with new heads (brief part 7).** All twelve share the grey Varn armour and the same greatsword; mostly the face changes. Give each officer the one prop the table promised, plus a silhouette change you can read from the raid camera:
+   - Ferren's crossbow, slung (she shoots it);
+   - Strand's tally board;
+   - Sorn's cleaver, held in place of the sword (he chops with it);
+   - Dask's lantern;
+   - Halm's rings and ledger;
+   - Corbel's purse belt;
+   - Aster's dress uniform (the plume is there);
+   - Kask's heavy wall shield;
+   - Vant's keyring and lantern;
+   - Haldt's black cloak.
+
+   Varga's helmet that's too big and Vane's red cord already work.
+4. **Weapon tiers look the same (brief parts 10 and 12).** Tier 0 and tier 3 of the axe, hooks, maul and cane render identically. Each tier should be visibly heavier and darker, as the sword's are, with the top tier the most menacing. Brenner's axe barely shows at raid-camera distance. Oddo's maul head reads as a box hanging at his side: hold it like the bill, head up.
+5. **Morrow doesn't change with his marks (brief part 11).** His coat, hat and satchel are good. The four marks (`Campaign.hunter_marks()` 0–3) look identical. Add one visible sign of wear per mark: a bandaged hand, a leg brace, a scar across the cheek.
+
+Fine as they are: the cellar hatch's doors, chain and padlock read well. Claude swapped the tall street lamp beside the hatch (its own placeholder) for a torch on a post. Finish the leathers work you have uncommitted (`brenner_leathers.gd`) after item 2, so both stages are judged together.
