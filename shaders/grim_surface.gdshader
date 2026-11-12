@@ -32,7 +32,7 @@ uniform float rain : hint_range(0.0, 1.0) = 0.0;
 // Optional district-specific deposits on walkable ground; zero leaves the shared look unchanged.
 uniform vec3 district_deposit : source_color = vec3(1.0);
 uniform float district_deposit_strength : hint_range(0.0, 1.0) = 0.0;
-uniform int district_wear_kind = 0; // 1 salt, 2 tannery, 3 slaughter yard, 4 dock brine
+uniform int district_wear_kind = 0; // 1 salt, 2 tannery, 3 slaughter yard, 4 dock brine, 5 tallow
 uniform vec4 district_work_sites[32]; // world x,z and radius around existing work fixtures
 uniform int district_work_site_count = 0;
 
@@ -183,6 +183,15 @@ void fragment() {
 			float low = wall * (1.0 - smoothstep(0.12, 0.72 + coarse * 0.40, world_position.y));
 			colour = mix(colour, district_deposit * (0.46 + grain * 0.30), low * soak * strength * 0.70);
 			district_wet = soak * ground * loading * 0.48;
+		} else if (district_wear_kind == 5) {
+			// Old tallow is trodden into dark grease, with dull wax islands beside the tubs.
+			// Both stop at the work area: the lane and chapel keep their existing finish.
+			float grease = smoothstep(0.30, 0.58, coarse + (grain - 0.45) * 0.18);
+			float local = work_area * ground * strength;
+			colour *= 1.0 - grease * local * 0.62;
+			float wax = smoothstep(0.44, 0.48, coarse + (grain - 0.45) * 0.24);
+			colour = mix(colour, district_deposit * (0.80 + grain * 0.32), wax * local * 0.88);
+			district_wet = grease * local * 0.30;
 		}
 	}
 

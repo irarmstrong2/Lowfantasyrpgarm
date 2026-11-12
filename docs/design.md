@@ -142,6 +142,8 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 
 ## Art direction
 
+- **Chandlery floor wear:** Candle Lane's existing surface material adds broken dull tallow islands and dark grease around the generated `candle_works` tubs and worktables. The ground-only finish stops outside those work areas; lane, chapel, raised surfaces and actors retain their finish. Materials are local and follow rain. Original kit meshes, batching, lighting, collision and baked navigation remain intact.
+
 - **Quays dock surfaces:** the existing grim-surface material has a Quays-only brine treatment. Broad dark soaking and restrained drying rims cluster around the generated dock/warehouse stock; brackish vertical staining fades below knee height. Existing timber, stone, plank joints, characters, lighting, collision and baked navigation are retained. Rain drives the same local materials as the existing district finishes. No new geometry, texture assets or scene layout is introduced.
 
 - **Uprising marks:** the original pole/crossbar, five-stroke emblem, green and wording remain. An unchanged existing dungeon banner mesh fits exactly inside the old cloth box; its fragment colour projects the original rectangle/angle data onto the real folded surface. The back remains plain green, with normal stock two-sided PBR lighting. Existing chalk stroke nodes receive an opaque matte grain finish without their former emission. Original shared materials are not mutated; fixture transforms, label instances, collision and navigation remain unchanged. Only free/contested fixtures are dressed, including layouts with no suitable chalk wall.

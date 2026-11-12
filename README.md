@@ -45,6 +45,8 @@ Repeated costume and prop finishes now share materials by exact colour and culli
 
 The Quays' existing dock surfaces have dark brine-soaked patches around loading areas, dull broken salt residue and damp staining near the ground. The finish follows wet weather without adding props or changing the current models and paths.
 
+Candle Lane's chandlery floors carry dirty wax spills and trodden grease around the existing tubs and worktables, fitted to each generated workshop. Plank joints remain visible under the old tallow.
+
 ## Controls
 | Input | Action |
 |---|---|

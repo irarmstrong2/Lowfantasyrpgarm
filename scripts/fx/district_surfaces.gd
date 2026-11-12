@@ -3,6 +3,7 @@ extends Node
 
 const GRIM := preload("res://scripts/fx/grim_surfaces.gd")
 const DEPOSITS := {
+	&"candle_lane": [Color(0.58, 0.52, 0.36), 0.76, 5], # dirty tallow around chandlery tubs and tables
 	&"quays": [Color(0.32, 0.35, 0.25), 0.72, 4], # dock brine, dull salt and low damp staining
 	&"saltmarket": [Color(0.59, 0.58, 0.52), 0.58, 1], # crusted salt and brine
 	&"tanners_row": [Color(0.23, 0.18, 0.10), 0.78, 2], # lye and tannery runoff
@@ -64,6 +65,9 @@ func _find_work_sites(raid: Node) -> void:
 		var template: Dictionary = SectionTemplates.TEMPLATES.get(cell.template, {})
 		var markers := ""
 		match district:
+			&"candle_lane":
+				if cell.template == &"candle_works":
+					markers = "qT"
 			&"quays":
 				if cell.template in [&"harbour_quay", &"harbour_warehouse"]:
 					markers = "bkcCw"
@@ -92,8 +96,8 @@ func _find_work_sites(raid: Node) -> void:
 ## collision or navigation sources, and do not occupy the clear entrances and fighting lanes.
 func _dress_workplaces(raid: Node) -> void:
 	var district := StringName(raid.get("district"))
-	if district == &"quays":
-		return # Surface-only pass: keep the existing dock stock and combat lanes.
+	if district in [&"quays", &"candle_lane"]:
+		return # Surface-only passes retain the existing stock and combat lanes.
 	var kit := RaidKit.new()
 	var decor := Node3D.new()
 	decor.name = "DistrictWorkplaceProps"
