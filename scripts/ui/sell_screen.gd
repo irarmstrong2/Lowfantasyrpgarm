@@ -89,7 +89,7 @@ func _face() -> Control:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
 	column.custom_minimum_size.x = 270
-	var face := UiTheme.portrait("", 200)
+	var face := UiTheme.portrait("pells_man", 200)
 	face.custom_minimum_size = Vector2(260, 200)
 	face.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	column.add_child(face)

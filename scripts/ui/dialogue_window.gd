@@ -13,12 +13,12 @@ const SPEAKERS := {
 	"Brenner": {"portrait": "brenner", "role": "Sergeant Hask Brenner"},
 	"Smith": {"portrait": "smith", "role": "the Quays forge"},
 	"Nell": {"portrait": "nell", "role": "dock thief, out of the pens"},
-	"Guard": {"portrait": "", "role": "Varn gaoler"},
-	"Arlan": {"portrait": "", "role": "palace guard, taken alive"},
+	"Guard": {"portrait": "gaoler", "role": "Varn gaoler"},
+	"Arlan": {"portrait": "arlan", "role": "palace guard, taken alive"},
 	"Oddo": {"portrait": "oddo", "role": "conscript of the wall"},
 	"Ravel": {"portrait": "ravel", "role": "palace physician, in hiding", "name": "Master Ravel"},
-	"Coss": {"portrait": "", "role": "secretary to Alderwoman Orlo, of the Old Council", "name": "Master Ilian Coss"},
-	"Wick": {"portrait": "", "role": "runner for Mother Grist, the Tallow Men"},
+	"Coss": {"portrait": "coss", "role": "secretary to Alderwoman Orlo, of the Old Council", "name": "Master Ilian Coss"},
+	"Wick": {"portrait": "wick", "role": "runner for Mother Grist, the Tallow Men"},
 }
 ## Where the window sits, and where it grows to when choices carry effect lines.
 const FRAME_AT := Vector2(110, 530)

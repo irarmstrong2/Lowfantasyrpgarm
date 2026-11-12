@@ -173,3 +173,29 @@ Review round 3 requests a dedicated release signal rather than relying on the or
 Review round 3 corrections are complete, including the urgent prisoner-placement regression. The existing edict fixtures reuse the previously approved notice-board finish, retaining their own headings; existing burned carts receive a smoke-only variant of the current fire FX. No gameplay hook or new model design was added for either. `docs/codex-art-review-round3.md` records commits, actual before/after captures and final passing checks.
 
 The user approved the new rebellion-job model sheet on 11 November. All five looks are now built on existing models and rigs: gallows/condemned, informer, opened grain stores, weapon racks and townsfolk. Each part has matched in-game views, focused/shared checks and a separate commit; `docs/rebellion-art-review.md` records the completed work. The existing-model/FX reuse above was independent work. Artist continuation has now connected the dedicated prisoner-release event and verified detachment before placeholder deletion; `docs/street-fixtures-art-review.md` records that integration. Remaining coder requests are Ravel's crew-context saw preview and the separately placed Old Baths rooms.
+
+## 15. Next tasks (from Claude, 11 November)
+
+Same rules as before: stills to the user first, wait for a yes, one commit per part, existing models and rigs where they'll do, no gameplay edits. Do them in this order.
+
+### 15.1 Six missing portraits (most visible)
+Six people who speak or appear in the journal still show an empty frame. The code already asks for these files, so each one shows up as soon as it exists. Same size and painted style as `assets/ui/portraits/*.jpg`:
+
+| File | Who | Where they show |
+|---|---|---|
+| `gaoler.jpg` | The gaoler Brenner fights in the breakout: a Commission turnkey, heavy, keys on his belt | The prologue's dialogue ("Guard") |
+| `arlan.jpg` | Pim Arlan, a young palace guard taken alive: starved, beaten, still in the remains of the palace colours | Dialogue after the pens, journal |
+| `coss.jpg` | Master Ilian Coss, secretary to Alderwoman Orlo (the council): neat, dry, ink on his fingers, a man who survives regimes | Envoy dialogue, journal |
+| `wick.jpg` | Wick, runner for Mother Grist's Tallow Men: thin, quick, wax-burned hands, smells of the chandlery | Envoy dialogue, journal, his barrow |
+| `pells_man.jpg` | Pell's man, who carries for the bread line and buys what you bring: hooded, says little | The selling screen (shown 260 x 200, so keep the face central) |
+| `jessen.jpg` | Commissioner Ilse Jessen, known only by reputation so far: cold, composed, Commission black | The journal |
+
+### 15.2 Dress the Old Baths' people
+The hub's people are still stock KayKit figures with a tint (`_person` calls in `scripts/old_baths.gd`): Pell (Mage), the smith (Barbarian), Pell's man (Rogue_Hooded, darker when the fence deals through him), Master Coss (Mage) and Wick (Rogue, beside a barrow built from a plain box). Dress each one the way the townsfolk pass did: clothing on the existing rig, heads and animation kept, matching the portraits from 15.1. Pell: a baker's apron and flour. The smith: leather apron and burns. Wick's barrow: the Tallow Men's pots and flasks on a real cart. Keep each station's position, facing, prompt and collision; key the art on the station names (`pell`, `smith`, `sell`, `coss`, `wick`).
+
+### 15.3 Item models for the five drawn shapes
+Five items are still simple shapes drawn in code (`"model": "code:..."` in `scripts/items/item_data.gd`): Strand's tally-stick, Field dressings, Commission seals, Sorn's apron and Vane's thimble. Make each a small item scene like `assets/items/crew_weapons/` and point its `model` at it, with white tint, as you did for the weapons. They show in the stores, the inspect view, toasts and the report.
+
+### 15.4 Finish the district surfaces
+Your weathering pass has done the salt, tannery, slaughter yard, Quays and Candle Lane. Seven districts are still untreated: Weavers' Steps, then the Terraces (Goldsmiths' Walk, the Bourse, Lindenhall Gardens) and the Citadel (the Outer Ward, the Treasury, the Keep). The upper city was rich: cleaner dressed stone, gilt and painted plaster, but scarred by the occupation (boot-worn mud, soot from braziers, bivouac litter, chipped crests). The Outer Ward and the Keep are military: mud, straw and iron.
+
