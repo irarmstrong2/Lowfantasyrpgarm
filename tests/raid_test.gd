@@ -1119,6 +1119,13 @@ func _check_posts() -> void:
 		for e: Node in s.enemies:
 			waiting_ok = waiting_ok and e.is_alive() and not e.alerted
 	_expect_true(waiting_ok, "every Quays room's men are at their posts before you arrive, none alerted")
+	# Still standing there a second later: men sharing a post once threw each other into the sky.
+	await _frames(60)
+	var grounded := true
+	for s: Node3D in rooms:
+		for e: Node3D in s.enemies:
+			grounded = grounded and absf(e.global_position.y) < 0.6
+	_expect_true(grounded, "posted men stay on the ground at their posts")
 	var player: CharacterBody3D = raid.player
 	var room: Node3D = rooms[1]
 	var guard: Node3D = room.enemies.filter(func(e: Node) -> bool: return e.patrol.is_empty())[0]

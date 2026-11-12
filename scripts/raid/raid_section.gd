@@ -236,7 +236,13 @@ func _spawn(id: StringName, at: Vector3, on_post := false, post := {}) -> void:
 		enemy.post_section = self
 		enemy.patrol.assign(post.get("patrol", []))
 	get_parent().get_node("Enemies").add_child(enemy)
-	enemy.global_position = at + Vector3(randf_range(-0.5, 0.5), 0.0, randf_range(-0.5, 0.5)) * (0.0 if on_post else 1.0)
+	var spot := at + Vector3(randf_range(-0.5, 0.5), 0.0, randf_range(-0.5, 0.5))
+	if on_post:
+		# Each man after the first at a post or door stands on a ring round it: two bodies on
+		# one spot are thrown apart by the physics (straight up, into the sky).
+		var sharing := enemies.filter(func(e: EnemyBase) -> bool: return is_instance_valid(e) and e.global_position.distance_to(at) < 1.6).size()
+		spot = at if sharing == 0 else at + Vector3(cos(sharing * 2.4), 0.0, sin(sharing * 2.4)) * 1.3
+	enemy.global_position = spot
 	enemy.reset_physics_interpolation()
 	if on_post:
 		var look: Vector3 = post.get("look", global_position) - enemy.global_position

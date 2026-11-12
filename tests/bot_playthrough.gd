@@ -596,6 +596,9 @@ func _nearest_threat() -> Node3D:
 			var engaged: bool = section.state == section.State.FIGHTING
 			if not (engaged or d < 9.0):
 				continue
+			# A man still at his post (perhaps through a wall) is no threat until he's raised.
+			if enemy.get("alerted") == false and not engaged:
+				continue
 			if enemy == _target:
 				d -= 1.0
 			if _given_up.get(enemy.get_instance_id(), -INF) > time:
