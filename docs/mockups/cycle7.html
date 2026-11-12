@@ -41,7 +41,7 @@ ul b { color: var(--parchment); font-weight: 400; }
 <main class="page">
   <section style="display:grid;gap:12px;max-width:78ch">
     <h1>Corvasse, cycle 7: the Quays, hand-built</h1>
-    <p>One district as a real place instead of a random chain of square rooms: twelve streets and buildings on the harbour, each with a job. Each of the Quays' three raids takes its own route through it to its own objective, so the three raids cover different ground. What changes from raid to raid: which guards are on which post, where the loot lies, and the raid's event.</p>
+    <p>One district as a real place instead of a random chain of square rooms: twelve places on the harbour, each shaped by what it's for. A long narrow rope walk, a crooked lane of chandlers' shops, the customs house with its counting room behind a wall, a wide fish market, a warehouse hall, a pier out into the water, the long quay with boats moored along it. Each of the Quays' three raids takes its own route to its own objective, so the three raids cover different ground. What changes from raid to raid: which guards are on which post, where the loot lies, and the raid's event.</p>
     <p class="muted">Reply with approve, change (say what), or drop. Nothing here is built. The tiles are the same codes the build will use: what you approve is what gets built. Codex dresses it afterwards (cranes, nets, water, the burned warehouse).</p>
   </section>
 
@@ -54,7 +54,7 @@ ul b { color: var(--parchment); font-weight: 400; }
       <button type="button" data-stage="3" aria-pressed="false" style="--sc:#d6b25c">Raid 3 · Break the count</button>
     </div>
     <div class="mapwrap">
-      <svg class="map" id="map" viewBox="0 0 860 740" role="img" aria-label="Top-down map of the Quays"></svg>
+      <svg class="map" id="map" viewBox="0 0 740 780" role="img" aria-label="Top-down map of the Quays"></svg>
       <div class="side">
         <div class="card" id="route"></div>
         <div class="card">
@@ -69,11 +69,15 @@ ul b { color: var(--parchment); font-weight: 400; }
             <span class="sw" style="background:#73998f"></span><span>Door: where reinforcements come in (no one appears in the open)</span>
             <span class="sw" style="background:#d6b25c"></span><span>Strongbox that opens, or the job's things</span>
             <span class="sw" style="background:#e07a3a"></span><span>Supply stacks (raid 1's fire)</span>
-            <span class="sw" style="background:#2f4a4c"></span><span>The harbour</span>
+            <span class="sw" style="background:#24393b"></span><span>The harbour: water you can see, and can't walk into</span>
+            <span class="sw" style="background:#6b5a3e"></span><span>Planks: the pier, the steps and the quay's edge</span>
+            <span class="sw" style="background:#4a3624;border-radius:40%"></span><span>Moored boat (on the water)</span>
           </div>
         </div>
       </div>
     </div>
+    <h3 style="font:400 22px var(--display);margin:6px 0 0">Each place, shaped by its use</h3>
+    <ul id="uses"></ul>
   </section>
 
   <section style="display:grid;gap:12px">
@@ -94,41 +98,62 @@ ul b { color: var(--parchment); font-weight: 400; }
     </ul>
     <div class="footnote">
       <div><b>Your call:</b> the routes (which places each raid passes), and where the cellar hatch is for raids 1 and 2 (the Long Quay and Chandlers' Lane, as drawn).</div>
+      <div><b>What the build needs for these shapes:</b> places that span two squares with no barricade between them, doorways wherever the building has them (not only mid-edge), and water you see but can't walk into.</div>
       <div><b>After this:</b> one in-engine still of a rebuilt place for the look, then the build, then you play the Quays before Saltmarket starts.</div>
     </div>
   </section>
 </main>
 <script>
-// The twelve places, 8 x 8 tiles of 3 m each (row 0 is north, uphill). Same codes as section_templates.gd,
-// plus G guard post, R patrol mark, d door, o supply stack, K crane, N net rack, A strongbox.
+// The Quays on a grid of 24 m squares (8 x 8 tiles of 3 m; row 0 is north, uphill; the harbour is south).
+// A place is shaped by its use and may span two squares (`place` joins them, with no wall between).
+// Codes as section_templates.gd, plus G guard post, R patrol mark, d door, o supply stack, K crane, N net rack,
+// A strongbox, ~ water, = planks (pier, steps, quay edge), L bollard, B moored boat.
 const CELLS = {
-  "0,0": {name: "Rope Walk", rows: ["##H..H##", "#.N..N.#", "H..x...H", "........", "...ee...", "H.c....H", "#......#", "##H..H##"]},
-  "1,0": {name: "Chandlers' Lane", rows: ["#H#..#H#", "#.m..m.#", "d.G.fG..", "........", "..c..c..", "h.R..R.h", "#..x...#", "##....##"]},
-  "2,0": {name: "The Customs House", rows: ["########", "#.tt.tt#", "#..G...#", "...x....", "....G...", "#.t..t.#", "#d....d#", "###..###"]},
-  "3,0": {name: "The Customs Yard", rows: ["########", "#C....C#", "#..O...#", "...h....", "........", "#.hG.Gh#", "#.f..x.#", "##....##"]},
-  "0,1": {name: "Net-menders' Court", rows: ["##....##", "#N....N#", "#..x...#", "...e....", "........", "#k....k#", "#......#", "##....##"]},
-  "1,1": {name: "Warehouse Row", rows: ["##....##", "#o.G..o#", "#......#", "...C....", "....G...", "#..o...#", "#d.....#", "##....##"]},
-  "2,1": {name: "The Fish Market", rows: ["#H....H#", "#.m..m.#", "..R..R..", "........", ".m.ff.m.", "..R..R..", "#.c..c.#", "#H....H#"]},
-  "3,1": {name: "The Customs Checkpoint", rows: ["##....##", "#.G..G.#", "#h....h#", "...v....", "..hh.hh.", "#......#", "#.G..f.#", "##....##"]},
-  "0,2": {name: "The Burned Store", rows: ["##....##", "#C.....#", "#..A...#", "........", "..cc....", "#.....C#", "#......#", "##....##"]},
-  "1,2": {name: "The Crane Wharf", rows: ["##....##", "#K...C.#", "#..G...#", "........", ".c..w...", "#..G..N#", "#K.....#", "##....##"]},
-  "2,2": {name: "The Long Quay", rows: ["#......#", "#.b..b.#", "...G....", "........", "..c.C...", "...G....", "#.x..k.#", "##....##"]},
-  "3,2": {name: "The Harbour Steps", rows: ["##....##", "#......#", "#.c..b.#", "........", "........", "#..x...#", "#......#", "##....##"]},
+  "0,0": {name: "The Rope Walk", place: "rope", rows: ["HH...HHH", "HH.x.HHH", "HHe.eHHH", "HH......", "HH...d..", "HHe.eHHH", "HH...HHH", "HH...HHH"]},
+  "0,1": {name: "The Rope Walk", place: "rope", rows: ["HH...HHH", "HHe.eHHH", "HH...HHH", "HH.G.HHH", "HH......", "HH..c...", "HHHHHHHH", "HHHHHHHH"]},
+  "1,0": {name: "Chandlers' Lane", rows: ["##H##H##", "#m.m.d##", "#.x...G#", "....f...", "..c..R..", "#h.R..h#", "###..###", "###..###"]},
+  "2,0": {name: "The Customs House", rows: ["########", "#t.t#.t#", "#...#.x#", "..G...G#", "....#..#", "#t.t#d.#", "#d..#..#", "##..####"]},
+  "3,0": {name: "The Customs Yard", rows: ["########", "#C....C#", "#..O...#", "#.h..h.#", "#......#", "#G.f..G#", "#..x...#", "###..###"]},
+  "1,1": {name: "Net-menders' Court", rows: ["HHH..HHH", "HN....NH", "H..e...H", "H.......", "......G.", "..k....H", "HN....NH", "HHH..HHH"]},
+  "2,1": {name: "The Fish Market", place: "market", rows: ["##..####", "#.m..m.#", "#.R..R.#", "........", ".m.ff.m.", "#.m..m.#", "#......#", "#......#"]},
+  "2,2": {name: "The Fish Market", place: "market", rows: ["#......#", "#.t..t.#", "#.R..R.#", "........", "..c..c..", "#.t..t.#", "#......#", "##....##"]},
+  "3,1": {name: "The Customs Checkpoint", rows: ["###..###", "##G..G##", "##h..h##", "....v.##", "...hh.##", "##G..f##", "########", "########"]},
+  "1,2": {name: "The Warehouse", rows: ["###..###", "#o.C..o#", "#..G...#", "...CC...", "........", "#..G..o#", "#C....d#", "###..###"]},
+  "0,2": {name: "The Burned Store", rows: ["########", "#r..A..#", "#..r...#", "#.....r.", "#=......", "~==~r..#", "~~~~~=.#", "~~~~~~~~"]},
+  "3,2": {name: "The Harbour Steps", rows: ["########", "#.c..==~", "#A...=~~", "....==B~", "....=~~~", "#..=~~B~", "#..=~~~~", "#..#~~~~"]},
+  "1,3": {name: "The Crane Wharf", rows: ["~=....=~", "~=K..C=~", "~=.G...=", "~=..w..=", "~=.G..K~", "~=....=~", "~~=..=~~", "~~~~~~~~"]},
+  "2,3": {name: "The Long Quay", place: "quay", rows: ["#.......", "#.b..L..", "...G....", "=..c..x.", "L.L..L.L", "~~~B~~~~", "~~~~~B~~", "~~~~~~~~"]},
+  "3,3": {name: "The Long Quay", place: "quay", rows: ["...#~~~~", "..x=~~B~", ".G..=~~~", "....=~~~", "L.L.=~~~", "~~~~~~~~", "~~~~~B~~", "~~~~~~~~"]},
 };
+// What each place is for, and so how it's shaped.
+const USES = [
+  ["The Rope Walk", "a long, narrow lane between rope sheds, two squares long: room for two abreast, the trestles to fight round"],
+  ["Chandlers' Lane", "a crooked street of shopfronts, stalls under the windows, a fire on the corner"],
+  ["The Customs House", "inside: a clerks' hall and, behind a wall, the counting room where the dispatches are kept"],
+  ["The Customs Yard", "Strand's walled yard behind the house, the cellar hatch at the back"],
+  ["The Customs Checkpoint", "a tight gate passage into the yard: barrier, two guard huts"],
+  ["Net-menders' Court", "a small court where four ways meet, nets drying on frames"],
+  ["The Fish Market", "a wide square, two squares deep: stalls and gutting tables in rows"],
+  ["The Warehouse", "one big hall: aisles between the stacks, doors front and back"],
+  ["The Burned Store", "a ruin half fallen into the harbour"],
+  ["The Crane Wharf", "a pier out into the water, cranes at its edges"],
+  ["The Long Quay", "the waterfront, two squares long: a strip of stone with boats moored along its edge"],
+  ["The Harbour Steps", "stone steps down to the water and the boats"],
+];
 const STAGES = {
-  1: {colour: "#d8763f", title: "Raid 1 · Empty the larders", route: ["0,0", "1,0", "1,1", "1,2", "2,2"], objective: "1,1", exit: "2,2",
-      sides: {"0,1": "a quiet corner", "0,2": "a strongbox"},
-      steps: ["Down the Rope Walk from Low Town.", "Chandlers' Lane: two men at a brazier, a patrol pair between the stalls.", "Warehouse Row: light a stack and run. The lane behind you burns; the alarm puts men in the Crane Wharf.", "The Crane Wharf: fight through the dock watch among the cranes.", "The Long Quay: the rearguard holds the cellar hatch."]},
-  2: {colour: "#73b0a4", title: "Raid 2 · Take his measure", route: ["3,2", "2,2", "2,1", "2,0", "1,0"], objective: "2,0", exit: "1,0",
-      sides: {"1,1": "the burned warehouse (a quiet corner)"},
-      steps: ["In by boat at the Harbour Steps.", "The Long Quay: the dock watch.", "The Fish Market: patrols among the stalls.", "The Customs House: take the dispatch chest from the counting room and hold it; the counterattack comes through the two doors.", "Chandlers' Lane: the rearguard at the cellar hatch."]},
-  3: {colour: "#d6b25c", title: "Raid 3 · Break the count", route: ["0,0", "0,1", "1,1", "2,1", "3,1", "3,0"], objective: "3,1", exit: "3,0",
-      sides: {"0,2": "a strongbox"},
-      steps: ["Down the Rope Walk again.", "Net-menders' Court.", "Past the gutted warehouse.", "The Fish Market.", "The Customs Checkpoint: break the barrier while its guards hold the huts.", "The Customs Yard: Strand and his squad. The cellar hatch is behind him."]},
+  1: {colour: "#d8763f", title: "Raid 1 · Empty the larders", route: ["0,0", "0,1", "1,1", "1,2", "1,3", "2,3"], objective: "1,2", exit: "2,3",
+      sides: {"0,2": "a strongbox in the ruin"},
+      steps: ["Down the Rope Walk from Low Town: a guard at the bottom of the lane.", "Net-menders' Court.", "The Warehouse: light a stack and run. The court behind you burns; the alarm puts men on the wharf.", "The Crane Wharf: fight out along the pier, water either side.", "The Long Quay: the rearguard holds the cellar hatch by the boats."]},
+  2: {colour: "#73b0a4", title: "Raid 2 · Take his measure", route: ["3,3", "2,3", "2,2", "2,1", "2,0", "1,0"], objective: "2,0", exit: "1,0",
+      sides: {"3,2": "a strongbox by the steps", "1,2": "the burned warehouse (a quiet corner)"},
+      steps: ["In by boat at the Long Quay.", "Along the quay: the dock watch.", "The Fish Market: patrols between the stalls and tables.", "The Customs House: the dispatch chest is in the counting room. Take it and hold; the counterattack comes through the two doors.", "Chandlers' Lane: the rearguard at the cellar hatch."]},
+  3: {colour: "#d6b25c", title: "Raid 3 · Break the count", route: ["0,0", "1,0", "1,1", "2,1", "3,1", "3,0"], objective: "3,1", exit: "3,0",
+      sides: {"1,2": "the gutted warehouse (a quiet corner)"},
+      steps: ["Down the Rope Walk again.", "Chandlers' Lane.", "Net-menders' Court.", "The Fish Market.", "The Customs Checkpoint: break the barrier while its guards hold the huts.", "The Customs Yard: Strand and his squad. The cellar hatch is behind him."]},
 };
-const T = 20, CELL = 8 * T, GAP = 26, X0 = 40, Y0 = 62;
+const T = 20, CELL = 8 * T, GAP = 0, X0 = 50, Y0 = 50;
 const FILL = {"#": "#5a4e42", "H": "#6a5236", "h": "#8a6a3a", "c": "#8a6a3a", "C": "#8a6a3a", "w": "#8a6a3a", "m": "#8a6a3a",
-  "b": "#5d5448", "k": "#5d5448", "t": "#5d5448", "e": "#5d5448", "N": "#5d5448", "K": "#6b6255", "o": "#e07a3a", "A": "#d6b25c", "v": "#d6b25c"};
+  "b": "#5d5448", "k": "#5d5448", "t": "#5d5448", "e": "#5d5448", "N": "#5d5448", "K": "#6b6255", "r": "#6d6457", "o": "#e07a3a", "A": "#d6b25c", "v": "#d6b25c"};
 const svg = document.getElementById("map");
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent = svg) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent.appendChild(n); return n; };
@@ -137,19 +162,25 @@ const centre = key => { const c = cellAt(key); return {x: c.x + CELL / 2, y: c.y
 
 function draw(stage) {
   svg.replaceChildren();
-  // The harbour along the south edge, and the city uphill to the north.
-  el("rect", {x: 0, y: Y0 + 3 * (CELL + GAP) - GAP / 2, width: 860, height: 120, fill: "#1b2a2c"});
-  for (let i = 0; i < 12; i++) el("path", {d: `M${30 + i * 70} ${Y0 + 3 * (CELL + GAP) + 40} q 18 -10 36 0`, stroke: "#2f4a4c", "stroke-width": 2, fill: "none"});
-  el("text", {x: 430, y: 730, "text-anchor": "middle", fill: "#5f7f80", "font-family": "IM Fell English SC", "font-size": 18}).textContent = "The harbour";
-  el("text", {x: 430, y: 24, "text-anchor": "middle", fill: "#7d7464", "font-family": "IM Fell English SC", "font-size": 16}).textContent = "Uphill to Low Town and the Old Baths";
+  // The harbour fills everything south and east of the town; the city goes on uphill to the north.
+  el("rect", {x: 0, y: 0, width: 740, height: 780, fill: "#1b2a2c"});
+  el("rect", {x: 0, y: 0, width: 740, height: Y0 + 2 * CELL, fill: "#0f0d0b"});
+  for (let i = 0; i < 9; i++) el("path", {d: `M${20 + i * 80} ${Y0 + 4 * CELL + 30} q 18 -10 36 0`, stroke: "#2f4a4c", "stroke-width": 2, fill: "none"});
+  el("text", {x: 370, y: Y0 + 4 * CELL + 62, "text-anchor": "middle", fill: "#6f9192", "font-family": "IM Fell English SC", "font-size": 18}).textContent = "The harbour";
+  el("text", {x: 370, y: 30, "text-anchor": "middle", fill: "#7d7464", "font-family": "IM Fell English SC", "font-size": 16}).textContent = "Uphill to Low Town and the Old Baths";
   const s = STAGES[stage];
   const onRoute = key => !s || s.route.includes(key) || (s.sides && key in s.sides);
+  const labelled = {};
   for (const key in CELLS) {
     const c = cellAt(key), cell = CELLS[key];
-    const g = el("g", {opacity: onRoute(key) ? 1 : 0.28});
-    el("rect", {x: c.x, y: c.y, width: CELL, height: CELL, fill: "#1d1915", stroke: "#3c3229"}, g);
+    const g = el("g", {opacity: onRoute(key) ? 1 : 0.3});
+    el("rect", {x: c.x, y: c.y, width: CELL, height: CELL, fill: "#2a241e"}, g);
     cell.rows.forEach((row, r) => [...row].forEach((ch, i) => {
       const x = c.x + i * T, y = c.y + r * T;
+      if (ch === "~" || ch === "B") el("rect", {x, y, width: T, height: T, fill: "#24393b"}, g);
+      if (ch === "=") el("rect", {x, y, width: T, height: T, fill: "#6b5a3e"}, g);
+      if (ch === "B") el("ellipse", {cx: x + T / 2, cy: y + T / 2, rx: 9, ry: 5, fill: "#4a3624", stroke: "#000"}, g);
+      if (ch === "L") el("circle", {cx: x + T / 2, cy: y + T / 2, r: 3.5, fill: "#3a332b", stroke: "#000"}, g);
       // Walls join up into buildings; props sit inset on the floor.
       const wall = ch === "#" || ch === "H";
       if (FILL[ch]) el("rect", wall ? {x, y, width: T, height: T, fill: FILL[ch]} : {x: x + 2, y: y + 2, width: T - 4, height: T - 4, fill: FILL[ch], rx: ch === "A" || ch === "o" ? 3 : 1}, g);
@@ -160,11 +191,48 @@ function draw(stage) {
       if (ch === "f") el("circle", {cx: x + T / 2, cy: y + T / 2, r: 5, fill: "#f0a050"}, g);
       if (ch === "K") el("path", {d: `M${x + 4} ${y + T - 3} L${x + T / 2} ${y + 3} L${x + T - 4} ${y + T - 3}`, stroke: "#b0a080", fill: "none", "stroke-width": 2}, g);
     }));
-    el("text", {x: c.x + 4, y: c.y - 6, fill: "#cbbf9f", "font-family": "IM Fell English SC", "font-size": 14}, g).textContent = cell.name;
+  }
+  // A line where two different places meet; none inside a place that spans two squares.
+  for (const key in CELLS) {
+    const c = cellAt(key), [x, y] = key.split(",").map(Number);
+    for (const [dx, dy] of [[1, 0], [0, 1]]) {
+      const other = CELLS[`${x + dx},${y + dy}`];
+      if (!other || (other.place && other.place === CELLS[key].place)) continue;
+      const edge = dx ? {x1: c.x + CELL, y1: c.y, x2: c.x + CELL, y2: c.y + CELL} : {x1: c.x, y1: c.y + CELL, x2: c.x + CELL, y2: c.y + CELL};
+      el("line", Object.assign(edge, {stroke: "#0c0b0a", "stroke-width": 2}));
+    }
+  }
+  // One name per place, on a dark tag at its first square's corner.
+  for (const key in CELLS) {
+    const cell = CELLS[key], id = cell.place || key;
+    if (labelled[id]) continue;
+    labelled[id] = true;
+    const c = cellAt(key);
+    const t = el("text", {x: c.x + 6, y: c.y + 14, fill: "#e6dbc0", "font-family": "IM Fell English SC", "font-size": 13, "paint-order": "stroke", stroke: "#0c0b0a", "stroke-width": 4, opacity: onRoute(key) ? 1 : 0.45});
+    t.textContent = cell.name;
   }
   if (!s) return;
   // The route, start to hatch, then the side places it passes.
-  const pts = s.route.map(centre);
+  // Through the real opening between each pair of places: the middle of the tiles walkable on both sides.
+  const walk = ch => ".=xGROdve".includes(ch);
+  const pts = [centre(s.route[0])];
+  for (let i = 1; i < s.route.length; i++) {
+    const a = s.route[i - 1], b = s.route[i], [ax, ay] = a.split(",").map(Number), [bx, by] = b.split(",").map(Number);
+    const A = CELLS[a].rows, B = CELLS[b].rows, ca = cellAt(a), open = [];
+    for (let k = 0; k < 8; k++) {
+      if (bx > ax && walk(A[k][7]) && walk(B[k][0])) open.push(k);
+      if (bx < ax && walk(A[k][0]) && walk(B[k][7])) open.push(k);
+      if (by > ay && walk(A[7][k]) && walk(B[0][k])) open.push(k);
+      if (by < ay && walk(A[0][k]) && walk(B[7][k])) open.push(k);
+    }
+    const m = open.length ? (open[0] + open[open.length - 1] + 1) / 2 * T : CELL / 2;
+    const door = bx !== ax ? {x: ca.x + (bx > ax ? CELL : 0), y: ca.y + m} : {x: ca.x + m, y: ca.y + (by > ay ? CELL : 0)};
+    const last = pts[pts.length - 1];
+    // Square corners, so the line runs along streets rather than across roofs.
+    pts.push(bx !== ax ? {x: last.x, y: door.y} : {x: door.x, y: last.y}, door);
+    const cb = centre(b);
+    pts.push(bx !== ax ? {x: cb.x, y: door.y} : {x: door.x, y: cb.y});
+  }
   el("polyline", {points: pts.map(p => `${p.x},${p.y}`).join(" "), fill: "none", stroke: s.colour, "stroke-width": 6, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.85});
   const start = pts[0], obj = centre(s.objective), exit = centre(s.exit);
   el("circle", {cx: start.x, cy: start.y, r: 12, fill: "#0c0b0a", stroke: s.colour, "stroke-width": 4});
@@ -200,6 +268,13 @@ document.querySelectorAll(".stages button").forEach(b => b.addEventListener("cli
   document.querySelectorAll(".stages button").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
   draw(+b.dataset.stage); card(+b.dataset.stage);
 }));
+for (const [name, use] of USES) {
+  const li = document.createElement("li");
+  const b = document.createElement("b");
+  b.textContent = name + ": ";
+  li.append(b, use + ".");
+  document.getElementById("uses").append(li);
+}
 draw(1); card(1);
 </script>
 </body>
