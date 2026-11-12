@@ -77,13 +77,13 @@ Pell: Mind yourself, Sergeant.
 Pell: The roof leaks, the cellar floods and the east hall's full of pigeons. What did you have in mind?
 - Not yet.
 	Pell: The pigeons thank you.
-- An infirmary in the east hall, {{Campaign.IMPROVEMENTS.infirmary.cost}} coin: the wounded out half as long, one more dressing. [if Campaign.can_build("infirmary") /]
+- An infirmary in the east hall, {{Campaign.IMPROVEMENTS.infirmary.cost}} coin. The wounded out half as long, one more dressing. [if Campaign.can_build("infirmary") /]
 	do Campaign.build("infirmary")
 	Pell: Clean straw, boiled water and a door that shuts. Half the bread line will want to be wounded.
-- A forge in the boiler room, {{Campaign.IMPROVEMENTS.forge.cost}} coin: the smith's reforging a quarter cheaper. [if Campaign.can_build("forge") /]
+- A forge in the boiler room, {{Campaign.IMPROVEMENTS.forge.cost}} coin. The smith's reforging a quarter cheaper. [if Campaign.can_build("forge") /]
 	do Campaign.build("forge")
 	Pell: The boilers were good for something after all. The smith says he'll stop charging for the walk.
-- A map room upstairs, {{Campaign.IMPROVEMENTS.map_room.cost}} coin: Varn notice falls by one each week. [if Campaign.can_build("map_room") /]
+- A map room upstairs, {{Campaign.IMPROVEMENTS.map_room.cost}} coin. Varn notice falls by one each week. [if Campaign.can_build("map_room") /]
 	do Campaign.build("map_room")
 	Pell: Charts on the walls and runners on the stairs. The Commission won't know where to look.
 => END

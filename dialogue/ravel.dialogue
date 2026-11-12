@@ -73,7 +73,7 @@ Ravel: Your heart stopped, sergeant. Briefly. I'd rather you didn't make me do t
 - I owe you my life. [#effect=talk_comfort]
 	do Campaign.talk_done("ravel", false)
 	Ravel: You owe me a great deal of brandy. Life we can discuss later.
-- Tell me straight: how close was it? [#effect=talk_hard]
+- Tell me straight. How close was it? [#effect=talk_hard]
 	do Campaign.talk_done("ravel", true)
 	Ravel: Closer than I'd let a patient hear. You asked. Now you know. Pace yourself, or I start digging.
 => END

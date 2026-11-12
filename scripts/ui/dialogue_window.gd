@@ -250,10 +250,13 @@ func _grow(on: bool) -> void:
 	place(_frame, GROWN_AT if on else FRAME_AT, GROWN_SIZE if on else FRAME_SIZE)
 
 
-## Grown, the window keeps its foot where it was and grows up past its usual top if it must.
+## The window keeps its foot where it was and grows up past its usual top if it must (a long
+## line with four choices), so it never runs off the bottom of the screen.
+## A choice line can't hold a colon: Dialogue Manager reads what's before it as the speaker's name.
 func _keep_bottom() -> void:
-	if _grown:
-		_frame.position.y = minf(GROWN_AT.y, GROWN_AT.y + GROWN_SIZE.y - _frame.size.y)
+	var at: Vector2 = GROWN_AT if _grown else FRAME_AT
+	var size: Vector2 = GROWN_SIZE if _grown else FRAME_SIZE
+	_frame.position.y = minf(at.y, at.y + size.y - _frame.size.y)
 
 
 ## A choice tagged [#effect=id]: the choice's words over a small line of what it changes,

@@ -16,6 +16,7 @@ func _initialize() -> void:
 func _run() -> void:
 	campaign = root.get_node("Campaign")
 	campaign.save_path = "user://test_story_save.json"
+	_check_choice_colons()
 	story = root.get_node_or_null("Story")
 	if story == null:
 		story = load("res://scripts/autoload/story.gd").new()
@@ -597,3 +598,20 @@ func _frames(count: int) -> void:
 func _expect(condition: bool, what: String) -> void:
 	if not condition:
 		failures.append(what)
+
+
+## A choice can't hold ": " (Dialogue Manager takes what's before it for a speaker's name and the
+## words before it vanish: Pell's improvements lost their names and prices that way).
+func _check_choice_colons() -> void:
+	var dir := DirAccess.open("res://dialogue")
+	for file in dir.get_files():
+		if not file.ends_with(".dialogue"):
+			continue
+		var lines := FileAccess.get_file_as_string("res://dialogue/" + file).split("
+")
+		for i in lines.size():
+			var line := lines[i].strip_edges()
+			if not line.begins_with("- "):
+				continue
+			var words := line.substr(2).split("[")[0].split("=>")[0]
+			_expect(not ": " in words, "%s:%d: a choice with a colon loses its words (%s)" % [file, i + 1, words.strip_edges()])
