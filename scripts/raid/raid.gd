@@ -38,6 +38,8 @@ var condition := &""
 var layout: Dictionary
 var sections: Array = []
 var depots: Array = []
+## The stores job's fire (warehouse_fire.gd): one stack lit, then get out before it goes up.
+var warehouse_fire: Node
 ## A job that frees prisoners (the pens, the cold cellar) when a quest asks for it here instead
 ## of the stores.
 var pens_job: Node
@@ -130,6 +132,13 @@ func _ready() -> void:
 		add_child(rebel_job)
 		rebel_job.setup(self, job_section, operation)
 		rebel_job.done.connect(_on_rebel_job_done)
+	if not depots.is_empty():
+		var warehouse: Array = sections.filter(func(s: Node3D) -> bool: return s.kind == "objective")
+		if not warehouse.is_empty():
+			warehouse_fire = load("res://scripts/raid/warehouse_fire.gd").new()
+			warehouse_fire.name = "WarehouseFire"
+			add_child(warehouse_fire)
+			warehouse_fire.setup(self, warehouse[0], depots)
 	if not built.pens.is_empty():
 		pens_job = load(PENS_JOB).new()
 		add_child(pens_job)
@@ -308,6 +317,9 @@ func _update_raid_line() -> void:
 		text = "Break " + DistrictOperation.place(operation)
 	elif _job_is(&"target"):
 		text = "Kill " + DistrictOperation.thing(operation)
+	elif warehouse_fire and warehouse_fire.started and not warehouse_fire.blown:
+		text = "Get clear before it goes up"
+		progress = "%d s" % ceili(warehouse_fire.remaining())
 	elif not pens_job:
 		text = "Fire " + DistrictOperation.thing(operation)
 		progress = "%d / %d" % [depots.filter(func(depot: Node3D) -> bool: return depot.lit).size(), depots.size()]
@@ -426,12 +438,14 @@ func _on_depot_burned(_depot: Node3D) -> void:
 		Story.store_fired()
 	var what := DistrictOperation.label(DistrictOperation.thing(operation))
 	if lit < depots.size():
-		hud.show_message("%s catch.  (%d of %d)" % [what, lit, depots.size()], 2.5)
+		# The first catch has the fire's own words (warehouse_fire.gd); the rest spread by themselves.
+		if lit > 1 or not warehouse_fire:
+			hud.show_message("The fire takes the next.  (%d of %d)" % [lit, depots.size()] if warehouse_fire else "%s catch.  (%d of %d)" % [what, lit, depots.size()], 2.5)
 		_update_raid_line()
 		return
 	_open_yard()
 	_update_raid_line()
-	hud.show_message("%s are burning.  The yard gate is open." % what, 4.0)
+	hud.show_message("%s are burning.  Get clear: the yard gate is open." % what if warehouse_fire and not warehouse_fire.blown else "%s are burning.  The yard gate is open." % what, 4.0)
 
 
 func _on_pens_freed() -> void:

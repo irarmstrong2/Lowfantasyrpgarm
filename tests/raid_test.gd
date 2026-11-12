@@ -17,6 +17,7 @@ func _run() -> void:
 	_check_layouts()
 	_check_pens_layouts()
 	await _check_built_raid()
+	await _check_warehouse_fire()
 	await _check_pens_raid()
 	_check_lowtown_templates()
 	_check_cold_cellar_layouts()
@@ -962,6 +963,82 @@ func _check_quays_operation() -> void:
 	campaign.hold[&"quays"] = 1
 	var last: Dictionary = campaign.raid_data(&"quays")
 	_expect_true(last.encounter == "strand" and last.officer == "Captain Ebbe Strand", "Hold 1 brings Strand himself")
+
+
+## The stores job (warehouse_fire.gd): one stack lit takes the rest, the way back burns, the way on
+## opens with more men in the next ambush, and the warehouse goes up on whoever's still inside.
+func _check_warehouse_fire() -> void:
+	var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
+	raid.raid_seed = 4242
+	raid.district = &"saltmarket"
+	root.add_child(raid)
+	for i in 600:
+		await physics_frame
+		if raid.nav_ready:
+			break
+	await _frames(3)
+	var fire: Node = raid.warehouse_fire
+	if fire == null or fire.next_section == null or fire.back_gate == null or fire.next_gate == null:
+		failures.append("the stores raid has no warehouse fire, or it can't find the ways in and out (%s)" % fire)
+		raid.queue_free()
+		await _frames(3)
+		return
+	var player: CharacterBody3D = raid.player
+	var warehouse: Node3D = fire.section
+	_expect_true(raid.depots.all(func(d: Node3D) -> bool: return d.can_interact() and d.prompt == "Set the warehouse alight"), "every stack offers to set the warehouse alight")
+	await _teleport(player, warehouse.global_position)
+	var waiting: int = fire.next_section.enemy_ids.size()
+	raid.depots[1].interact(player)
+	await _frames(2)
+	_expect_true(fire.started and raid.depots[1].lit and not raid.depots[0].lit and not raid.depots[0].can_interact() and not raid.depots[2].can_interact(),
+		"one stack lit starts the fire, and the others take no more lighting")
+	_expect_true(fire.back_gate.is_closed() and not fire.next_gate.is_closed(), "the way back burns shut and the way on opens, even mid-fight")
+	_expect_true(fire.next_section.enemy_ids.size() == waiting + fire.ALARM_MEN.size(), "the alarm puts more men in the next ambush")
+	var line: Dictionary = root.get_node("Story").tracker_entries()[0]
+	_expect_true(line.step == "Get clear before it goes up" and line.progress.ends_with(" s"), "the tracker counts down (%s, %s)" % [line.step, line.progress])
+	# The fire takes the rest in turn; the job's done once all three burn.
+	fire.elapsed = fire.CATCH_EVERY * 2.0 + 0.1
+	await _frames(4)
+	_expect_true(raid.depots.all(func(d: Node3D) -> bool: return d.lit) and raid.objective_done(), "the fire takes every stack and the job is done")
+	_expect_true(fire.radius(raid.depots[1]) > fire.SPREAD_FROM, "the ground round a burning stack spreads")
+	# Still inside when it goes up: a heavy hit, and the Varn in there with you die.
+	player.health = player.max_health
+	var varn: Array = raid.get_node("Enemies").get_children().filter(func(e: Node) -> bool: return e.has_method("take_damage") and e.has_method("is_alive") and e.is_alive() and fire.inside(e.global_position))
+	await _teleport(player, warehouse.global_position + Vector3(0, 0, 9.0) if fire.inside(warehouse.global_position + Vector3(0, 0, 9.0)) else warehouse.global_position)
+	var before: float = player.health
+	# The lowest he gets: killing the Varn in there clears the ambush, and its breather follows.
+	var lowest := [before]
+	player.health_changed.connect(func(now: float, _most: float) -> void: lowest[0] = minf(lowest[0], now))
+	fire.elapsed = fire.BLAST_AT - 0.01
+	await _frames(3)
+	var expected: float = fire.BLAST_DAMAGE * float(player.damage_taken_mult)
+	_expect_true(fire.blown and before - lowest[0] >= expected * 0.85 - 0.5, "the warehouse goes up on whoever's still inside (%.1f lost of %.1f)" % [before - lowest[0], expected])
+	_expect_true(varn.all(func(e: Node) -> bool: return not is_instance_valid(e) or not e.is_alive()), "the Varn caught inside die in it")
+	_expect_true(fire.back_gate.is_closed(), "the way back stays burnt shut")
+	raid.queue_free()
+	await _frames(3)
+
+	# Out ahead in time: no hit.
+	raid = load("res://scenes/raid/raid.tscn").instantiate()
+	raid.raid_seed = 4242
+	raid.district = &"saltmarket"
+	root.add_child(raid)
+	for i in 600:
+		await physics_frame
+		if raid.nav_ready:
+			break
+	await _frames(3)
+	fire = raid.warehouse_fire
+	player = raid.player
+	await _teleport(player, fire.section.global_position)
+	raid.depots[0].interact(player)
+	await _teleport(player, fire.next_section.global_position + (fire.next_section.global_position - fire.section.global_position).normalized() * 2.0)
+	player.health = player.max_health
+	fire.elapsed = fire.BLAST_AT - 0.01
+	await _frames(3)
+	_expect_true(fire.blown and player.health > player.max_health - fire.BLAST_DAMAGE + 0.5, "out ahead before it goes up, the blast misses you (%.1f)" % player.health)
+	raid.queue_free()
+	await _frames(3)
 
 
 func _expect_true(condition: bool, what: String) -> void:

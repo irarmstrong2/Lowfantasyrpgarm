@@ -546,9 +546,12 @@ func _next_goal() -> Dictionary:
 								return {"at": job.chest.global_position, "interact": job.chest, "label": "taking the chest"}
 							return {"at": _section_point(section), "label": "clearing the counting house"}
 						return {"at": section.global_position, "label": "holding the chest", "hold": true}
-					for depot in raid.depots:
-						if not depot.lit:
-							return {"at": depot.global_position, "interact": depot, "label": "firing a depot"}
+					# The stores: light one, and the fire does the rest. Then out ahead, before it goes up.
+					var fire: Node = raid.get("warehouse_fire")
+					if not (fire and fire.started):
+						for depot in raid.depots:
+							if depot.can_interact():
+								return {"at": depot.global_position, "interact": depot, "label": "firing the warehouse"}
 			"quiet":
 				for corner in raid.quiet_corners:
 					if corner.can_interact():
