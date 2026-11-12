@@ -32,7 +32,7 @@ uniform float rain : hint_range(0.0, 1.0) = 0.0;
 // Optional district-specific deposits on walkable ground; zero leaves the shared look unchanged.
 uniform vec3 district_deposit : source_color = vec3(1.0);
 uniform float district_deposit_strength : hint_range(0.0, 1.0) = 0.0;
-uniform int district_wear_kind = 0; // 1 salt, 2 tannery, 3 slaughter yard, 4 dock brine, 5 tallow
+uniform int district_wear_kind = 0; // 1 salt, 2 tannery, 3 slaughter yard, 4 dock brine, 5 tallow, 6 dye
 uniform vec4 district_work_sites[32]; // world x,z and radius around existing work fixtures
 uniform int district_work_site_count = 0;
 
@@ -192,6 +192,15 @@ void fragment() {
 			float wax = smoothstep(0.44, 0.48, coarse + (grain - 0.45) * 0.24);
 			colour = mix(colour, district_deposit * (0.80 + grain * 0.32), wax * local * 0.88);
 			district_wet = grease * local * 0.30;
+		} else if (district_wear_kind == 6) {
+			// Spilled blue dye stains the timber beside existing vats, with bucket-drag streaks.
+			float dragged = fbm(vec3(p.x * 2.4, 4.0, p.y * 0.65));
+			float pigment = smoothstep(0.40, 0.48, coarse * 0.72 + dragged * 0.36);
+			float local = ground * work_area * strength;
+			// Multiply the source as well as tinting: plank grain and joints stay legible.
+			vec3 dyed = colour * vec3(0.30, 0.64, 0.82) + district_deposit * 0.32;
+			colour = mix(colour, dyed, pigment * local);
+			district_wet = pigment * local * 0.24;
 		}
 	}
 

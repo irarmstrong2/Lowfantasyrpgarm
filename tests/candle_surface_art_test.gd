@@ -1,23 +1,28 @@
 extends SceneTree
 ## Real generated raids: surface ownership, original geometry, actor materials and baked nav.
 var failures: Array[String] = []
+var subject: StringName = &"candle_lane"
+var work_template: StringName = &"candle_works"
+var work_markers := "qT"
+var wear_kind := 5
+var review_name := "CANDLE"
 
 func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
 	var campaign: Node = root.get_node("Campaign")
-	campaign.save_path = "user://candle_surface_art_%d.json" % Time.get_ticks_usec()
+	campaign.save_path = "user://%s_surface_art_%d.json" % [subject, Time.get_ticks_usec()]
 	campaign.new_campaign()
 	root.get_node("Story").tips_seen.assign(load("res://scripts/story/story_data.gd").TIPS.keys())
-	for spec in [[&"candle_lane",4243],[&"candle_lane",4242],[&"weavers_steps",4243]]:
+	for spec in [[subject,4243],[subject,4242],[subject,100],[&"goldsmiths_walk",4243]]:
 		await _case(spec[0],spec[1])
 	for sound in root.get_node("Sfx").get_children():
 		if sound is AudioStreamPlayer3D: sound.stop()
 	for music: AudioStreamPlayer in root.get_node("Music").find_children("*","AudioStreamPlayer",true,false): music.stop()
 	await create_timer(0.2).timeout
 	if FileAccess.file_exists(campaign.save_path): DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
-	if failures.is_empty(): print("CANDLE SURFACE ART TEST PASSED")
+	if failures.is_empty(): print(review_name + " SURFACE ART TEST PASSED")
 	else:
 		for failure in failures: push_error(failure)
 	quit(0 if failures.is_empty() else 1)
@@ -73,20 +78,20 @@ func _case(district: StringName, raid_seed: int) -> void:
 			_expect(original_kind == null or original_kind == 0,"Shared source material remains untreated")
 	for entry: Array in actors:
 		_expect(entry[0].mesh == entry[1] and entry[0].material_override == entry[2],"Existing character meshes and materials remain intact")
-	if district == &"candle_lane":
-		_expect(not dressing._materials.is_empty() and not dressing._work_sites.is_empty(),"Tallow finish has materials and actual chandlery sites")
+	if district == subject:
+		_expect(not dressing._materials.is_empty(),"Selected finish has private materials")
 		var expected_sites := PackedVector4Array()
 		for cell: Dictionary in raid.layout.cells:
-			if cell.template != &"candle_works": continue
+			if cell.template != work_template: continue
 			var center: Vector3 = RaidGenerator.cell_center(cell.pos)
 			var rows: Array = SectionTemplates.TEMPLATES[cell.template].rows
 			for row in 8:
 				for col in 8:
-					if rows[row][col] in "qT" and expected_sites.size() < 32:
+					if rows[row][col] in work_markers and expected_sites.size() < 32:
 						expected_sites.append(Vector4(center.x - 12.0 + 3.0 * (col + 0.5),center.z - 12.0 + 3.0 * (row + 0.5),4.0,0.0))
-		_expect(dressing._work_sites == expected_sites,"Every wax site follows an existing chandlery tub or table; chapel and street add none")
+		_expect(dressing._work_sites == expected_sites,"Every residue site follows an existing work fixture; other templates add none")
 		for material: ShaderMaterial in dressing._materials.values():
-			_expect(material.get_shader_parameter("district_wear_kind") == 5,"Candle Lane receives its own tallow treatment")
+			_expect(material.get_shader_parameter("district_wear_kind") == wear_kind,"Selected district receives its own treatment")
 			_expect(material.get_shader_parameter("district_work_site_count") == dressing._work_sites.size(),"Treatment is fitted to this generated layout")
 		for amount in [0.0,1.0,0.0]:
 			load("res://scripts/fx/grim_surfaces.gd").set_rain(amount)

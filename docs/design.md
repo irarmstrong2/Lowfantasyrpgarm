@@ -142,6 +142,8 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 
 ## Art direction
 
+- **Dye-works floor wear:** Weavers' Steps uses a local blue-dye finish on the existing ground around `dye_works` vat markers. Broken stains and stretched runoff retain timber joints; raised kit surfaces and actors keep their materials. No treatment appears in layouts without a dye works, or outside its work areas. Original geometry, batching, collision, navigation and lighting are retained; rain uses the existing material update.
+
 - **Chandlery floor wear:** Candle Lane's existing surface material adds broken dull tallow islands and dark grease around the generated `candle_works` tubs and worktables. The ground-only finish stops outside those work areas; lane, chapel, raised surfaces and actors retain their finish. Materials are local and follow rain. Original kit meshes, batching, lighting, collision and baked navigation remain intact.
 
 - **Quays dock surfaces:** the existing grim-surface material has a Quays-only brine treatment. Broad dark soaking and restrained drying rims cluster around the generated dock/warehouse stock; brackish vertical staining fades below knee height. Existing timber, stone, plank joints, characters, lighting, collision and baked navigation are retained. Rain drives the same local materials as the existing district finishes. No new geometry, texture assets or scene layout is introduced.

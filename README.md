@@ -47,6 +47,8 @@ The Quays' existing dock surfaces have dark brine-soaked patches around loading 
 
 Candle Lane's chandlery floors carry dirty wax spills and trodden grease around the existing tubs and worktables, fitted to each generated workshop. Plank joints remain visible under the old tallow.
 
+Weavers' Steps has old blue dye stains and dragged runoff around the dye works' existing vat rows. The finish follows the workshop layout and wet weather, leaving the other sections untreated.
+
 ## Controls
 | Input | Action |
 |---|---|

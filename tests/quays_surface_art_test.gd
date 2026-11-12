@@ -10,7 +10,7 @@ func _run() -> void:
 	campaign.save_path = "user://quays_surface_art_%d.json" % Time.get_ticks_usec()
 	campaign.new_campaign()
 	root.get_node("Story").tips_seen.assign(load("res://scripts/story/story_data.gd").TIPS.keys())
-	for spec in [[&"quays",4243],[&"quays",4242],[&"weavers_steps",4243]]:
+	for spec in [[&"quays",4243],[&"quays",4242],[&"goldsmiths_walk",4243]]:
 		await _case(spec[0],spec[1])
 	for sound in root.get_node("Sfx").get_children():
 		if sound is AudioStreamPlayer3D: sound.stop()

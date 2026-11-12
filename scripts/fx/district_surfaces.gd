@@ -3,6 +3,7 @@ extends Node
 
 const GRIM := preload("res://scripts/fx/grim_surfaces.gd")
 const DEPOSITS := {
+	&"weavers_steps": [Color(0.31, 0.46, 0.53), 0.80, 6], # old blue dye worked into the timber beside vats
 	&"candle_lane": [Color(0.58, 0.52, 0.36), 0.76, 5], # dirty tallow around chandlery tubs and tables
 	&"quays": [Color(0.32, 0.35, 0.25), 0.72, 4], # dock brine, dull salt and low damp staining
 	&"saltmarket": [Color(0.59, 0.58, 0.52), 0.58, 1], # crusted salt and brine
@@ -65,6 +66,9 @@ func _find_work_sites(raid: Node) -> void:
 		var template: Dictionary = SectionTemplates.TEMPLATES.get(cell.template, {})
 		var markers := ""
 		match district:
+			&"weavers_steps":
+				if cell.template == &"dye_works":
+					markers = "k"
 			&"candle_lane":
 				if cell.template == &"candle_works":
 					markers = "qT"
@@ -96,7 +100,7 @@ func _find_work_sites(raid: Node) -> void:
 ## collision or navigation sources, and do not occupy the clear entrances and fighting lanes.
 func _dress_workplaces(raid: Node) -> void:
 	var district := StringName(raid.get("district"))
-	if district in [&"quays", &"candle_lane"]:
+	if district in [&"quays", &"candle_lane", &"weavers_steps"]:
 		return # Surface-only passes retain the existing stock and combat lanes.
 	var kit := RaidKit.new()
 	var decor := Node3D.new()

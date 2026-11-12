@@ -14,7 +14,7 @@ func _run() -> void:
 	campaign.new_campaign()
 	root.get_node("Raid").end()
 	var grim := load("res://scripts/fx/grim_surfaces.gd")
-	for district: StringName in [&"saltmarket", &"tanners_row", &"shambles", &"quays", &"candle_lane", &"weavers_steps"]:
+	for district: StringName in [&"saltmarket", &"tanners_row", &"shambles", &"quays", &"candle_lane", &"weavers_steps", &"goldsmiths_walk"]:
 		var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
 		raid.district = district
 		raid.raid_seed = 100
@@ -28,14 +28,17 @@ func _run() -> void:
 		await process_frame
 		await process_frame
 		var dressing: Node = raid.get_node("DistrictSurfaces")
-		if district == &"weavers_steps":
+		if district == &"goldsmiths_walk":
 			_expect(dressing._materials.is_empty(), "other districts have no added surface treatment")
 			_expect(not raid.has_node("DistrictWorkplaceProps"), "other districts receive no trade props")
 		else:
 			_expect(not dressing._materials.is_empty(), "%s receives its own materials" % district)
-			_expect(not dressing._work_sites.is_empty(), "%s marks existing work areas" % district)
+			var has_work := true
+			if district == &"weavers_steps":
+				has_work = raid.layout.cells.any(func(cell: Dictionary) -> bool: return cell.template == &"dye_works")
+			_expect(dressing._work_sites.is_empty() != has_work, "%s marks only existing work areas" % district)
 			var props := raid.get_node_or_null("DistrictWorkplaceProps")
-			if district in [&"quays", &"candle_lane"]:
+			if district in [&"quays", &"candle_lane", &"weavers_steps"]:
 				_expect(props == null, "%s treatment adds no props" % district)
 			else:
 				_expect(props != null and props.get_child_count() > 0, "%s has workplace props" % district)
