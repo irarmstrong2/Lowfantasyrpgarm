@@ -455,6 +455,15 @@ func _check_lowtown_raid(district: StringName) -> void:
 		raid.queue_free()
 		await _frames(2)
 		return
+	# A rich room's gold chest is a coffer that opens and pays a few coins, never scenery.
+	var coffers: Array = raid.find_children("*", "StaticBody3D", true, false).filter(func(n: Node) -> bool: return n.get("prompt") == "Open the coffer")
+	if not coffers.is_empty():
+		var before: int = raid.coins_found
+		coffers[0].interact(raid.player)
+		await _frames(30)
+		var lid: Node3D = coffers[0].find_child("chest_gold_lid", true, false)
+		_expect_true(raid.coins_found > before and lid != null and lid.rotation.x < -1.5 and not coffers[0].can_interact(),
+			"%s: a gold coffer opens and pays (%d coins, lid %s)" % [district, raid.coins_found - before, lid.rotation.x if lid else 0.0])
 	var player: CharacterBody3D = raid.player
 	var map: RID = raid.region.get_navigation_map()
 	var start := NavigationServer3D.map_get_closest_point(map, player.global_position)
@@ -1139,6 +1148,12 @@ func _check_posts() -> void:
 	for e: Node in arrived:
 		through_door = through_door and e.global_position.distance_to(wharf.doors[0]) < 2.5
 	_expect_true(through_door, "the fire's alarm men come in through the wharf's door (%d)" % arrived.size())
+	# The ruin's strongbox: its lid swings up and stays up.
+	var box: Node3D = raid.caches[0]
+	box.interact(player)
+	await _frames(30)
+	var box_lid: Node3D = box.find_child("chest_lid", true, false)
+	_expect_true(box_lid != null and box_lid.rotation.x < -1.5 and not box.can_interact(), "a strongbox's lid swings open (%s)" % [box_lid.rotation.x if box_lid else 0.0])
 	raid.queue_free()
 	await _frames(3)
 

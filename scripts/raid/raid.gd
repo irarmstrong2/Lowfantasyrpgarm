@@ -190,6 +190,8 @@ func _ready() -> void:
 		corner.used.connect(_on_quiet_corner_used)
 	for cache in caches:
 		cache.used.connect(_on_cache_opened)
+	for coffer: Node3D in built.get("coffers", []):
+		coffer.used.connect(_on_coffer_opened)
 	if world.get("board"):
 		world.board.used.connect(func(_b: Node3D) -> void: hud.show_message(world.notice, 9.0))
 	if world.get("satchel"):
@@ -545,6 +547,18 @@ func _on_crate_smashed(crate: Node3D) -> void:
 		shape.set_deferred("disabled", true)
 	if Raid.active:
 		toasts.show_coin(found, "from a smashed crate")
+
+
+## A gold coffer in a rich room: a few coins left in it.
+const COFFER_COIN := Vector2i(4, 9)
+
+
+func _on_coffer_opened(coffer: Node3D) -> void:
+	var found := roundi(randi_range(COFFER_COIN.x, COFFER_COIN.y) * (Campaign.QUIET_COIN if Raid.quiet else 1.0))
+	_add_coins(found, true)
+	Sfx.play("coins", coffer.global_position)
+	if Raid.active:
+		toasts.show_coin(found, "from a coffer")
 
 
 func _on_cache_opened(cache: Node3D) -> void:

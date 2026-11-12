@@ -84,7 +84,7 @@ const PROPS := {
 	"W": ["town/cart-high", Vector3(2.7, 2.6, 4.2), false],
 	"Z": ["town/stairs-stone", Vector3(3.0, 3.0, 1.5), false],
 	# The Terraces and the Citadel: shops, the Bourse, the gardens, the wall, the vaults, the Keep.
-	"A": ["dungeon/chest_gold", Vector3(1.3, 1.0, 1.1), true],
+	# "A", a gold coffer, is no prop: it opens (_build_cell, scripts/raid/strongbox.gd).
 	"D": ["dungeon/table_long_tablecloth", Vector3(1.5, 0.8, 3.0), false],
 	"E": ["dungeon/table_medium_tablecloth_decorated_B", Vector3(1.5, 0.8, 1.5), false],
 	"F": ["town/fountain-round", Vector3(5.4, 0.9, 5.4), false],
@@ -295,7 +295,7 @@ static func build(layout: Dictionary, raid: Node3D, templates := {}) -> Dictiona
 	for cell: Dictionary in layout.cells:
 		by_pos[cell.pos] = cell
 
-	var result := {"sections": [], "depots": [], "pens": [], "exit": null, "start": Vector3.ZERO, "quiet": [], "caches": []}
+	var result := {"sections": [], "depots": [], "pens": [], "exit": null, "start": Vector3.ZERO, "quiet": [], "caches": [], "coffers": []}
 	var sections_by_pos := {}
 	for cell: Dictionary in layout.cells:
 		var section: Node3D = load(SECTION_SCRIPT).new()
@@ -410,6 +410,22 @@ static func _build_cell(cell: Dictionary, template: Dictionary, section: Node3D,
 						section.patrol_marks.append(center + local)
 				"d":
 					section.doors.append(center + local)
+				"A":
+					# A gold coffer that opens, with a few coins in it (no chest is only scenery).
+					var coffer: Node3D = load(CACHE_SCENE).instantiate()
+					coffer.prompt = "Open the coffer"
+					var plain: Node = coffer.get_node("Chest")
+					coffer.remove_child(plain)
+					plain.free()
+					var gold: Node3D = load("res://assets/dungeon/chest_gold.glb").instantiate()
+					gold.name = "Chest"
+					gold.scale = Vector3.ONE * RaidKit.DUNGEON_SCALE
+					coffer.add_child(gold)
+					coffer.get_node("Glint").light_energy = 0.4
+					coffer.position = local
+					coffer.rotation.y = rng.randi_range(0, 3) * PI * 0.5
+					section.add_child(coffer)
+					result.coffers.append(coffer)
 				"O":
 					section.officer_spawn = center + local
 				"o":
