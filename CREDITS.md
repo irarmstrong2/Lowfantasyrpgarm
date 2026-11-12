@@ -17,6 +17,7 @@ All third-party content used in this project, with its license and source.
 |---|---|---|
 | KayKit Character Pack: Adventurers 1.0 (Kay Lousberg) | CC0 | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 |
 | Character equipment and Oddo/Ravel portraits | Project-created | Equipment built on KayKit parts; portraits rendered from the in-game models |
+| Gaoler, Arlan, Coss, Wick, Pell's man and Jessen portraits | Project-created renders | Existing KayKit Knight, Mage, Rogue and Rogue_Hooded models and rigs; Wick reuses the approved Tallow runner head/cap; existing wardrobe palette shader, no source model edits |
 | Brenner's armor details and officer trophies | Project-created | Built on the existing KayKit character rig |
 | Brenner's four hooded leather outfits | Project-created adaptation | KayKit Rogue clothing and hood shell fitted to the original Knight skeleton; original Knight head retained, with project-created cowls, straps and bracers |
 | Brenner's cast-off tunic wear | Project-created adaptation | Surface wear and hem shaping on the existing KayKit torso; original skin weights retained |

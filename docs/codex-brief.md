@@ -199,3 +199,9 @@ Five items are still simple shapes drawn in code (`"model": "code:..."` in `scri
 ### 15.4 Finish the district surfaces
 Your weathering pass has done the salt, tannery, slaughter yard, Quays and Candle Lane. Seven districts are still untreated: Weavers' Steps, then the Terraces (Goldsmiths' Walk, the Bourse, Lindenhall Gardens) and the Citadel (the Outer Ward, the Treasury, the Keep). The upper city was rich: cleaner dressed stone, gilt and painted plaster, but scarred by the occupation (boot-worn mud, soot from braziers, bivouac litter, chipped crests). The Outer Ward and the Keep are military: mud, straw and iron.
 
+### Portrait asset handoff - 11 November
+
+All six requested JPEG paths are now supplied as 400x400 renders of the existing KayKit models/approved variants, matching the existing rendered portrait family. Gaoler, Arlan, Coss, Wick and Pell's man display through their current hooks. Jessen's asset loads correctly, but `journal.gd::_build_people` passes an empty portrait id unless `Story.met.has(&"jessen")`; normal reputation-only visibility therefore retains its question mark. The artist left that story/UI gate intact. If her reputation entry is intended to reveal her portrait, that remains a coder decision. The review includes the normal concealed entry and an explicitly marked known-identity diagnostic preview.
+
+Coss's portrait uses the existing bareheaded Mage; Wick reuses the approved Tallow runner head and flat cap. These are visual targets for 15.2's hub dressing; this portrait pass does not change the live hub actors. `docs/missing-portraits-art-review.md` records the captures and checks. Weavers' surface pass is already committed as `79bc04e`.
+

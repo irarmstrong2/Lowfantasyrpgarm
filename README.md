@@ -49,6 +49,8 @@ Candle Lane's chandlery floors carry dirty wax spills and trodden grease around 
 
 Weavers' Steps has old blue dye stains and dragged runoff around the dye works' existing vat rows. The finish follows the workshop layout and wet weather, leaving the other sections untreated.
 
+The gaoler, Arlan, Coss, Wick and Pell's man now have 400-square KayKit portraits in their existing dialogue and stores slots. Jessen's portrait asset is ready; the journal's existing identity gate still conceals it while she is known only by reputation.
+
 ## Controls
 | Input | Action |
 |---|---|

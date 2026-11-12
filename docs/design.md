@@ -142,6 +142,8 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 
 ## Art direction
 
+- **Missing speaker portraits:** six 400x400 rendered JPEGs fill the existing gaoler, Arlan, Coss, Wick, Pell's man and Jessen resource paths. Warm side lighting matches the current kit portraits; Jessen uses a cool Commission palette. The original character geometry, source textures and rigs remain intact, with the approved Tallow head/cap reused for Wick's render copy. Portrait framing protects faces in the 260x200 selling crop and 250/150/60-pixel UI uses. Jessen's existing reputation-only concealment remains authoritative; her known-identity image is verified separately in a diagnostic review save.
+
 - **Dye-works floor wear:** Weavers' Steps uses a local blue-dye finish on the existing ground around `dye_works` vat markers. Broken stains and stretched runoff retain timber joints; raised kit surfaces and actors keep their materials. No treatment appears in layouts without a dye works, or outside its work areas. Original geometry, batching, collision, navigation and lighting are retained; rain uses the existing material update.
 
 - **Chandlery floor wear:** Candle Lane's existing surface material adds broken dull tallow islands and dark grease around the generated `candle_works` tubs and worktables. The ground-only finish stops outside those work areas; lane, chapel, raised surfaces and actors retain their finish. Materials are local and follow rain. Original kit meshes, batching, lighting, collision and baked navigation remain intact.
