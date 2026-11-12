@@ -5,7 +5,6 @@ extends UiScreen
 const ENEMY_NAMES := {&"footman": "Footmen", &"crossbowman": "Crossbowmen", &"gang_tough": "Gang toughs", &"shock_trooper": "Shock troopers", &"grenadier": "Grenadiers", &"shieldman": "Shieldmen", &"butcher": "Butchers", &"clerk": "Commission clerks", &"skirmisher": "Skirmishers", &"duellist": "Commission duellists", &"pavisier": "Pavisiers", &"warden": "Harbour wardens", &"tallow_lad": "Tallow lads"}
 ## One of each, said properly ("A crossbowman", not "A crossbowmen").
 const ENEMY_ONE := {&"footman": "A footman", &"crossbowman": "A crossbowman", &"gang_tough": "A gang tough", &"shock_trooper": "A shock trooper", &"grenadier": "A grenadier", &"shieldman": "A shieldman", &"butcher": "A butcher", &"clerk": "A Commission clerk", &"skirmisher": "A skirmisher", &"duellist": "A Commission duellist", &"pavisier": "A pavisier", &"warden": "A harbour warden", &"tallow_lad": "A Tallow lad"}
-const CREW_PORTRAITS := {"brenner": "brenner", "nell": "nell"}
 ## The kit row's tiles (cycle 4 frame 1).
 const KIT_TILE := 72.0
 
@@ -24,7 +23,7 @@ var _quiet_line: Label
 const QUIET_SAYS := "Quiet: one fewer man in every ambush, strikes from behind x1.5, no Varn notice. Strongboxes hold a third less."
 const LOUD_SAYS := "Loud: the raid as it comes."
 ## Without the Tallow deal there's no quiet way in (Campaign.can_go_quiet).
-const QUIET_NEEDS := "Loud: the raid as it comes. Going quiet needs the Tallow Men's back ways: strike a deal with Mother Grist first."
+const QUIET_NEEDS := "Loud: the raid as it comes. Going quiet needs a deal with Mother Grist."
 var _kit_row: HBoxContainer
 ## What goes on the belt: one kit id per slot, &"" for an empty slot (frame 6).
 var _belt: Array[StringName] = []
@@ -49,19 +48,31 @@ func open(id: StringName) -> void:
 	style.content_margin_top = 34
 	style.content_margin_bottom = 34
 	frame.add_theme_stylebox_override("panel", style)
-	place(frame, Vector2(150, 70), Vector2(1300, 760))
+	place(frame, Vector2(50, 40), Vector2(1500, 820))
 	root.add_child(frame)
+	# The columns above, the decision in a footer below: the footer always shows, and the columns
+	# scroll in the rare case they run longer than the panel (a full crew and a long job).
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 12)
+	frame.add_child(layout)
+	var scroll := ScrollContainer.new()
+	scroll.name = "Columns"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	layout.add_child(scroll)
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 40)
-	frame.add_child(columns)
+	columns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(columns)
 
 	# Left: the district card, garrison and enemies.
 	var left := VBoxContainer.new()
-	left.custom_minimum_size.x = 500
-	left.add_theme_constant_override("separation", 16)
+	left.custom_minimum_size.x = 520
+	left.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	left.add_theme_constant_override("separation", 12)
 	columns.add_child(left)
 	var card := Control.new()
-	card.custom_minimum_size = Vector2(500, 300)
+	card.custom_minimum_size = Vector2(520, 210)
 	card.clip_contents = true
 	left.add_child(card)
 	var image := TextureRect.new()
@@ -81,7 +92,7 @@ func open(id: StringName) -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	card.add_child(shade)
 	var name_box := VBoxContainer.new()
-	name_box.position = Vector2(22, 196)
+	name_box.position = Vector2(22, 106)
 	name_box.add_theme_constant_override("separation", 2)
 	card.add_child(name_box)
 	name_box.add_child(UiTheme.text(data.name, 44, UiTheme.PARCHMENT, "sc", false))
@@ -126,10 +137,10 @@ func open(id: StringName) -> void:
 
 	# Right: the job, the rumour, quests, crew, and the decision.
 	var right := VBoxContainer.new()
-	right.add_theme_constant_override("separation", 12)
+	right.add_theme_constant_override("separation", 10)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.add_child(right)
-	right.add_child(UiTheme.text("The job", 38, UiTheme.PARCHMENT, "sc", false))
+	right.add_child(UiTheme.text("The job", 19, UiTheme.DIM, "sc", false))
 	var officer: String = data.officer.get_slice(" ", data.officer.get_slice_count(" ") - 1)
 	var job := RichTextLabel.new()
 	job.bbcode_enabled = true
@@ -164,10 +175,10 @@ func open(id: StringName) -> void:
 		words = prison.rumour
 		source = prison.source
 	var said := UiTheme.text("\"%s\"" % words, 22, UiTheme.PARCHMENT, "italic")
-	said.custom_minimum_size.x = 600
+	said.custom_minimum_size.x = 480
 	rumour_row.add_child(said)
 	rumour_row.add_child(UiTheme.text(source, 19, UiTheme.DIM, "body", false))
-	right.add_child(rumour)
+	left.add_child(rumour)
 	for line in _advances(id, pool):
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
@@ -211,21 +222,29 @@ func open(id: StringName) -> void:
 	right.add_child(_kit_row)
 	_start_belt()
 	_fill_kit()
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right.add_child(spacer)
+	layout.add_child(UiTheme.rule())
+	var footer := HBoxContainer.new()
+	footer.name = "Footer"
+	footer.add_theme_constant_override("separation", 24)
+	layout.add_child(footer)
+	var notes := VBoxContainer.new()
+	notes.add_theme_constant_override("separation", 4)
+	notes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	notes.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	footer.add_child(notes)
 	_call_line = UiTheme.text("", 19, UiTheme.OCHRE, "italic")
-	right.add_child(_call_line)
+	notes.add_child(_call_line)
 	_refresh_call()
 	_quiet_line = UiTheme.text(LOUD_SAYS if Campaign.can_go_quiet() else QUIET_NEEDS, 19, UiTheme.DIM, "italic")
-	right.add_child(_quiet_line)
+	notes.add_child(_quiet_line)
 	# The raid's side goal (Campaign.SIDE_GOALS).
 	var side: Dictionary = Campaign.SIDE_GOALS[Campaign.side_goal(id)]
-	right.add_child(UiTheme.text("Side goal: %s, for %s." % [side.says, side.reward], 19, UiTheme.TEAL, "italic"))
+	notes.add_child(UiTheme.text("Side goal: %s, for %s." % [side.says, side.reward], 19, UiTheme.TEAL, "italic"))
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	buttons.add_theme_constant_override("separation", 16)
-	right.add_child(buttons)
+	buttons.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	footer.add_child(buttons)
 	buttons.add_child(UiTheme.key_button("Esc", "Not yet", close))
 	_quiet_button = UiTheme.key_button("Q", "Go quiet", toggle_quiet)
 	_quiet_button.disabled = not Campaign.can_go_quiet()
@@ -236,6 +255,20 @@ func open(id: StringName) -> void:
 	_send = UiTheme.key_button("Enter", "Send %s" % who, _go, true)
 	_send.disabled = _crew_id == ""
 	buttons.add_child(_send)
+	_balance(rumour, left, right)
+
+
+## Pell's word sits under the garrison, or beside the job when the left column is the long one
+## (an officer's habit and a heavier garrison), once the columns know their real heights.
+func _balance(rumour: Control, left: Control, right: Control) -> void:
+	await get_tree().process_frame
+	if not is_instance_valid(rumour) or rumour.get_parent() != left:
+		return
+	var moved: float = rumour.get_combined_minimum_size().y + right.get_theme_constant("separation")
+	if right.get_combined_minimum_size().y + moved < left.get_combined_minimum_size().y:
+		left.remove_child(rumour)
+		right.add_child(rumour)
+		right.move_child(rumour, 2)
 
 
 ## A district the Varn came back for (docs/design.md "Reprisals"): what winning here gets back.
@@ -318,7 +351,7 @@ func _crew_card(id: String, index: int) -> Control:
 	row.add_theme_constant_override("separation", 14)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(row)
-	var face := UiTheme.portrait(CREW_PORTRAITS.get(id, ""), 64, true)
+	var face := UiTheme.portrait(CrewData.get_crew(id).get("portrait", ""), 64, true)
 	face.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if not ready and face.material is ShaderMaterial:
 		# Greyed, and darker: a face that isn't going anywhere this week.
@@ -388,6 +421,7 @@ func _refresh_call() -> void:
 	if _call_line:
 		_call_line.text = load("res://scripts/raid/crew_call.gd").brief(_crew_id, Campaign.crew, int(Campaign.crew_bonus(_crew_id).get("call_ins", 1)),
 			Settings.key_text("call_in")) if _crew_id != "" else ""
+		_call_line.visible = _call_line.text != ""
 
 
 ## Sends someone else: their card lit, their belt, their name on the button. Wounded crew stay put.

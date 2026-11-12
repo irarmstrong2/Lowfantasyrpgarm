@@ -321,6 +321,12 @@ func _hub() -> void:
 	if not briefings.is_empty():
 		var send: Array = briefings[0].find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return not b.disabled and "Send" in _words(b))
 		_expect(send.size() == 1, "the briefing offers to send Brenner")
+		await _frames(2)
+		# The decision stays on the 1600 x 900 screen however long the job runs.
+		if send.size() == 1:
+			var bottom: float = send[0].global_position.y + send[0].size.y
+			_expect(bottom <= 860.0 and send[0].global_position.x + send[0].size.x <= 1560.0,
+				"the briefing's Send button is on screen (bottom %d)" % bottom)
 		briefings[0].close()
 	await _frames(2)
 	_expect(not paused, "closing the briefing resumes")
@@ -1019,7 +1025,7 @@ func _reprisals() -> bool:
 	var deals_were: Dictionary = campaign.deals.duplicate()
 	campaign.deals.erase(&"tallow")
 	briefing.toggle_quiet()
-	_expect(not briefing._quiet and briefing._quiet_button.disabled and "strike a deal with Mother Grist" in briefing._quiet_line.text,
+	_expect(not briefing._quiet and briefing._quiet_button.disabled and "a deal with Mother Grist" in briefing._quiet_line.text,
 		"without the Tallow deal there's no going quiet, and the briefing says so (%s)" % briefing._quiet_line.text)
 	briefing.close()
 	await _frames(2)
