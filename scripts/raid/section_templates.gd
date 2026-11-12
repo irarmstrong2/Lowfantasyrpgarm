@@ -441,4 +441,41 @@ const TEMPLATES := {
 		"..p..p..",
 		"C.f..s.C",
 		"CC....bb"]},
+	# --- The Quays, hand-built (district_maps.gd; docs/mockups/cycle7.html) ------------------------
+	# "map": openings sit where the place has them, not only on tiles 3 and 4. Extra codes:
+	# G guard post, R patrol mark, d door (reinforcements), K crane, Y net rack, U bollard,
+	# ~ water, = planks over water, V a boat's mooring (water, for Codex to dress).
+	&"quays_rope_walk_n": {"map": true, "floor": "town/road", "rows": [
+		"HH...HHH", "HH.x.HHH", "HHe.eHHH", "HH......", "HH...d..", "HHe.eHHH", "HH...HHH", "HH...HHH"]},
+	&"quays_rope_walk_s": {"map": true, "floor": "town/road", "rows": [
+		"HH...HHH", "HHe.eHHH", "HH...HHH", "HH.G.HHH", "HH......", "HH..c...", "HHHHHHHH", "HHHHHHHH"]},
+	&"quays_chandlers_lane": {"map": true, "floor": "town/road", "rows": [
+		"##H##H##", "#m.m.d##", "#.x...G#", "....f...", "..c..R..", "#h.R..h#", "###..###", "###..###"]},
+	&"quays_customs_house": {"map": true, "floor": "dungeon/floor_wood_large", "rows": [
+		"########", "#t.t#.t#", "#...#.x#", "..G...G#", "....#..#", "#t.t#d.#", "#d..#..#", "##..####"]},
+	&"quays_customs_yard_walled": {"map": true, "floor": "town/road", "rows": [
+		"########", "#C....C#", "#..O...#", "#.h..h.#", "#......#", "#G.f..G#", "#..x...#", "###..###"]},
+	&"quays_net_menders": {"map": true, "floor": "town/road", "rows": [
+		"HHH..HHH", "HY....YH", "H..e...H", "H.......", "......G.", "..k....H", "HY....YH", "HHH..HHH"]},
+	&"quays_fish_market_n": {"map": true, "floor": "town/road", "rows": [
+		"##..####", "#.m..m.#", "#.R..R.#", "........", ".m.ff.m.", "#.m..m.#", "#......#", "#......#"]},
+	&"quays_fish_market_s": {"map": true, "floor": "town/road", "rows": [
+		"#......#", "#.t..t.#", "#.R..R.#", "........", "..c..c..", "#.t..t.#", "#......#", "###..###"]},
+	&"quays_checkpoint": {"map": true, "floor": "town/road", "rows": [
+		"###..###", "##G..G##", "##h..h##", "......##", "...hh.##", "##G..f##", "########", "########"]},
+	&"quays_warehouse": {"map": true, "floor": "dungeon/floor_wood_large", "rows": [
+		"###..###", "#o.C..o#", "#..G...#", "...CC...", "........", "#..G..o#", "#C....d#", "###..###"]},
+	# The warehouse after raid 1's fire: gutted, a corner to sit in.
+	&"quays_warehouse_burned": {"map": true, "floor": "dungeon/floor_wood_large", "rows": [
+		"###..###", "#r.r..r#", "#......#", "...r....", "........", "#..x..r#", "#r.....#", "###..###"]},
+	&"quays_burned_ruin": {"map": true, "floor": "dungeon/floor_wood_large", "rows": [
+		"########", "#r..x..#", "#..r...#", "#.....r.", "#=......", "~==~r..#", "~~~~~=.#", "~~~~~~~~"]},
+	&"quays_harbour_steps": {"map": true, "floor": "town/road", "rows": [
+		"########", "#.c..==~", "#x...=~~", "....==V~", "....=~~~", "#..=~~V~", "#..=~~~~", "#..#~~~~"]},
+	&"quays_crane_wharf": {"map": true, "floor": "town/planks", "rows": [
+		"~=....=~", "~=K..C=~", "~=.G...=", "~=..w..=", "~=.G..K~", "~=....=~", "~~=..=~~", "~~~~~~~~"]},
+	&"quays_long_quay_w": {"map": true, "floor": "town/road", "rows": [
+		"#.......", "#.b..U..", "...G....", "=..c..x.", "U.U..U.U", "~~~V~~~~", "~~~~~V~~", "~~~~~~~~"]},
+	&"quays_long_quay_e": {"map": true, "floor": "town/road", "rows": [
+		"...#~~~~", "..x=~~V~", ".G..=~~~", "....=~~~", "U.U.=~~~", "~~~~~~~~", "~~~~~V~~", "~~~~~~~~"]},
 }

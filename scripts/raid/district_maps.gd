@@ -1,0 +1,95 @@
+class_name DistrictMaps
+extends RefCounted
+## Hand-built districts (docs/mockups/cycle7.html): each square of 24 m is one room template from
+## SectionTemplates, and a place may span two squares ("place": joined with no gate between).
+## Each stage of the district's operation takes its own route (start, ..., objective, ..., the
+## cellar hatch) with side rooms off it. Districts without a map keep RaidGenerator's random rooms.
+
+const MAPS := {
+	&"quays": {
+		"cells": {
+			Vector2i(0, 0): {"template": &"quays_rope_walk_n", "place": "rope"},
+			Vector2i(0, 1): {"template": &"quays_rope_walk_s", "place": "rope"},
+			Vector2i(1, 0): {"template": &"quays_chandlers_lane"},
+			Vector2i(2, 0): {"template": &"quays_customs_house"},
+			Vector2i(3, 0): {"template": &"quays_customs_yard_walled"},
+			Vector2i(1, 1): {"template": &"quays_net_menders"},
+			Vector2i(2, 1): {"template": &"quays_fish_market_n", "place": "market"},
+			Vector2i(2, 2): {"template": &"quays_fish_market_s", "place": "market"},
+			Vector2i(3, 1): {"template": &"quays_checkpoint"},
+			Vector2i(1, 2): {"template": &"quays_warehouse", "after": &"quays_warehouse_burned"},
+			Vector2i(0, 2): {"template": &"quays_burned_ruin"},
+			Vector2i(3, 2): {"template": &"quays_harbour_steps"},
+			Vector2i(1, 3): {"template": &"quays_crane_wharf"},
+			Vector2i(2, 3): {"template": &"quays_long_quay_w", "place": "quay"},
+			Vector2i(3, 3): {"template": &"quays_long_quay_e", "place": "quay"},
+		},
+		# "burned": cells shown as they are after stage 1's fire ("after" template).
+		"stages": {
+			# "sides": room -> [kind, the route room it opens off].
+			1: {"route": [Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(1, 2), Vector2i(1, 3), Vector2i(2, 3)],
+				"objective": Vector2i(1, 2), "sides": {Vector2i(0, 2): ["cache", Vector2i(1, 2)]}},
+			2: {"route": [Vector2i(3, 3), Vector2i(2, 3), Vector2i(2, 2), Vector2i(2, 1), Vector2i(2, 0), Vector2i(1, 0)],
+				"objective": Vector2i(2, 0), "sides": {Vector2i(3, 2): ["cache", Vector2i(2, 2)], Vector2i(1, 2): ["quiet", Vector2i(2, 2)]}, "burned": true},
+			3: {"route": [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(2, 1), Vector2i(3, 1), Vector2i(3, 0)],
+				"objective": Vector2i(3, 1), "sides": {Vector2i(1, 2): ["quiet", Vector2i(1, 1)]}, "burned": true},
+		},
+	},
+}
+
+
+static func has_map(district: StringName) -> bool:
+	return MAPS.has(district)
+
+
+## The stage's rooms as RaidGenerator cells, route first (start, ..., objective, ..., the hatch's
+## room as "officer"), then the side rooms. Enemies are left for the generator to fill. `stage` 1-3.
+static func cells(district: StringName, stage: int) -> Array[Dictionary]:
+	var map: Dictionary = MAPS[district]
+	var plan: Dictionary = map.stages[clampi(stage, 1, map.stages.size())]
+	var route: Array = plan.route
+	var out: Array[Dictionary] = []
+	for i in route.size():
+		var pos: Vector2i = route[i]
+		var kind := "combat"
+		if i == 0:
+			kind = "start"
+		elif i == route.size() - 1:
+			kind = "officer"
+		elif pos == plan.objective:
+			kind = "objective"
+		# The way in first: the hatch faces it, and the fire burns it.
+		var links: Array[Vector2i] = []
+		if i > 0:
+			links.append(route[i - 1] - pos)
+		if i < route.size() - 1:
+			links.append(route[i + 1] - pos)
+		out.append(_cell(map, pos, kind, links, plan))
+	for pos: Vector2i in plan.sides:
+		var side: Array = plan.sides[pos]
+		var from: Vector2i = pos - side[1]
+		out[route.find(side[1])].links.append(from)
+		out.append(_cell(map, pos, side[0], [-from] as Array[Vector2i], plan))
+	return out
+
+
+## Index of the objective's room in `cells(...)`.
+static func objective_index(district: StringName, stage: int) -> int:
+	var map: Dictionary = MAPS[district]
+	var plan: Dictionary = map.stages[clampi(stage, 1, map.stages.size())]
+	return plan.route.find(plan.objective)
+
+
+## Whether two squares belong to the same place (joined with no gate or wall between them).
+static func same_place(district: StringName, a: Vector2i, b: Vector2i) -> bool:
+	var map_cells: Dictionary = MAPS[district].cells
+	if not map_cells.has(a) or not map_cells.has(b):
+		return false
+	var place: String = map_cells[a].get("place", "")
+	return place != "" and place == map_cells[b].get("place", "")
+
+
+static func _cell(map: Dictionary, pos: Vector2i, kind: String, links: Array[Vector2i], plan: Dictionary) -> Dictionary:
+	var spec: Dictionary = map.cells[pos]
+	var template: StringName = spec.after if plan.get("burned", false) and spec.has("after") else spec.template
+	return {"pos": pos, "kind": kind, "template": template, "links": links, "enemies": [] as Array[StringName], "map": true}

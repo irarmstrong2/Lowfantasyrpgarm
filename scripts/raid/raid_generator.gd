@@ -36,6 +36,13 @@ const CACHE_SCENE := "res://scenes/raid/cache_chest.tscn"
 const PEN_SCRIPT := "res://scripts/raid/pen.gd"
 ## Torches, street lamps and floor clutter; its own random numbers, no colliders.
 const DECOR_SCRIPT := "res://scripts/raid/raid_decor.gd"
+## Hand-built districts (the Quays first): fixed rooms, a route per stage.
+const DISTRICT_MAPS := preload("res://scripts/raid/district_maps.gd")
+## Water under a hand-built room's '~' tiles: you see it and can't walk into it.
+const WATER_DEPTH := 0.35
+const WATER_COLOUR := Color(0.2, 0.32, 0.34)
+## A faint sheen, so the harbour reads as water at night rather than a hole.
+const WATER_SHEEN := Color(0.035, 0.07, 0.08)
 ## The cellar hatch's front edge, this far in from the yard's back edge (further when the template
 ## has a building block on that edge's middle tiles).
 const EXIT_INSET := 1.6
@@ -55,7 +62,12 @@ const PROPS := {
 	"t": ["dungeon/table_long", Vector3(1.5, 0.8, 3.0), false],
 	"m": ["town/stall-red", Vector3(2.6, 2.0, 2.6), false],
 	"w": ["town/cart", Vector3(2.7, 1.6, 4.0), false],
-	"r": ["dungeon/rubble_half", Vector3.ZERO, true],
+	# Rubble is cover now: big enough to see is big enough to stop you (and a bolt).
+	"r": ["dungeon/rubble_half", Vector3(2.4, 1.2, 2.4), true],
+	# The Quays (placeholders for Codex): a crane's foot, a net-drying frame, a bollard.
+	"K": ["town/poles", Vector3(1.6, 3.0, 1.6), false],
+	"Y": ["town/poles-horizontal", Vector3(2.8, 1.6, 0.6), false],
+	"U": ["town/stall-stool", Vector3(0.6, 0.8, 0.6), false],
 	# Low Town: workshops, slaughter-yards, the Steps and the chapels.
 	"T": ["dungeon/table_medium", Vector3(1.5, 0.8, 1.5), false],
 	"B": ["dungeon/barrier", Vector3(3.0, 0.9, 0.4), false],
@@ -97,6 +109,8 @@ static func generate(seed: int, district: StringName, raid_options := {}) -> Dic
 		data.pool = raid_options.pool
 	data.pool = without_tallow(data.pool, raid_options.get("tallow_friends", false))
 	var objective := StringName(raid_options.get("objective", "depot"))
+	if DISTRICT_MAPS.has_map(district):
+		return _from_map(seed, district, data, objective, raid_options, rng)
 	for attempt in 50:
 		var length := rng.randi_range(5, 7)
 		var path: Array[Vector2i] = [Vector2i.ZERO]
@@ -162,39 +176,58 @@ static func generate(seed: int, district: StringName, raid_options := {}) -> Dic
 				if placed:
 					middle.erase(i)
 					break
-		# Going quiet: one fewer in every ambush of two or more (never the officer's yard or a squad).
-		if raid_options.get("quiet", false):
-			for cell: Dictionary in cells:
-				if cell.enemies.size() > 1 and cell.kind != "officer" and not SQUADS.has(cell.get("encounter", "")):
-					cell.enemies.pop_back()
-		# The Tallow Men's grudge: Mother Grist's Tallow lads join one fight (never the yard or a squad).
-		var toughs := int(raid_options.get("tallow_toughs", 0))
-		var fights := cells.filter(func(cell: Dictionary) -> bool:
-			return not cell.enemies.is_empty() and cell.kind != "officer" and not SQUADS.has(cell.get("encounter", "")))
-		if toughs > 0 and not fights.is_empty():
-			var fight: Dictionary = fights[rng.randi_range(0, fights.size() - 1)]
-			for i in toughs:
-				fight.enemies.append(&"tallow_lad")
-		# The Commission's hunter (Campaign.HUNTER) joins one fight, likewise.
-		if raid_options.get("hunter", false) and not fights.is_empty():
-			fights[rng.randi_range(0, fights.size() - 1)].enemies.append(&"hunter")
-		# Drawn after everything else, so the extra enemies leave the map as it was.
-		for extra in int(raid_options.get("extra_per_ambush", 0)):
-			for cell: Dictionary in cells:
-				# Veteran's approach is busier; the first commander still has two readable guards.
-				if not cell.enemies.is_empty() and not SQUADS.has(cell.get("encounter", "")):
-					cell.enemies.append(_weighted(data.pool, rng))
-		# A target job: the named lieutenant (an elite) stands with the objective's men.
-		if objective == &"target":
-			cells[objective_at].enemies[0] = &"lieutenant"
-		if frees_prisoners(objective):
-			var wave: Array[StringName] = []
-			for i in PENS_WAVE + int(raid_options.get("extra_per_ambush", 0)):
-				wave.append(_weighted(data.pool, rng))
-			cells[objective_at].wave = wave
-		return {"seed": seed, "district": district, "cells": cells}
+		return _finish(cells, objective_at, objective, data, raid_options, rng, seed, district)
 	push_error("Could not lay out a raid for seed %d" % seed)
 	return {}
+
+
+## A hand-built district's rooms for the operation's stage (DistrictMaps), with this raid's enemies.
+static func _from_map(seed: int, district: StringName, data: Dictionary, objective: StringName, raid_options: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	var stage := int(raid_options.get("map_stage", 1))
+	var cells: Array[Dictionary] = DISTRICT_MAPS.cells(district, stage)
+	for cell: Dictionary in cells:
+		if cell.kind in ["start", "combat", "objective", "officer"]:
+			cell.enemies = _encounter(cell.kind, data, rng)
+		if cell.kind == "officer" and raid_options.has("encounter"):
+			cell.encounter = raid_options.encounter
+			cell.enemies = SQUADS.get(raid_options.encounter, [&"footman", &"crossbowman", &"footman"]).duplicate() as Array[StringName]
+	return _finish(cells, DISTRICT_MAPS.objective_index(district, stage), objective, data, raid_options, rng, seed, district)
+
+
+## What every layout gets once its rooms are laid: going quiet, the Tallow lads, the hunter, extra
+## men, the lieutenant and the prisoners' wave.
+static func _finish(cells: Array[Dictionary], objective_at: int, objective: StringName, data: Dictionary, raid_options: Dictionary, rng: RandomNumberGenerator, seed: int, district: StringName) -> Dictionary:
+	# Going quiet: one fewer in every ambush of two or more (never the officer's yard or a squad).
+	if raid_options.get("quiet", false):
+		for cell: Dictionary in cells:
+			if cell.enemies.size() > 1 and cell.kind != "officer" and not SQUADS.has(cell.get("encounter", "")):
+				cell.enemies.pop_back()
+	# The Tallow Men's grudge: Mother Grist's Tallow lads join one fight (never the yard or a squad).
+	var toughs := int(raid_options.get("tallow_toughs", 0))
+	var fights := cells.filter(func(cell: Dictionary) -> bool:
+		return not cell.enemies.is_empty() and cell.kind != "officer" and not SQUADS.has(cell.get("encounter", "")))
+	if toughs > 0 and not fights.is_empty():
+		var fight: Dictionary = fights[rng.randi_range(0, fights.size() - 1)]
+		for i in toughs:
+			fight.enemies.append(&"tallow_lad")
+	# The Commission's hunter (Campaign.HUNTER) joins one fight, likewise.
+	if raid_options.get("hunter", false) and not fights.is_empty():
+		fights[rng.randi_range(0, fights.size() - 1)].enemies.append(&"hunter")
+	# Drawn after everything else, so the extra enemies leave the map as it was.
+	for extra in int(raid_options.get("extra_per_ambush", 0)):
+		for cell: Dictionary in cells:
+			# Veteran's approach is busier; the first commander still has two readable guards.
+			if not cell.enemies.is_empty() and not SQUADS.has(cell.get("encounter", "")):
+				cell.enemies.append(_weighted(data.pool, rng))
+	# A target job: the named lieutenant (an elite) stands with the objective's men.
+	if objective == &"target":
+		cells[objective_at].enemies[0] = &"lieutenant"
+	if frees_prisoners(objective):
+		var wave: Array[StringName] = []
+		for i in PENS_WAVE + int(raid_options.get("extra_per_ambush", 0)):
+			wave.append(_weighted(data.pool, rng))
+		cells[objective_at].wave = wave
+	return {"seed": seed, "district": district, "cells": cells}
 
 
 ## `pool` without its Tallow lads when `friends` (the Tallow deal stands: Mother Grist doesn't
@@ -290,7 +323,13 @@ static func build(layout: Dictionary, raid: Node3D, templates := {}) -> Dictiona
 			var linked: bool = dir in cell.links
 			var outer := not by_pos.has(other)
 			var tall := outer and (dir == NORTH or dir == WEST)
-			var gate := _build_edge(cell.pos, dir, linked, tall, kit, raid)
+			var gate: Node3D
+			if cell.get("map", false):
+				var next: Dictionary = by_pos.get(other, {})
+				var joined: bool = linked and DISTRICT_MAPS.same_place(StringName(layout.get("district", "")), cell.pos, other)
+				gate = _build_map_edge(cell.pos, dir, templates[cell.template], templates[next.template] if not next.is_empty() else {}, linked, joined, tall, kit, raid)
+			else:
+				gate = _build_edge(cell.pos, dir, linked, tall, kit, raid)
 			if gate:
 				sections_by_pos[cell.pos].gates.append(gate)
 				sections_by_pos[other].gates.append(gate)
@@ -316,12 +355,18 @@ static func _build_cell(cell: Dictionary, template: Dictionary, section: Node3D,
 	section.add_child(solid)
 	_box(solid, Vector3(CELL, 1.0, CELL), Vector3(0, -0.5, 0))
 
+	var water: Array[Vector3] = []
 	for row in TILES:
 		var line: String = template.rows[row]
 		for col in TILES:
 			var local := Vector3(-CELL * 0.5 + TILE * (col + 0.5), 0.0, -CELL * 0.5 + TILE * (row + 0.5))
-			kit.add(template.floor, Transform3D(Basis.IDENTITY, center + local))
 			var char := line[col]
+			# The harbour: no floor, water below, and nobody walks out onto it. Planks over it elsewhere.
+			if char == "~" or char == "V":
+				water.append(local)
+				_box(solid, Vector3(TILE, 3.0, TILE), local + Vector3(0, 1.5, 0))
+				continue
+			kit.add("town/planks" if char == "=" else template.floor, Transform3D(Basis.IDENTITY, center + local))
 			if PROPS.has(char):
 				var prop: Array = PROPS[char]
 				var yaw := rng.randi_range(0, 3) * PI * 0.5 if prop[2] else 0.0
@@ -349,7 +394,7 @@ static func _build_cell(cell: Dictionary, template: Dictionary, section: Node3D,
 					brazier.add_to_group("nav_source")
 					brazier.position = local
 					section.add_child(brazier)
-				"s":
+				"s", "G", "R":
 					section.spawns.append(center + local)
 				"O":
 					section.officer_spawn = center + local
@@ -375,6 +420,9 @@ static func _build_cell(cell: Dictionary, template: Dictionary, section: Node3D,
 							var back: Vector2i = -cell.links[0] if not cell.links.is_empty() else NORTH
 							var blocked := _back_blocked(template, back)
 							exit.position = Vector3(back.x, 0, back.y) * (CELL * 0.5 - (EXIT_INSET_WALLED if blocked else EXIT_INSET))
+							# A hand-built room puts its hatch where the place has it.
+							if template.get("map", false):
+								exit.position = local
 							exit.rotation.y = atan2(-back.x, -back.y)
 							section.add_child(exit)
 							result.exit = exit
@@ -389,7 +437,32 @@ static func _build_cell(cell: Dictionary, template: Dictionary, section: Node3D,
 								result.caches.append(spot)
 						_:
 							section.special_spot = center + local
+	if not water.is_empty():
+		section.add_child(_water(water))
 	load(DECOR_SCRIPT).cell(cell, template, section, kit, seed)
+
+
+## The harbour's surface under a room's water tiles, one batch per room (Codex dresses it).
+static func _water(tiles: Array[Vector3]) -> MultiMeshInstance3D:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(TILE, TILE)
+	var material := StandardMaterial3D.new()
+	material.albedo_color = WATER_COLOUR
+	material.roughness = 0.08
+	material.metallic = 0.25
+	material.emission_enabled = true
+	material.emission = WATER_SHEEN
+	plane.material = material
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = plane
+	multimesh.instance_count = tiles.size()
+	for i in tiles.size():
+		multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, tiles[i] + Vector3(0, -WATER_DEPTH, 0)))
+	var instance := MultiMeshInstance3D.new()
+	instance.name = "Water"
+	instance.multimesh = multimesh
+	return instance
 
 
 ## A cage's fixed walls: the back (just inside the tile's north side) and the sides, shared with
@@ -440,6 +513,61 @@ static func _build_edge(pos: Vector2i, dir: Vector2i, linked: bool, tall: bool, 
 	gate.rotation.y = yaw
 	raid.add_child(gate)
 	return gate
+
+
+## A hand-built room's edge (template "map"): open where both rooms are walkable along it (a gate
+## across that doorway, none between two squares of one place), nothing where a building or the
+## water already closes it, and a wall on whatever floor is left.
+static func _build_map_edge(pos: Vector2i, dir: Vector2i, mine: Dictionary, theirs: Dictionary, linked: bool, joined: bool, tall: bool, kit: RaidKit, raid: Node3D) -> Node3D:
+	var center := cell_center(pos)
+	var along := Vector3(1, 0, 0) if dir.y != 0 else Vector3(0, 0, 1)
+	var edge_center := center + Vector3(dir.x, 0, dir.y) * CELL * 0.5
+	var yaw := 0.0 if dir.y != 0 else PI * 0.5
+	var body := StaticBody3D.new()
+	body.add_to_group("nav_source")
+	raid.add_child(body)
+	var open: Array[int] = []
+	for i in TILES:
+		var a := _edge_tile(mine, dir, i)
+		var b := _edge_tile(theirs, -dir, i) if not theirs.is_empty() else ""
+		if linked and _walkable(a) and _walkable(b):
+			open.append(i)
+			continue
+		if _closed(a) or _closed(b):
+			continue
+		var offset := along * (-CELL * 0.5 + TILE * (i + 0.5))
+		kit.add("dungeon/wall" if tall else "dungeon/barrier", Transform3D(Basis(Vector3.UP, yaw), edge_center + offset))
+		_box(body, along * TILE + (Vector3(1, 0, 1) - along) * 0.6 + Vector3(0, 3.0, 0), edge_center + offset + Vector3(0, 1.5, 0))
+	if not linked or joined or open.is_empty():
+		return null
+	# The gate across the doorway's middle.
+	var middle := (open[0] + open[-1] + 1) * 0.5
+	var gate: Node3D = load(GATE_SCRIPT).new()
+	gate.position = edge_center + along * (-CELL * 0.5 + TILE * middle)
+	gate.rotation.y = yaw
+	raid.add_child(gate)
+	return gate
+
+
+## The tile of `template` on its `dir` edge, `i` along it (west to east, north to south).
+static func _edge_tile(template: Dictionary, dir: Vector2i, i: int) -> String:
+	match dir:
+		NORTH:
+			return template.rows[0][i]
+		SOUTH:
+			return template.rows[TILES - 1][i]
+		EAST:
+			return template.rows[i][TILES - 1]
+	return template.rows[i][0]
+
+
+static func _walkable(tile: String) -> bool:
+	return tile != "" and tile in ".=xGROd"
+
+
+## A building block or the water: the edge is closed there already.
+static func _closed(tile: String) -> bool:
+	return tile in ["#", "H", "~", "V"]
 
 
 ## Whether the template's middle tiles on the `back` edge are building blocks ('#' or 'H').

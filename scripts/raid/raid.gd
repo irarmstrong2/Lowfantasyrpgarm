@@ -91,6 +91,8 @@ func _ready() -> void:
 		operation = Campaign.operation(district) if stage <= 0 else DistrictOperation.at_hold(district, 4 - stage)
 		if not operation.is_empty():
 			options.objective = operation.objective
+			# A hand-built district takes this stage's route (DistrictMaps); held ground uses the last.
+			options.map_stage = stage if stage > 0 else clampi(4 - int(Campaign.hold.get(district, 3)), 1, 3)
 			if operation.get("encounter", "") != "":
 				options.encounter = operation.encounter
 			for key: String in ["sections", "pool"]:

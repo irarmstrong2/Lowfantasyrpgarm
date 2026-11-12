@@ -14,6 +14,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_check_templates()
+	_check_quays_map()
 	_check_layouts()
 	_check_pens_layouts()
 	await _check_built_raid()
@@ -47,10 +48,50 @@ func _check_templates() -> void:
 		if rows.size() != 8 or rows.any(func(r: String) -> bool: return r.length() != 8):
 			failures.append("template %s is not 8x8" % id)
 			continue
+		# Hand-built rooms open where their place does (_check_quays_map).
+		if SectionTemplates.TEMPLATES[id].get("map", false):
+			continue
 		for i in [3, 4]:
 			for tile: String in [rows[0][i], rows[7][i], rows[i][0], rows[i][7]]:
 				if _solid(tile):
 					failures.append("template %s blocks an edge opening with '%s'" % [id, tile])
+
+
+## The hand-built Quays (DistrictMaps): each stage's route steps square to square, every doorway
+## between two places is a gate's width (two tiles walkable on both sides), two squares of one place
+## open into each other, rooms with men have spots for them, and each objective has its things.
+func _check_quays_map() -> void:
+	var maps: Script = load("res://scripts/raid/district_maps.gd")
+	for stage in [1, 2, 3]:
+		var cells: Array[Dictionary] = maps.cells(&"quays", stage)
+		var by_pos := {}
+		for c: Dictionary in cells:
+			by_pos[c.pos] = c
+		for c: Dictionary in cells:
+			var rows: Array = SectionTemplates.TEMPLATES[c.template].rows
+			if c.kind in ["combat", "objective", "officer"] and not rows.any(func(r: String) -> bool: return "G" in r or "R" in r or "s" in r):
+				failures.append("quays %d: %s has nowhere for its men to stand" % [stage, c.template])
+			for dir: Vector2i in c.links:
+				var other: Dictionary = by_pos.get(c.pos + dir, {})
+				if other.is_empty() or not (-dir in other.links):
+					failures.append("quays %d: %s links %s one way" % [stage, c.template, dir])
+					continue
+				var open := 0
+				for i in 8:
+					if RaidGenerator._walkable(RaidGenerator._edge_tile(SectionTemplates.TEMPLATES[c.template], dir, i)) \
+							and RaidGenerator._walkable(RaidGenerator._edge_tile(SectionTemplates.TEMPLATES[other.template], -dir, i)):
+						open += 1
+				var joined: bool = maps.same_place(&"quays", c.pos, other.pos)
+				if (joined and open < 2) or (not joined and open != 2):
+					failures.append("quays %d: %s to %s opens %d tiles" % [stage, c.template, other.template, open])
+		var objective: Dictionary = cells[maps.objective_index(&"quays", stage)]
+		var text := "".join(SectionTemplates.TEMPLATES[objective.template].rows)
+		var needs: String = ["", "o", "x", "G"][stage]
+		if objective.kind != "objective" or text.count(needs) < (3 if needs == "o" else 1):
+			failures.append("quays %d: the objective %s lacks its things" % [stage, objective.template])
+		var hatch: Dictionary = cells.filter(func(c: Dictionary) -> bool: return c.kind == "officer")[0]
+		if not "x" in "".join(SectionTemplates.TEMPLATES[hatch.template].rows):
+			failures.append("quays %d: %s has no cellar hatch" % [stage, hatch.template])
 
 
 ## A tile nobody walks through: a prop with a collider, a brazier, a cage or the stores.
