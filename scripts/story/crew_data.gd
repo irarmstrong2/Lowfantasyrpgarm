@@ -146,7 +146,7 @@ const CREW := {
 		"tree": "ravel",
 		"start_gear": {"weapon": &"sword", "armour": &"jack"},
 		# How his gear looks in the stores when he wears it: the sword line is his bone saw.
-		"item_looks": {&"sword": "res://assets/items/crew_weapons/saw_0.scn"},
+		"item_looks": {&"sword": {"model": "res://assets/items/crew_weapons/saw_0.scn", "words": "his saw"}},
 		# The sword-cane: four quick, cheap thrusts, the last a long lunge.
 		"lines": {&"cane": {"attack_cost": 7.0, "combo": [
 			{"windup": 0.06, "active": 0.08, "recovery": 0.2, "damage": 8.0, "lunge": 3.0, "animation": "1H_Melee_Attack_Stab", "next": 1},
@@ -183,6 +183,26 @@ static func tree_of(id) -> String:
 ## The gear line their weapon belongs to (&"sword", &"knives"); &"" when unknown.
 static func weapon_line(id) -> StringName:
 	return get_crew(id).get("start_gear", {}).get("weapon", &"")
+
+
+## How they fight, for the stores: their first chip, lowercased, and "no shield" when they
+## carry none ("sword and shield", "bone saw, no shield").
+static func fighting_words(id) -> String:
+	var data := get_crew(id)
+	var chips: Array = data.get("chips", [])
+	var words: String = (chips[0] as String).to_lower() if not chips.is_empty() else ""
+	if not data.get("has_shield", true):
+		words += (", " if words != "" else "") + "no shield"
+	return words
+
+
+## Who fights with this weapon line, out of `among` (crew ids, first match) or else the whole
+## roster; "" when nobody does.
+static func line_owner(line: StringName, among: Array = []) -> String:
+	for id in among + CREW.keys():
+		if line in weapon_lines(id):
+			return String(id)
+	return ""
 
 
 ## Every weapon line they fight with: their own, then any others ("lines": Brenner's axe).

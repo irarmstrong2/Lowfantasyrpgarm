@@ -23,6 +23,7 @@ func _run() -> void:
 	_skills()
 	_crew_looks()
 	await _quartermaster()
+	await _stores_tabs()
 	if failures.is_empty():
 		print("ITEMS TEST PASSED")
 	else:
@@ -107,6 +108,90 @@ func _crew_looks() -> void:
 	_expect(view_script.icon(sword, 128, "ravel") != plain_icon and view_script.icon(sword, 128, "brenner") == plain_icon
 		and view_script.icon(sword, 128, "ravel") == view_script.icon(sword, 128, "ravel"),
 		"the saw's icon is cached apart from the sword's, and Brenner shares the sword's")
+
+
+## The stores' crew tabs (cycle 6 frame 1): none with Brenner alone; 1-4 and Tab pick whose
+## side is shown, and it opens on them next time; each says how they fight and shows their own
+## look; a weapon from someone else's line is covered with whose it is and can't be given.
+func _stores_tabs() -> void:
+	var campaign: Node = root.get_node("Campaign")
+	var save_path: String = campaign.save_path
+	campaign.save_path = "user://test_items_stores.json"
+	campaign.new_campaign()
+	items.reset()
+	var script: Script = load("res://scripts/ui/stores_screen.gd")
+	script.set("last_viewed", "brenner")
+	var screen: CanvasLayer = script.new()
+	root.add_child(screen)
+	screen.open(false)
+	await process_frame
+	_expect(screen._tabs.get_child_count() == 0 and _label_with(screen, "next of the crew") == null, "the stores have no tabs with Brenner alone")
+	_expect(_label_with(screen, "sword and shield") != null, "Brenner fights with sword and shield")
+	screen.close()
+	await process_frame
+
+	for id in ["nell", "oddo", "ravel"]:
+		campaign.add_crew(id)
+	items.spare.clear()
+	items.spare.append(ItemData.gear(&"axe", 1))
+	items.spare.append(ItemData.gear(&"cane", 1))
+	items.wearing("ravel").weapon = ItemData.gear(&"sword", 1)
+	screen = script.new()
+	root.add_child(screen)
+	screen.open(false)
+	await process_frame
+	_expect(screen.crew_id == "brenner" and screen._tabs.get_child_count() == 4 and _label_with(screen, "next of the crew") != null,
+		"with four in the crew the stores open on Brenner, with four tabs and the Tab hint")
+	_expect(screen.owner_of(items.spare[0]) == "" and screen.owner_of(items.spare[1]) == "ravel" and _covers(screen) == 1,
+		"Brenner can take his own axe; the cane is covered as Ravel's")
+	_press(screen, KEY_4)
+	await process_frame
+	_expect(screen.crew_id == "ravel" and script.get("last_viewed") == "ravel", "4 shows Ravel")
+	_expect(_label_with(screen, "Level 1  ·  bone saw, no shield") != null, "Ravel fights with a bone saw and no shield")
+	_expect(_label_with(screen, "Damage +20%  ·  his saw") != null, "his worn sword reads as his saw")
+	_expect(screen.owner_of(items.spare[0]) == "brenner" and screen.owner_of(items.spare[1]) == "" and _covers(screen) == 1,
+		"the axe is covered as Brenner's for Ravel, the cane isn't")
+	_expect(_label_with(screen, "Brenner's weapon: Ravel doesn't fight with it.") != null and _label_with(screen, "Give it to Ravel") == null,
+		"the axe's card says whose it is instead of offering it")
+	screen._wear()
+	_expect(items.spare.size() == 2 and items.wearing("ravel").weapon.id == &"sword", "Ravel can't be given the axe")
+	screen._select(1)
+	await process_frame
+	screen._wear()
+	_expect(items.wearing("ravel").weapon.id == &"cane" and items.spare.any(func(p: Dictionary) -> bool: return p.id == &"sword"), "Ravel takes the cane; his sword goes back")
+	_press(screen, KEY_TAB)
+	await process_frame
+	_expect(screen.crew_id == "brenner", "Tab goes round to Brenner after Ravel")
+	_press(screen, KEY_2)
+	screen.close()
+	await process_frame
+	screen = script.new()
+	root.add_child(screen)
+	screen.open(false)
+	_expect(screen.crew_id == "nell", "the stores open on whoever was shown last")
+	screen.close()
+	await process_frame
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
+	campaign.save_path = save_path
+
+
+func _press(screen: Node, key: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.pressed = true
+	screen._unhandled_input(event)
+
+
+func _label_with(node: Node, text: String) -> Label:
+	for label: Label in node.find_children("*", "Label", true, false):
+		if text in label.text and not label.is_queued_for_deletion():
+			return label
+	return null
+
+
+func _covers(screen: Node) -> int:
+	return screen.find_children("NotTheirs", "ColorRect", true, false).filter(func(n: Node) -> bool: return not n.is_queued_for_deletion()).size()
+
 
 func _gear() -> void:
 	items.reset()

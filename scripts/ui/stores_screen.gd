@@ -1,6 +1,7 @@
 extends UiScreen
-## The stores (frame 1): what Brenner wears on the left, the crew's spare gear in the middle
-## with a comparison against what he wears, then kit, valuables and keepsakes. Opened from
+## The stores (frame 1): what one of the crew wears on the left (cycle 6: a tab for each, keys
+## 1-9 and Tab, when there's more than Brenner), the crew's spare gear in the middle with a
+## comparison against what they wear, then kit, valuables and keepsakes. Opened from
 ## the stores chest in the Old Baths; in a raid, I opens it as the pack (this raid's finds,
 ## the kit left on the belt), and gear can't be swapped.
 
@@ -10,14 +11,19 @@ const TILE := 96.0
 const SWING_COST := 14
 
 var crew_id := "brenner"
+## Whoever the stores showed last: they open on them again (Brenner the first time).
+static var last_viewed := "brenner"
 var in_raid := false
 var _selected := 0
 var _body: Control
+var _tabs: HBoxContainer
 
 
 func open(raid := false) -> void:
 	in_raid = raid
 	toggle_action = &"stores"
+	if Campaign.crew.has(last_viewed):
+		crew_id = last_viewed
 	var root := make_root()
 	var frame := UiTheme.panel(0)
 	place(frame, PANEL_AT, PANEL_SIZE)
@@ -39,6 +45,13 @@ func _header() -> Control:
 	var row: HBoxContainer = bar.get_meta("row")
 	row.add_child(UiTheme.text("Your pack" if in_raid else "The stores", 34, UiTheme.PARCHMENT, "sc", false))
 	row.add_child(UiTheme.text("Lost if the raid fails" if in_raid else "What the crew holds in common", 19, UiTheme.DIM, "italic", false))
+	var gap := Control.new()
+	gap.custom_minimum_size.x = 30
+	row.add_child(gap)
+	_tabs = HBoxContainer.new()
+	_tabs.add_theme_constant_override("separation", 30)
+	row.add_child(_tabs)
+	_fill_tabs()
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
@@ -52,6 +65,8 @@ func _footer() -> Control:
 	if not in_raid:
 		row.add_child(UiTheme.key_hint("E", "wear the selected piece", 17))
 	row.add_child(UiTheme.key_hint("Click", "a keepsake to look at it", 17))
+	if _has_tabs():
+		row.add_child(UiTheme.key_hint("Tab", "next of the crew", 17))
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
@@ -62,6 +77,60 @@ func _footer() -> Control:
 		where = "Gear can't be changed until you're back at the Old Baths."
 	row.add_child(UiTheme.text(where, 17, UiTheme.DIM, "italic", false))
 	return bar
+
+
+# --- Crew tabs (cycle 6 frame 1) -----------------------------------------------------------
+
+func _has_tabs() -> bool:
+	return Campaign.crew.size() > 1
+
+
+## A tab per crew member: portrait, short name and number key, the one shown underlined.
+func _fill_tabs() -> void:
+	for child in _tabs.get_children():
+		child.queue_free()
+	if not _has_tabs():
+		return
+	var ids: Array = Campaign.crew.keys()
+	for i in mini(ids.size(), 9):
+		var id: String = ids[i]
+		var on := id == crew_id
+		var tab := PanelContainer.new()
+		tab.name = "Tab_" + id
+		tab.mouse_filter = Control.MOUSE_FILTER_STOP
+		tab.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0, 0, 0, 0)
+		style.border_color = UiTheme.OCHRE if on else Color(0, 0, 0, 0)
+		style.border_width_bottom = 2
+		style.content_margin_left = 2
+		style.content_margin_right = 2
+		style.content_margin_top = 4
+		style.content_margin_bottom = 8
+		tab.add_theme_stylebox_override("panel", style)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 9)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(UiTheme.portrait(id, 34, true))
+		row.add_child(UiTheme.text(CrewData.short_name(id), 22, UiTheme.PARCHMENT if on else UiTheme.DIM, "sc", false))
+		var cap := UiTheme.key(str(i + 1), 13)
+		cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(cap)
+		tab.add_child(row)
+		tab.gui_input.connect(func(event: InputEvent) -> void:
+			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+				show_crew(id))
+		_tabs.add_child(tab)
+
+
+## Shows one crew member's side of the stores.
+func show_crew(id: String) -> void:
+	if not Campaign.crew.has(id) or id == crew_id:
+		return
+	crew_id = id
+	last_viewed = id
+	_fill_tabs()
+	_rebuild()
 
 
 ## A header or footer strip, ruled off from the body; its row is in meta "row".
@@ -130,7 +199,7 @@ func _wearing(column: VBoxContainer) -> void:
 	var who := VBoxContainer.new()
 	who.add_theme_constant_override("separation", 2)
 	who.add_child(UiTheme.text(member.name, 26, UiTheme.PARCHMENT, "sc", false))
-	who.add_child(UiTheme.text("Level %d  ·  sword and shield" % member.level, 18, UiTheme.DIM, "body", false))
+	who.add_child(UiTheme.text("Level %d  ·  %s" % [member.level, CrewData.fighting_words(crew_id)], 18, UiTheme.DIM, "body", false))
 	head.add_child(who)
 	column.add_child(head)
 	column.add_child(UiTheme.text("What he wears", 18, UiTheme.DIM, "sc", false))
@@ -148,7 +217,8 @@ func _wearing(column: VBoxContainer) -> void:
 			words.add_child(UiTheme.text("Nothing", 22, UiTheme.DIM, "body", false))
 		else:
 			words.add_child(UiTheme.text(ItemData.display_name(piece), 22, ItemData.tier_color(piece), "body", false))
-			var line := UiTheme.text(ItemData.summary(piece), 17, UiTheme.DIM)
+			var look := ItemData.crew_look_words(piece, crew_id)
+			var line := UiTheme.text(ItemData.summary(piece) + ("  ·  " + look if look != "" else ""), 17, UiTheme.DIM)
 			line.custom_minimum_size.x = 180
 			words.add_child(line)
 		row.add_child(words)
@@ -174,13 +244,33 @@ func _spare(column: VBoxContainer) -> void:
 	_selected = clampi(_selected, 0, maxi(pieces.size() - 1, 0))
 	for i in maxi(10, pieces.size()):
 		if i < pieces.size():
-			grid.add_child(_tile(pieces[i], i == _selected, _select.bind(i)))
+			var tile := _tile(pieces[i], i == _selected, _select.bind(i))
+			var owner := "" if in_raid else owner_of(pieces[i])
+			if owner != "":
+				tile.add_child(_not_theirs(owner))
+			grid.add_child(tile)
 		else:
 			grid.add_child(_empty_tile())
 	if pieces.is_empty():
 		column.add_child(UiTheme.text("Nothing spare. Officers drop gear, and the fence sells a piece a week.", 18, UiTheme.DIM, "italic"))
 		return
 	column.add_child(_details(pieces[_selected]))
+
+
+## The dark cover on a weapon the member shown doesn't fight with, naming whose it is.
+func _not_theirs(owner: String) -> Control:
+	var cover := ColorRect.new()
+	cover.name = "NotTheirs"
+	cover.color = Color(0.03, 0.027, 0.024, 0.72)
+	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var label := UiTheme.text("%s's" % CrewData.short_name(owner), 15, UiTheme.DIM, "sc", false)
+	label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	label.offset_top = -26
+	label.offset_bottom = -6
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cover.add_child(label)
+	return cover
 
 
 func _select(index: int) -> void:
@@ -238,7 +328,12 @@ func _details(piece: Dictionary) -> Control:
 	var habit: String = ItemData.get_item(piece.id).get("trait", "")
 	if habit != "":
 		column.add_child(UiTheme.text(habit + ".", 19, ItemData.TIER_COLORS[ItemData.NAMED], "italic"))
-	if not in_raid:
+	var owner := owner_of(piece)
+	if not in_raid and owner != "":
+		var whose := UiTheme.text("%s's weapon: %s doesn't fight with it." % [CrewData.short_name(owner), CrewData.short_name(crew_id)], 19, UiTheme.DIM, "italic")
+		whose.name = "NotTheirs"
+		column.add_child(whose)
+	elif not in_raid:
 		column.add_child(UiTheme.key_button("E", "Give it to %s" % Campaign.crew[crew_id].name.get_slice(" ", 1), _wear, true))
 		if not worn.is_empty():
 			column.add_child(UiTheme.text("The %s goes back in the stores." % ItemData.display_name(worn), 16, UiTheme.DIM, "italic", false))
@@ -257,8 +352,19 @@ func _compare(table: GridContainer, label: String, this: float, worn: float, for
 	table.add_child(UiTheme.text(text, 18, colour, "body", false))
 
 
+## Whose weapon this is when the member shown can't fight with it (a crew id), else "".
+func owner_of(piece) -> String:
+	if piece == null or (piece is Dictionary and piece.is_empty()):
+		return ""
+	var id: StringName = piece.id if piece is Dictionary else StringName(piece)
+	if ItemData.get_item(id).get("slot", "") != "weapon" or id in CrewData.weapon_lines(crew_id):
+		return ""
+	var owner := CrewData.line_owner(id, Campaign.crew.keys())
+	return owner if owner != "" else "nobody"
+
+
 func _wear() -> void:
-	if in_raid or Items.spare.is_empty():
+	if in_raid or Items.spare.is_empty() or _selected >= Items.spare.size() or owner_of(Items.spare[_selected]) != "":
 		return
 	Items.wear(crew_id, _selected)
 	Campaign.save_game()
@@ -393,4 +499,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_wear()
 		return
+	if _has_tabs() and event is InputEventKey and event.pressed and not event.echo:
+		var ids: Array = Campaign.crew.keys()
+		if (event as InputEventKey).keycode == KEY_TAB:
+			get_viewport().set_input_as_handled()
+			show_crew(ids[(ids.find(crew_id) + 1) % ids.size()])
+			return
+		var index: int = (event as InputEventKey).keycode - KEY_1
+		if index >= 0 and index < mini(ids.size(), 9):
+			get_viewport().set_input_as_handled()
+			show_crew(ids[index])
+			return
 	super(event)

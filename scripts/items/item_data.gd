@@ -247,10 +247,19 @@ static func model_path(entry) -> String:
 ## The model a crew member's own look puts on this item when he wears it (CrewData
 ## "item_looks": Ravel's sword line is his bone saw), or "" for the item's usual model.
 static func crew_look(entry, crew := "") -> String:
+	return _look(entry, crew).get("model", "")
+
+
+## How a crew member's own look names it beside the item ("his saw"), or "".
+static func crew_look_words(entry, crew := "") -> String:
+	return _look(entry, crew).get("words", "")
+
+
+static func _look(entry, crew: String) -> Dictionary:
 	if crew == "" or entry == null or (entry is Dictionary and entry.is_empty()):
-		return ""
+		return {}
 	var id: StringName = entry.id if entry is Dictionary else StringName(entry)
-	return CrewData.get_crew(crew).get("item_looks", {}).get(id, "")
+	return CrewData.get_crew(crew).get("item_looks", {}).get(id, {})
 
 
 ## A rotation that stands a model upright, where its file has it lying down.

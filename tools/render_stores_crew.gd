@@ -47,8 +47,7 @@ func _run() -> void:
 	var stores: CanvasLayer = current_scene.open_stores()
 	await _seconds(1.2)
 	await _shot("stores_brenner")
-	stores.crew_id = "ravel"
-	stores._rebuild()
+	stores.show_crew("ravel")
 	await _seconds(1.2)
 	await _shot("stores_ravel")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
