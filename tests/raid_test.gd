@@ -19,6 +19,7 @@ func _run() -> void:
 	_check_pens_layouts()
 	await _check_built_raid()
 	await _check_warehouse_fire()
+	await _check_posts()
 	await _check_pens_raid()
 	_check_lowtown_templates()
 	_check_cold_cellar_layouts()
@@ -1078,6 +1079,76 @@ func _check_warehouse_fire() -> void:
 	fire.elapsed = fire.BLAST_AT - 0.01
 	await _frames(3)
 	_expect_true(fire.blown and player.health > player.max_health - fire.BLAST_DAMAGE + 0.5, "out ahead before it goes up, the blast misses you (%.1f)" % player.health)
+	raid.queue_free()
+	await _frames(3)
+
+
+## A hand-built Quays raid's men are at their posts before you arrive (raid_section.post_guards):
+## nobody alerted, nothing sprung; a man hears you close or sees you in front of him, not behind,
+## and his whole room turns; walking in springs a room without anyone appearing; patrols walk;
+## the fire's alarm men come in through the next room's door.
+func _quays_raid(stage: int) -> Node3D:
+	var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
+	raid.raid_seed = 4242
+	raid.district = &"quays"
+	raid.stage = stage
+	root.add_child(raid)
+	for i in 600:
+		await physics_frame
+		if raid.nav_ready:
+			break
+	await _frames(3)
+	return raid
+
+
+func _check_posts() -> void:
+	var raid: Node3D = await _quays_raid(1)
+	var rooms: Array = raid.sections.filter(func(s: Node3D) -> bool: return s.kind in ["combat", "objective", "officer"])
+	var waiting_ok := true
+	for s: Node3D in rooms:
+		waiting_ok = waiting_ok and s.posted and s.state == s.State.DORMANT and not s.enemies.is_empty()
+		for e: Node in s.enemies:
+			waiting_ok = waiting_ok and e.is_alive() and not e.alerted
+	_expect_true(waiting_ok, "every Quays room's men are at their posts before you arrive, none alerted")
+	var player: CharacterBody3D = raid.player
+	var room: Node3D = rooms[1]
+	var guard: Node3D = room.enemies.filter(func(e: Node) -> bool: return e.patrol.is_empty())[0]
+	var ahead: Vector3 = guard.post_look
+	await _teleport(player, guard.global_position - ahead * 7.0)
+	_expect_true(not guard.senses_player(), "a man doesn't see you behind him (%s facing %s, move %s, %.1f m)" % [guard.get_script().resource_path.get_file(), guard.get("_face_dir"), guard.get("_move_dir"), guard.global_position.distance_to(player.global_position)])
+	await _teleport(player, guard.global_position + ahead * 3.0)
+	_expect_true(guard.senses_player(), "a man hears you close")
+	guard._raise()
+	_expect_true(room.enemies.all(func(e: Node) -> bool: return e.alerted), "one man raised turns his whole room on you")
+	var next: Node3D = rooms[2]
+	var count: int = next.enemies.size()
+	await _teleport(player, next.global_position)
+	var sprung: bool = next.state == next.State.FIGHTING and next.enemies.size() == count
+	sprung = sprung and next.enemies.all(func(e: Node) -> bool: return e.alerted)
+	sprung = sprung and next.gates.any(func(g: Node3D) -> bool: return g.is_closed())
+	_expect_true(sprung, "walking in springs a room, and nobody appears")
+	# The fire: its alarm men come in through the wharf's door, and wait there.
+	var fire: Node = raid.warehouse_fire
+	var wharf: Node3D = fire.next_section
+	var waiting: int = wharf.enemies.size()
+	await _teleport(player, fire.section.global_position)
+	raid.depots[0].interact(player)
+	await _frames(2)
+	var arrived: Array = wharf.enemies.slice(waiting)
+	var through_door: bool = arrived.size() == fire.ALARM_MEN.size() and not wharf.doors.is_empty()
+	for e: Node in arrived:
+		through_door = through_door and e.global_position.distance_to(wharf.doors[0]) < 2.5
+	_expect_true(through_door, "the fire's alarm men come in through the wharf's door (%d)" % arrived.size())
+	raid.queue_free()
+	await _frames(3)
+
+	# Raid 2: the fish market's patrols walk between their marks.
+	raid = await _quays_raid(2)
+	var market: Array = raid.sections.filter(func(s: Node3D) -> bool: return s.posted and s.patrol_marks.size() >= 2)
+	var walker: Node3D = market[0].enemies.filter(func(e: Node) -> bool: return not e.patrol.is_empty())[0] if not market.is_empty() else null
+	var from: Vector3 = walker.global_position if walker else Vector3.ZERO
+	await _frames(90)
+	_expect_true(walker != null and not walker.alerted and walker.global_position.distance_to(from) > 1.0, "a patrol walks its beat")
 	raid.queue_free()
 	await _frames(3)
 

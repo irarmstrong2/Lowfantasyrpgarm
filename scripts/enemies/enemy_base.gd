@@ -89,6 +89,21 @@ var _home := Vector3.ZERO
 var _telegraph_material: StandardMaterial3D
 var _hit_shape: BoxShape3D
 
+## A hand-built room's man (raid_section.post_guards) waits at his post or walks his patrol until
+## he sees or hears you, is hurt, or his room is sprung. Everyone else is alerted from the start.
+var alerted := true
+var post_section: Node
+var patrol: Array[Vector3] = []
+const SIGHT_RANGE := 12.0
+const SIGHT_HALF_ANGLE := 60.0
+const HEARING := 4.0
+const SENSE_EVERY := 0.2
+var _sense_left := 0.0
+var _patrol_to := 1
+## Which way a posted man looks (his post's way, or the way he's walking his patrol).
+var post_look := Vector3.ZERO
+var _watch_dir := Vector3.ZERO
+
 @onready var body: Node3D = $Body
 @onready var model: Node3D = $Body/Model
 @onready var hitbox: Area3D = $Body/Hitbox
@@ -110,6 +125,8 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_state_time += delta
+	if not alerted:
+		_tick_post(delta)
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
@@ -236,6 +253,67 @@ func move_away_from(point: Vector3) -> void:
 	_move_dir = dir.normalized()
 
 
+## Waiting at a post: stand facing its way, or walk the patrol; look and listen for the player.
+func _tick_post(delta: float) -> void:
+	if state != State.ACTIVE:
+		return
+	if patrol.size() >= 2:
+		var to: Vector3 = patrol[_patrol_to]
+		var flat := to - global_position
+		flat.y = 0.0
+		if flat.length() < 0.6:
+			_patrol_to = (_patrol_to + 1) % patrol.size()
+		else:
+			move_toward_point(to)
+			_watch_dir = _move_dir
+	else:
+		# The base clears facing every frame (the trees re-set it each tick): hold the post's way.
+		_move_dir = Vector3.ZERO
+		_face_dir = post_look
+		_watch_dir = post_look
+	_sense_left -= delta
+	if _sense_left <= 0.0:
+		_sense_left = SENSE_EVERY
+		if senses_player():
+			_raise()
+
+
+## Close enough to hear, or in front of him, in range and with nothing solid between.
+func senses_player() -> bool:
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if player == null or not player.is_alive():
+		return false
+	var to := player.global_position - global_position
+	to.y = 0.0
+	var away := to.length()
+	if away <= HEARING:
+		return true
+	if away > SIGHT_RANGE:
+		return false
+	var facing := _watch_dir
+	if facing == Vector3.ZERO or facing.normalized().dot(to / away) < cos(deg_to_rad(SIGHT_HALF_ANGLE)):
+		return false
+	var query := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.5, player.global_position + Vector3.UP * 1.2, 1)
+	query.exclude = [get_rid(), player.get_rid()]
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+## He's seen you: his whole room turns on you.
+func _raise() -> void:
+	if is_instance_valid(post_section) and post_section.has_method("alert_all"):
+		post_section.alert_all()
+	else:
+		alert()
+
+
+func alert() -> void:
+	if alerted:
+		return
+	alerted = true
+	patrol.clear()
+	_move_dir = Vector3.ZERO
+
+
 func face_point(point: Vector3) -> void:
 	_face_dir = point - global_position
 	_face_dir.y = 0.0
@@ -283,6 +361,8 @@ func bark(kind: String, text := "") -> void:
 func take_damage(amount: float, from_position: Vector3) -> void:
 	if state == State.DEAD:
 		return
+	if not alerted:
+		_raise()
 	if health - amount > 0.0 and randf() < 0.2:
 		bark("hurt")
 	health -= amount

@@ -11,6 +11,9 @@ func _generate_name() -> String:
 
 
 func _tick(_delta: float) -> Status:
+	# A man still at his post (EnemyBase.alerted) hasn't seen anyone yet: the tree idles.
+	if agent.get("alerted") == false:
+		return FAILURE
 	for node in agent.get_tree().get_nodes_in_group(group):
 		if node.is_alive():
 			blackboard.set_var(output_var, node)

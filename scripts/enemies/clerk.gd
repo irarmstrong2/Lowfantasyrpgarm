@@ -32,7 +32,8 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	if state != State.ACTIVE:
+	# At his post he only counts; once he's seen you, he's for the whistle.
+	if state != State.ACTIVE or not alerted:
 		return
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player == null:

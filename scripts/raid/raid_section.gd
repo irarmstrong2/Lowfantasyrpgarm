@@ -64,6 +64,15 @@ var elite_chance := 0.0
 const NO_ELITE := [&"officer", &"hunter", &"lieutenant", &"clerk"]
 const LIEUTENANT_HEALTH := 1.8
 
+## A hand-built room (DistrictMaps): its men stand at posts and walk patrols before you arrive,
+## and extra men come in through its doors. The generator fills these from the "G", "R" and "d" tiles.
+var hand_built := false
+var posts: Array[Dictionary] = []
+var patrol_marks: Array[Vector3] = []
+var doors: Array[Vector3] = []
+var posted := false
+var _tips_waiting: Array[StringName] = []
+
 var _alive := 0
 
 
@@ -94,9 +103,13 @@ func _on_body_entered(body: Node3D) -> void:
 	for gate in gates:
 		gate.hold(name)
 	Sfx.play("door", body.global_position)
-	for i in enemy_ids.size():
-		var id := enemy_ids[i]
-		_spawn(id, officer_spawn if id == &"officer" else spawns[i % spawns.size()])
+	# A hand-built room's men are already here: they turn on you rather than appear.
+	if posted:
+		alert_all(false)
+	else:
+		for i in enemy_ids.size():
+			var id := enemy_ids[i]
+			_spawn(id, officer_spawn if id == &"officer" else spawns[i % spawns.size()])
 	# Someone shouts as the ambush springs; in the yard, the officer has words for you.
 	var hunter := enemies.filter(func(e: EnemyBase) -> bool: return e.get("hunter") == true)
 	var officer := enemies.filter(func(e: EnemyBase) -> bool: return e.scene_file_path.ends_with("officer.tscn") and e.get("hunter") != true)
@@ -116,6 +129,10 @@ func _on_body_entered(body: Node3D) -> void:
 ## A second fight in a section already entered (the pens' wave): the gates shut again until
 ## these are down too. `points` are where they come in.
 func spawn_wave(ids: Array[StringName], points: Array[Vector3]) -> void:
+	# In a hand-built room, nobody arrives in the open: they come through its doors.
+	if hand_built and not doors.is_empty():
+		points = doors
+		Sfx.play("door", doors[0])
 	if ids.is_empty() or points.is_empty():
 		return
 	if state != State.FIGHTING:
@@ -126,7 +143,60 @@ func spawn_wave(ids: Array[StringName], points: Array[Vector3]) -> void:
 		_spawn(ids[i], points[i % points.size()])
 
 
-func _spawn(id: StringName, at: Vector3) -> void:
+## A hand-built room's men, there from the start (the raid calls this once its rooms are built):
+## each at a post facing its way, two walking between each pair of patrol marks. Nothing is sprung.
+func post_guards() -> void:
+	if not hand_built or posted or enemy_ids.is_empty() or (posts.is_empty() and patrol_marks.size() < 2):
+		return
+	posted = true
+	var post_at := 0
+	var marks := patrol_marks.duplicate()
+	for id: StringName in enemy_ids:
+		if id == &"officer":
+			_spawn(id, officer_spawn, true, {"look": global_position})
+		elif marks.size() >= 2:
+			var a: Vector3 = marks.pop_front()
+			var b: Vector3 = marks.pop_front()
+			_spawn(id, a, true, {"patrol": [a, b]})
+		elif not posts.is_empty():
+			var post: Dictionary = posts[post_at % posts.size()]
+			post_at += 1
+			_spawn(id, post.at, true, {"look": post.look})
+		else:
+			_spawn(id, spawns[post_at % spawns.size()], true, {"look": global_position})
+			post_at += 1
+
+
+## Every man here turns on you: one saw you, was hurt, or you walked in. Their tips show now.
+func alert_all(shout := true) -> void:
+	var living := enemies.filter(func(e: EnemyBase) -> bool: return is_instance_valid(e) and e.is_alive())
+	for enemy: EnemyBase in living:
+		enemy.alert()
+	for tip: StringName in _tips_waiting:
+		Story.show_tip(tip)
+	_tips_waiting.clear()
+	if shout and not living.is_empty():
+		living.pick_random().bark("spot")
+
+
+## More men for this room (the fire's alarm, the bell): into the fight if there is one, through a
+## door to wait with the others if its men are posted, or kept for when it's sprung.
+func add_men(ids: Array[StringName]) -> void:
+	if state == State.FIGHTING:
+		spawn_wave(ids, spawns)
+	elif posted and state == State.DORMANT:
+		var points: Array[Vector3] = doors if not doors.is_empty() else spawns
+		for i in ids.size():
+			_spawn(ids[i], points[i % points.size()], true, {"look": global_position})
+		if not doors.is_empty():
+			Sfx.play("door", doors[0])
+	elif state == State.DORMANT:
+		enemy_ids.append_array(ids)
+
+
+## `on_post`: a hand-built room's man, waiting (EnemyBase.alerted false) facing `post.look` or
+## walking `post.patrol`, until he sees you or the room is sprung.
+func _spawn(id: StringName, at: Vector3, on_post := false, post := {}) -> void:
 	# One Commission clerk to an ambush; any more come as footmen.
 	if id == &"clerk" and enemies.any(func(other: EnemyBase) -> bool: return is_instance_valid(other) and other.has_signal("whistled")):
 		id = &"footman"
@@ -161,17 +231,33 @@ func _spawn(id: StringName, at: Vector3) -> void:
 		enemy.signature = Campaign.HUNTER.signature
 		if Raid.active:
 			Raid.hunter = maxi(Raid.hunter, Raid.HUNTER_MET)
+	if on_post:
+		enemy.alerted = false
+		enemy.post_section = self
+		enemy.patrol.assign(post.get("patrol", []))
 	get_parent().get_node("Enemies").add_child(enemy)
-	enemy.global_position = at + Vector3(randf_range(-0.5, 0.5), 0.0, randf_range(-0.5, 0.5))
+	enemy.global_position = at + Vector3(randf_range(-0.5, 0.5), 0.0, randf_range(-0.5, 0.5)) * (0.0 if on_post else 1.0)
 	enemy.reset_physics_interpolation()
+	if on_post:
+		var look: Vector3 = post.get("look", global_position) - enemy.global_position
+		look.y = 0.0
+		enemy.post_look = look.normalized()
+		enemy.set("_watch_dir", enemy.post_look)
 	enemy.defeated.connect(_on_enemy_defeated)
 	enemies.append(enemy)
 	_alive += 1
-	# The first elite, and the first of each district's own men, get a tip.
+	# The first elite, and the first of each district's own men, get a tip (a posted man's when
+	# he's alerted, not when the raid begins).
+	var tips: Array[StringName] = []
 	if enemy.elite != &"":
-		Story.show_tip(&"elite")
+		tips.append(&"elite")
 	if id in SIGHT_TIPS:
-		Story.show_tip(id)
+		tips.append(id)
+	for tip in tips:
+		if on_post:
+			_tips_waiting.append(tip)
+		else:
+			Story.show_tip(tip)
 
 
 func _on_enemy_defeated(enemy: EnemyBase) -> void:

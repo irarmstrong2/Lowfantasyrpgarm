@@ -84,7 +84,7 @@ func _on_caught(depot: Node3D) -> void:
 	if next_gate:
 		next_gate.release(section.name)
 	if next_section and next_section.state == next_section.State.DORMANT:
-		next_section.enemy_ids.append_array(ALARM_MEN)
+		next_section.add_men(ALARM_MEN)
 	raid.hud.show_message("The warehouse is alight. Get out ahead before it goes up: %d seconds." % int(BLAST_AT), 5.0)
 	Fx.shake(0.4)
 

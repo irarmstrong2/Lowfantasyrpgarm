@@ -115,10 +115,9 @@ func _reinforce() -> void:
 	var men: Array[StringName] = []
 	for i in REINFORCEMENTS:
 		men.append(_from_pool())
-	if yard.state == yard.State.DORMANT:
-		yard.enemy_ids.append_array(men)
-	elif yard.state == yard.State.FIGHTING:
-		yard.spawn_wave(men, yard.spawns)
+	# Into the yard's fight, through its door to wait with the posted men, or kept for when it springs.
+	if yard.state in [yard.State.DORMANT, yard.State.FIGHTING]:
+		yard.add_men(men)
 	raid.hud.show_message("The bell's done its work: %d more men in the yard." % men.size(), 5.0)
 
 

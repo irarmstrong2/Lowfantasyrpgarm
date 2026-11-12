@@ -306,6 +306,7 @@ static func build(layout: Dictionary, raid: Node3D, templates := {}) -> Dictiona
 		section.links.assign(cell.links)
 		section.wave.assign(cell.get("wave", []))
 		section.encounter = cell.get("encounter", "")
+		section.hand_built = templates[cell.template].get("map", false)
 		raid.add_child(section)
 		sections_by_pos[cell.pos] = section
 		result.sections.append(section)
@@ -370,7 +371,13 @@ static func _build_cell(cell: Dictionary, template: Dictionary, section: Node3D,
 			if PROPS.has(char):
 				var prop: Array = PROPS[char]
 				var yaw := rng.randi_range(0, 3) * PI * 0.5 if prop[2] else 0.0
-				kit.add(prop[0], Transform3D(Basis(Vector3.UP, yaw), center + local))
+				var piece: String = prop[0]
+				# Cutaway: in a hand-built room, a building on the camera's side of the street (south or
+				# east of floor) shows at half height so it doesn't hide who's in the street. Its
+				# collider stays full height.
+				if template.get("map", false) and char in ["#", "H"] and _street_beyond(template, row, col):
+					piece = "town/wall-block-half" if char == "#" else "town/wall-wood-block-half"
+				kit.add(piece, Transform3D(Basis(Vector3.UP, yaw), center + local))
 				if prop[1] != Vector3.ZERO:
 					var size: Vector3 = prop[1]
 					if is_equal_approx(fmod(yaw, PI), PI * 0.5):
@@ -396,6 +403,13 @@ static func _build_cell(cell: Dictionary, template: Dictionary, section: Node3D,
 					section.add_child(brazier)
 				"s", "G", "R":
 					section.spawns.append(center + local)
+					# A hand-built room's guards stand here before you arrive (raid_section.post_guards).
+					if template.get("map", false) and char == "G":
+						section.posts.append({"at": center + local, "look": center + local + _post_facing(template, row, col, cell)})
+					elif template.get("map", false) and char == "R":
+						section.patrol_marks.append(center + local)
+				"d":
+					section.doors.append(center + local)
 				"O":
 					section.officer_spawn = center + local
 				"o":
@@ -440,6 +454,25 @@ static func _build_cell(cell: Dictionary, template: Dictionary, section: Node3D,
 	if not water.is_empty():
 		section.add_child(_water(water))
 	load(DECOR_SCRIPT).cell(cell, template, section, kit, seed)
+
+
+## Whether the tile north or west of (row, col) is somewhere you walk: a building there stands
+## between the street and the camera (which looks from the south-east).
+static func _street_beyond(template: Dictionary, row: int, col: int) -> bool:
+	return (row > 0 and _walkable(template.rows[row - 1][col])) or (col > 0 and _walkable(template.rows[row][col - 1]))
+
+
+## Which way a guard at (row, col) watches: toward a fire beside him (warming his hands), else
+## toward the room's way in.
+static func _post_facing(template: Dictionary, row: int, col: int, cell: Dictionary) -> Vector3:
+	for dr in [-1, 0, 1]:
+		for dc in [-1, 0, 1]:
+			var r: int = row + dr
+			var c: int = col + dc
+			if r >= 0 and r < TILES and c >= 0 and c < TILES and template.rows[r][c] == "f":
+				return Vector3(dc, 0, dr).normalized()
+	var way: Vector2i = cell.links[0] if not cell.links.is_empty() else SOUTH
+	return Vector3(way.x, 0, way.y)
 
 
 ## The harbour's surface under a room's water tiles, one batch per room (Codex dresses it).

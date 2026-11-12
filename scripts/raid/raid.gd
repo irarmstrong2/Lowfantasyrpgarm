@@ -209,6 +209,9 @@ func _ready() -> void:
 		if section.kind == "officer":
 			for gate in section.gates:
 				gate.hold("barred")
+	# A hand-built district's men are at their posts before you get there.
+	for section in sections:
+		section.post_guards()
 	var job: String = pens_job.job.order if pens_job else (rebel_job.order() if rebel_job else "Fire " + DistrictOperation.thing(operation))
 	if not operation.is_empty():
 		job = operation.order
@@ -368,11 +371,12 @@ func current_goal() -> Array:
 		if lieutenant:
 			return [lieutenant, DistrictOperation.thing(operation)]
 		for section: Node3D in sections:
-			if section.kind == "objective" and section.enemies.is_empty() and not dispatch_job:
+			# Not yet sprung (a hand-built room's posted men are there from the start).
+			if section.kind == "objective" and section.state == section.State.DORMANT and not dispatch_job:
 				return [section, DistrictOperation.label(DistrictOperation.place(operation))]
 		return []
 	for section: Node3D in sections:
-		if section.kind == "officer" and section.enemies.is_empty():
+		if section.kind == "officer" and section.state == section.State.DORMANT:
 			return [section, "Strand's yard" if operation.get("encounter", "") == "strand" else "The yard"]
 	return []
 
