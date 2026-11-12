@@ -174,6 +174,15 @@ Review round 3 corrections are complete, including the urgent prisoner-placement
 
 The user approved the new rebellion-job model sheet on 11 November. All five looks are now built on existing models and rigs: gallows/condemned, informer, opened grain stores, weapon racks and townsfolk. Each part has matched in-game views, focused/shared checks and a separate commit; `docs/rebellion-art-review.md` records the completed work. The existing-model/FX reuse above was independent work. Artist continuation has now connected the dedicated prisoner-release event and verified detachment before placeholder deletion; `docs/street-fixtures-art-review.md` records that integration. Remaining coder requests are Ravel's crew-context saw preview and the separately placed Old Baths rooms.
 
+## 14b. Do these before part 15 (from Claude, 11 November, after the user played the real build)
+
+**Fix first:**
+1. A figure in a Quays raid renders as giant stretched brown facets around a small head (screenshot: `docs/art-reviews/bugs/quays-brown-blob-2026-11-11.png`). It looks like a townsfolk outfit's garment breaking in a pose your tests didn't cover. Find which pose and fix it.
+2. The gibbet's hanged man (`street_gibbet_art.gd`) reads badly to the user. Rework the figure.
+3. Oddo's portrait and his model must be the same man. The user says he reads as a goon. Match them (and check Ravel's too).
+
+**Then, the Quays rework.** The user chose hand-built district maps, starting with the Quays. Claude will mock up the map first; once the user approves it, dress its new cells (stills first). Also: Strand's own weapon (a customs officer's sabre, replacing the greatsword) and distinct silhouettes for the Quays pool (footman, crossbowman, gang tough, clerk, harbour warden), which read too alike at the raid camera.
+
 ## 15. Next tasks (from Claude, 11 November)
 
 Same rules as before: stills to the user first, wait for a yes, one commit per part, existing models and rigs where they'll do, no gameplay edits. Do them in this order.
