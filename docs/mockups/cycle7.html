@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corvasse Cycle 7: the Quays, hand-built</title>
+<style>
+@font-face { font-family: "IM Fell English"; src: url(fonts/IMFellEnglish-Regular.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: "IM Fell English"; src: url(fonts/IMFellEnglish-Italic.ttf) format("truetype"); font-style: italic; font-display: swap; }
+@font-face { font-family: "IM Fell English SC"; src: url(fonts/IMFellEnglishSC-Regular.ttf) format("truetype"); font-display: swap; }
+:root { --soot:#0c0b0a; --iron:#5c4c3d; --parchment:#e0d4b3; --dim:#948a78; --teal:#73998f; --ochre:#c7994d; --blood:#c0412b;
+  --display:"IM Fell English SC", Georgia, serif; --body:"IM Fell English", Georgia, serif; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--soot); color: var(--parchment); font-family: var(--body); }
+.page { max-width: 1240px; margin: 0 auto; padding: 40px 16px 80px; display: grid; gap: 40px; }
+h1 { font: 400 44px/1.05 var(--display); margin: 0; }
+h2 { font: 400 30px/1.1 var(--display); margin: 0; }
+h2 .num { color: var(--ochre); margin-right: 10px; }
+p, li { font-size: 18px; line-height: 1.5; }
+.muted { color: var(--dim); }
+ul { margin: 0; padding-left: 20px; color: var(--dim); display: grid; gap: 4px; }
+ul b { color: var(--parchment); font-weight: 400; }
+.mapwrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+.map { width: 100%; height: auto; background: #12100e; border: 1px solid #2a241e; }
+.stages { display: flex; gap: 10px; flex-wrap: wrap; }
+.stages button { font: 18px var(--display); color: var(--parchment); background: #1c1814; border: 1px solid var(--iron); padding: 8px 16px; cursor: pointer; }
+.stages button[aria-pressed="true"] { border-color: var(--ochre); background: #2b2117; box-shadow: inset 0 -3px 0 var(--sc, var(--ochre)); }
+.stages button:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+.side { display: grid; gap: 14px; }
+.card { border: 1px solid var(--iron); background: #15120f; padding: 16px 18px; display: grid; gap: 8px; }
+.card h3 { font: 400 22px var(--display); margin: 0; }
+.card ol { margin: 0; padding-left: 20px; color: var(--parchment); font-size: 17px; line-height: 1.45; display: grid; gap: 3px; }
+.legend { display: grid; grid-template-columns: 26px 1fr; gap: 6px 10px; align-items: center; font-size: 16px; color: var(--dim); }
+.sw { width: 22px; height: 16px; border: 1px solid #000; }
+.footnote { color: var(--dim); font-size: 16px; line-height: 1.5; border-top: 1px solid #2a241e; padding-top: 18px; display: grid; gap: 8px; }
+.footnote b { color: var(--parchment); font-weight: 400; }
+@media (max-width: 900px) { .mapwrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <section style="display:grid;gap:12px;max-width:78ch">
+    <h1>Corvasse, cycle 7: the Quays, hand-built</h1>
+    <p>One district as a real place instead of a random chain of square rooms: twelve streets and buildings on the harbour, each with a job. Each of the Quays' three raids takes its own route through it to its own objective, so the three raids cover different ground. What changes from raid to raid: which guards are on which post, where the loot lies, and the raid's event.</p>
+    <p class="muted">Reply with approve, change (say what), or drop. Nothing here is built. The tiles are the same codes the build will use: what you approve is what gets built. Codex dresses it afterwards (cranes, nets, water, the burned warehouse).</p>
+  </section>
+
+  <section style="display:grid;gap:16px">
+    <h2><span class="num">1</span>The district map</h2>
+    <div class="stages" role="group" aria-label="Show a raid's route">
+      <button type="button" data-stage="0" aria-pressed="false" style="--sc:#9a8a70">All twelve places</button>
+      <button type="button" data-stage="1" aria-pressed="true" style="--sc:#d8763f">Raid 1 · Empty the larders</button>
+      <button type="button" data-stage="2" aria-pressed="false" style="--sc:#73b0a4">Raid 2 · Take his measure</button>
+      <button type="button" data-stage="3" aria-pressed="false" style="--sc:#d6b25c">Raid 3 · Break the count</button>
+    </div>
+    <div class="mapwrap">
+      <svg class="map" id="map" viewBox="0 0 860 740" role="img" aria-label="Top-down map of the Quays"></svg>
+      <div class="side">
+        <div class="card" id="route"></div>
+        <div class="card">
+          <h3>Key</h3>
+          <div class="legend">
+            <span class="sw" style="background:#5a4e42"></span><span>Stone building (a wall)</span>
+            <span class="sw" style="background:#6a5236"></span><span>Timber house (a wall)</span>
+            <span class="sw" style="background:#8a6a3a"></span><span>Cover: crates, carts, low walls, stalls (all solid)</span>
+            <span class="sw" style="background:#5d5448"></span><span>Clutter you can't walk through (vats, barrels, nets, tables)</span>
+            <span class="sw" style="background:#c0412b;border-radius:50%"></span><span>Guard post: standing, sitting or at a fire, there before you arrive</span>
+            <span class="sw" style="background:none;border:2px dashed #c0412b"></span><span>Patrol: two men walking between the marks</span>
+            <span class="sw" style="background:#73998f"></span><span>Door: where reinforcements come in (no one appears in the open)</span>
+            <span class="sw" style="background:#d6b25c"></span><span>Strongbox that opens, or the job's things</span>
+            <span class="sw" style="background:#e07a3a"></span><span>Supply stacks (raid 1's fire)</span>
+            <span class="sw" style="background:#2f4a4c"></span><span>The harbour</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="display:grid;gap:12px">
+    <h2><span class="num">2</span>Chandlers' Lane in the engine, bare</h2>
+    <img src="img/cycle7/chandlers_bare.jpg" alt="Chandlers' Lane built from the mockup's tiles, seen from the raid camera: two stalls, a brazier and two crates on a dark cobbled street" style="width:100%;border:1px solid #2a241e">
+    <p class="muted" style="max-width:95ch">The room builder alone, from the tiles above, at the raid camera: before Codex dresses it, without the raid's lamps, people and notices. It shows the spacing (room to fight, a few props that matter) and one real problem: the kit's building blocks are plain grey boxes, so "buildings as walls" needs Codex to give them fronts (doors, shutters, signs, timber) before the Quays reads as a harbour.</p>
+  </section>
+
+  <section style="display:grid;gap:12px;max-width:95ch">
+    <h2><span class="num">3</span>What else changes in the Quays raids</h2>
+    <ul>
+      <li><b>Guards at posts:</b> men stand at their posts, sit at fires and walk patrols before you get there. They notice you by sight (a cone in front of them) or by a fight nearby. Extra men (the fire's alarm, a clerk's whistle, the hold waves) come through doors, never out of thin air.</li>
+      <li><b>Cover that works:</b> anything waist-high or bigger blocks you and the bolts. The big walk-through rubble is gone.</li>
+      <li><b>Strongboxes open:</b> the lid swings up and the coin comes out. No chest is just decoration.</li>
+      <li><b>Less clutter:</b> each place has a few props that matter (cover, a line of sight, a story), instead of crates in every corner.</li>
+      <li><b>The burned warehouse stays burned:</b> after raid 1, raids 2 and 3 pass the gutted shell.</li>
+      <li><b>Strand fights with his own sabre</b> (Codex makes it), a counted three-cut combo while he calls the numbers, still giving his squad orders, open after the third cut. No more greatsword. Officers only appear in their district's third raid: the prison rescues end at the cellar rearguard too.</li>
+    </ul>
+    <div class="footnote">
+      <div><b>Your call:</b> the routes (which places each raid passes), and where the cellar hatch is for raids 1 and 2 (the Long Quay and Chandlers' Lane, as drawn).</div>
+      <div><b>After this:</b> one in-engine still of a rebuilt place for the look, then the build, then you play the Quays before Saltmarket starts.</div>
+    </div>
+  </section>
+</main>
+<script>
+// The twelve places, 8 x 8 tiles of 3 m each (row 0 is north, uphill). Same codes as section_templates.gd,
+// plus G guard post, R patrol mark, d door, o supply stack, K crane, N net rack, A strongbox.
+const CELLS = {
+  "0,0": {name: "Rope Walk", rows: ["##H..H##", "#.N..N.#", "H..x...H", "........", "...ee...", "H.c....H", "#......#", "##H..H##"]},
+  "1,0": {name: "Chandlers' Lane", rows: ["#H#..#H#", "#.m..m.#", "d.G.fG..", "........", "..c..c..", "h.R..R.h", "#..x...#", "##....##"]},
+  "2,0": {name: "The Customs House", rows: ["########", "#.tt.tt#", "#..G...#", "...x....", "....G...", "#.t..t.#", "#d....d#", "###..###"]},
+  "3,0": {name: "The Customs Yard", rows: ["########", "#C....C#", "#..O...#", "...h....", "........", "#.hG.Gh#", "#.f..x.#", "##....##"]},
+  "0,1": {name: "Net-menders' Court", rows: ["##....##", "#N....N#", "#..x...#", "...e....", "........", "#k....k#", "#......#", "##....##"]},
+  "1,1": {name: "Warehouse Row", rows: ["##....##", "#o.G..o#", "#......#", "...C....", "....G...", "#..o...#", "#d.....#", "##....##"]},
+  "2,1": {name: "The Fish Market", rows: ["#H....H#", "#.m..m.#", "..R..R..", "........", ".m.ff.m.", "..R..R..", "#.c..c.#", "#H....H#"]},
+  "3,1": {name: "The Customs Checkpoint", rows: ["##....##", "#.G..G.#", "#h....h#", "...v....", "..hh.hh.", "#......#", "#.G..f.#", "##....##"]},
+  "0,2": {name: "The Burned Store", rows: ["##....##", "#C.....#", "#..A...#", "........", "..cc....", "#.....C#", "#......#", "##....##"]},
+  "1,2": {name: "The Crane Wharf", rows: ["##....##", "#K...C.#", "#..G...#", "........", ".c..w...", "#..G..N#", "#K.....#", "##....##"]},
+  "2,2": {name: "The Long Quay", rows: ["#......#", "#.b..b.#", "...G....", "........", "..c.C...", "...G....", "#.x..k.#", "##....##"]},
+  "3,2": {name: "The Harbour Steps", rows: ["##....##", "#......#", "#.c..b.#", "........", "........", "#..x...#", "#......#", "##....##"]},
+};
+const STAGES = {
+  1: {colour: "#d8763f", title: "Raid 1 · Empty the larders", route: ["0,0", "1,0", "1,1", "1,2", "2,2"], objective: "1,1", exit: "2,2",
+      sides: {"0,1": "a quiet corner", "0,2": "a strongbox"},
+      steps: ["Down the Rope Walk from Low Town.", "Chandlers' Lane: two men at a brazier, a patrol pair between the stalls.", "Warehouse Row: light a stack and run. The lane behind you burns; the alarm puts men in the Crane Wharf.", "The Crane Wharf: fight through the dock watch among the cranes.", "The Long Quay: the rearguard holds the cellar hatch."]},
+  2: {colour: "#73b0a4", title: "Raid 2 · Take his measure", route: ["3,2", "2,2", "2,1", "2,0", "1,0"], objective: "2,0", exit: "1,0",
+      sides: {"1,1": "the burned warehouse (a quiet corner)"},
+      steps: ["In by boat at the Harbour Steps.", "The Long Quay: the dock watch.", "The Fish Market: patrols among the stalls.", "The Customs House: take the dispatch chest from the counting room and hold it; the counterattack comes through the two doors.", "Chandlers' Lane: the rearguard at the cellar hatch."]},
+  3: {colour: "#d6b25c", title: "Raid 3 · Break the count", route: ["0,0", "0,1", "1,1", "2,1", "3,1", "3,0"], objective: "3,1", exit: "3,0",
+      sides: {"0,2": "a strongbox"},
+      steps: ["Down the Rope Walk again.", "Net-menders' Court.", "Past the gutted warehouse.", "The Fish Market.", "The Customs Checkpoint: break the barrier while its guards hold the huts.", "The Customs Yard: Strand and his squad. The cellar hatch is behind him."]},
+};
+const T = 20, CELL = 8 * T, GAP = 26, X0 = 40, Y0 = 62;
+const FILL = {"#": "#5a4e42", "H": "#6a5236", "h": "#8a6a3a", "c": "#8a6a3a", "C": "#8a6a3a", "w": "#8a6a3a", "m": "#8a6a3a",
+  "b": "#5d5448", "k": "#5d5448", "t": "#5d5448", "e": "#5d5448", "N": "#5d5448", "K": "#6b6255", "o": "#e07a3a", "A": "#d6b25c", "v": "#d6b25c"};
+const svg = document.getElementById("map");
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs, parent = svg) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent.appendChild(n); return n; };
+const cellAt = key => { const [x, y] = key.split(",").map(Number); return {x: X0 + x * (CELL + GAP), y: Y0 + y * (CELL + GAP)}; };
+const centre = key => { const c = cellAt(key); return {x: c.x + CELL / 2, y: c.y + CELL / 2}; };
+
+function draw(stage) {
+  svg.replaceChildren();
+  // The harbour along the south edge, and the city uphill to the north.
+  el("rect", {x: 0, y: Y0 + 3 * (CELL + GAP) - GAP / 2, width: 860, height: 120, fill: "#1b2a2c"});
+  for (let i = 0; i < 12; i++) el("path", {d: `M${30 + i * 70} ${Y0 + 3 * (CELL + GAP) + 40} q 18 -10 36 0`, stroke: "#2f4a4c", "stroke-width": 2, fill: "none"});
+  el("text", {x: 430, y: 730, "text-anchor": "middle", fill: "#5f7f80", "font-family": "IM Fell English SC", "font-size": 18}).textContent = "The harbour";
+  el("text", {x: 430, y: 24, "text-anchor": "middle", fill: "#7d7464", "font-family": "IM Fell English SC", "font-size": 16}).textContent = "Uphill to Low Town and the Old Baths";
+  const s = STAGES[stage];
+  const onRoute = key => !s || s.route.includes(key) || (s.sides && key in s.sides);
+  for (const key in CELLS) {
+    const c = cellAt(key), cell = CELLS[key];
+    const g = el("g", {opacity: onRoute(key) ? 1 : 0.28});
+    el("rect", {x: c.x, y: c.y, width: CELL, height: CELL, fill: "#1d1915", stroke: "#3c3229"}, g);
+    cell.rows.forEach((row, r) => [...row].forEach((ch, i) => {
+      const x = c.x + i * T, y = c.y + r * T;
+      // Walls join up into buildings; props sit inset on the floor.
+      const wall = ch === "#" || ch === "H";
+      if (FILL[ch]) el("rect", wall ? {x, y, width: T, height: T, fill: FILL[ch]} : {x: x + 2, y: y + 2, width: T - 4, height: T - 4, fill: FILL[ch], rx: ch === "A" || ch === "o" ? 3 : 1}, g);
+      if (ch === "G") el("circle", {cx: x + T / 2, cy: y + T / 2, r: 6, fill: "#c0412b", stroke: "#000"}, g);
+      if (ch === "O") { el("circle", {cx: x + T / 2, cy: y + T / 2, r: 8, fill: "#c0412b", stroke: "#d6b25c", "stroke-width": 2}, g); }
+      if (ch === "R") el("circle", {cx: x + T / 2, cy: y + T / 2, r: 5, fill: "none", stroke: "#c0412b", "stroke-width": 2, "stroke-dasharray": "3 2"}, g);
+      if (ch === "d") el("rect", {x: x + 3, y: y + 3, width: T - 6, height: T - 6, fill: "#73998f"}, g);
+      if (ch === "f") el("circle", {cx: x + T / 2, cy: y + T / 2, r: 5, fill: "#f0a050"}, g);
+      if (ch === "K") el("path", {d: `M${x + 4} ${y + T - 3} L${x + T / 2} ${y + 3} L${x + T - 4} ${y + T - 3}`, stroke: "#b0a080", fill: "none", "stroke-width": 2}, g);
+    }));
+    el("text", {x: c.x + 4, y: c.y - 6, fill: "#cbbf9f", "font-family": "IM Fell English SC", "font-size": 14}, g).textContent = cell.name;
+  }
+  if (!s) return;
+  // The route, start to hatch, then the side places it passes.
+  const pts = s.route.map(centre);
+  el("polyline", {points: pts.map(p => `${p.x},${p.y}`).join(" "), fill: "none", stroke: s.colour, "stroke-width": 6, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.85});
+  const start = pts[0], obj = centre(s.objective), exit = centre(s.exit);
+  el("circle", {cx: start.x, cy: start.y, r: 12, fill: "#0c0b0a", stroke: s.colour, "stroke-width": 4});
+  el("text", {x: start.x, y: start.y + 5, "text-anchor": "middle", fill: s.colour, "font-size": 14, "font-family": "IM Fell English SC"}).textContent = "in";
+  el("rect", {x: obj.x - 13, y: obj.y - 13, width: 26, height: 26, transform: `rotate(45 ${obj.x} ${obj.y})`, fill: "#d6b25c", stroke: "#0c0b0a", "stroke-width": 3});
+  el("rect", {x: exit.x - 12, y: exit.y - 12, width: 24, height: 24, fill: "#0c0b0a", stroke: s.colour, "stroke-width": 4});
+  el("path", {d: `M${exit.x - 7} ${exit.y - 7} L${exit.x + 7} ${exit.y + 7} M${exit.x + 7} ${exit.y - 7} L${exit.x - 7} ${exit.y + 7}`, stroke: s.colour, "stroke-width": 3});
+  for (const key in s.sides) {
+    const p = centre(key), near = pts.reduce((a, b) => (Math.hypot(a.x - p.x, a.y - p.y) < Math.hypot(b.x - p.x, b.y - p.y) ? a : b));
+    el("line", {x1: near.x, y1: near.y, x2: p.x, y2: p.y, stroke: s.colour, "stroke-width": 3, "stroke-dasharray": "6 6", opacity: 0.7});
+  }
+}
+
+function card(stage) {
+  const box = document.getElementById("route");
+  box.replaceChildren();
+  const h = document.createElement("h3");
+  const s = STAGES[stage];
+  if (!s) {
+    h.textContent = "Twelve places";
+    box.append(h, Object.assign(document.createElement("p"), {className: "muted", textContent: "Pick a raid to see its route. Each takes a different way to a different objective, through the same streets."}));
+    return;
+  }
+  h.textContent = s.title;
+  h.style.color = s.colour;
+  const ol = document.createElement("ol");
+  s.steps.forEach(t => ol.append(Object.assign(document.createElement("li"), {textContent: t})));
+  const sides = Object.entries(s.sides).map(([k, v]) => `${CELLS[k].name}: ${v}`).join("; ");
+  box.append(h, ol, Object.assign(document.createElement("p"), {className: "muted", textContent: "Off the route: " + sides + ". Diamond: the objective. Square with a cross: the cellar hatch."}));
+}
+
+document.querySelectorAll(".stages button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".stages button").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+  draw(+b.dataset.stage); card(+b.dataset.stage);
+}));
+draw(1); card(1);
+</script>
+</body>
+</html>
