@@ -9,6 +9,9 @@ extends EnemyBase
 ##   charge (Kask): the lunge is a long, hard charge.
 ##   wrath (Aster, Haldt): hurt to half, guard refilled and everything quicker.
 ##   reinforce (Halm, Corbel, Vant): hurt to half, "men" come through his section's spawn_wave.
+## An officer can also bring his own weapon and moves: "weapon" (gear meshes shown, with "idle"),
+## "moves" (his melee_actions in place of the greatsword's) and "combo" (Strand: the close-in
+## attack opens a counted chain of cuts, each following the last unless he's staggered).
 
 const ORDER_WINDUP := 1.8
 const ORDER_RECOVERY := 1.6
@@ -39,6 +42,12 @@ var ranged_cooldown := 2.0
 ## Rhythm: blows struck so far (sweep, sweep, lunge, ...).
 var beat := 0
 var _chop_next := false
+## Counted combo (DistrictData "combo"): the cut that follows the one ending, and how his
+## counts have gone (finished: all three cuts; broken: staggered between them).
+var _combo_next := &""
+var counts_finished := 0
+var counts_broken := 0
+var _staggering := false
 var _last_target: Node3D
 var _ranged_aim := Vector3.ZERO
 var _ranged_done := false
@@ -56,12 +65,16 @@ var _order_material: StandardMaterial3D
 
 
 func _ready() -> void:
+	# His own moves, tuned for him (DistrictData "moves"); the greatsword's otherwise.
+	if signature.has("moves"):
+		melee_actions = signature.moves.duplicate(true)
 	if commands_enabled:
 		# A first-tier commander: a readable duel remains after his two guards fall.
 		max_health *= STRAND_HEALTH_MULT
-		melee_actions = melee_actions.duplicate(true)
-		melee_actions[&"sweep"].merge({"windup": 0.75, "recovery": 0.9}, true)
-		melee_actions[&"lunge"].merge({"windup": 0.95, "recovery": 1.1}, true)
+		if not signature.has("moves"):
+			melee_actions = melee_actions.duplicate(true)
+			melee_actions[&"sweep"].merge({"windup": 0.75, "recovery": 0.9}, true)
+			melee_actions[&"lunge"].merge({"windup": 0.95, "recovery": 1.1}, true)
 		_build_order_tell()
 	if signature.get("move", "") == "charge":
 		melee_actions = melee_actions.duplicate(true)
@@ -135,6 +148,12 @@ func _physics_process(delta: float) -> void:
 		_chop_next = false
 		if is_instance_valid(_last_target):
 			super.start_action(&"chop", _last_target)
+	# A counted combo (Strand): the next cut follows the last until the count is done.
+	if _combo_next != &"" and state == State.ACTIVE:
+		var next := _combo_next
+		_combo_next = &""
+		if is_instance_valid(_last_target):
+			super.start_action(next, _last_target)
 
 
 ## Rhythm (Vane): which blow comes next, whatever the moment wants: sweep, sweep, lunge.
@@ -152,18 +171,35 @@ func habit_action(action_name: StringName, target: Node3D) -> StringName:
 		return &"shoot" if move == "crossbow" else &"throw"
 	if move == "rhythm" and action_name in [&"sweep", &"lunge"]:
 		return rhythm_action()
+	# The close-in attack opens his count.
+	var combo: Array = signature.get("combo", [])
+	if action_name == &"sweep" and not combo.is_empty():
+		return combo[0]
 	return &""
 
 
 func _end_action() -> void:
-	var was_sweep := _action_name == &"sweep"
+	var ending := _action_name if state == State.ACTION else &""
 	super()
-	_chop_next = was_sweep and signature.get("move", "") == "cleaver"
+	_chop_next = ending == &"sweep" and signature.get("move", "") == "cleaver"
+	var combo: Array = signature.get("combo", [])
+	var at := combo.find(ending)
+	if at < 0 or _staggering:
+		_combo_next = &""
+		if at >= 0:
+			counts_broken += 1
+		return
+	_combo_next = combo[at + 1] if at < combo.size() - 1 else &""
+	if at == combo.size() - 1:
+		counts_finished += 1
 
 
 func stagger(push: Vector3, duration: float) -> void:
-	_chop_next = false
+	# A stagger breaks the follow-up (stagger ends the action first, which would queue it).
+	_staggering = true
 	super(push, duration)
+	_staggering = false
+	_chop_next = false
 
 
 func _die() -> void:

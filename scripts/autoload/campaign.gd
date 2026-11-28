@@ -580,6 +580,10 @@ func raid_data(district: StringName) -> Dictionary:
 	var data := DistrictData.get_district(district).duplicate(true)
 	if Story.job_in(district).is_empty():
 		data.merge(operation(district), true)
+	else:
+		# A quest job's raid ends at the cellar rearguard (raid.gd quest_rearguard).
+		data.encounter = "rearguard"
+		data.officer_line = "Stays behind his own walls. A handful of his men hold the cellar hatch."
 	return data
 
 

@@ -78,6 +78,13 @@ func _build() -> void:
 	var instance := model.instantiate()
 	add_child(instance)
 	_instance = instance
+	# A named officer may carry his own weapon (DistrictData "officer_signature" "weapon", "idle").
+	var bearer := get_parent()
+	while bearer and not bearer is CharacterBody3D:
+		bearer = bearer.get_parent()
+	if bearer and bearer.get("signature") is Dictionary and bearer.signature.has("weapon"):
+		gear = PackedStringArray(bearer.signature.weapon)
+		idle_animation = bearer.signature.get("idle", idle_animation)
 	_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_overlay.albedo_color = Color(1, 0.15, 0.05, 0)

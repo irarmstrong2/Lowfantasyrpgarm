@@ -176,7 +176,7 @@ func _command(strand: CharacterBody3D, player: Node3D) -> void:
 		guard.state = guard.State.ACTION
 	strand.order_cooldown = 0.0
 	strand.start_action(&"sweep", player)
-	check(strand._action_name == &"sweep", "busy guards do not trigger an empty order")
+	check(strand._action_name == &"cut_one", "busy guards do not trigger an empty order")
 	strand._end_action()
 	for guard in strand.escort:
 		guard.state = guard.State.ACTIVE
@@ -191,7 +191,7 @@ func _command(strand: CharacterBody3D, player: Node3D) -> void:
 	check(not strand.get_parent().get_parent().exit.active, "killing escorts leaves exit closed while Strand lives")
 	strand.order_cooldown = 0.0
 	strand.start_action(&"sweep", player)
-	check(strand._action_name == &"sweep", "without guards Strand returns to swordplay")
+	check(strand._action_name == &"cut_one", "without guards Strand returns to swordplay")
 
 func _check_veteran_squad() -> void:
 	for stage in 3:

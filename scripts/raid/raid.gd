@@ -62,6 +62,8 @@ var dispatch_job: Node
 ## A rebellion job (gallows, collaborator, bread, armoury) in the objective section.
 var rebel_job: Node
 var checkpoint_cleared := false
+## A quest job's raid: the yard holds the cellar rearguard, not the officer.
+var quest_rearguard := false
 ## The tracker's raid line as last set, so it's only rewritten when it changes.
 var _raid_line: Array = []
 var quiet_corners: Array = []
@@ -99,6 +101,11 @@ func _ready() -> void:
 				if operation.has(key):
 					options[key] = operation[key]
 			options.extra_per_ambush = int(options.get("extra_per_ambush", 0)) + int(operation.get("extra", 0))
+	# A quest job (a prison break, a rebellion job) ends at the cellar rearguard: a district's
+	# officer is met only in its operation's third raid.
+	if not job_here.is_empty() or load(PENS_JOB).JOBS.has(objective):
+		quest_rearguard = true
+		options.encounter = "rearguard"
 	if encounter != "":
 		options.encounter = encounter
 	if objective != &"":
@@ -299,7 +306,7 @@ func _update_raid_line() -> void:
 	if exit.active:
 		text = "Get out through the cellar hatch"
 	elif objective_done():
-		match operation.get("encounter", ""):
+		match _encounter():
 			"strand":
 				text = "Defeat Strand and his guards"
 			"haldt":
@@ -379,7 +386,7 @@ func current_goal() -> Array:
 		return []
 	for section: Node3D in sections:
 		if section.kind == "officer" and section.state == section.State.DORMANT:
-			return [section, "Strand's yard" if operation.get("encounter", "") == "strand" else "The yard"]
+			return [section, "Strand's yard" if _encounter() == "strand" else "The yard"]
 	return []
 
 
@@ -475,7 +482,7 @@ func _on_rebel_job_done() -> void:
 
 ## What waits in the yard, as an order.
 func _yard_order() -> String:
-	match operation.get("encounter", ""):
+	match _encounter():
 		"strand":
 			return "Strand waits in the customs yard. Shove him when he calls an order"
 		"haldt":
@@ -493,6 +500,12 @@ func objective_label() -> String:
 	if _job_is(&"checkpoint") or _job_is(&"target"):
 		return DistrictOperation.label(DistrictOperation.place(operation))
 	return pens_job.job.map if pens_job else "The stores"
+
+
+## Who holds the yard: "strand"/"haldt" (the officer and his squad), "rearguard" (a stage-1/2
+## raid or a quest job's), or "" (the district's officer alone).
+func _encounter() -> String:
+	return "rearguard" if quest_rearguard else String(operation.get("encounter", ""))
 
 
 ## Whether this raid's operation stage is that kind of job.
@@ -743,7 +756,7 @@ func _on_enemy_defeated(enemy: EnemyBase) -> void:
 			_officer_letter()
 		elif enemy.scene_file_path.ends_with("shock_trooper.tscn"):
 			_trooper_drops()
-	if enemy.scene_file_path.ends_with("officer.tscn") and operation.get("encounter", "") == "":
+	if enemy.scene_file_path.ends_with("officer.tscn") and _encounter() == "":
 		exit.active = true
 		_update_raid_line()
 		Music.play(&"raid")
@@ -753,7 +766,7 @@ func _on_enemy_defeated(enemy: EnemyBase) -> void:
 ## A breather after each ambush: a little health back.
 func _on_section_cleared(section: Node3D) -> void:
 	Music.combat(false)
-	if not operation.is_empty():
+	if not operation.is_empty() or quest_rearguard:
 		if section.kind == "objective" and _job_is(&"checkpoint"):
 			checkpoint_cleared = true
 			_open_yard()
@@ -762,7 +775,7 @@ func _on_section_cleared(section: Node3D) -> void:
 			exit.active = true
 			hud.show_message("The yard is clear. Escape through the cellar hatch.", 6.0)
 			# The rearguard leaves a weapon from one of the crew's lines, at an officer's tier.
-			if operation.get("encounter", "") == "rearguard" and Raid.active:
+			if _encounter() == "rearguard" and Raid.active:
 				var piece := ItemData.gear(Campaign.weapon_drop(), _officer_tier())
 				piece.from = "Off the rearguard, week %d" % Campaign.week
 				Items.pick_up(piece)

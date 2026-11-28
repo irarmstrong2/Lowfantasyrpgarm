@@ -6,7 +6,23 @@ const DISTRICTS := {
 	&"quays": {
 		"name": "The Quays", "tier": 1, "service": &"smith",
 		"officer": "Captain Ebbe Strand",
-		"officer_signature": {"move": "", "line": "Four. Three. Keep counting, lads!", "death": "That's... not the right number.", "brief": "Counts everything aloud, including his own men as they fall."},
+		# His own weapon and moves (officer.gd): a customs officer's sabre (the Knight's one-handed
+		# blade until Codex's sabre model comes) and three counted cuts, wide open after the third.
+		"officer_signature": {"move": "", "line": "Four. Three. Keep counting, lads!", "death": "That's... not the right number.",
+			"brief": "Cuts in threes and calls the count. After \"Three!\" he's wide open.",
+			"weapon": ["1H_Sword"], "idle": "Idle",
+			"combo": [&"cut_one", &"cut_two", &"cut_three"],
+			"moves": {
+				&"cut_one": {"windup": 0.55, "strike": 0.15, "recovery": 0.2, "damage": 9.0, "lunge": 2.5,
+					"animation": "1H_Melee_Attack_Slice_Diagonal", "reach": 1.9, "width": 2.4, "bark": ["One!"]},
+				&"cut_two": {"windup": 0.4, "strike": 0.15, "recovery": 0.2, "damage": 9.0, "lunge": 2.5,
+					"animation": "1H_Melee_Attack_Slice_Horizontal", "reach": 1.9, "width": 2.6, "bark": ["Two!"]},
+				&"cut_three": {"windup": 0.55, "strike": 0.18, "recovery": 1.5, "damage": 14.0, "lunge": 3.5,
+					"animation": "1H_Melee_Attack_Chop", "reach": 2.0, "width": 1.6, "bark": ["Three!"]},
+				&"lunge": {"windup": 0.9, "strike": 0.22, "recovery": 1.1, "damage": 18.0, "lunge": 12.0,
+					"animation": "1H_Melee_Attack_Stab", "reach": 1.6, "width": 1.1, "marker": 4.5,
+					"bark": ["Hold still!", "Tally that.", "One more for the ledger."]},
+			}},
 		"officer_line": "A tidy man who counts everything, including the dead.",
 		"officer_health": 1.2,
 		"flavor": "Where the fishing boats come in light and the Varn customs boats go out heavy.",

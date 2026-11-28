@@ -152,7 +152,7 @@ func open(id: StringName) -> void:
 	job.add_theme_color_override("default_color", UiTheme.PARCHMENT)
 	job.custom_minimum_size.x = 640
 	if pens:
-		job.text = prison.job % [UiTheme.OCHRE.to_html(false), officer, officer]
+		job.text = prison.job % UiTheme.OCHRE.to_html(false)
 	else:
 		job.text = "Fire the Varn stores: three stacks in the warehouse section. Then find %s in the officer's yard. The cellar hatch opens when the officer falls." % officer
 	# The district's operation: this raid's stage (DistrictOperation).

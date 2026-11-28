@@ -261,7 +261,43 @@ func _officers() -> void:
 	await _frames(2)
 	_expect(sorn.melee_actions.has(&"chop"), "Sorn has a cleaver chop to follow his sweep")
 	sorn.queue_free()
+	await _strand()
 	await _frames(2)
+
+
+## Strand's own weapon and his counted three cuts (DistrictData "weapon", "moves", "combo").
+func _strand() -> void:
+	var strand: Node3D = load("res://scenes/enemies/officer.tscn").instantiate()
+	strand.signature = DistrictData.get_district(&"quays").officer_signature.merged({"district": &"quays"})
+	root.add_child(strand)
+	strand.set_physics_process(false)
+	strand.bt_player.active = false
+	await _frames(2)
+	var sabre: MeshInstance3D = strand.model.find_child("1H_Sword", true, false)
+	var greatsword: MeshInstance3D = strand.model.find_child("2H_Sword", true, false)
+	_expect(sabre.visible and not greatsword.visible, "Strand carries his own blade, not the greatsword")
+	_expect(strand.model.idle_animation == "Idle", "and stands like a man with a one-handed blade")
+	_expect(not strand.melee_actions.has(&"sweep") and strand.melee_actions.has(&"cut_three") and strand.melee_actions.has(&"lunge"), "Strand fights with his own moves")
+	var target := Node3D.new()
+	root.add_child(target)
+	target.global_position = strand.global_position + Vector3(0, 0, -1.5)
+	strand.start_action(&"sweep", target)
+	_expect(strand._action_name == &"cut_one", "his close-in attack opens the count")
+	strand._end_action()
+	_expect(strand._combo_next == &"cut_two", "two follows one")
+	strand._combo_next = &""
+	strand.start_action(&"cut_two", target)
+	strand.stagger(Vector3.ZERO, 0.5)
+	_expect(strand._combo_next == &"" and strand.counts_broken == 1, "a stagger between cuts breaks the count")
+	strand._recover()
+	strand.bt_player.active = false
+	strand.start_action(&"cut_three", target)
+	strand._end_action()
+	_expect(strand._combo_next == &"" and strand.counts_finished == 1, "three ends the count")
+	var cuts: Dictionary = strand.melee_actions
+	_expect(float(cuts[&"cut_three"].recovery) >= 3.0 * float(cuts[&"cut_one"].recovery), "and leaves him wide open after three")
+	target.queue_free()
+	strand.queue_free()
 
 
 class _YardStub extends Node:

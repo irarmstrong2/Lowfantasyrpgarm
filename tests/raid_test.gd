@@ -414,6 +414,10 @@ func _check_pens_raid() -> void:
 	_expect_true(job.freed and raid.objective_done(), "the hold ends and the prisoners are free")
 	_expect_true(shed.enemies.size() == 3 + shed.wave.size(), "the second half of the wave came in (%d)" % shed.enemies.size())
 	_expect_closed(yard, false, "the yard opens once they're through")
+	# A quest job ends at the cellar rearguard: the officer waits for his district's third raid.
+	_expect_true(not yard.enemy_ids.has(&"officer") and raid._encounter() == "rearguard", "the yard holds the rearguard, not the officer (%s)" % [yard.enemy_ids])
+	raid._on_section_cleared(yard)
+	_expect_true(raid.exit.active, "clearing the rearguard opens the cellar hatch")
 	raid.queue_free()
 	await _frames(2)
 

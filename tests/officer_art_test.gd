@@ -29,7 +29,7 @@ func _run() -> void:
 		var sword: MeshInstance3D = model.find_child("2H_Sword", true, false)
 		var original_sword: MeshInstance3D = control.model.find_child("2H_Sword", true, false)
 		_expect(sword.mesh == original_sword.mesh and sword.transform == original_sword.transform, str(id) + " retains the original hand-slot reference")
-		_expect(sword.visible == (id not in [&"shambles",&"outer_ward"]), str(id) + " shows exactly its equipped weapon")
+		_expect(sword.visible == (id not in [&"shambles",&"outer_ward",&"quays"]), str(id) + " shows exactly its equipped weapon")
 		var skeleton: Skeleton3D = model.find_child("Skeleton3D", true, false)
 		_expect(skeleton.get_bone_count() == 41, str(id) + " retains the original rig")
 		for animation in ["2H_Melee_Attack_Slice", "2H_Melee_Attack_Stab", "Running_A", "Death_A"]:
