@@ -31,6 +31,7 @@ func _case(district: StringName, raid_seed: int) -> void:
 	raid.show_card = false
 	# Hold only the art node until the real navigation bake and world dressing have completed.
 	var dressing: Node = raid.get_node("DistrictSurfaces")
+	dressing.owner = null
 	raid.remove_child(dressing)
 	root.add_child(raid)
 	for frame in 900:
@@ -39,8 +40,8 @@ func _case(district: StringName, raid_seed: int) -> void:
 			enemy.set_physics_process(false)
 			if enemy.get("bt_player") != null: enemy.bt_player.active = false
 		await process_frame
-		if raid.nav_ready and raid.get_node("RaidWorldArt").dressed and frame > 3: break
-	_expect(raid.nav_ready,"Real raid finishes navigation bake")
+		if _art_ready(raid) and frame > 3: break
+	_expect(_art_ready(raid),"Real raid finishes navigation, landmarks and deferred Quays cells before snapshots")
 	var nav: NavigationMesh = raid.region.navigation_mesh
 	var polygons := nav.get_polygon_count()
 	var sources := get_nodes_in_group("nav_source").duplicate()
@@ -73,7 +74,18 @@ func _case(district: StringName, raid_seed: int) -> void:
 	for entry: Array in actors:
 		_expect(entry[0].mesh == entry[1] and entry[0].material_override == entry[2],"Existing character meshes and materials remain intact")
 	if district == &"quays":
-		_expect(not dressing._materials.is_empty() and not dressing._work_sites.is_empty(),"Dock finish has materials and actual loading sites")
+		_expect(not dressing._materials.is_empty(),"Dock finish has private materials")
+		var expected_sites := PackedVector4Array()
+		for cell: Dictionary in raid.layout.cells:
+			# The authored Quays map uses new templates; legacy fixture marking may yield no sites.
+			if cell.template not in [&"harbour_quay", &"harbour_warehouse"]: continue
+			var center: Vector3 = RaidGenerator.cell_center(cell.pos)
+			var rows: Array = SectionTemplates.TEMPLATES[cell.template].rows
+			for row in 8:
+				for col in 8:
+					if rows[row][col] in "bkcCw" and expected_sites.size() < 32:
+						expected_sites.append(Vector4(center.x - 12.0 + 3.0 * (col + 0.5),center.z - 12.0 + 3.0 * (row + 0.5),4.0,0.0))
+		_expect(dressing._work_sites == expected_sites,"Dock work sites match fixtures in the actual generated templates, including none on the authored map")
 		for material: ShaderMaterial in dressing._materials.values():
 			_expect(material.get_shader_parameter("district_wear_kind") == 4,"Quays receives its own brine treatment")
 			_expect(material.get_shader_parameter("district_work_site_count") == dressing._work_sites.size(),"Treatment is fitted to this generated layout")
@@ -83,10 +95,17 @@ func _case(district: StringName, raid_seed: int) -> void:
 			for material: ShaderMaterial in dressing._materials.values():
 				_expect(is_equal_approx(material.get_shader_parameter("rain"),amount),"Local finish follows wet and dry weather")
 	else:
-		_expect(dressing._materials.is_empty(),"Other districts retain their existing surface finish")
+		_expect(district == &"goldsmiths_walk" and not dressing._materials.is_empty(),"Goldsmiths control has its own private finish")
+		for material: ShaderMaterial in dressing._materials.values():
+			_expect(material.get_shader_parameter("district_wear_kind") == 7,"Goldsmiths receives its own kind 7 treatment, never Quays brine")
 	raid.queue_free()
 	await process_frame
 	await process_frame
+
+func _art_ready(raid: Node3D) -> bool:
+	var authored_quays: bool = raid.district == &"quays" and not raid.layout.cells.is_empty() and raid.layout.cells[0].get("map", false)
+	# QuaysCellsArt builds synchronously when it is added after the deferred landmark pass.
+	return raid.nav_ready and raid.get_node("RaidWorldArt").dressed and raid.get_node("DistrictLandmarkArt").finished and (not authored_quays or raid.has_node("QuaysCellsArt"))
 
 func _shapes(parent: Node) -> Array:
 	var result: Array = []

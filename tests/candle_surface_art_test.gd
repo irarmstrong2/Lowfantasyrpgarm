@@ -45,8 +45,8 @@ func _case(district: StringName, raid_seed: int) -> void:
 			enemy.set_physics_process(false)
 			if enemy.get("bt_player") != null: enemy.bt_player.active = false
 		await process_frame
-		if raid.nav_ready and raid.get_node("RaidWorldArt").dressed and frame > 3: break
-	_expect(raid.nav_ready,"Real raid finishes navigation bake")
+		if _art_ready(raid) and frame > 3: break
+	_expect(_art_ready(raid),"Real raid finishes navigation, landmarks and deferred Quays cells before snapshots")
 	var nav: NavigationMesh = raid.region.navigation_mesh
 	var polygons := nav.get_polygon_count()
 	var sources := get_nodes_in_group("nav_source").duplicate()
@@ -99,10 +99,17 @@ func _case(district: StringName, raid_seed: int) -> void:
 			for material: ShaderMaterial in dressing._materials.values():
 				_expect(is_equal_approx(material.get_shader_parameter("rain"),amount),"Local finish follows wet and dry weather")
 	else:
-		_expect(dressing._materials.is_empty(),"Other districts retain their existing surface finish")
+		_expect(district == &"goldsmiths_walk" and not dressing._materials.is_empty(),"Goldsmiths control has its own private finish")
+		for material: ShaderMaterial in dressing._materials.values():
+			_expect(material.get_shader_parameter("district_wear_kind") == 7,"Goldsmiths receives its own kind 7 treatment, never the selected district's residue")
 	raid.queue_free()
 	await process_frame
 	await process_frame
+
+func _art_ready(raid: Node3D) -> bool:
+	var authored_quays: bool = raid.district == &"quays" and not raid.layout.cells.is_empty() and raid.layout.cells[0].get("map", false)
+	# QuaysCellsArt builds synchronously when it is added after the deferred landmark pass.
+	return raid.nav_ready and raid.get_node("RaidWorldArt").dressed and raid.get_node("DistrictLandmarkArt").finished and (not authored_quays or raid.has_node("QuaysCellsArt"))
 
 func _shapes(parent: Node) -> Array:
 	var result: Array = []
