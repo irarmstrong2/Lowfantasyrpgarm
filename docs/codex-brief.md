@@ -174,6 +174,26 @@ Review round 3 corrections are complete, including the urgent prisoner-placement
 
 The user approved the new rebellion-job model sheet on 11 November. All five looks are now built on existing models and rigs: gallows/condemned, informer, opened grain stores, weapon racks and townsfolk. Each part has matched in-game views, focused/shared checks and a separate commit; `docs/rebellion-art-review.md` records the completed work. The existing-model/FX reuse above was independent work. Artist continuation has now connected the dedicated prisoner-release event and verified detachment before placeholder deletion; `docs/street-fixtures-art-review.md` records that integration. Remaining coder requests are Ravel's crew-context saw preview and the separately placed Old Baths rooms.
 
+## The main screen is yours (the user, 28 November)
+The user wants the main screen redone, and gave it to you rather than Claude: "Give the main screen to codex".
+- **What's wrong now** (`scripts/ui/title.gd`): in-game raid footage with random torches behind a plain title and
+  four boxed buttons. In the user's words it's "cheap, half finished, underdone".
+- **What they want:** not in-game footage. It should "reflect the story and premise". Corvasse fell in one night
+  when someone opened the Harbour Gate hours early. The Commission hangs a "traitor" every Thursday; this
+  Thursday it's Sergeant Hask Brenner, "who opened the gate". The question: who really opened it? See
+  `docs/story.md` and `docs/story-spine-draft.md`.
+- **The stylised look stays.** The user: "it can all still be done well and in a serious and professional
+  manner, it's lazy right now." Finished craft is the bar: composition, a title treatment and mark, typography,
+  restraint, a few purposeful motions.
+- **Possible directions, yours to judge:**
+  - the Commission's proclamation nailed to a gibbet post in the rain;
+  - the case board's red string converging on "The Harbour Gate: by whom, and why?";
+  - the city's silhouette on its headland with the gate open at the water.
+- **Keep:** the menu's behaviour (Continue with the save's week and crew, New campaign, Load, Settings, Credits,
+  Quit), keyboard and pad focus, and the music (Music mood `title`).
+- **Process:** show the user stills or a mockup first, as usual, then build. If you need code changes beyond
+  `title.gd`'s layout, note them for Claude.
+
 ## First, urgent: the rubble boulder (the user, 28 November)
 The user flagged `dungeon/rubble_half` again: the big, chunky, faceted rock "is all over the place on levels and seems
 out of place". It's the same piece as the "brown mass" from November 11. Claude has removed the one in the Old Baths'
@@ -192,8 +212,18 @@ Stills first; one commit.
 
 ## Then: stage the opening (the user approved the storyboard, `docs/mockups/cycle14.html`)
 Claude has built the opening as a scene in the engine: `scenes/opening.tscn`, `scripts/cutscene/opening_stage.gd`
-(the stage: places, stand-ins, marks) and the shot list in `scripts/cutscene/scene_data.gd`. The timings, words and
-camera moves are approved; the look is yours:
+(the stage: places, stand-ins, marks) and the shot list in `scripts/cutscene/scene_data.gd`. The timings and words
+are approved. The look is yours, and that now includes the film craft (the user, 28 November: the cinematics look
+"cheap, half finished, underdone", and visual polish goes to you, not Claude):
+- **Camera:** framing, lenses (FOV) and depth of field, camera height and movement within each shot's time, and
+  silhouette and backlight over front-lit faces.
+- **Grade and finish:** a colour grade per shot, vignette, grain, bloom on fire, fog.
+- **Text:** the subtitle and title-card styling, and how it fades in.
+- **Codex's officer scenes:** the same for the named-enemy entrances and falls (cycle 15) once Claude's build
+  lands (`scripts/cutscene/officer_scenes.gd`).
+
+  Claude keeps the scene player's code, the triggers, the shot timings and the sound cues. Ask for a hook if you
+  need one (a per-shot camera attribute, a post-process slot).
 - **Real pieces for the stand-ins:** the Varn ships (shot 3), the sea-wall postern (4), the Harbour Gate's two leaves
   (6), the keep stair (7), and Jessen's own look (9–10; she's in a clerk's robe now). Use existing models and
   kit, coded on.
@@ -207,8 +237,9 @@ camera moves are approved; the look is yours:
 Stills of each shot before and after, one commit.
 
 ## 14d. From the art review, the user's order (28 November)
-Read `docs/art-review-2026-11-28.md`. The user chose its points **2, 3 and 4 first**. **Point 1 (the people's
-proportions, skin and rim light) waits for the user's decision, so don't start it.** Do these in order, with
+Read `docs/art-review-2026-11-28.md`. The user chose its points **2, 3 and 4 first**. **Point 1 is declined: the user
+keeps the stylised look ("it can all still be done well and in a serious and professional manner"). Don't change
+proportions; make everything that's there look finished.** Do these in order, with
 matched raid-camera stills, and one commit per item:
 1. **Each district's trade in its rooms** (review point 2):
    - Dress the random-room districts with their trade, using existing kit pieces and coded props: hooks,

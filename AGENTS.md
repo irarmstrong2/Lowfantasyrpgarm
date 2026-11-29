@@ -1,8 +1,13 @@
 # Working in Corvasse alongside Claude
 
 ## Codex: current orders (read first)
-**URGENT, first:** the brief's "First, urgent: the rubble boulder": replace `dungeon/rubble_half` (raid tile `r`,
-barricades, floor scatter) with debris that fits, keeping the `r` collision box. The user flagged it from play.
+**First: the main screen** (brief "The main screen is yours"). The user gave it to you: no game footage, the
+story's premise, finished craft. Show the user stills or a mockup first.
+**Then the opening's look** (brief "Then: stage the opening"): the sets and stand-ins, plus the camera framing,
+lenses, depth of field, colour grade, the subtitle and title-card styling, and the cinematics' polish. The user
+calls them "cheap, half finished, underdone" and wants them serious and professional, in the stylised look.
+Claude keeps the scene player, the shot timings and the sound cues.
+(The rubble boulder is done: `b5a1fdb`.)
 
 **Then open `docs/codex-brief.md` and do section 14c in order** (from the user's latest play, 28 November):
 1. re-fit the Quays dressing to the opened-up map;
@@ -13,8 +18,8 @@ barricades, floor scatter) with debris that fits, keeping the `r` collision box.
 6. visual flavor per district.
 
 Then **section 14d** (the art review's points 2–4, in the user's order: district trade dressing, lights and floor
-debris; the Keep's and Tanners' Row's nights; real-world crosses replaced with in-world sigils). Its point 1, the
-people's proportions, waits for the user's decision. **Saltmarket is yours to dress** (brief "Saltmarket: yours to
+debris; the Keep's and Tanners' Row's nights; real-world crosses replaced with in-world sigils). Its point 1 (the
+people's proportions) is declined: keep the stylised look and make it look finished. **Saltmarket is yours to dress** (brief "Saltmarket: yours to
 dress"): art only. Claude owns its template rows, `district_maps.gd`, the raid code, routes, collision and navigation.
 Then whatever remains of 14b and part 15. One item at a time: before-and-after stills to the user, one commit per item.
 
