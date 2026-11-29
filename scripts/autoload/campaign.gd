@@ -593,10 +593,14 @@ func quays_operation() -> Dictionary:
 ## takes the raid instead).
 func raid_data(district: StringName) -> Dictionary:
 	var data := DistrictData.get_district(district).duplicate(true)
-	if Story.job_in(district).is_empty():
+	var job := Story.job_in(district)
+	if job.is_empty():
+		# A stage's own "card" (its loading image) replaces the district's.
 		data.merge(operation(district), true)
 	else:
 		# A quest job's raid ends at the cellar rearguard (raid.gd quest_rearguard).
+		if job.has("card"):
+			data.card = job.card
 		data.encounter = "rearguard"
 		data.officer_line = "Stays behind his own walls. A handful of his men hold the cellar hatch."
 	return data

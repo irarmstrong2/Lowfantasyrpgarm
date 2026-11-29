@@ -19,6 +19,9 @@ const STREET_LIFE := preload("res://scripts/raid/street_life.gd")
 const KEEP_TEMPLATES := preload("res://scripts/flashback/keep_stair_templates.gd")
 const CELL_TEMPLATES := preload("res://scripts/prologue/prologue_templates.gd")
 const BRAZIER := "res://scenes/brazier.tscn"
+## Codex's files: the shots' looks and the finished props (docs/cinematics-handover.md).
+const SCENE_LOOKS := preload("res://scripts/fx/scene_looks.gd")
+const SCENE_PROPS := preload("res://scripts/fx/scene_props.gd")
 const DARK_WOOD := Color(0.16, 0.12, 0.09)
 const HULL := Color(0.05, 0.045, 0.045)
 
@@ -151,8 +154,17 @@ func light(preset: String) -> void:
 		moon.light_energy = _night.energy
 
 
+## A shot's "look" (Codex's presets in scripts/fx/scene_looks.gd).
+func look(preset: String, camera: Camera3D) -> void:
+	SCENE_LOOKS.apply(preset, camera, self)
+
+
 ## The opening's own things (people come from ScenePlayer.ACTORS).
 func spawn(kind: String) -> Node3D:
+	# Codex's finished props come first (scripts/fx/scene_props.gd); the rest are stand-ins.
+	var prop := SCENE_PROPS.make(kind)
+	if prop:
+		return prop
 	var thing := Node3D.new()
 	match kind:
 		"brazier":

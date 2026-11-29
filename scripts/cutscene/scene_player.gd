@@ -9,11 +9,15 @@ extends Node
 ## A shot is a Dictionary; every key but "t" is optional:
 ##   "t": seconds the shot lasts.
 ##   "words": the line at the bottom; "speaker": a name over it, in small caps.
+##   "card": {"name", "desc"}: a name card at the bottom instead (a name, an ochre rule, a line).
 ##   "black": the screen is black (the words sit in the middle); "big": one word fills the screen.
 ##   "camera": {"from": mark, "to": mark} or {"path": [marks]}, "ease": linear|in|out|in_out,
 ##       "shake": handheld sway in metres. A camera mark is [eye, look] or [eye, look, fov]. A shot
 ##       without one holds the last shot's camera; a shot with one cuts to it.
 ##   "fade_in" / "fade_out": seconds from / to black at the shot's start / end.
+##   "look": a look preset the stage applies (stage.look(name, camera): grade, fog, light, post).
+##   "dof": the camera's depth of field and exposure ({"far", "far_transition", "near",
+##       "near_transition", "amount", "exposure"}, or {"off": true}); kept until a shot changes it.
 ##   "light": a preset the stage knows (stage.light(name)), e.g. "night", "day".
 ##   "music": a Music mood (&"title", ...) or "off" (fades out); "ambience": loop ids for Music.
 ##   "sound": "bell" (a far bell) or an Sfx cue, at the shot's start.
@@ -64,6 +68,9 @@ var auto_process := true
 var actors := {}
 ## Tests: players made while this is on wait for advance() instead of running on their own.
 static var manual_time := false
+## Whose screen layers hide while it plays (the current scene when unset); a scene in a raid
+## names the raid.
+var hud_root: Node
 
 var _shot := {}
 var _cues: Array = []
@@ -84,6 +91,9 @@ var _speaker: Label
 var _words: Label
 var _middle: Label
 var _big: Label
+var _card: VBoxContainer
+var _card_name: Label
+var _card_desc: Label
 var _hint: Control
 var _hint_fill: ColorRect
 var _bell: AudioStreamPlayer
@@ -154,6 +164,8 @@ func shown_words() -> String:
 		return _big.text
 	if _middle.visible:
 		return _middle.text
+	if _card.visible:
+		return _card_name.text
 	if not _words_box.visible:
 		return ""
 	return (_speaker.text + ": " if _speaker.visible else "") + _words.text
@@ -169,8 +181,10 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# Esc and Start belong to the scene while it plays (not the pause screen).
-	if playing and (event.is_action("ui_cancel") or (InputMap.has_action("pause") and event.is_action("pause"))):
+	# Esc and Start belong to the scene while it plays (not the pause screen), and so do the
+	# journal, the pack and the map keys: the skip is read from Input, not from events.
+	if playing and (event is InputEventKey or event is InputEventJoypadButton or event is InputEventMouseButton
+			or event.is_action("ui_cancel") or (InputMap.has_action("pause") and event.is_action("pause"))):
 		get_viewport().set_input_as_handled()
 
 
@@ -211,6 +225,12 @@ func _start_shot(i: int) -> void:
 		_autoload("Music").ambience(shot.ambience)
 	if shot.has("sound"):
 		_sound(shot.sound)
+	# The look (Codex's): a named preset the stage applies (grade, fog, light, post), and the
+	# scene camera's depth of field and exposure.
+	if shot.has("look") and stage.has_method("look"):
+		stage.look(String(shot.look), camera)
+	if shot.has("dof"):
+		_apply_dof(shot.dof)
 	if shot.has("camera"):
 		var spec: Dictionary = shot.camera
 		_cam_marks.clear()
@@ -294,7 +314,7 @@ func _update() -> void:
 			dark = maxf(dark, (time - (length_now - fade_out)) / fade_out)
 	_black.color.a = clampf(dark, 0.0, 1.0)
 	var shown := clampf(minf(time / WORDS_FADE, (length_now - time) / WORDS_FADE), 0.0, 1.0)
-	for label: Control in [_words_box, _middle]:
+	for label: Control in [_words_box, _middle, _card]:
 		label.modulate.a = shown
 	_big.modulate.a = clampf(time / WORDS_FADE, 0.0, 1.0)
 
@@ -316,6 +336,25 @@ func _finish() -> void:
 
 
 # --- Shots' parts -----------------------------------------------------------------
+
+## A shot's "dof": {"far": metres, "far_transition", "near", "near_transition", "amount", "exposure"};
+## "off": true clears it. Kept from shot to shot until another shot sets it.
+func _apply_dof(spec: Dictionary) -> void:
+	if spec.get("off", false):
+		camera.attributes = null
+		return
+	var attributes := camera.attributes as CameraAttributesPractical
+	if attributes == null:
+		attributes = CameraAttributesPractical.new()
+		camera.attributes = attributes
+	attributes.dof_blur_far_enabled = spec.has("far")
+	attributes.dof_blur_far_distance = float(spec.get("far", 40.0))
+	attributes.dof_blur_far_transition = float(spec.get("far_transition", 8.0))
+	attributes.dof_blur_near_enabled = spec.has("near")
+	attributes.dof_blur_near_distance = float(spec.get("near", 1.0))
+	attributes.dof_blur_near_transition = float(spec.get("near_transition", 0.5))
+	attributes.dof_blur_amount = float(spec.get("amount", 0.1))
+	attributes.exposure_multiplier = float(spec.get("exposure", 1.0))
 
 func _point(m: Variant) -> Vector3:
 	if m is Vector3:
@@ -423,7 +462,12 @@ func _show_words(shot: Dictionary) -> void:
 	_big.text = words
 	_middle.visible = black and not big and words != ""
 	_middle.text = words
-	_words_box.visible = not black and not big and words != ""
+	var card: Dictionary = shot.get("card", {})
+	_card.visible = not card.is_empty()
+	_card_name.text = String(card.get("name", ""))
+	_card_desc.text = String(card.get("desc", ""))
+	_card_desc.visible = _card_desc.text != ""
+	_words_box.visible = not black and not big and words != "" and card.is_empty()
 	_words.text = words
 	_speaker.text = String(shot.get("speaker", ""))
 	_speaker.visible = _speaker.text != ""
@@ -492,6 +536,34 @@ func _build_ui() -> void:
 	_big.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	root.add_child(_big)
 
+	# A name card (cycle 15): the name in small caps, a short ochre rule, one line under it.
+	_card = VBoxContainer.new()
+	_card.alignment = BoxContainer.ALIGNMENT_END
+	_card.add_theme_constant_override("separation", 8)
+	_card.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_card.offset_left = 220
+	_card.offset_right = -220
+	_card.offset_top = -BAR_HEIGHT - 170
+	_card.offset_bottom = -BAR_HEIGHT - 18
+	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card.visible = false
+	root.add_child(_card)
+	_card_name = UiTheme.text("", 44, UiTheme.PARCHMENT, "sc", false)
+	_card_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_card_name.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	_card_name.add_theme_constant_override("shadow_outline_size", 8)
+	_card.add_child(_card_name)
+	var rule := ColorRect.new()
+	rule.color = UiTheme.OCHRE
+	rule.custom_minimum_size = Vector2(90, 1)
+	rule.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_card.add_child(rule)
+	_card_desc = UiTheme.text("", 24, UiTheme.PARCHMENT, "italic", true)
+	_card_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_card_desc.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	_card_desc.add_theme_constant_override("shadow_outline_size", 8)
+	_card.add_child(_card_desc)
+
 	# "Hold to skip", small, in the bottom bar; a thin line fills while it's held.
 	_hint = VBoxContainer.new()
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -518,7 +590,7 @@ func _build_ui() -> void:
 ## Every other screen layer of the current scene goes away while the scene plays (the HUD,
 ## markers, the quest tracker) and comes back after.
 func _hide_hud() -> void:
-	var current := get_tree().current_scene
+	var current := hud_root if is_instance_valid(hud_root) else get_tree().current_scene
 	if current == null:
 		return
 	for node in current.find_children("*", "CanvasLayer", true, false):

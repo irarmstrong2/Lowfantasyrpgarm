@@ -3,6 +3,12 @@
 ## Codex: current orders (read first)
 **First: the main screen** (brief "The main screen is yours"). The user gave it to you: no game footage, the
 story's premise, finished craft. Show the user stills or a mockup first.
+**Cinematics: Claude wrote you a full handover, `docs/cinematics-handover.md`.** It covers every file you may
+edit, every shot key, the opening shot by shot (intent, now, make), the officer scenes' cameras and data, and the
+new hooks: a shot's `"look"` calls your `scripts/fx/scene_looks.gd`, `"dof"` sets depth of field, and props come
+from your `scripts/fx/scene_props.gd`. It also covers how to render stills and which tests to run.
+**Raid loading screens are yours too** (brief "Raid loading screens: unique, and yours"): each raid gets its own
+picture; a `"card"` key on a stage or job already overrides the district's image.
 **Then the opening's look** (brief "Then: stage the opening"): the sets and stand-ins, plus the camera framing,
 lenses, depth of field, colour grade, the subtitle and title-card styling, and the cinematics' polish. The user
 calls them "cheap, half finished, underdone" and wants them serious and professional, in the stylised look.

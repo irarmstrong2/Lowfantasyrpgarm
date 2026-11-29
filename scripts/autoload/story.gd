@@ -152,6 +152,9 @@ func job_in(district: StringName) -> Dictionary:
 			var found := {"quest": id, "objective": job.objective}
 			if job.has("prisoners"):
 				found.prisoners = job.prisoners
+			# Its own loading card (Codex's art), over the district's.
+			if job.has("card"):
+				found.card = job.card
 			return found
 	return {}
 

@@ -92,15 +92,22 @@ const SCENES := {
 }
 
 
+## A scene by id: the ones here, or the named enemies' (OfficerScenes, cycle 15), which play in
+## the raid's own world.
 static func get_scene(id: StringName) -> Dictionary:
-	return SCENES.get(id, {})
+	return SCENES.get(id, OfficerScenes.get_scene(id))
 
 
-## The scenes this campaign has seen, for the journal's Scenes list: [{id, title, file}].
+## The scenes this campaign has seen, for the journal's Scenes list: [{id, title, file}], and for
+## a named enemy's "officer" (his name, to list them under) and "in_world" (no file of its own).
 static func replayable() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for id in ScenePlayer.seen():
-		var scene: Dictionary = SCENES.get(StringName(id), {})
+		var scene: Dictionary = get_scene(StringName(id))
 		if not scene.is_empty():
-			out.append({"id": scene.id, "title": scene.title, "file": scene.get("file", "")})
+			var entry := {"id": scene.id, "title": scene.title, "file": scene.get("file", "")}
+			if scene.has("officer"):
+				entry.officer = scene.officer
+				entry.in_world = true
+			out.append(entry)
 	return out

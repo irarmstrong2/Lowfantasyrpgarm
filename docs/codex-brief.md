@@ -224,6 +224,37 @@ The user wants the main screen redone, and gave it to you rather than Claude: "G
 - **Process:** show the user stills or a mockup first, as usual, then build. If you need code changes beyond
   `title.gd`'s layout, note them for Claude.
 
+## Raid loading screens: unique, and yours (the user, 28 November)
+The user: "raid loading screens should be unique and go through codex as well."
+- **What it is now** (`scripts/ui/district_card.gd`): shown while a raid builds (at least 1.8 s, until the
+  navmesh is ready).
+  - One image per district (`assets/ui/districts/<district>.jpg`, 12 of them). All three of a district's raids
+    show the same picture.
+  - Over the image: a left-to-right dark gradient; the tier name, the district's name at 96 px, its flavour line,
+    "Held by <officer>: <line>", a tip, a thin ochre progress bar and the raid seed.
+- **What "unique" should mean:** each raid gets its own picture of what that raid is about, not the district's
+  postcard.
+  - Each district's three operation stages: for example, the Quays' 1 / 3 "Empty the larders" (the flour
+    warehouse), 2 / 3 "Take his measure" (the dispatch chest in the counting house) and 3 / 3 "Break the count"
+    (Strand's checkpoint and yard). The stage's `title`, `brief` and `objective` in
+    `scripts/raid/district_data.gd` say what each one is.
+  - The held-district raid (`"held"`).
+  - The quest jobs (`"job"` steps in `scripts/story/story_data.gd`): the Saltmarket pens, the Shambles' cold
+    cellar, Tanners' Row's conscripts.
+  - Thirty-six stages is a lot. Your call how to get there: per-stage paintings, one composition per district
+    with a different subject per stage, renders of the hand-built maps' key places graded and painted over, or
+    something better. The bar is the same as the main screen's: serious, finished, in the game's look, no
+    real-world symbols.
+- **The hook (Claude added it, ready now):**
+  - Add `"card": "res://assets/ui/districts/<file>"` to any operation stage or `"held"` entry in
+    `district_data.gd`, or to a quest step's `"job"` in `story_data.gd`. That raid shows it instead of the
+    district's image; anything without one keeps the district's.
+  - `Campaign.raid_data()` does the merge. The briefing uses the same data, if you want the image there too.
+- **The layout is yours too:** `district_card.gd`'s `open()` builds the screen (the gradient, the type, the bar).
+  Restyle it freely; keep what it says (the tier, the name, the raid's line or the officer's, the tip, the
+  progress), the 1.8 s minimum, and the pause and fade logic in `_process`.
+- **Process:** show the user two or three districts' cards first, before doing all of them.
+
 ## First, urgent: the rubble boulder (the user, 28 November)
 The user flagged `dungeon/rubble_half` again: the big, chunky, faceted rock "is all over the place on levels and seems
 out of place". It's the same piece as the "brown mass" from November 11. Claude has removed the one in the Old Baths'

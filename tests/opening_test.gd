@@ -52,6 +52,15 @@ func _run() -> void:
 	_expect(player._bars.size() == 2 and player._bars.all(func(bar: Control) -> bool: return bar.is_visible_in_tree()), "letterbox bars top and bottom")
 	_expect(player._hint.is_visible_in_tree(), "a Hold to skip hint shows")
 	_expect(player.camera.current, "the scene's camera is the one in use")
+	# Codex's look hooks: a shot's "dof" sets the camera's depth of field; "off" clears it.
+	player._apply_dof({"far": 30.0, "amount": 0.2, "exposure": 0.9})
+	var attributes := player.camera.attributes as CameraAttributesPractical
+	_expect(attributes != null and attributes.dof_blur_far_enabled and is_equal_approx(attributes.dof_blur_far_distance, 30.0)
+		and is_equal_approx(attributes.exposure_multiplier, 0.9), "a shot's dof sets the camera's depth of field and exposure")
+	player._apply_dof({"off": true})
+	_expect(player.camera.attributes == null, "dof off clears it")
+	var officer := OfficerScenes._shots([[3, "wide", "\"Hm.\"", {"dof": {"far": 12.0}, "look": "dusk"}]], "Strand", {}, "entrance")
+	_expect(officer[0].get("look", "") == "dusk" and officer[0].get("dof", {}).get("far", 0.0) == 12.0, "an officer shot's fourth element passes look keys through")
 
 	var starts: Array[float] = [player.elapsed]
 	var words: Array[String] = [player.shown_words()]

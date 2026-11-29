@@ -37,7 +37,8 @@ extends SceneTree
 ## --stage=N (a stage of the district's operation, 1-3: its job, and the rearguard or officer;
 ## 0, the default, plays the plain stores raid), --event=bell (a raid event: bell, patrol or
 ## prisoner; "?" from the seed; none by default), --moves=all (the crew member learns every move
-## their skills unlock, and the bot uses them when they fit; "none", the default, the old moveset).
+## their skills unlock, and the bot uses them when they fit; --moves=<id>[,<id>] only those; "none",
+## the default, the old moveset).
 ## Moves the bot uses, through the same inputs a player would (_use_moves and friends): after a
 ## parry or a catch, F (Shield bash, Turn the blade); attack held on a staggered man or a slow
 ## heavy one with his guard down (Overhand chop, Overhead, Bleeder); attack late in a roll with a
@@ -220,11 +221,14 @@ func _run() -> void:
 		for id: String in CrewData.CREW:
 			campaign.add_crew(id)
 	# --moves=all: every move node of their tree learned (the skill points aren't checked).
-	learn_moves = options.moves == "all"
+	# --moves=<id>[,<id>]: only those (a move node's id is its move id).
+	learn_moves = options.moves != "none" and options.moves != ""
+	var wanted: PackedStringArray = options.moves.split(",")
 	if learn_moves:
 		for branch: Dictionary in SkillData.branches(crew):
 			for node: Dictionary in branch.nodes:
-				if node.get("kind", "") == "move" and not node.id in campaign.crew[crew].skills:
+				if node.get("kind", "") == "move" and (options.moves == "all" or String(node.id) in wanted) \
+						and not node.id in campaign.crew[crew].skills:
 					campaign.crew[crew].skills.append(node.id)
 	campaign.rng_seed = 1
 	campaign.notice = int(options.notice)
@@ -277,6 +281,8 @@ func _play(district: StringName, seed: int, damage_scale: float, difficulty: Str
 	raid.objective = objective
 	raid.encounter = options_encounter
 	raid.stage = bot_stage
+	# The named enemies' scenes play as in the campaign (RaidScenes); the bot waits them out.
+	raid.story_scenes = true
 	raid.event = bot_event
 	outcome = ""
 	raid.finished.connect(func(won: bool) -> void: outcome = "won" if won else "died")
@@ -380,11 +386,17 @@ func _play(district: StringName, seed: int, damage_scale: float, difficulty: Str
 	while outcome == "":
 		await physics_frame
 		var delta := 1.0 / 60.0
-		if not paused:
+		# A scene (an officer's entrance or fall) freezes the fight: hands off, and no time passes.
+		var in_scene: bool = raid.scenes != null and raid.scenes.playing()
+		if not paused and not in_scene:
 			time += delta
 		_release_taps()
 		_answer_choice_screen()
 		if paused:
+			continue
+		if in_scene:
+			_move(Vector3.ZERO)
+			_last_progress_time = time
 			continue
 		if not player.is_alive():
 			_move(Vector3.ZERO)
@@ -798,7 +810,12 @@ func _quick_moves() -> bool:
 		_tap("attack")
 		return true
 	var turn := _known("after_parry")
-	if not turn.is_empty() and player.state == player.State.CATCH and player._caught and _affords(turn, 0.0, 1.0):
+	# Only on a man in reach (not a caught bolt from across the yard), with a roll still in hand after it
+	# and the cut, and no other blow due before it's over.
+	var caught_from: Node3D = player.lock_target
+	if not turn.is_empty() and player.state == player.State.CATCH and player._caught and _affords(turn, reserve, 1.0) \
+			and _safe_for(turn) and is_instance_valid(caught_from) and caught_from.is_alive() \
+			and caught_from.global_position.distance_to(player.global_position) <= ATTACK_RANGE:
 		_tap("shove")
 		return true
 	var knife := _known("locked_f")
@@ -896,7 +913,10 @@ func _fight_moves(enemy: Node3D, distance: float, reserve: float) -> bool:
 	if player.lock_target != enemy or _attack_cooldown > 0.0 or player.state != player.State.FREE:
 		return false
 	var riposte := _known("after_parry")
-	if not riposte.is_empty() and player._riposte_left > 0.0 and _affords(riposte, reserve, 1.0) and _safe_for(riposte):
+	# With others close, the extra half second of the follow-up is time their blows (the unseen ones)
+	# land in: then the riposte cut straight away, as without the move.
+	if not riposte.is_empty() and player._riposte_left > 0.0 and _affords(riposte, reserve, 1.0) and _safe_for(riposte) \
+			and _alive_near(3.5) <= 1:
 		_tap("shove")
 		_attack_cooldown = 0.3
 		return true
@@ -951,6 +971,9 @@ func _vitriol(enemy: Node3D, distance: float, reserve: float) -> bool:
 ## flown its way; a spray on whoever was in front).
 func _on_move_used(id: StringName) -> void:
 	_log_move(id, true, false)
+	if OS.get_environment("BOT_GUARD") != "":
+		print("  t=%.2f MOVE %s  state %d  stamina %.0f  blow %s in %.2f" % [time, id, player.state, player.stamina,
+			_blow.enemy.name if not _blow.is_empty() else "-", _blow.get("in", -1.0)])
 	var move := {}
 	for trigger: String in player.moves:
 		if player.moves[trigger].id == id:

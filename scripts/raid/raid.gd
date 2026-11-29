@@ -37,6 +37,10 @@ var condition := &""
 @export var objective: StringName = &""
 ## An officer's squad fight (RaidGenerator.SQUADS) outside a campaign raid, for the bot.
 @export var encounter := ""
+## The named enemies' scenes (RaidScenes, cycle 15): always in a campaign raid; the bot and tests
+## can ask for them outside one.
+@export var story_scenes := false
+var scenes: RaidScenes
 
 var layout: Dictionary
 var sections: Array = []
@@ -88,6 +92,7 @@ func _ready() -> void:
 		raid_seed = Raid.raid_seed
 	if raid_seed == 0:
 		raid_seed = randi_range(1, 2_000_000_000)
+	story_scenes = story_scenes or Raid.active
 	var options := Campaign.raid_options(district)
 	options.quiet = Raid.active and Raid.quiet
 	# The district's operation (DistrictOperation), unless a quest job takes this raid instead.
@@ -209,13 +214,22 @@ func _ready() -> void:
 	for crate: Node3D in world.get("crates", []):
 		crate.used.connect(_on_crate_smashed)
 	var data := DistrictData.get_district(district)
+	scenes = RaidScenes.new()
+	scenes.name = "RaidScenes"
+	scenes.raid = self
+	add_child(scenes)
 	for section in sections:
+		section.sprung.connect(scenes.on_sprung)
 		section.enemy_defeated.connect(_on_enemy_defeated)
 		section.entered.connect(_on_section_entered)
 		section.cleared.connect(_on_section_cleared)
 		section.officer_health = data.get("officer_health", 1.0)
 		section.officer_signature = data.get("officer_signature", {}).merged({"district": district})
 		section.officer_words = BarkData.officer_line(district, Raid.crew_id if Raid.active else "brenner")
+		# His entrance says his yard line instead, and Morrow's warning his first shout.
+		if section.kind == "officer" and scenes.entrance_due():
+			section.officer_words = ""
+		section.hunter_words = not scenes.warning_due()
 		section.target_name = operation.get("target", "")
 		section.elite_chance = ELITE_CHANCE.get(int(data.get("tier", 1)), 0.0)
 		if section.kind == "officer":
@@ -416,7 +430,8 @@ func objective_done() -> bool:
 
 
 func _process(delta: float) -> void:
-	elapsed += delta
+	if not scenes or not scenes.playing():
+		elapsed += delta
 	_update_raid_line()
 
 
@@ -554,6 +569,7 @@ func _open_hatch() -> void:
 ## you out at once), rather than leaving you standing in the yard to walk to it.
 const END_BEAT := 3.0
 func _end_soon(words: String) -> void:
+	await scenes.idle()
 	hud.show_message(words, END_BEAT)
 	await get_tree().create_timer(END_BEAT, false).timeout
 	if is_inside_tree() and outcome == "" and player.is_alive():
@@ -763,6 +779,12 @@ func _add_coins(amount: int, from_strongbox := false) -> void:
 
 
 func _on_enemy_defeated(enemy: EnemyBase) -> void:
+	# His fall first (RaidScenes): the fight waits for it, then goes on.
+	var fell := scenes.has_fall(enemy)
+	if fell:
+		await scenes.fall(enemy)
+		if not is_inside_tree():
+			return
 	if enemy.coin_drop.y > 0:
 		_add_coins(randi_range(enemy.coin_drop.x, enemy.coin_drop.y))
 	if Raid.active and (enemy.max_poise >= 60.0):
@@ -788,7 +810,9 @@ func _on_enemy_defeated(enemy: EnemyBase) -> void:
 		Story.enemy_killed(enemy.scene_file_path.get_file().get_basename())
 		if enemy.scene_file_path.ends_with("officer.tscn"):
 			_officer_drops()
-			_officer_letter()
+			# His fall showed what he left behind instead.
+			if not fell:
+				_officer_letter()
 		elif enemy.scene_file_path.ends_with("shock_trooper.tscn"):
 			_trooper_drops()
 	if enemy.scene_file_path.ends_with("officer.tscn") and _encounter() == "":
@@ -843,6 +867,11 @@ func _finish(won: bool) -> void:
 			_side_done()
 		elif Raid.side == &"swift" and elapsed <= float(Campaign.SIDE_GOALS[&"swift"].seconds):
 			_side_done()
+	# A fall still playing ends first; then, his officer dead, the street comes back out before the
+	# report (RaidScenes.street).
+	await scenes.idle()
+	if won:
+		await scenes.street()
 	if Raid.active:
 		finished.emit(won)
 		hud.show_message("You slip away into the alleys." if won else "Hands drag you out of the gutter.", 2.5)

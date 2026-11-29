@@ -5,6 +5,8 @@ extends Node3D
 signal entered(section: Node3D)
 signal cleared(section: Node3D)
 signal enemy_defeated(enemy: EnemyBase)
+## The fight has sprung and its men are out (after `entered`): a scene may play now (RaidScenes).
+signal sprung(section: Node3D)
 
 enum State { DORMANT, FIGHTING, CLEARED }
 
@@ -52,8 +54,11 @@ var state := State.DORMANT
 var officer_health := 1.0
 ## The officer's own trick from the Terraces up (DistrictData "officer_signature"); the raid sets it.
 var officer_signature := {}
-## What the officer says as you come into the yard (BarkData.OFFICERS); the raid sets it.
+## What the officer says as you come into the yard (BarkData.OFFICERS); the raid sets it, and
+## clears it when his entrance (RaidScenes) says it instead.
 var officer_words := ""
+## The hunter's shout as he comes on; off while his warning scene is still to play.
+var hunter_words := true
 ## Quays operation: the captain fights only in the final liberation raid.
 var encounter := ""
 ## A target job's lieutenant: his name over his head (the raid sets it).
@@ -115,7 +120,7 @@ func _on_body_entered(body: Node3D) -> void:
 	# Someone shouts as the ambush springs; in the yard, the officer has words for you.
 	var hunter := enemies.filter(func(e: EnemyBase) -> bool: return e.get("hunter") == true)
 	var officer := enemies.filter(func(e: EnemyBase) -> bool: return e.scene_file_path.ends_with("officer.tscn") and e.get("hunter") != true)
-	if not hunter.is_empty():
+	if not hunter.is_empty() and hunter_words:
 		var lines: Array = Campaign.HUNTER.lines
 		hunter[0].bark("", lines[mini(Campaign.hunter_marks(), lines.size() - 1)])
 	elif not officer.is_empty() and officer_words != "":
@@ -126,6 +131,7 @@ func _on_body_entered(body: Node3D) -> void:
 		for enemy in enemies:
 			if enemy.get("commands_enabled") == true:
 				enemy.escort.assign(enemies.filter(func(other: EnemyBase) -> bool: return other != enemy))
+	sprung.emit(self)
 
 
 ## A second fight in a section already entered (the pens' wave): the gates shut again until

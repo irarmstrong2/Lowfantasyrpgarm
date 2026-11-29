@@ -228,7 +228,7 @@ var moves := {}
 const TRIGGER_ORDER := ["roll_attack", "after_parry", "block_attack", "locked_f", "recovery_f", "after_powder", "hold_attack"]
 ## Attack held this long turns the first cut into the "hold_attack" move. The cut starts on the
 ## press as ever; held, its wind-up waits at its end, so a tap is never late.
-const HOLD_TIME := 0.2
+const HOLD_TIME := 0.35
 ## The share at the end of a roll in which attack fires the "roll_attack" move.
 const ROLL_WINDOW := 0.4
 ## Seconds after Ravel's powder in which attack fires "after_powder".
@@ -255,6 +255,12 @@ func _ready() -> void:
 	health = max_health
 	stamina = max_stamina
 	_last_yaw = body.rotation.y
+
+
+## A hit-stop still running when the raid ends never gets to undo itself (its await dies with the
+## player), which left the next raid at a twentieth of the speed.
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
 
 
 func _physics_process(delta: float) -> void:
