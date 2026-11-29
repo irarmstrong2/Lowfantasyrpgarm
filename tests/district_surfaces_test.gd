@@ -1,7 +1,7 @@
 extends SceneTree
 ## All twelve finishes: authored markers, geometry/nav, private sources and wet/dry weather.
 const SUBJECTS := {
-	&"saltmarket": [1, 0.58, {&"market_square": "mcC", &"harbour_warehouse": "mcC"}],
+	&"saltmarket": [1, 0.58, {}],
 	&"tanners_row": [2, 0.78, {&"tannery_yard": "k"}],
 	&"shambles": [3, 0.72, {&"shambles_yard": "TWk", &"slaughter_hall": "TWk"}],
 	&"quays": [4, 0.72, {&"harbour_quay": "bkcCw", &"harbour_warehouse": "bkcCw"}],
@@ -79,6 +79,10 @@ func _case(district: StringName) -> void:
 	raid.add_child(dressing)
 	await process_frame
 	await process_frame
+	if district == &"saltmarket":
+		for frame in 300:
+			if raid.get_meta("saltmarket_art_ready", false): break
+			await process_frame
 	_expect(raid.region.navigation_mesh == nav and nav.get_polygon_count() == polygons and polygons > 0, "%s retains baked navigation" % district)
 	_expect(_shapes(raid) == shapes and get_nodes_in_group("nav_source") == sources, "%s retains collision and nav sources" % district)
 	_expect(raid.layout == layout, "%s retains authored layout" % district)
@@ -101,7 +105,18 @@ func _case(district: StringName) -> void:
 	_expect(not dressing._materials.is_empty(), "%s receives private materials" % district)
 	_expect(dressing._work_sites == _expected_sites(district, raid.layout.cells), "%s follows exact authored fixtures" % district)
 	var props := raid.get_node_or_null("DistrictWorkplaceProps")
-	if district in [&"saltmarket", &"tanners_row", &"shambles"]:
+	if district == &"saltmarket":
+		_expect(raid.get_meta("saltmarket_art_ready", false), "Saltmarket finishes the cycle 10 art hook")
+		_expect(props == null or props.get_child_count() == 0, "Saltmarket has no obsolete procedural workplace props")
+		for index in raid.layout.cells.size():
+			var cell: Dictionary = raid.layout.cells[index]
+			var art: Node = raid.sections[index].get_node_or_null("SaltmarketMapArt")
+			_expect(art != null and art.get_child_count() > 0, "Saltmarket dresses authored template %s" % cell.template)
+			if art != null:
+				_expect(art.find_children("*", "CollisionObject3D", true, false).is_empty(), "Saltmarket art adds no collision")
+		_expect(not raid.find_children("BrineBank", "Node3D", true, false).is_empty(), "Saltmarket dresses brine edges")
+		_expect(not raid.find_children("SaltDust", "CPUParticles3D", true, false).is_empty(), "Saltmarket adds dust at salt work")
+	elif district in [&"tanners_row", &"shambles"]:
 		_expect(props != null and props.get_child_count() > 0, "%s retains earlier workplace dressing" % district)
 	else:
 		_expect(props == null, "%s adds no workplace props" % district)
