@@ -1,0 +1,9 @@
+# Breakout pickup fit review
+
+The gaoler's sword and loose door plank were reviewed in the actual prologue guardroom using the player-following camera, with closer views of the same scene for surface contact. Saltmarket, the other raid drops, hub furnishings and trophies are outside this focused follow-up.
+
+The guardroom tile top measures 0.0375 m. Before the adjustment, the sword's transformed mesh bounds started at 0.0610 m, a 2.35 cm gap; the boards' bounds started at 0.0250 m, 1.25 cm below the tile top. The sword was lowered 2.2 cm and the boards raised 1.4 cm. Both now begin approximately 1.5 mm above the tile top. Their horizontal position, rotation, size, interaction nodes, collision and game logic are unchanged. The mesh bounds are conservative, not a per-vertex contact measurement.
+
+Matched before/after captures are in `C:/Users/irarm/Documents/Corvasse-review/breakout-pickup-fit/`, named `sword-before-game.png`, `sword-after-game.png`, `plank-before-game.png`, `plank-after-game.png`, and corresponding `-detail.png` views. The review tool reconstructs the old vertical offsets in the live scene for the before images. These are still frames, not a human playthrough. The plank is partly obscured by the cell railing in the game-camera view; its closer image shows the contact. The camera and placement were not altered to conceal that limitation.
+
+`tests/breakout_pickup_fit_test.gd` checks the transformed bounds against the actual guardroom tile height and confirms the art has no collision. The prologue interaction test, hub improvements test, Old Baths rooms test, wardrobe test, smoke test and scripts test passed in this shared checkout. Normal headless shutdown warnings are recorded in local logs under `C:/Users/irarm/Documents/Corvasse-review/fit-scale-items-hub/`.

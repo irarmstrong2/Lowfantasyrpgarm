@@ -18,7 +18,8 @@ static func sword() -> Node3D:
 			"res://assets/characters/Knight.glb", &"brenner", 0, 0))
 	loose.scale = Vector3.ONE * 0.75
 	loose.rotation = Vector3(PI / 2, 0, 0.4)
-	loose.position.y = 0.11
+	# The guardroom tile top is 0.0375 m; rest the blade on it.
+	loose.position.y = 0.088
 	kit.free()
 	return loose
 
@@ -30,5 +31,5 @@ static func plank() -> Node3D:
 	loose.scale = Vector3.ONE * 0.75
 	# The loose boards lie at the cell threshold, clear of the moving gate and prompt.
 	loose.rotation = Vector3(-PI / 2, 0.18, 0)
-	loose.position = Vector3(0, -0.11, 1.5)
+	loose.position = Vector3(0, -0.096, 1.5)
 	return loose
