@@ -29,6 +29,15 @@ const DEPOSITS := {
 	&"keep": [Color(0.18, 0.13, 0.085), 0.88, 12], # soldiers' mud over the old ceremonial finish
 }
 
+## Saltmarket cycle-10 work fixtures. Keep all 30 authored sites within the shader's 32-site cap.
+const SALTMARKET_WORK_SITES := {
+	&"saltmarket_permit_market_w": "mg", &"saltmarket_permit_market_e": "mg",
+	&"saltmarket_weighing_house": "TX", &"saltmarket_salt_sheds": "XC",
+	&"saltmarket_salt_pans_n": "X", &"saltmarket_salt_pans_s": "c",
+	&"saltmarket_tally_yard": "tC", &"saltmarket_coopers_lane": "n",
+	&"saltmarket_salt_quay_w": "c", &"saltmarket_salt_quay_e": "c",
+}
+
 ## Only authored fixtures: x/z/radius/type (0 boots/work, 1 brazier soot, 2 garden damp).
 const UPPER_WORK_SITES := {
 	&"goldsmiths_walk": {&"goldsmiths_row": "iAmgf", &"goldsmiths_assay": "DEQf"},
@@ -160,8 +169,7 @@ func _find_work_sites(raid: Node) -> void:
 				if cell.template in [&"harbour_quay", &"harbour_warehouse"]:
 					markers = "bkcCw"
 			&"saltmarket":
-				if cell.template in [&"market_square", &"harbour_warehouse"]:
-					markers = "mcC"
+				markers = SALTMARKET_WORK_SITES.get(cell.template, "")
 			&"tanners_row":
 				if cell.template == &"tannery_yard":
 					markers = "k"
