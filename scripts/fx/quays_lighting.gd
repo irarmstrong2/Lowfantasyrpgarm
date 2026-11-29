@@ -42,12 +42,15 @@ func _apply() -> void:
 		return
 	world.environment = world.environment.duplicate(true)
 	var environment := world.environment
-	environment.ambient_light_color = palette[0]
-	environment.ambient_light_energy = palette[1]
+	var sky: Dictionary = DistrictData.SKIES.get(district, {})
+	# The startup sky owns these fields when supplied. Retain the older exposure and
+	# character fills without undoing its district mood (or the rain's later dimming).
+	if not sky.has("ambient_color"): environment.ambient_light_color = palette[0]
+	if not sky.has("ambient_energy"): environment.ambient_light_energy = palette[1]
 	environment.tonemap_exposure = palette[2]
 	environment.ssao_intensity = 1.85
-	moon.light_color = palette[3]
-	moon.light_energy = palette[4]
+	if not sky.has("moon_color"): moon.light_color = palette[3]
+	if not sky.has("moon_energy"): moon.light_energy = palette[4]
 	for group in ["player", "enemies"]:
 		for actor in get_tree().get_nodes_in_group(group):
 			_add_fill(actor)

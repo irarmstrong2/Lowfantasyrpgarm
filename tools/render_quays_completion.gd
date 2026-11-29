@@ -76,7 +76,10 @@ func _run() -> void:
 	await _shot("strand-after")
 	# The original animation tree still drives the same hand slot and blade.
 	wrapper.play_action("1H_Melee_Attack_Chop",1.0)
-	for frame in 8: await process_frame
+	for frame in 20:
+		_freeze()
+		await physics_frame
+		await process_frame
 	await _shot("strand-cut")
 	for enemy in raid.get_node("Enemies").get_children(): enemy.visible = false
 	raid.player.visible = false
