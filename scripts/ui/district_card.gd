@@ -35,41 +35,61 @@ func open(raid_node: Node3D, district: StringName, raid_seed: int) -> void:
 	var fade := TextureRect.new()
 	var gradient := GradientTexture2D.new()
 	gradient.gradient = Gradient.new()
-	gradient.gradient.set_color(0, Color(0.03, 0.027, 0.024, 0.95))
-	gradient.gradient.set_color(1, Color(0.03, 0.027, 0.024, 0.1))
-	gradient.gradient.add_point(0.45, Color(0.03, 0.027, 0.024, 0.75))
-	gradient.fill_to = Vector2(0.8, 0)
+	gradient.gradient.set_color(0, Color(0.025, 0.023, 0.022, 0.97))
+	gradient.gradient.set_color(1, Color(0.025, 0.023, 0.022, 0.08))
+	gradient.gradient.add_point(0.46, Color(0.025, 0.023, 0.022, 0.78))
+	gradient.fill_to = Vector2(0.86, 0)
 	fade.texture = gradient
 	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(fade)
 
+	# A quiet frame and a compact column leave the scene itself unobstructed.
+	var frame := Panel.new()
+	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	frame.offset_left = 24
+	frame.offset_top = 24
+	frame.offset_right = -24
+	frame.offset_bottom = -24
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var border := StyleBoxFlat.new()
+	border.bg_color = Color.TRANSPARENT
+	border.border_color = Color(0.65, 0.49, 0.28, 0.55)
+	border.set_border_width_all(1)
+	frame.add_theme_stylebox_override("panel", border)
+	root.add_child(frame)
+
 	var words := VBoxContainer.new()
-	words.position = Vector2(130, 230)
-	words.custom_minimum_size.x = 760
-	words.add_theme_constant_override("separation", 14)
+	words.position = Vector2(120, 170)
+	words.size = Vector2(700, 0)
+	words.add_theme_constant_override("separation", 12)
 	root.add_child(words)
-	words.add_child(UiTheme.text(DistrictData.TIER_NAMES[data.tier], 24, UiTheme.DIM, "sc", false))
-	words.add_child(UiTheme.text(data.name, 96, UiTheme.PARCHMENT, "sc", false))
-	words.add_child(UiTheme.text(data.flavor, 33, UiTheme.PARCHMENT, "italic"))
-	if district == &"quays":
-		words.add_child(UiTheme.text(data.title, 28, UiTheme.OCHRE, "sc", false))
-	words.add_child(UiTheme.text("Held by %s: %s" % [data.officer, data.officer_line.to_lower()], 25, UiTheme.DIM))
+	words.add_child(UiTheme.text(DistrictData.TIER_NAMES[data.tier], 22, UiTheme.OCHRE, "sc", false))
+	words.add_child(UiTheme.text(data.name, 78, UiTheme.PARCHMENT, "sc"))
+	if not String(data.get("title", "")).is_empty():
+		words.add_child(UiTheme.text(data.title, 27, UiTheme.OCHRE, "sc"))
+	var rule := ColorRect.new()
+	rule.color = Color(0.67, 0.5, 0.29, 0.7)
+	rule.custom_minimum_size = Vector2(110, 1)
+	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	words.add_child(rule)
+	words.add_child(UiTheme.text(data.flavor, 29, UiTheme.PARCHMENT, "italic"))
+	words.add_child(UiTheme.text("Held by %s: %s" % [data.officer, data.officer_line.to_lower()], 23, UiTheme.DIM))
 
 	var foot := VBoxContainer.new()
-	foot.position = Vector2(130, 760)
-	foot.custom_minimum_size.x = 760
-	foot.add_theme_constant_override("separation", 14)
+	foot.position = Vector2(120, 700)
+	foot.size = Vector2(700, 0)
+	foot.add_theme_constant_override("separation", 12)
 	root.add_child(foot)
 	var tip := HBoxContainer.new()
 	tip.add_theme_constant_override("separation", 14)
 	tip.add_child(UiTheme.text("Tip", 22, UiTheme.OCHRE, "sc", false))
 	var tip_text := UiTheme.text(data.tip, 22)
-	tip_text.custom_minimum_size.x = 700
+	tip_text.custom_minimum_size.x = 625
 	tip.add_child(tip_text)
 	foot.add_child(tip)
 	var progress := HBoxContainer.new()
 	progress.add_theme_constant_override("separation", 20)
-	_bar = UiTheme.bar(0.0, UiTheme.OCHRE, 560, 4)
+	_bar = UiTheme.bar(0.0, UiTheme.OCHRE, 490, 4)
 	_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	progress.add_child(_bar)
 	progress.add_child(UiTheme.text("Raid seed %d" % raid_seed, 17, UiTheme.DIM, "sc", false))
