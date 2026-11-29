@@ -30,6 +30,7 @@ func _run() -> void:
 		raid.stage = 2
 		# Dry weather isolates the sky; rain legitimately multiplies fog and dims the moon.
 		raid.raid_seed = 4243
+		assert(not raid.raining(), "Matched captures require a dry raid")
 		raid.show_card = false
 		raid.event = ""
 		root.add_child(raid)
@@ -37,6 +38,7 @@ func _run() -> void:
 		var night: Node = raid.get_node("NightEnvironment")
 		var world: WorldEnvironment = night.get_node("WorldEnvironment")
 		var moon: DirectionalLight3D = night.get_node("Moon")
+		var weather: Node = night.get_node("Weather")
 		# Verify the real raid-start hook before deferred lighting/weather can adjust it.
 		assert(_sky_matches(world, moon, id, shared), "Raid startup did not apply " + String(id))
 		assert(_environment_values(shared) == baseline, "Raid start changed shared night")
@@ -54,9 +56,11 @@ func _run() -> void:
 		for frame in 12:
 			_freeze()
 			await process_frame
-		if not _sky_matches(world, moon, id, shared):
-			print("DISTRICT SKY INTEGRATION NOTICE ", id,
-				": deferred raid lighting overrides the startup profile; review reapplies the intended sky")
+		assert(_sky_matches(world, moon, id, shared, weather.raining),
+			"Deferred raid lighting/weather changed the district profile: " + String(id))
+		assert(not weather.raining, "Matched captures unexpectedly started in rain")
+		assert(_environment_values(shared) == baseline, "Deferred lighting changed shared night")
+		print("DISTRICT SKY STARTUP PERSISTENCE PASSED ", id)
 		raid.process_mode = Node.PROCESS_MODE_DISABLED
 		var explore: Camera3D = raid.get_node("PlayerRig/Camera3D")
 		var camera := Camera3D.new()
@@ -74,18 +78,29 @@ func _run() -> void:
 		if id == &"lindenhall" and section.spawns.size() > 1: target = section.spawns[-1]
 		raid.player.global_position = target
 		raid.player.reset_physics_interpolation()
+		# Settle the real explore camera's open-street pullback at this review position.
+		raid.get_node("PlayerRig/CameraRig")._physics_process(10.0)
 		camera.global_basis = explore.global_basis
 		camera.global_position = target + raid.get_node("PlayerRig/PlayerCam").follow_offset
 		camera.current = true
+		# Preserve the actual post-startup state, including exposure, SSAO and local grade.
+		# The AFTER must restore this state; applying SKY here could hide a runtime regression.
+		var startup_environment := world.environment
+		var startup_moon_color := moon.light_color
+		var startup_moon_energy := moon.light_energy
+		var startup_moon_rotation := moon.rotation
 		var original_moon: DirectionalLight3D = original_node.get_node("Moon")
 		world.environment = shared
 		moon.light_color = original_moon.light_color
 		moon.light_energy = original_moon.light_energy
 		moon.rotation = original_moon.rotation
 		var before := await _shot(String(id)+"-before")
-		SKY.apply(night,id)
-		assert(_sky_matches(world, moon, id, shared), "Profile values differ for " + String(id))
-		assert(_environment_values(shared) == baseline, "Profile changed shared night")
+		world.environment = startup_environment
+		moon.light_color = startup_moon_color
+		moon.light_energy = startup_moon_energy
+		moon.rotation = startup_moon_rotation
+		assert(_sky_matches(world, moon, id, shared, weather.raining), "Startup values differ for " + String(id))
+		assert(_environment_values(shared) == baseline, "Startup profile changed shared night")
 		var after := await _shot(String(id)+"-after")
 		var pair := Image.create(before.get_width() * 2, before.get_height(), false, before.get_format())
 		pair.blit_rect(before, Rect2i(Vector2i.ZERO, before.get_size()), Vector2i.ZERO)
@@ -101,8 +116,10 @@ func _run() -> void:
 		assert(world.environment == previous)
 		SKY.apply(null, id)
 		# Existing rain FX must also keep the source resource untouched.
-		raid.get_node("NightEnvironment/Weather").start()
-		assert(_sky_matches(world, moon, id, shared, true), "Rain did not preserve the district mood")
+		weather.start()
+		for frame in 12: await process_frame
+		assert(weather.raining and _sky_matches(world, moon, id, shared, weather.raining),
+			"Rain did not preserve the district mood")
 		assert(_environment_values(shared) == baseline, "Rain changed shared night")
 		print("DISTRICT SKY CHECK PASSED ",id)
 		captured += 1
