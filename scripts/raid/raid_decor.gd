@@ -62,7 +62,8 @@ static func cell(cell: Dictionary, template: Dictionary, section: Node3D, kit: R
 			if line[col] != "." or rng.randf() > CLUTTER_CHANCE:
 				continue
 			var local := Vector3(-CELL * 0.5 + TILE * (col + 0.5), 0.0, -CELL * 0.5 + TILE * (row + 0.5))
-			_clutter(kit, items[rng.randi() % items.size()], section.position + local, top, rng)
+			var item: Array = items[rng.randi() % items.size()]
+			_clutter(kit, item, section.position + local, top, rng, not _suppressed(cell.template, item[0]))
 	if floor.begins_with("town/"):
 		_lamps(cell, section, kit, rng)
 
@@ -137,7 +138,15 @@ static func _glow(at: Vector3, size: float) -> MeshInstance3D:
 	return glow
 
 
-static func _clutter(kit: RaidKit, item: Array, tile_center: Vector3, top: float, rng: RandomNumberGenerator) -> void:
+static func _suppressed(template: StringName, piece: String) -> bool:
+	if template == &"lindenhall_garden" and piece == "dungeon/floor_dirt_small_weeds":
+		return true
+	if template in [&"goldsmiths_row", &"bourse_floor", &"treasury_vault", &"keep_hall"] and piece == "dungeon/sword_shield_broken":
+		return true
+	return template in [&"bourse_floor", &"treasury_vault"] and piece == "dungeon/candle_melted"
+
+
+static func _clutter(kit: RaidKit, item: Array, tile_center: Vector3, top: float, rng: RandomNumberGenerator, visible := true) -> void:
 	var scale := Basis.from_scale(item[1])
 	var turn := Basis(Vector3.UP, rng.randf() * TAU)
 	var at := tile_center + Vector3(rng.randf_range(-0.9, 0.9), top + item[3], rng.randf_range(-0.9, 0.9))
@@ -145,11 +154,12 @@ static func _clutter(kit: RaidKit, item: Array, tile_center: Vector3, top: float
 		"tile":
 			# Over one quarter of the big tile, a hair above it so the two don't flicker.
 			var quarter := Vector3(0.75 if rng.randf() < 0.5 else -0.75, top + 0.012, 0.75 if rng.randf() < 0.5 else -0.75)
-			kit.add(item[0], Transform3D(Basis(Vector3.UP, rng.randi_range(0, 3) * PI * 0.5), tile_center + quarter))
+			var yaw := rng.randi_range(0, 3) * PI * 0.5
+			if visible: kit.add(item[0], Transform3D(Basis(Vector3.UP, yaw), tile_center + quarter))
 		"flat":
-			kit.add(item[0], Transform3D(turn * Basis(Vector3.RIGHT, PI * 0.5) * scale, at))
+			if visible: kit.add(item[0], Transform3D(turn * Basis(Vector3.RIGHT, PI * 0.5) * scale, at))
 		_:
-			kit.add(item[0], Transform3D(turn * scale, at))
+			if visible: kit.add(item[0], Transform3D(turn * scale, at))
 
 
 ## A flame with its own light, under `parent` at `at` (parent-local).
