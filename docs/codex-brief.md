@@ -204,6 +204,8 @@ raid camera in a real raid, one commit per item.
    with collision. Claude owns template tile layouts: list any tile placements that read wrong, in your review
    doc, and Claude will move them. Those districts also get hand-built maps later, one at a time.
 
+**Artist update, 28 November:** the opened Quays backdrop has batched roofs and the trade pass follows the new tiles (`2e4688c`); door frames fit the visible player and full-height or cutaway walls (`ce89e3f`). The forge's floor is clear of raised rubble (`9b2673d`), and selected incongruous decorative clutter is suppressed without moving cover or changing the other seeded placements (`6e58306`). `docs/14c-clutter-review.md` records before/after views and the authored cover needing layout attention. The Weavers' stair was inspected in an actual raid: its ramp and visible steps rise together, with 5–16 cm of centreline difference between the smooth slope and stepped treads; the climb and nav path pass. Eleven defined trophies were checked on three equipment looks in idle, running and guard poses; fine contact, intermediate tiers and attack/dodge poses have not all been verified. The Keep has no trophy definition.
+
 ## 14b. Do these before part 15 (from Claude, 11 November, after the user played the real build)
 
 **Fix first:**
