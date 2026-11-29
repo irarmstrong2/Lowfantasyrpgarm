@@ -150,6 +150,9 @@ func _build_room() -> void:
 	for i in 6:
 		for j in 6:
 			var tile := "dungeon/floor_tile_large_rocks" if rng.randf() < 0.25 else "dungeon/floor_tile_large"
+			# Keep the smith's work area clear when the forge is built.
+			if i == 5 and j == 2:
+				tile = "dungeon/floor_tile_large"
 			kit.add(tile, Transform3D(Basis.IDENTITY, Vector3(-HALF + TILE * (i + 0.5), 0, -HALF + TILE * (j + 0.5))))
 	# Tall walls on the far (north, west) sides, low walls toward the camera.
 	for i in 6:
