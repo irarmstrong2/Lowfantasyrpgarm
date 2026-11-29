@@ -1,5 +1,5 @@
 extends "res://tests/townsfolk_art_test.gd"
-## Original street fixture identity and stock pose; real collar fit under the existing sway.
+## Stock figure identity, suspended limbs and collar fit under the original sway.
 var families: Dictionary = {}
 
 func _run() -> void:
@@ -84,6 +84,8 @@ func _gibbet_case(district: StringName, number: int, freed: bool) -> void:
 			for surface in mesh.mesh.get_surface_count(): materials.append(mesh.get_active_material(surface))
 			meshes.append([mesh, mesh.mesh, mesh.skin, mesh.transform, mesh.get_parent(), mesh.visible, materials])
 		var original: Array = [body.transform, pivot.position, pivot.scale, wrapper._instance, wrapper.model, wrapper.transform, wrapper._tree, wrapper._player, wrapper.idle_animation, rope.mesh, rope.transform, board.position, label, label.transform, label.text]
+		var original_rig: Skeleton3D = wrapper._instance.find_child("Skeleton3D", true, false)
+		var original_neck := pivot.to_local(original_rig.global_transform * original_rig.get_bone_global_pose(original_rig.find_bone("head")).origin)
 		families[wrapper.model.resource_path.get_file().get_basename()] = true
 		raid.add_child(hook)
 		for frame in 60:
@@ -92,8 +94,14 @@ func _gibbet_case(district: StringName, number: int, freed: bool) -> void:
 		var art: Node3D = body.get_node_or_null("StreetGibbetArt")
 		_expect(art != null, "Actual raid art hook finishes the original gibbet")
 		if art != null:
-			_expect([body.transform, pivot.position, pivot.scale, wrapper._instance, wrapper.model, wrapper.transform, wrapper._tree, wrapper._player, wrapper.idle_animation, rope.mesh, rope.transform, label, label.transform, label.text] == [original[0], original[1], original[2], original[3], original[4], original[5], original[6], original[7], original[8], original[9], original[10], original[12], original[13], original[14]], "Original fixture, pivot, wrapper, pose, rope and lettering remain")
-			_expect(wrapper._tree.active and wrapper.is_processing() and wrapper.idle_animation == "Lie_Pose" and art.rig.get_bone_count() == 41, "Stock hanged figure retains its active original pose and rig")
+			_expect([body.transform, pivot.position, pivot.scale, wrapper._instance, wrapper.model, wrapper._tree, wrapper._player, rope.mesh, rope.transform, label, label.transform, label.text] == [original[0], original[1], original[2], original[3], original[4], original[6], original[7], original[9], original[10], original[12], original[13], original[14]], "Original fixture, rig, rope and lettering remain")
+			_expect(not wrapper._tree.active and not wrapper.is_processing() and art.rig.get_bone_count() == 41, "A frozen hanging pose cannot be overwritten by the lying animation")
+			_expect(pivot.to_local(art.neck_point()).distance_to(original_neck) < 0.001 and wrapper.scale.is_equal_approx(original[5].basis.get_scale()), "Reposing retains the neck suspension point and original figure scale")
+			for side in ["l", "r"]:
+				for pair in [["upperarm.", "lowerarm."], ["lowerarm.", "hand."], ["upperleg.", "lowerleg."], ["lowerleg.", "foot."]]:
+					var upper := art.rig.get_bone_global_pose(art.rig.find_bone(pair[0] + side)).origin as Vector3
+					var lower := art.rig.get_bone_global_pose(art.rig.find_bone(pair[1] + side)).origin as Vector3
+					_expect((lower - upper).normalized().dot(Vector3.DOWN) > 0.97, "Hanging arms and legs point down without folding under the head")
 			for saved: Array in timbers:
 				_expect([saved[0].mesh, saved[0].transform] == saved.slice(1), "Original timber geometry and transforms are retained")
 			for saved: Array in meshes:

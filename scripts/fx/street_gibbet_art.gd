@@ -1,5 +1,5 @@
 extends Node3D
-## Finish the existing street fixture; its stock figure, pose, sway and physics remain original.
+## Pose the existing figure under its rope; the fixture owns the sway and physics.
 const P := preload("res://scripts/fx/art_parts.gd")
 const WOOD := Color("514032")
 const IRON := Color("454640")
@@ -41,6 +41,7 @@ func _build()->void:
 	rig=wrapper._instance.find_child("Skeleton3D",true,false)
 	for child:MeshInstance3D in wrapper._instance.find_children("*","MeshInstance3D",true,false):
 		if String(child.name).contains("_Head"):head=child
+	_pose_hanged()
 	for child in body.get_children():
 		if child is MeshInstance3D:
 			timbers.append(child)
@@ -80,6 +81,37 @@ func _build()->void:
 	_fit_board()
 	for i in 2:ties.append(P.cylinder(self,0.011,1.0,Vector3.ZERO,ROPE.darkened(0.10)))
 	_process(0.0)
+
+func _pose_hanged()->void:
+	var anchor:=pivot.to_local(neck_point())
+	wrapper._tree.active=false
+	wrapper.set_process(false)
+	rig.reset_bone_poses()
+	wrapper._player.play("Idle")
+	wrapper._player.advance(0.25)
+	wrapper._player.pause()
+	wrapper.rotation.x=0.0
+	rig.force_update_all_bone_transforms()
+	for side in ["l","r"]:
+		_aim_limb("upperarm."+side,"lowerarm."+side,Vector3(0,-1,0.05))
+		_aim_limb("lowerarm."+side,"hand."+side,Vector3(0,-1,0.10))
+		_aim_limb("upperleg."+side,"lowerleg."+side,Vector3(0,-1,0.03))
+		_aim_limb("lowerleg."+side,"foot."+side,Vector3(0,-1,-0.05))
+	var neck:=rig.find_bone("head")
+	rig.set_bone_pose_rotation(neck,rig.get_bone_pose_rotation(neck)*Quaternion(Vector3.RIGHT,0.30))
+	rig.force_update_all_bone_transforms()
+	wrapper.position+=anchor-pivot.to_local(neck_point())
+
+func _aim_limb(name:String,child_name:String,direction:Vector3)->void:
+	var bone:=rig.find_bone(name)
+	var child:=rig.find_bone(child_name)
+	var pose:=rig.get_bone_global_pose(bone)
+	var current:=rig.get_bone_global_pose(child).origin-pose.origin
+	var aimed:=Basis(Quaternion(current.normalized(),direction.normalized()))*pose.basis
+	var parent:=rig.get_bone_parent(bone)
+	var parent_basis:=rig.get_bone_global_pose(parent).basis if parent>=0 else Basis.IDENTITY
+	rig.set_bone_pose_rotation(bone,(parent_basis.inverse()*aimed).get_rotation_quaternion())
+	rig.force_update_all_bone_transforms()
 
 func neck_point()->Vector3:
 	return rig.global_transform*rig.get_bone_global_pose(rig.find_bone("head")).origin

@@ -293,3 +293,5 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 - **Scars:** whoever falls on a raid keeps a scar they don't have yet (three at most), each a cost and a gift: a torn ear, a bad knee, cracked ribs, a burned hand.
 - **Inquirer Morrow,** the Commission's hunter: from Varn notice 6 he joins one fight in about half the raids, and the briefing warns of him. Each raid he lives through makes him tougher (three times at most). Killing him takes 2 off Varn notice for good and leaves his warrant (strikes from behind ×1.75).
 - **The Tallow Men:** while their deal stands, no Tallow lads fight you, and the briefing can send a raid **quiet** (one fewer man in every ambush of two or more, strikes from behind ×1.5, no Varn notice, strongboxes a third lighter). Insult Wick or end the deal and it's a **grudge**: two Tallow lads join one fight in every Waterside and Low Town raid.
+
+- **Street gibbet figure:** the existing rig hangs upright with lowered limbs and bowed head, retaining the original neck anchor and sway (see docs/play-art-fixes-review.md).
