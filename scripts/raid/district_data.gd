@@ -577,7 +577,7 @@ const AMBIENCE := {
 ## Codex sets the values: any of "fog_color", "fog_density", "ambient_color", "ambient_energy",
 ## "moon_color", "moon_energy", "moon_pitch" and "moon_yaw" (degrees). A district not listed keeps
 ## the shared night.
-const SKIES := {}
+const SKIES := preload("res://scripts/raid/district_sky_profiles.gd").SKIES
 
 
 static func get_district(id: StringName) -> Dictionary:
