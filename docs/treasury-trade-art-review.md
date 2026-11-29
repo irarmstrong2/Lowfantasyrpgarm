@@ -1,0 +1,9 @@
+# Treasury trade details — 14d
+
+The optional helper places a small vault ledger and wax seal on the existing closed small Treasury landmark strongbox. These are visual-only; opening coffers and their prompts are untouched. No cover, layout, collision or navigation is changed. It is not wired into raids yet.
+
+Integration: preload `res://scripts/fx/treasury_trade_art.gd` and call `await TreasuryTradeArt.dress(raid)` once after raid creation. The helper waits for `DistrictLandmarkArt.finished`, checks the district and is idempotent while its `TreasuryTradeArt` root exists; removing the root removes the details. It depends on the current small Treasury landmark strongbox geometry and needs refitting if that changes. Rooms without a small landmark are skipped.
+
+The renderer-backed `tests/treasury_trade_art_test.gd` passed for seeds 4243 and 7319, checking support transforms, chest footprint, unchanged layout, collision, areas and navigation. Same-raid before/after views with manual helper application are in `C:/Users/irarm/Documents/Corvasse-review/14d-treasury-trade-final/`; `evidence.json` records positions and camera. Reproduce with `tools/render_treasury_trade_art.gd -- --out=<new absolute folder>`. During this capture an independently edited `scripts/enemies/officer.gd` failed to parse (`thrown_off` type inference at line 233), and the log recorded officer spawn errors and cleanup leaks; therefore these views do not validate the officer or complete raid. The earlier placement test ran clean. The ledger and seal are subtle at raid distance and can be screened by existing objects; they do not constitute a complete vault, lighting, floor or debris pass.
+
+For Claude: `treasury_vault` uses plain `T` tables at zero-based (row,column) (2,3), (5,4); it has no `D` or decorated meal-table `E` tiles. `treasury_cells` also has none. Templates are unchanged.
