@@ -73,7 +73,7 @@ func open(raid_node: Node3D, district: StringName, raid_seed: int) -> void:
 	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	words.add_child(rule)
 	words.add_child(UiTheme.text(data.flavor, 29, UiTheme.PARCHMENT, "italic"))
-	words.add_child(UiTheme.text("Held by %s: %s" % [data.officer, data.officer_line.to_lower()], 23, UiTheme.DIM))
+	words.add_child(UiTheme.text("Held by %s: %s" % [data.officer, data.officer_line], 23, UiTheme.DIM))
 
 	var foot := VBoxContainer.new()
 	foot.position = Vector2(120, 700)

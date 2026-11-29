@@ -11,6 +11,8 @@ The first six images are ready for the existing `card` override:
 - Saltmarket quest `pens`, first job: `res://assets/ui/districts/saltmarket_quest_pens.png` in that job in `scripts/story/story_data.gd`.
 - Shambles quest `lad_on_stair`, `cold_cellar` job: `res://assets/ui/districts/shambles_quest_cold_cellar.png` in that job in `scripts/story/story_data.gd`.
 
-Claude owns those data files. Until the keys are added, the existing district pictures remain in use. The current quest merge supplies its `card`, but does not expose the quest title or objective line to the loading card; if those are wanted there, add a presentation-only field without changing job selection. Do not alter the card's minimum display time, pause, nav-ready wait or fade.
+Claude owns those data files. Until the keys are added, the existing district pictures remain in use. The current quest merge supplies its `card`, but does not expose the quest title or objective line to the loading card; please add a presentation-only field without changing job selection. The checked Saltmarket quest card also uses a generic officer line with the wrong pronoun for Ferren; please correct the source line. Do not alter the card's minimum display time, pause, nav-ready wait or fade.
+
+The first three pictures were checked under the real loading-card layout at 1600 × 900 and 1024 × 576, with no observed text or footer clipping. Those captures swapped in the background in a review harness: they do not prove production selection until the `card` data keys are wired.
 
 These six cover a sample only. Each remaining operation stage, held-district raid and quest job needs its own art; see the current brief. Images were generated as illustrations and must be imported by Godot before use.
