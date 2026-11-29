@@ -82,7 +82,48 @@ func _build(raid: Node3D) -> void:
 	_removed.clear()
 	_helper.free()
 	_helper = null
+	_backdrop_roofs(raid)
 	_batch_parts()
+
+func _backdrop_roofs(raid: Node3D) -> void:
+	var backdrop := raid.get_node_or_null("Backdrop") as Node3D
+	if backdrop == null: return
+	# Only the generator's six-metre block batches, never its water planes.
+	var tops: Array[Vector3] = []
+	for block: MultiMeshInstance3D in backdrop.find_children("*", "MultiMeshInstance3D", true, false):
+		var bounds := block.multimesh.mesh.get_aabb()
+		if not bounds.size.is_equal_approx(Vector3.ONE): continue
+		for index in block.multimesh.instance_count:
+			var placed := block.multimesh.get_instance_transform(index)
+			var box: AABB = (block.global_transform * placed) * bounds
+			if not is_equal_approx(box.size.x, 6.0) or not is_equal_approx(box.size.z, 6.0): continue
+			tops.append(to_local(Vector3(box.get_center().x, box.end.y, box.get_center().z)))
+	if tops.is_empty(): return
+	var roof: Node3D = A.kit(self, "town/roof-gable.glb", Vector3.ZERO, 1.0)
+	var meshes := roof.find_children("*", "MeshInstance3D", true, false)
+	var bounds := AABB()
+	for i in meshes.size():
+		var mesh: MeshInstance3D = meshes[i]
+		var box: AABB = (roof.global_transform.affine_inverse() * mesh.global_transform) * mesh.get_aabb()
+		bounds = box if i == 0 else bounds.merge(box)
+	var scale := Vector3(6.05, 1.15, 6.05) / bounds.size
+	for mesh: MeshInstance3D in meshes:
+		var local := roof.global_transform.affine_inverse() * mesh.global_transform
+		var multi := MultiMesh.new()
+		multi.transform_format = MultiMesh.TRANSFORM_3D
+		var surfaces := []
+		for surface in mesh.mesh.get_surface_count(): surfaces.append(mesh.get_surface_override_material(surface))
+		multi.mesh = _mesh_with_surfaces(mesh.mesh, surfaces)
+		multi.instance_count = tops.size()
+		for i in tops.size():
+			var origin: Vector3 = tops[i] + Vector3(-3.025, -0.015, -3.025) - bounds.position * scale
+			multi.set_instance_transform(i, Transform3D(Basis.from_scale(scale), origin) * local)
+		var batch := MultiMeshInstance3D.new()
+		batch.name = "BackdropRoofs"
+		batch.multimesh = multi
+		batch.material_override = mesh.material_override
+		add_child(batch)
+	roof.free()
 
 func _batch_parts() -> void:
 	var groups := {}
@@ -92,15 +133,17 @@ func _batch_parts() -> void:
 		if geometry is BoxMesh: shape = ["box", geometry.size]
 		elif geometry is CylinderMesh: shape = ["cylinder", geometry.top_radius, geometry.bottom_radius, geometry.height, geometry.radial_segments]
 		elif geometry is TorusMesh: shape = ["ring", geometry.inner_radius, geometry.outer_radius, geometry.rings, geometry.ring_segments]
-		else: continue
-		var key := [shape, part.material_override]
+		else: shape = ["mesh", geometry]
+		var surfaces := []
+		for surface in geometry.get_surface_count(): surfaces.append(part.get_surface_override_material(surface))
+		var key := [shape, part.material_override, surfaces]
 		if not groups.has(key): groups[key] = []
 		groups[key].append(part)
 	for key: Array in groups:
 		var parts: Array = groups[key]
 		var multi := MultiMesh.new()
 		multi.transform_format = MultiMesh.TRANSFORM_3D
-		multi.mesh = parts[0].mesh
+		multi.mesh = _mesh_with_surfaces(parts[0].mesh, key[2])
 		multi.instance_count = parts.size()
 		for i in parts.size(): multi.set_instance_transform(i, global_transform.affine_inverse() * parts[i].global_transform)
 		var batch := MultiMeshInstance3D.new()
@@ -108,6 +151,13 @@ func _batch_parts() -> void:
 		batch.material_override = key[1]
 		add_child(batch)
 		for part: MeshInstance3D in parts: part.free()
+
+func _mesh_with_surfaces(source: Mesh, surfaces: Array) -> Mesh:
+	if not surfaces.any(func(material): return material != null): return source
+	var copy: Mesh = source.duplicate()
+	for surface in surfaces.size():
+		if surfaces[surface] != null: copy.surface_set_material(surface, surfaces[surface])
+	return copy
 
 func _replace(raid: Node3D, at: Vector3, piece: String) -> bool:
 	var plan: Dictionary = _helper._replacement_plan(raid, {"at": at, "yaw": 0.0, "piece": piece})
@@ -142,7 +192,7 @@ func _building(at: Vector3, template: Dictionary, row: int, col: int, trade: Str
 		else:
 			for y in range(ceili(height / 0.45)):
 				P.box(face, Vector3(2.96, 0.015, 0.035), Vector3(0, y * 0.45 + 0.02, 0.025), colour.darkened(0.30))
-		if not cut and not burned:
+		if not cut and not burned and template.rows[neighbour.y][neighbour.x] != "d":
 			P.box(face, Vector3(0.95, 1.15, 0.08), Vector3(0, 1.65, 0.05), Color("252d30"))
 			for x in [-0.25, 0.25]:
 				P.box(face, Vector3(0.43, 1.08, 0.08), Vector3(x, 1.65, 0.105), WOOD.darkened(0.22))
