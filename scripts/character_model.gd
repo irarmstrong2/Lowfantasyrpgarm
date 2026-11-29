@@ -143,6 +143,7 @@ func _build() -> void:
 			DUELLIST_PAVISIER_ART.apply(self, enemy_kind)
 		elif enemy_kind in [&"warden", &"tallow_lad"]:
 			WARDEN_TALLOW_ART.apply(self, owner_node, enemy_kind)
+		load("res://scripts/fx/quays_enemy_art.gd").apply(self, owner_node, enemy_kind)
 	var current_crew: String = str(owner_node.get("crew_id")) if owner_node else ""
 	var ancestor := get_parent()
 	var in_memory := false
