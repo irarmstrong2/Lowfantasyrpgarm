@@ -181,6 +181,8 @@ The user approved the new rebellion-job model sheet on 11 November. All five loo
 2. The gibbet's hanged man (`street_gibbet_art.gd`) reads badly to the user. Rework the figure.
 3. Oddo's portrait and his model must be the same man. The user says he reads as a goon. Match them (and check Ravel's too).
 
+**Artist update:** the brown mass is identified as the unchanged `dungeon/rubble_half` asset, reproduced beside Brenner; it is not a garment failure. The gibbet figure now hangs with lowered limbs on its existing rig, and its focused checks pass across all four families. Oddo and Ravel's portraits now render directly from `Player.set_crew`, with shoulders, equipment and their live tint; their stock facial features are unchanged. Matched evidence and reproduction tools are recorded in `docs/play-art-fixes-review.md`. Next is the Quays cells, beginning with stills.
+
 **Then, the Quays rework.** The user approved the map (`docs/mockups/cycle7.html`) and Claude has built it: `scripts/raid/district_maps.gd` (routes per stage) and the `quays_*` templates in `scripts/raid/section_templates.gd`. The gameplay is in; the art isn't. In order, stills first for each:
 1. **Dress the Quays cells.** The buildings are plain blocks. Give the warehouse, customs house, chandlers, net-menders, fish market, checkpoint, harbour steps, crane wharf and long quay their trade; the boats (`V`), cranes (`K`), net racks (`Y`) and bollards (`U`) are placeholder boxes. Keep every collision box as it is, because the bot and the navmesh rely on them.
 2. **Doors on `d` tiles.** Reinforcements now walk in through a room's doors (a clerk's whistle, the bell, the fire's alarm), but a `d` tile shows nothing. Put a door there, in the wall it sits against.

@@ -7,3 +7,7 @@ The screenshot in `art-reviews/bugs/quays-brown-blob-2026-11-11.png` shows Brenn
 ## Hanged man — corrected pose
 
 The old `Lie_Pose`, rotated upright, folded the figure beneath its head. The art now freezes the existing rig in an upright pose with hanging arms and legs and a bowed head, retaining the original neck suspension point, scale, meshes and materials. The original gibbet sway, sign, rope anchor, collision and navigation remain in place. `street_gibbet_art_test` passes across all four stock families and the original sway extremes, including collar fit, downward limbs and cleanup. Matched close and raid views are in `C:/Users/irarm/Documents/Corvasse-review/play-art-fixes/baseline/` and `after/`.
+
+## Oddo and Ravel — portraits from their live models
+
+Both 400 × 400 portraits now come from `Player.set_crew` using the crew's actual costume, tint and equipment. Wider framing includes Oddo's bill and shoulders and Ravel's saw, spectacles and bottles; the old enlarged orange face crop is gone. The stock faces themselves remain unchanged. `tools/export_crew_portraits.gd` reproduces the portraits and full-body reference images without writing game saves. Before/after and matching full-body views are under `C:/Users/irarm/Documents/Corvasse-review/play-art-fixes/portraits/`. GPU export completed without script errors; the images were re-imported for the Desktop launcher.

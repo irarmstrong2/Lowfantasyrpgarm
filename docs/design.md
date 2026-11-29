@@ -295,3 +295,4 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 - **The Tallow Men:** while their deal stands, no Tallow lads fight you, and the briefing can send a raid **quiet** (one fewer man in every ambush of two or more, strikes from behind ×1.5, no Varn notice, strongboxes a third lighter). Insult Wick or end the deal and it's a **grudge**: two Tallow lads join one fight in every Waterside and Low Town raid.
 
 - **Street gibbet figure:** the existing rig hangs upright with lowered limbs and bowed head, retaining the original neck anchor and sway (see docs/play-art-fixes-review.md).
+- **Crew portraits:** Oddo and Ravel use shoulder portraits exported from Player.set_crew, keeping the in-game face, costume, tint and equipment.
