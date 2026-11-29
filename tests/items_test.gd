@@ -71,7 +71,7 @@ func _data() -> void:
 	_expect(is_equal_approx(ItemData.stats(ItemData.gear(&"asters_gloves")).riposte_mult, 2.5) and int(ItemData.stats(ItemData.gear(&"vants_keyring")).call_ins) == 1,
 		"Aster's gloves and Vant's keyring carry their traits")
 	_expect(ItemData.worth({"id": &"sword", "tier": 3}) == 120 and ItemData.worth(&"commission_seal") == 45, "worth by tier and by kind")
-	_expect(ItemData.summary({"id": &"sword", "tier": 2}) == "Damage +40%", "a Forged sword adds 40% (%s)" % ItemData.summary({"id": &"sword", "tier": 2}))
+	_expect(ItemData.summary({"id": &"sword", "tier": 2}) == "Damage +40%", "a Forged sword adds 40%% (%s)" % ItemData.summary({"id": &"sword", "tier": 2}))
 	_expect(ItemData.summary({"id": &"jack", "tier": 1}) == "Health +15", "an Issue jack adds 15 health")
 	_expect(ItemData.summary({"id": &"jack", "tier": 3}) == "Health +45 · heavy" and ItemData.summary({"id": &"leathers", "tier": 1}) == "Health +7 · a second roll",
 		"the summary says what weighs and what rolls (%s / %s)" % [ItemData.summary({"id": &"jack", "tier": 3}), ItemData.summary({"id": &"leathers", "tier": 1})])
