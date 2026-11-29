@@ -281,11 +281,11 @@ func _skills() -> void:
 	_expect(is_equal_approx(effects.block_cost, 0.65) and is_equal_approx(effects.max_stamina, 15.0) and is_equal_approx(effects.damage, 0.15), "effects merge (%s)" % [effects])
 	# The sword branch: Brenner's killing end.
 	var sword: Dictionary = SkillData.branches("brenner")[2]
-	_expect(sword.id == "sword" and sword.nodes.map(func(n: Dictionary) -> StringName: return n.id) == [&"edge", &"riposte", &"cleave", &"butchers_work", &"momentum", &"executioner"],
+	_expect(sword.id == "sword" and sword.nodes.map(func(n: Dictionary) -> StringName: return n.id) == [&"edge", &"riposte", &"overhand_chop", &"butchers_work", &"momentum", &"executioner"],
 		"Brenner's third branch is the sword")
 	_expect(SkillData.points(2, 0, learned) == 0 and not SkillData.can_learn("brenner", learned, &"quick_hands", 0), "no points, no learning")
 	# The sixth of a branch: the five before it, level 10, and two points.
-	var wall: Array = [&"braced", &"quick_hands", &"shoulder_in", &"light_fingers", &"hold_the_line"]
+	var wall: Array = [&"braced", &"quick_hands", &"shield_bash", &"light_fingers", &"guarded_thrust"]
 	_expect(not SkillData.can_learn("brenner", wall, &"iron_wall", 2, 9) and not SkillData.can_learn("brenner", wall, &"iron_wall", 1, 10)
 		and not SkillData.can_learn("brenner", wall.slice(0, 4), &"iron_wall", 2, 10) and SkillData.can_learn("brenner", wall, &"iron_wall", 2, 10),
 		"the sixth needs its branch, level 10 and two points")
@@ -321,18 +321,18 @@ func _skills() -> void:
 			for node: Dictionary in branch.nodes:
 				ids[node.id] = ids.get(node.id, 0) + 1
 	_expect(ids.size() == 36 and ids.values().all(func(n: int) -> bool: return n == 1), "no skill id is in both trees")
-	_expect(SkillData.find("brenner", &"nell_keen_edge").is_empty() and SkillData.find("nell", &"braced").is_empty(), "each crew member learns only from their own tree")
-	var nell_learned: Array = [&"nell_keen_edge", &"nell_nimble_fingers", &"nell_blind_side", &"nell_soft_feet", &"nell_third_roll", &"nell_fences_friend", &"nell_deep_pockets"]
+	_expect(SkillData.find("brenner", &"nell_thrown_knife").is_empty() and SkillData.find("nell", &"braced").is_empty(), "each crew member learns only from their own tree")
+	var nell_learned: Array = [&"nell_thrown_knife", &"nell_kick_in", &"nell_blind_side", &"nell_soft_feet", &"nell_third_roll", &"nell_fences_friend", &"nell_deep_pockets"]
 	effects = SkillData.effects("nell", nell_learned)
-	_expect(is_equal_approx(effects.damage, 0.1) and is_equal_approx(effects.swing_discount, 3.0) and is_equal_approx(effects.behind_mult, 1.75)
+	_expect(effects.moves == [&"nell_thrown_knife", &"nell_kick_in"] and is_equal_approx(effects.behind_mult, 1.75)
 		and is_equal_approx(effects.dodge_cost, CrewData.get_crew("nell").dodge_cost - 4.0) and effects.dodge_charges == 1
 		and is_equal_approx(effects.valuable_price, 0.15) and effects.belt_slots == 1, "Nell's effects merge (%s)" % [effects])
-	_expect(SkillData.can_learn("nell", [], &"nell_keen_edge", 1) and not SkillData.can_learn("nell", [], &"nell_flurry", 1), "her nodes need the one before too")
+	_expect(SkillData.can_learn("nell", [], &"nell_thrown_knife", 1) and not SkillData.can_learn("nell", [], &"nell_flurry", 1), "her nodes need the one before too")
 	var start: int = CrewData.get_crew("nell").start_points
-	_expect(SkillData.points(1, 0, [], start) == 3 and SkillData.points(1, 0, [&"nell_keen_edge", &"nell_soft_feet"], start) == 1
+	_expect(SkillData.points(1, 0, [], start) == 3 and SkillData.points(1, 0, [&"nell_thrown_knife", &"nell_soft_feet"], start) == 1
 		and SkillData.points(1, 0, [], CrewData.get_crew("brenner").start_points) == 0, "Nell joins with three points to spend; Brenner with none")
-	_expect(SkillData.find("nell", &"nell_nimble_fingers").name == "Nimble fingers" and SkillData.find("nell", &"nell_soft_feet").name == "Soft feet",
-		"her second Knives and first Light feet nodes are Nimble fingers and Soft feet")
+	_expect(SkillData.find("nell", &"nell_kick_in").name == "Kick-in" and SkillData.find("nell", &"nell_soft_feet").name == "Soft feet",
+		"her second Knives and first Light feet nodes are Kick-in and Soft feet")
 
 
 ## The quartermaster (docs/mockups/cycle5.html frame 1): Pell's man's six pieces a week from the

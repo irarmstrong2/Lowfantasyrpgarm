@@ -71,6 +71,9 @@ var state := State.ACTIVE
 var targeted := false
 ## Seconds the current stagger lasts (longer when stunned against a wall).
 var stagger_duration := 0.0
+## Seconds his shield or guard is still hauled aside (open_guard: Oddo's Hook the shield). Only
+## the men with a guard to open (footman, shieldman, pavisier, duellist) have open_guard().
+var guard_open_left := 0.0
 
 var melee_actions := {}
 
@@ -125,6 +128,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_state_time += delta
+	guard_open_left = maxf(guard_open_left - delta, 0.0)
 	if not alerted:
 		_tick_post(delta)
 	if not is_on_floor():

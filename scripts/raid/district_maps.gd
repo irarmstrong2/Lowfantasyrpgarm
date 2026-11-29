@@ -37,6 +37,41 @@ const MAPS := {
 				"objective": Vector2i(3, 1), "sides": {Vector2i(1, 2): ["quiet", Vector2i(1, 1)]}, "burned": true},
 		},
 	},
+	&"saltmarket": {
+		# Hand-built and open (docs/mockups/cycle10.html): every place built each raid, the city past the edge.
+		"whole": true, "backdrop": true,
+		"cells": {
+			Vector2i(0, 0): {"template": &"saltmarket_carters_lane"},
+			Vector2i(1, 0): {"template": &"saltmarket_permit_market_w", "place": "market"},
+			Vector2i(2, 0): {"template": &"saltmarket_permit_market_e", "place": "market"},
+			Vector2i(3, 0): {"template": &"saltmarket_ferrens_yard"},
+			Vector2i(0, 1): {"template": &"saltmarket_brine_channels"},
+			Vector2i(1, 1): {"template": &"saltmarket_gallows_square"},
+			Vector2i(2, 1): {"template": &"saltmarket_weighing_house", "after": &"saltmarket_weighing_house_burned"},
+			Vector2i(3, 1): {"template": &"saltmarket_salt_gate"},
+			Vector2i(0, 2): {"template": &"saltmarket_salt_pans_n", "place": "pans"},
+			Vector2i(1, 2): {"template": &"saltmarket_salt_sheds"},
+			Vector2i(2, 2): {"template": &"saltmarket_tally_yard"},
+			Vector2i(3, 2): {"template": &"saltmarket_coopers_lane"},
+			Vector2i(0, 3): {"template": &"saltmarket_salt_pans_s", "place": "pans"},
+			Vector2i(1, 3): {"template": &"saltmarket_salt_quay_w", "place": "quay"},
+			Vector2i(2, 3): {"template": &"saltmarket_salt_quay_e", "place": "quay"},
+			Vector2i(3, 3): {"template": &"saltmarket_sluice"},
+		},
+		"stages": {
+			1: {"route": [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(2, 1), Vector2i(2, 2), Vector2i(2, 3)],
+				"objective": Vector2i(2, 1), "sides": {Vector2i(3, 2): ["cache", Vector2i(2, 2)]}},
+			2: {"route": [Vector2i(0, 3), Vector2i(0, 2), Vector2i(0, 1), Vector2i(1, 1), Vector2i(1, 0), Vector2i(0, 0)],
+				"objective": Vector2i(1, 1), "sides": {Vector2i(2, 1): ["quiet", Vector2i(1, 1)]}, "burned": true},
+			3: {"route": [Vector2i(1, 3), Vector2i(2, 3), Vector2i(2, 2), Vector2i(3, 2), Vector2i(3, 1), Vector2i(3, 0)],
+				"objective": Vector2i(3, 1), "sides": {Vector2i(3, 3): ["cache", Vector2i(2, 3)], Vector2i(2, 1): ["quiet", Vector2i(2, 2)]}, "burned": true},
+		},
+		# A quest job's own route, by its objective (the prison break frees them from the salt sheds).
+		"jobs": {
+			&"pens": {"route": [Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2), Vector2i(2, 3)],
+				"objective": Vector2i(1, 2), "sides": {}},
+		},
+	},
 }
 
 
@@ -46,8 +81,20 @@ static func has_map(district: StringName) -> bool:
 
 ## The stage's rooms as RaidGenerator cells, route first (start, ..., objective, ..., the hatch's
 ## room as "officer"), then the side rooms. Enemies are left for the generator to fill. `stage` 1-3.
-static func cells(district: StringName, stage: int) -> Array[Dictionary]:
-	return cells_of(MAPS[district], stage)
+static func cells(district: StringName, stage: int, job := &"") -> Array[Dictionary]:
+	return cells_of(MAPS[district], stage, job)
+
+
+## Whether the district's map has its own route for a quest job (by its objective, e.g. &"pens").
+static func has_job(district: StringName, job: StringName) -> bool:
+	return MAPS.has(district) and MAPS[district].get("jobs", {}).has(job)
+
+
+## The plan a raid follows: a quest job's own route when the map has one, else the stage's.
+static func _plan(map: Dictionary, stage: int, job: StringName) -> Dictionary:
+	if job != &"" and map.get("jobs", {}).has(job):
+		return map.jobs[job]
+	return map.stages[clampi(stage, 1, map.stages.size())]
 
 
 ## Opt-in district flags: "whole" (every square built each stage; those off the route are quiet
@@ -57,8 +104,8 @@ static func flag(district: StringName, key: String) -> bool:
 
 
 ## `cells` for a map dictionary shaped like MAPS' entries (tests pass their own).
-static func cells_of(map: Dictionary, stage: int) -> Array[Dictionary]:
-	var plan: Dictionary = map.stages[clampi(stage, 1, map.stages.size())]
+static func cells_of(map: Dictionary, stage: int, job := &"") -> Array[Dictionary]:
+	var plan := _plan(map, stage, job)
 	var route: Array = plan.route
 	var out: Array[Dictionary] = []
 	for i in route.size():
@@ -90,9 +137,9 @@ static func cells_of(map: Dictionary, stage: int) -> Array[Dictionary]:
 
 
 ## Index of the objective's room in `cells(...)`.
-static func objective_index(district: StringName, stage: int) -> int:
+static func objective_index(district: StringName, stage: int, job := &"") -> int:
 	var map: Dictionary = MAPS[district]
-	var plan: Dictionary = map.stages[clampi(stage, 1, map.stages.size())]
+	var plan := _plan(map, stage, job)
 	return plan.route.find(plan.objective)
 
 

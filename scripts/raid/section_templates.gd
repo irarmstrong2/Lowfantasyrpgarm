@@ -157,7 +157,7 @@ const TEMPLATES := {
 	# Shopfronts: houses with their stalls out, strongboxes by the doors.
 	&"goldsmiths_row": {"floor": "town/road", "rows": [
 		"H#i..i#H",
-		"#bns..c#",
+		"#..s..c#",
 		"A.....sA",
 		".im..gi.",
 		"..b.....",
@@ -210,7 +210,7 @@ const TEMPLATES := {
 		"a.f..f.a",
 		"y.s..s.y",
 		"aD....Da",
-		".E....E.",
+		"...EE...",
 		".y....y.",
 		"aD....Da",
 		"...s....",
@@ -479,4 +479,42 @@ const TEMPLATES := {
 		"..HH....", "..Hdb.U.", "...G....", "=..c..x.", "..U..U.U", "~~~V~~~~", "~~~~~V~~", "~~~~~~~~"]},
 	&"quays_long_quay_e": {"map": true, "open": true, "floor": "town/road", "rows": [
 		"....=~~~", "..x=~~V~", ".G..=~~~", "....=~~~", "U.U.=~~~", "~~~~~~~~", "~~~~~V~~", "~~~~~~~~"]},
+	# --- Saltmarket, hand-built (district_maps.gd; docs/mockups/cycle10.html) -------------------
+	# Codes as the Quays'. Also: X stacked salt sacks, P a cage (the pens), v the gallows' two tiles;
+	# the salt beds are ~ (flat brine you can't walk into).
+	&"saltmarket_carters_lane": {"map": true, "open": true, "floor": "town/road", "rows": [
+		"HH......", "Hd..w...", "HH.x....", "HH....G.", "Hd......", "HH..c...", "HH....W.", "HH......"]},
+	&"saltmarket_permit_market_w": {"map": true, "open": true, "floor": "town/road", "rows": [
+		"#H##H#H#", "#d.m..i.", "..R.....", ".m..g..m", "........", ".i..R.g.", "........", "...G...."]},
+	&"saltmarket_permit_market_e": {"map": true, "open": true, "floor": "town/road", "rows": [
+		"H##H##H#", ".m.d.m..", "........", "g..f..C.", "........", ".m.R.m..", "......C.", "C......."]},
+	&"saltmarket_ferrens_yard": {"map": true, "floor": "town/road", "rows": [
+		"########", "#C.x..C#", "#.X..X.#", "#..O...#", "#d....f#", "#.X..X.#", "#Gt..tG#", "###..###"]},
+	&"saltmarket_brine_channels": {"map": true, "open": true, "floor": "town/road", "rows": [
+		"H.......", "Hd..b...", "~~==~~==", "......G.", ".k..R...", "~~~==~~.", "......k.", "........"]},
+	&"saltmarket_gallows_square": {"map": true, "open": true, "floor": "town/road", "rows": [
+		"........", ".R....R.", "...vv...", "........", ".e.G..e.", "........", "..e..e.f", "Hd......"]},
+	&"saltmarket_weighing_house": {"map": true, "floor": "dungeon/floor_wood_large", "rows": [
+		"###..###", "#o.T..o#", "#..G...#", "..X..X.#", "......d#", "#.T..T.#", "#o..G..#", "###..###"]},
+	# The Weighing House after raid 1's fire: gutted, a corner to sit in.
+	&"saltmarket_weighing_house_burned": {"map": true, "floor": "dungeon/floor_wood_large", "rows": [
+		"###..###", "#r..r.r#", "#......#", "...r...#", "....x..#", "#r.....#", "#..r..r#", "###..###"]},
+	&"saltmarket_salt_gate": {"map": true, "floor": "town/road", "rows": [
+		"###..###", "##G..G##", "#h....h#", "#..BB..#", "#d....f#", "#h....h#", "##G..G##", "###..###"]},
+	&"saltmarket_salt_pans_n": {"map": true, "open": true, "floor": "town/road", "rows": [
+		"Hd......", "........", ".~~.~~.G", ".~~.~~..", "........", ".~~.~~R.", ".~~.~~..", "....X..."]},
+	&"saltmarket_salt_sheds": {"map": true, "floor": "dungeon/floor_wood_large_dark", "rows": [
+		"########", "#PPP.XX#", "#......#", "........", "........", "#.G..R.#", "#X.d.CX#", "########"]},
+	&"saltmarket_tally_yard": {"map": true, "open": true, "floor": "town/road", "rows": [
+		"H.......", "Hd..t...", "....t.c.", "..G.....", "......w.", ".c..R...", "........", "..C....."]},
+	&"saltmarket_coopers_lane": {"map": true, "open": true, "floor": "town/road", "rows": [
+		"#H....HH", ".x....dH", ".b.n...H", "....G..H", ".n....bH", "...R...H", ".k..n..H", "......HH"]},
+	&"saltmarket_salt_pans_s": {"map": true, "open": true, "floor": "town/road", "rows": [
+		"........", ".~~.~~..", ".~~.~~..", "........", "=..x..c.", "~=......", "~~V==...", "~~~~~~~~"]},
+	&"saltmarket_salt_quay_w": {"map": true, "open": true, "floor": "town/road", "rows": [
+		"........", "..c..b..", ".x...U..", "........", "U..U..U.", "~~~~V~~~", "~V~~~~~~", "~~~~~~~~"]},
+	&"saltmarket_salt_quay_e": {"map": true, "open": true, "floor": "town/road", "rows": [
+		"........", "..Hd..x.", "..HH....", ".G...R..", "U..c..U.", "~~~~~~V~", "~~V~~~~~", "~~~~~~~~"]},
+	&"saltmarket_sluice": {"map": true, "open": true, "floor": "town/road", "rows": [
+		"........", "..k...~~", ".x...=~~", "....==~~", "U..=~~~~", "~~~~~~V~", "~~~~~~~~", "~~~~~~~~"]},
 }

@@ -531,6 +531,23 @@ func _open_yard() -> void:
 		if section.kind == "officer":
 			for gate in section.gates:
 				gate.release("barred")
+			# On an open map the yard's rearguard may already be down before the job is done:
+			# the hatch opens now, or it never would.
+			if section.state == section.State.CLEARED and objective_done():
+				_open_hatch()
+
+
+## The yard is clear and the job done: the cellar hatch opens (once), and a rearguard leaves a
+## weapon from one of the crew's lines, at an officer's tier.
+func _open_hatch() -> void:
+	if exit.active:
+		return
+	exit.active = true
+	hud.show_message("The yard is clear. Escape through the cellar hatch.", 6.0)
+	if _encounter() == "rearguard" and Raid.active:
+		var piece := ItemData.gear(Campaign.weapon_drop(), _officer_tier())
+		piece.from = "Off the rearguard, week %d" % Campaign.week
+		Items.pick_up(piece)
 
 
 func _on_quiet_corner_used(_corner: Node3D) -> void:
@@ -782,13 +799,7 @@ func _on_section_cleared(section: Node3D) -> void:
 			_open_yard()
 			hud.show_message("%s is broken. %s." % [DistrictOperation.label(DistrictOperation.place(operation)), _yard_order()], 7.0)
 		if section.kind == "officer" and objective_done():
-			exit.active = true
-			hud.show_message("The yard is clear. Escape through the cellar hatch.", 6.0)
-			# The rearguard leaves a weapon from one of the crew's lines, at an officer's tier.
-			if _encounter() == "rearguard" and Raid.active:
-				var piece := ItemData.gear(Campaign.weapon_drop(), _officer_tier())
-				piece.from = "Off the rearguard, week %d" % Campaign.week
-				Items.pick_up(piece)
+			_open_hatch()
 	if section.enemy_ids.is_empty() or not player.is_alive():
 		return
 	player.heal(BREATHER_HEAL)

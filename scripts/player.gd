@@ -35,6 +35,8 @@ signal flask_changed(active: bool)
 signal crew_changed(id: String)
 ## A blow landed from behind (or set up by Ghost) and did behind_mult damage.
 signal struck_from_behind(target: Node3D)
+## A learned move fired (a CrewData "moves" id): the first-use tip, and tests.
+signal move_used(id: StringName)
 
 enum State { FREE, ATTACK, DODGE, HURT, BIND, DEAD, CATCH }
 
@@ -216,6 +218,29 @@ var _second_cut := false
 var _bleeding := {}
 var _base_speed := -1.0
 
+## Moves skills unlock (SkillData "kind": "move", CrewData "moves"): trigger -> the learned move
+## (with its "id"), built by apply_loadout. Empty, every gesture does what it always did.
+var moves := {}
+## The order _pick_attack checks triggers in; the first that fits the gesture wins. "hold_block"
+## is a stance (_process_catch), not a gesture.
+const TRIGGER_ORDER := ["roll_attack", "after_parry", "block_attack", "locked_f", "recovery_f", "after_powder", "hold_attack"]
+## Attack held this long turns the first cut into the "hold_attack" move. The cut starts on the
+## press as ever; held, its wind-up waits at its end, so a tap is never late.
+const HOLD_TIME := 0.2
+## The share at the end of a roll in which attack fires the "roll_attack" move.
+const ROLL_WINDOW := 0.4
+## Seconds after Ravel's powder in which attack fires "after_powder".
+const POWDER_TIME := 1.0
+var _holding := false
+var _hold_time := 0.0
+var _swing_cost := 0.0
+var _rolled_back := false
+var _powder_left := 0.0
+var _haft_set := false
+var _thrown := false
+## Move id -> seconds before it can be used again (CrewData "cooldown").
+var _cooldowns := {}
+
 @onready var body: Node3D = $Body
 @onready var model: Node3D = $Body/Model
 @onready var hitbox: Area3D = $Body/Hitbox
@@ -234,6 +259,9 @@ func _physics_process(delta: float) -> void:
 	_state_time += delta
 	_parry_left = maxf(_parry_left - delta, 0.0)
 	_riposte_left = maxf(_riposte_left - delta, 0.0)
+	_powder_left = maxf(_powder_left - delta, 0.0)
+	for id in _cooldowns:
+		_cooldowns[id] = maxf(_cooldowns[id] - delta, 0.0)
 	_parry_rearm_left -= delta
 	_free_block_left = maxf(_free_block_left - delta, 0.0)
 	if _flask_left > 0.0:
@@ -290,7 +318,9 @@ func is_guard_up() -> bool:
 func is_guarding(from_position: Vector3) -> bool:
 	if not has_shield:
 		return is_catching() and _faces(from_position)
-	if state != State.FREE or not _guard_up:
+	# Guarded thrust: the shield stays up while he draws back to strike.
+	var guarded: bool = state == State.ATTACK and _swing.get("guarded", false) and _state_time < float(_swing.windup)
+	if not guarded and (state != State.FREE or not _guard_up):
 		return false
 	var to := from_position - global_position
 	to.y = 0.0
@@ -364,6 +394,8 @@ func set_crew(id: String) -> void:
 	_swing = combo[0]
 	_dodges_left = dodge_charges
 	_ghost_ready = false
+	moves = {}
+	_cooldowns = {}
 	if _guard_up:
 		_set_guard(false)
 	has_shield = data.has_shield
@@ -441,14 +473,14 @@ func apply_loadout(bonus: Dictionary) -> void:
 		free_bolt_blocks = false
 	# Another weapon line's moves (Brenner's axe), or back to their own.
 	var data := CrewData.get_crew(crew_id)
-	var moves: Dictionary = data.get("lines", {}).get(bonus.get("weapon_line", &""), {})
-	combo = (moves.combo if moves.has("combo") else data.get("combo", COMBO)).duplicate(true)
+	var moves_line: Dictionary = data.get("lines", {}).get(bonus.get("weapon_line", &""), {})
+	combo = (moves_line.combo if moves_line.has("combo") else data.get("combo", COMBO)).duplicate(true)
 	# A Heavy-tempered weapon: every blow breaks more guard.
 	var heavy := float(bonus.get("swing_poise", 0.0))
 	if heavy > 0.0:
 		for swing: Dictionary in combo:
 			swing.poise = float(swing.get("poise", swing.get("damage", 0.0))) + heavy
-	attack_cost = float(moves.get("attack_cost", data.get("attack_cost", attack_cost)))
+	attack_cost = float(moves_line.get("attack_cost", data.get("attack_cost", attack_cost)))
 	_swing = combo[0]
 	swing_discount = bonus.get("swing_discount", 0.0)
 	bleed_dps = bonus.get("bleed", 0.0)
@@ -465,6 +497,16 @@ func apply_loadout(bonus: Dictionary) -> void:
 	cleave = bonus.get("cleave", false)
 	kill_stamina = bonus.get("kill_stamina", 0.0)
 	ghost = bonus.get("ghost", false)
+	# Learned moves by trigger: the crew member's own, or their weapon line's in its place.
+	var known: Dictionary = data.get("moves", {}).duplicate(true)
+	known.merge(moves_line.get("moves", {}), true)
+	moves = {}
+	_cooldowns = {}
+	for id in bonus.get("moves", []):
+		if known.has(StringName(id)):
+			var move: Dictionary = known[StringName(id)].duplicate(true)
+			move.id = StringName(id)
+			moves[move.trigger] = move
 	_dodges_left = dodge_charges
 	health_changed.emit(health, max_health)
 	stamina_changed.emit(stamina, max_stamina)
@@ -546,15 +588,27 @@ func _process_free(delta: float) -> void:
 	if Input.is_action_just_pressed("dodge") and stamina >= dodge_cost and _dodges_left > 0:
 		_start_dodge(dir)
 	elif Input.is_action_just_pressed("attack") and stamina > 0.0:
-		# Still carrying a sprint's speed: the running thrust.
-		var running := _sprinting or _planar_velocity().length() > move_speed * 1.2
-		_start_swing(thrust if running else combo[0])
+		var move := _pick_attack("attack")
+		if not move.is_empty():
+			_start_move(move)
+		else:
+			# Still carrying a sprint's speed: the running thrust.
+			var running := _sprinting or _planar_velocity().length() > move_speed * 1.2
+			_start_swing(thrust if running else combo[0])
+			# A first cut from a standstill: held on, it may become the hold move.
+			_holding = not running and moves.has("hold_attack")
+			_hold_time = 0.0
 	elif not has_shield and Input.is_action_just_pressed("block"):
 		_start_catch()
 	elif Input.is_action_just_pressed("shove") and stamina > 0.0:
-		var shove := f_move.duplicate()
-		shove.poise += shove_poise_bonus
-		_start_swing(shove)
+		var move := _pick_attack("f")
+		if not move.is_empty():
+			_start_move(move)
+		else:
+			var shove := f_move.duplicate()
+			shove.poise += shove_poise_bonus
+			_start_swing(shove)
+			_powder_left = POWDER_TIME
 	elif Input.is_action_just_pressed("bind") and dressings > 0 and health < max_health:
 		_start_bind()
 	elif InputMap.has_action("drink") and Input.is_action_just_pressed("drink"):
@@ -780,6 +834,8 @@ func _start_swing(swing: Dictionary) -> void:
 	var cost: float = swing.get("cost", attack_cost)
 	if not swing.get("blunt", false):
 		cost = maxf(cost - swing_discount, 0.0)
+	_swing_cost = cost
+	_thrown = false
 	_spend_stamina(cost)
 	var aim := _flat_direction_to(lock_target) if lock_target else _mouse_aim_direction()
 	if aim != Vector3.ZERO:
@@ -792,6 +848,20 @@ func _process_attack(delta: float) -> void:
 	var active_end: float = active_start + _swing.active
 	var total: float = active_end + _swing.recovery
 	var forward := _body_forward()
+	if _holding:
+		# The first cut, still held: its wind-up waits, and held long enough it's the hold move.
+		_hold_time += delta
+		if not Input.is_action_pressed("attack"):
+			_holding = false
+		elif _hold_time >= HOLD_TIME:
+			_holding = false
+			var held := _pick_attack("hold")
+			if not held.is_empty():
+				stamina = minf(stamina + _swing_cost, max_stamina)
+				_start_move(held)
+				return
+		else:
+			_state_time = minf(_state_time, active_start - 0.0001)
 
 	if _state_time < active_start:
 		# Plant for the wind-up; a running thrust keeps its run instead.
@@ -807,7 +877,15 @@ func _process_attack(delta: float) -> void:
 			_second_cut = true
 			_hit_this_swing.clear()
 			Sfx.play("swing", global_position)
-		_apply_hits()
+		if _swing.get("throw", false) or _swing.has("cone"):
+			if not _thrown:
+				_thrown = true
+				if _swing.get("throw", false):
+					_throw_knife()
+				else:
+					_spray()
+		else:
+			_apply_hits()
 	else:
 		_set_planar_velocity(_planar_velocity().move_toward(Vector3.ZERO, _swing.get("brake", 30.0) * delta))
 
@@ -818,10 +896,21 @@ func _process_attack(delta: float) -> void:
 		if Input.is_action_just_pressed("dodge") and stamina >= dodge_cost and _dodges_left > 0:
 			_start_dodge(_input_direction())
 			return
+		if Input.is_action_just_pressed("shove") and stamina > 0.0:
+			var f := _pick_attack("f")
+			if not f.is_empty():
+				_start_move(f)
+				return
 		var next: int = _swing.get("next", -1)
 		if _attack_queued and next >= 0 and stamina > 0.0:
 			_start_swing(combo[next])
 			return
+		if _attack_queued and next < 0 and stamina > 0.0:
+			# A click that chains nowhere: Ravel's cut after the powder, if he knows it.
+			var after := _pick_attack("attack")
+			if not after.is_empty():
+				_start_move(after)
+				return
 
 	if _state_time >= total:
 		_enter_state(State.FREE)
@@ -832,6 +921,8 @@ func _apply_hits() -> void:
 	var targets: Array = hitbox.get_overlapping_bodies()
 	if heavy and cleave:
 		targets.append_array(_cleave_targets())
+	if _swing.has("sweep"):
+		targets.append_array(_sweep_targets(float(_swing.sweep), float(_swing.get("arc", 0.0))))
 	for target in targets:
 		if target in _hit_this_swing or not target.has_method("take_damage"):
 			continue
@@ -851,18 +942,24 @@ func _apply_hits() -> void:
 			_riposte_left = 0.0
 			telling = true
 		# From behind (or set up by Ghost): the blow they never saw.
-		if behind_mult > 1.0 and (_ghost_ready or _is_behind(target)):
+		if behind_mult > 1.0 and (_ghost_ready or _swing.get("from_behind", false) or _is_behind(target)):
 			damage *= behind_mult
 			_ghost_ready = false
 			struck_from_behind.emit(target)
 			# Unseen: the blow they never saw gives back a roll.
 			if unseen:
 				_dodges_left = mini(_dodges_left + 1, dodge_charges)
-		if bleed_dps > 0.0 and not _swing.get("blunt", false):
+		if _swing.has("bleed"):
+			# Bleeder: its own deeper wound.
+			_bleeding[target] = {"wait": 1.0, "ticks": int(_swing.get("bleed_ticks", BLEED_TICKS)), "dps": float(_swing.bleed)}
+		elif bleed_dps > 0.0 and not _swing.get("blunt", false):
 			# Red ribbon: a fresh cut keeps an open wound bleeding three more seconds.
 			var wound: Dictionary = _bleeding.get(target, {"wait": 1.0})
 			wound.ticks = BLEED_TICKS
 			_bleeding[target] = wound
+		# Hook the shield: the guard comes away before the blow lands.
+		if _swing.has("opens_guard") and target.has_method("open_guard"):
+			target.open_guard(float(_swing.opens_guard))
 		target.take_damage(damage, global_position)
 		var killed: bool = target.has_method("is_alive") and not target.is_alive()
 		# Long night: every man killed gives some blood back.
@@ -876,8 +973,107 @@ func _apply_hits() -> void:
 			target.break_poise(extra_poise)
 		if _swing.has("push") and target.has_method("knock_back"):
 			target.knock_back(_flat_direction_to(target) * float(_swing.push))
+		# Shield bash, Turn the blade: he reels, whatever his poise.
+		if _swing.has("staggers") and target.has_method("stagger") and target.has_method("is_alive") and target.is_alive():
+			target.stagger(_flat_direction_to(target) * 3.0, float(_swing.staggers))
+		# Hook the shield: hauled toward you (a knockback bleeds off at 25 m/s/s, so v = sqrt(50 d)).
+		if _swing.has("pull") and target.has_method("knock_back"):
+			target.knock_back(-_flat_direction_to(target) * sqrt(50.0 * float(_swing.pull)))
 		Fx.shake(0.7 if killed else (0.55 if heavy or telling else 0.2))
 		_hitstop(0.12 if killed else (0.1 if heavy or telling else 0.05))
+
+
+# --- Moves skills unlock -------------------------------------------------------------
+
+const KNIFE := preload("res://scripts/items/thrown_knife.gd")
+
+
+## Which learned move `gesture` fires now, or {} when it does what it always has. Gestures are
+## "attack" (a click), "f" (F) and "hold" (attack held HOLD_TIME into a first cut). Triggers are
+## checked in TRIGGER_ORDER and the first that fits wins: roll window > riposte window > block
+## held > locked-on F > a cut's recovery > after the powder > hold.
+func _pick_attack(gesture: String) -> Dictionary:
+	if stamina <= 0.0:
+		return {}
+	for trigger: String in TRIGGER_ORDER:
+		var move: Dictionary = moves.get(trigger, {})
+		if not move.is_empty() and float(_cooldowns.get(move.id, 0.0)) <= 0.0 and _trigger_fits(trigger, gesture, move):
+			return move
+	return {}
+
+
+func _trigger_fits(trigger: String, gesture: String, move: Dictionary) -> bool:
+	match trigger:
+		"roll_attack":
+			return gesture == "attack" and state == State.DODGE and _state_time >= dodge_time * (1.0 - ROLL_WINDOW) \
+				and (_rolled_back or not move.get("backward", false))
+		"after_parry":
+			return gesture == "f" and _riposte_left > 0.0
+		"block_attack":
+			return gesture == "attack" and _guard_up and state == State.FREE
+		"locked_f":
+			if gesture != "f" or not is_instance_valid(lock_target):
+				return false
+			var distance := global_position.distance_to(lock_target.global_position)
+			return distance >= float(move.get("min_range", 0.0)) and distance <= float(move.get("max_range", INF)) \
+				and (not move.has("needs") or lock_target.has_method(String(move.needs)))
+		"recovery_f":
+			# Only out of a cut of the chain (or the running thrust), not out of F or another move.
+			return gesture == "f" and state == State.ATTACK and (combo.has(_swing) or _swing == thrust) \
+				and _state_time >= float(_swing.windup) + float(_swing.active)
+		"after_powder":
+			return gesture == "attack" and _powder_left > 0.0
+		"hold_attack":
+			return gesture == "hold"
+	return false
+
+
+func _start_move(move: Dictionary) -> void:
+	var swing := move
+	if move.get("keep_chain", false):
+		# Kick-in: after it, the next cut follows on from the one it broke into.
+		swing = move.duplicate()
+		swing.next = int(_swing.get("next", -1))
+	if move.has("cooldown"):
+		_cooldowns[move.id] = float(move.cooldown)
+	_powder_left = 0.0
+	_start_swing(swing)
+	move_used.emit(move.id)
+
+
+## Thrown knife: one flies at the lock target (or straight ahead).
+func _throw_knife() -> void:
+	var aim := _flat_direction_to(lock_target) if is_instance_valid(lock_target) else _body_forward()
+	var knife: Area3D = KNIFE.new()
+	knife.direction = aim
+	knife.damage = float(_swing.damage) * damage_mult
+	var parent: Node = get_tree().current_scene if get_tree().current_scene else get_parent()
+	parent.add_child(knife)
+	knife.global_position = global_position + Vector3.UP * 1.2 + aim * 0.6
+
+
+## Vitriol: a short spray in a cone ahead ("cone" m, "cone_degrees" each side). A man holding a
+## guard toward it has the guard worn "guard_wear" times its poise.
+func _spray() -> void:
+	var half := cos(deg_to_rad(float(_swing.get("cone_degrees", 30.0))))
+	Sfx.play("swing", global_position)
+	for enemy: Node3D in _enemies_within(float(_swing.cone)):
+		var to := enemy.global_position - global_position
+		to.y = 0.0
+		if to.length() > 0.01 and to.normalized().dot(_body_forward()) < half:
+			continue
+		var damage := float(_swing.damage) * damage_mult
+		if enemy.has_method("is_guarding_against") and enemy.is_guarding_against(global_position) and enemy.has_method("break_poise"):
+			enemy.break_poise(float(_swing.get("poise", damage)) * float(_swing.get("guard_wear", 1.0)))
+		enemy.take_damage(damage, global_position)
+
+
+## Set the haft (Oddo, right mouse held): what a man charging onto the point from `from_position`
+## takes, or 0 when it isn't set toward him. The shock trooper's charge asks.
+func haft_against(from_position: Vector3) -> float:
+	if not _haft_set or state != State.CATCH or not _faces(from_position):
+		return 0.0
+	return float(moves.get("hold_block", {}).get("damage", 0.0))
 
 
 ## A tip card the first time something happens (StoryData.TIPS), when the story is running.
@@ -889,9 +1085,15 @@ func _tip(id: StringName) -> void:
 
 ## Cleave: everyone the hitbox could strike within CLEAVE_REACH, in the half-circle ahead.
 func _cleave_targets() -> Array:
+	return _sweep_targets(CLEAVE_REACH, 0.0)
+
+
+## Everyone the hitbox could strike within `reach` whose direction has at least `arc` dot with
+## the facing (0: the half-circle ahead; below 0 reaches round the sides).
+func _sweep_targets(reach: float, arc: float) -> Array:
 	var query := PhysicsShapeQueryParameters3D.new()
 	var sphere := SphereShape3D.new()
-	sphere.radius = CLEAVE_REACH
+	sphere.radius = reach
 	query.shape = sphere
 	query.transform = Transform3D(Basis.IDENTITY, global_position + Vector3.UP)
 	query.collision_mask = hitbox.collision_mask
@@ -899,7 +1101,11 @@ func _cleave_targets() -> Array:
 	var found: Array = []
 	for hit: Dictionary in get_world_3d().direct_space_state.intersect_shape(query, 16):
 		var body: Node = hit.collider
-		if body is Node3D and _body_forward().dot((body as Node3D).global_position - global_position) > 0.0:
+		if not body is Node3D:
+			continue
+		var to := (body as Node3D).global_position - global_position
+		to.y = 0.0
+		if to.length() > 0.01 and _body_forward().dot(to.normalized()) > arc:
 			found.append(body)
 	return found
 
@@ -922,6 +1128,8 @@ func _start_dodge(dir: Vector3) -> void:
 		# Nothing held: roll the way you face, or step back from a locked target.
 		dir = -_body_forward() if lock_target else _body_forward()
 	_dodge_dir = dir.normalized()
+	# Away from where he faced (Oddo's Backstep jab wants a roll back).
+	_rolled_back = _dodge_dir.dot(_body_forward()) < -0.3
 	_enter_state(State.DODGE)
 	_invulnerable = true
 	_spend_stamina(dodge_cost)
@@ -953,6 +1161,13 @@ func _process_dodge(delta: float) -> void:
 	if _dodge_queued and t >= 0.5 and stamina >= dodge_cost:
 		_start_dodge(_input_direction())
 		return
+	# Late in the roll, attack fires the roll move (Roll cut, Slip, Backstep jab, Lunge).
+	if Input.is_action_just_pressed("attack"):
+		var move := _pick_attack("attack")
+		if not move.is_empty():
+			_invulnerable = false
+			_start_move(move)
+			return
 	if t >= 1.0:
 		_invulnerable = false
 		_enter_state(State.FREE)
@@ -1027,14 +1242,17 @@ func _take_on_shield(amount: float, from_position: Vector3, attacker: Node) -> v
 		guard_broken.emit()
 		return
 	_spend_stamina(cost)
-	model.play_action("Block_Hit", 0.4)
 	Sfx.play("hit_armour", at)
 	Fx.sparks(at, from_position, 6)
 	Fx.shake(0.25)
+	blocked.emit(false)
+	if state != State.FREE:
+		# On the shield mid-thrust (Guarded thrust): the thrust goes on.
+		return
+	model.play_action("Block_Hit", 0.4)
 	var away := global_position - from_position
 	away.y = 0.0
 	_set_planar_velocity(away.normalized() * 3.5)
-	blocked.emit(false)
 
 
 # --- The catch (no shield) ---------------------------------------------------------
@@ -1055,6 +1273,17 @@ func _process_catch(delta: float) -> void:
 	_set_planar_velocity(_planar_velocity().move_toward(Vector3.ZERO, 60.0 * delta))
 	if lock_target:
 		_turn_toward(_flat_direction_to(lock_target), delta)
+	if _haft_set:
+		# Set the haft: rooted, point out, until right mouse is let go.
+		if not Input.is_action_pressed("block"):
+			_enter_state(State.FREE)
+		return
+	if _caught and Input.is_action_just_pressed("shove") and stamina > 0.0:
+		# Turn the blade: F straight after a catch (only once learned; otherwise as ever).
+		var turn := _pick_attack("f")
+		if not turn.is_empty():
+			_start_move(turn)
+			return
 	if _caught:
 		# Caught one: the rest of the window still turns blows aside, or a cut or a roll ends it.
 		if Input.is_action_just_pressed("attack") and stamina > 0.0:
@@ -1067,6 +1296,10 @@ func _process_catch(delta: float) -> void:
 			_enter_state(State.FREE)
 		return
 	if _state_time >= catch_window + catch_recovery:
+		if moves.has("hold_block") and Input.is_action_pressed("block"):
+			_haft_set = true
+			model.play_action("Block", 30.0)
+			return
 		_enter_state(State.FREE)
 
 
@@ -1145,7 +1378,7 @@ func _process_bleeding(delta: float) -> void:
 			continue
 		wound.wait += 1.0
 		wound.ticks -= 1
-		target.take_damage(bleed_dps, target.global_position)
+		target.take_damage(float(wound.get("dps", bleed_dps)), target.global_position)
 		if wound.ticks <= 0:
 			_bleeding.erase(target)
 
@@ -1192,6 +1425,8 @@ func _process_hurt(delta: float) -> void:
 func _enter_state(new_state: State) -> void:
 	state = new_state
 	_state_time = 0.0
+	_haft_set = false
+	_holding = false
 	if new_state != State.FREE:
 		if _guard_up:
 			_set_guard(false)

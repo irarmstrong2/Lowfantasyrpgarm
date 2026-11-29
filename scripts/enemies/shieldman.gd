@@ -37,8 +37,14 @@ func is_guarding_against(from_position: Vector3) -> bool:
 	return _blocks(from_position)
 
 
+## Hook the shield: the shield hauled aside for `seconds`, and nothing turned meanwhile.
+func open_guard(seconds: float) -> void:
+	guard_open_left = seconds
+	Sfx.play("hit_armour", global_position)
+
+
 func _blocks(from_position: Vector3) -> bool:
-	if state != State.ACTIVE:
+	if state != State.ACTIVE or guard_open_left > 0.0:
 		return false
 	var toward := from_position - global_position
 	toward.y = 0.0

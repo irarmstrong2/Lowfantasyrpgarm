@@ -13,6 +13,9 @@ var _crew_id := ""
 var _crew_row: GridContainer
 ## How the picked crew member fights, under the cards.
 var _note: Label
+## The moves the picked one has learned (cycle 9), under the note, hidden when none.
+var _moves_note: PanelContainer
+var _moves_line: Label
 var _send: Button
 ## Who answers the call-in for whoever's going (scripts/raid/crew_call.gd).
 var _call_line: Label
@@ -215,6 +218,14 @@ func open(id: StringName) -> void:
 	who_block.add_child(_crew_row)
 	_note = UiTheme.text("", 20, Color("d9cfb5"), "italic")
 	who_block.add_child(_note)
+	_moves_note = PanelContainer.new()
+	var moves_edge := UiTheme._box(Color(0, 0, 0, 0), UiTheme.RUST, 0, 0)
+	moves_edge.border_width_left = 2
+	moves_edge.content_margin_left = 10
+	_moves_note.add_theme_stylebox_override("panel", moves_edge)
+	_moves_line = UiTheme.text("", 18, UiTheme.PARCHMENT)
+	_moves_note.add_child(_moves_line)
+	who_block.add_child(_moves_note)
 	_fill_crew()
 	right.add_child(UiTheme.text("What to carry", 19, UiTheme.DIM, "sc", false))
 	_kit_row = HBoxContainer.new()
@@ -318,6 +329,9 @@ func _fill_crew() -> void:
 		_crew_row.add_child(empty)
 	_note.text = CrewData.get_crew(_crew_id).get("fights", "") if _crew_id != "" else ""
 	_note.visible = _note.text != ""
+	var learned: Array = Campaign.crew.get(_crew_id, {}).get("skills", []) if _crew_id != "" else []
+	_moves_line.text = load("res://scripts/ui/move_words.gd").briefing_line(_crew_id, learned) if _crew_id != "" else ""
+	_moves_note.visible = _moves_line.text != ""
 
 
 ## One crew member's card: face, name, what they carry, level and whether they're fit, with

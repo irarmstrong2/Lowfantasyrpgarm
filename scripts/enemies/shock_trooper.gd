@@ -10,6 +10,8 @@ extends EnemyBase
 
 ## True after a charge ended against a wall (cleared when the next charge starts).
 var stunned_by_wall := false
+## True after a charge ended on a set haft (Oddo's Set the haft; cleared like stunned_by_wall).
+var stunned_by_haft := false
 
 var _charging := false
 var _charge_dir := Vector3.ZERO
@@ -41,6 +43,7 @@ func _begin_custom_action(action_name: StringName, _target: Node3D) -> void:
 	_charging = false
 	_travelled = 0.0
 	stunned_by_wall = false
+	stunned_by_haft = false
 	_hit_shape.size = Vector3(1.6, 1.4, 1.2)
 	hitbox.position.z = -0.9
 	lane.visible = true
@@ -67,6 +70,16 @@ func _process_custom_action(delta: float) -> Vector3:
 	if not _hit_landed:
 		for target in hitbox.get_overlapping_bodies():
 			if target.is_in_group("player"):
+				# Run onto a set haft: he takes the point, and he's stunned as against a wall.
+				var haft: float = target.haft_against(global_position) if target.has_method("haft_against") else 0.0
+				if haft > 0.0:
+					stunned_by_haft = true
+					Sfx.play("wall_slam", global_position)
+					Fx.shake(0.6)
+					take_damage(haft, target.global_position)
+					if is_alive():
+						stagger(-_charge_dir * 2.0, wall_stun_time)
+					return Vector3.ZERO
 				target.take_damage(charge_damage, global_position, self)
 				_hit_landed = true
 	if _travelled >= charge_distance:

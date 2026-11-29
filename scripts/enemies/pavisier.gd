@@ -39,9 +39,15 @@ func take_damage(amount: float, from_position: Vector3) -> void:
 	break_poise(amount * GUARD_WEAR)
 
 
+## Hook the shield: the pavise hauled aside for `seconds`.
+func open_guard(seconds: float) -> void:
+	guard_open_left = seconds
+	Sfx.play("hit_armour", global_position)
+
+
 ## True when the pavise is up and toward the blow: on his feet, not mid-swing, facing it.
 func is_guarding_against(from_position: Vector3) -> bool:
-	if state != State.ACTIVE:
+	if state != State.ACTIVE or guard_open_left > 0.0:
 		return false
 	var toward := from_position - global_position
 	toward.y = 0.0

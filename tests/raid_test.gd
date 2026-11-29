@@ -64,38 +64,53 @@ func _check_templates() -> void:
 ## open into each other, rooms with men have spots for them, and each objective has its things.
 func _check_quays_map() -> void:
 	var maps: Script = load("res://scripts/raid/district_maps.gd")
-	for stage in [1, 2, 3]:
-		var cells: Array[Dictionary] = maps.cells(&"quays", stage)
+	# Every hand-built district (the Quays, Saltmarket), each stage and each quest job with its own route.
+	for district: StringName in maps.MAPS:
+		var plans: Array = [[1, &""], [2, &""], [3, &""]]
+		for job: StringName in maps.MAPS[district].get("jobs", {}):
+			plans.append([1, job])
+		for plan: Array in plans:
+			_check_map_route(maps, district, plan[0], plan[1])
+
+
+## One route of a hand-built district: its steps, doorways, men's spots, objective and hatch.
+func _check_map_route(maps: Script, district: StringName, stage: int, job: StringName) -> void:
+	# What each job's objective room needs: three stacks, a chest, guard posts, gallows spots, cages.
+	var need_for := {&"depot": "o", &"dispatches": "x", &"checkpoint": "G", &"gallows": "v", &"pens": "P"}
+	var kind: StringName = job if job != &"" else StringName(DistrictOperation.at_hold(district, 4 - stage).get("objective", ""))
+	var name := "%s %s" % [district, job if job != &"" else str(stage)]
+	if true:
+		var cells: Array[Dictionary] = maps.cells(district, stage, job)
 		var by_pos := {}
 		for c: Dictionary in cells:
 			by_pos[c.pos] = c
 		for c: Dictionary in cells:
 			var rows: Array = SectionTemplates.TEMPLATES[c.template].rows
 			if c.kind in ["combat", "objective", "officer"] and not rows.any(func(r: String) -> bool: return "G" in r or "R" in r or "s" in r):
-				failures.append("quays %d: %s has nowhere for its men to stand" % [stage, c.template])
+				failures.append("%s: %s has nowhere for its men to stand" % [name, c.template])
 			for dir: Vector2i in c.links:
 				var other: Dictionary = by_pos.get(c.pos + dir, {})
 				if other.is_empty() or not (-dir in other.links):
-					failures.append("quays %d: %s links %s one way" % [stage, c.template, dir])
+					failures.append("%s: %s links %s one way" % [name, c.template, dir])
 					continue
 				var open := 0
 				for i in 8:
 					if RaidGenerator._walkable(RaidGenerator._edge_tile(SectionTemplates.TEMPLATES[c.template], dir, i)) \
 							and RaidGenerator._walkable(RaidGenerator._edge_tile(SectionTemplates.TEMPLATES[other.template], -dir, i)):
 						open += 1
-				var joined: bool = maps.same_place(&"quays", c.pos, other.pos)
+				var joined: bool = maps.same_place(district, c.pos, other.pos)
 				# Two open (outdoor) places meet wide; a door into a building is a gate's width.
 				var wide: bool = SectionTemplates.TEMPLATES[c.template].get("open", false) and SectionTemplates.TEMPLATES[other.template].get("open", false)
 				if ((joined or wide) and open < 2) or (not joined and not wide and open != 2):
-					failures.append("quays %d: %s to %s opens %d tiles" % [stage, c.template, other.template, open])
-		var objective: Dictionary = cells[maps.objective_index(&"quays", stage)]
+					failures.append("%s: %s to %s opens %d tiles" % [name, c.template, other.template, open])
+		var objective: Dictionary = cells[maps.objective_index(district, stage, job)]
 		var text := "".join(SectionTemplates.TEMPLATES[objective.template].rows)
-		var needs: String = ["", "o", "x", "G"][stage]
-		if objective.kind != "objective" or text.count(needs) < (3 if needs == "o" else 1):
-			failures.append("quays %d: the objective %s lacks its things" % [stage, objective.template])
+		var needs: String = need_for.get(kind, "")
+		if objective.kind != "objective" or needs == "" or text.count(needs) < (3 if needs in ["o", "P"] else 1):
+			failures.append("%s: the objective %s lacks its things (%s)" % [name, objective.template, kind])
 		var hatch: Dictionary = cells.filter(func(c: Dictionary) -> bool: return c.kind == "officer")[0]
 		if not "x" in "".join(SectionTemplates.TEMPLATES[hatch.template].rows):
-			failures.append("quays %d: %s has no cellar hatch" % [stage, hatch.template])
+			failures.append("%s: %s has no cellar hatch" % [name, hatch.template])
 
 
 ## A tile nobody walks through: a prop with a collider, a brazier, a cage or the stores.
@@ -304,21 +319,19 @@ func _check_built_raid() -> void:
 	await _frames(2)
 
 
-## The pens job swaps only the objective's template and adds its wave; the map stays the same.
+## The pens job: Saltmarket is hand-built, so the prison break takes its own route to the salt sheds
+## (DistrictMaps "jobs"), whose three cages and wave the job uses. Elsewhere (random rooms) the pens
+## job swaps only the objective's template and adds its wave; the map stays the same.
 func _check_pens_layouts() -> void:
 	for seed in range(1, 41):
-		var plain := RaidGenerator.generate(seed, &"saltmarket")
 		var pens := RaidGenerator.generate(seed, &"saltmarket", {"objective": "pens"})
 		var objective: Array = pens.cells.filter(func(c: Dictionary) -> bool: return c.kind == "objective")
-		if objective.size() != 1 or objective[0].template != &"pens" or objective[0].get("wave", []).size() != RaidGenerator.PENS_WAVE:
+		var cages := "".join(SectionTemplates.TEMPLATES[objective[0].template].rows).count("P") if objective.size() == 1 else 0
+		if objective.size() != 1 or cages != 3 or objective[0].get("wave", []).size() != RaidGenerator.PENS_WAVE:
 			failures.append("saltmarket/%d: the pens job didn't set up the pens and their wave" % seed)
 			return
-		var same: bool = plain.cells.size() == pens.cells.size()
-		for i in mini(plain.cells.size(), pens.cells.size()):
-			same = same and plain.cells[i].pos == pens.cells[i].pos and plain.cells[i].links == pens.cells[i].links \
-				and plain.cells[i].enemies == pens.cells[i].enemies
-		if not same:
-			failures.append("saltmarket/%d: the pens job changed the map" % seed)
+		if objective[0].template != &"saltmarket_salt_sheds":
+			failures.append("saltmarket/%d: the prison break doesn't take its own route to the salt sheds" % seed)
 			return
 	# The Tallow grudge: two Tallow lads, both in one fight that isn't the yard.
 	var plain := RaidGenerator.generate(7, &"saltmarket", {})
@@ -690,6 +703,9 @@ func _clear(section: Node3D) -> void:
 
 func _yard_open(raid: Node3D) -> bool:
 	var yard: Node3D = raid.sections.filter(func(s: Node3D) -> bool: return s.kind == "officer")[0]
+	# An open place on a hand-built map has no gates: its way on counts as open once the job is done.
+	if yard.gates.is_empty() and yard.open:
+		return raid.objective_done()
 	return yard.gates.all(func(g: Node3D) -> bool: return not g.is_closed())
 
 
@@ -728,8 +744,15 @@ func _check_gallows() -> void:
 			entry.cut.interact(raid.player)
 	_expect_true(job.saved() == ["Tobin Shaw", "Cuddy Marl"] and not job.complete and not _yard_open(raid),
 		"the other two are cut down, but the garrison still holds the square (%s)" % [job.saved()])
+	# On an open map the yard's rearguard can fall before the job is done: the hatch must still open.
+	var yard: Node3D = raid.sections.filter(func(s: Node3D) -> bool: return s.kind == "officer")[0]
+	yard._on_body_entered(raid.player)
+	await _idle(2)
+	await _clear(yard)
+	_expect_true(yard.state == yard.State.CLEARED and not raid.exit.active, "the yard falls first, and the hatch stays shut while the job isn't done")
 	await _clear(section)
 	_expect_true(job.complete and raid.objective_done() and _yard_open(raid), "with the garrison down the job's done and the yard opens")
+	_expect_true(raid.exit.active, "the yard already cleared, the hatch opens as the job is done")
 	raid.queue_free()
 	await _frames(3)
 
@@ -910,11 +933,12 @@ func _check_events() -> void:
 		match kind:
 			"bell":
 				var before: int = yard.enemy_ids.size()
+				var men_before: int = yard.enemies.size()
 				job._on_body_entered(raid.player)
 				_expect_true(events.bell_left > 0.0 and raid.current_goal()[1] == "Bell-rope", "the bell rings at the job and marks its rope")
 				_expect_true(&"bell" in story.tips_seen, "the bell brings its tip")
 				events._process(BELL_SKIP)
-				_expect_true(yard.enemy_ids.size() == before + events.REINFORCEMENTS, "the bell rung out sends men to the yard (%d -> %d)" % [before, yard.enemy_ids.size()])
+				_expect_true(yard.enemy_ids.size() == before + events.REINFORCEMENTS or (yard.posted and yard.enemies.size() == men_before + events.REINFORCEMENTS), "the bell rung out sends men to the yard (%d -> %d)" % [before, yard.enemy_ids.size()])
 			"patrol":
 				await _teleport(raid.player, job.global_position)
 				for enemy in job.enemies.duplicate():
@@ -936,7 +960,10 @@ func _check_events() -> void:
 				story.tips_seen.erase(&"elite")
 				held._on_body_entered(raid.player)
 				_expect_true(&"prisoner" in story.tips_seen, "coming on the prisoner brings his tip")
-				_expect_true(held.enemies.any(func(e: Node) -> bool: return e.elite != &"") and &"elite" in story.tips_seen, "an elite in the ambush brings the elite tip")
+				# A hand-built room's men were posted (and their elites rolled) when the raid began:
+				# there the tip comes exactly when one of them is an elite.
+				var has_elite: bool = held.enemies.any(func(e: Node) -> bool: return e.elite != &"")
+				_expect_true((has_elite or held.posted) and (&"elite" in story.tips_seen) == has_elite, "an elite in the ambush brings the elite tip")
 				var own: Array[StringName] = [&"warden", &"tallow_lad", &"duellist", &"pavisier"]
 				for id: StringName in own:
 					story.tips_seen.erase(id)
@@ -1069,12 +1096,16 @@ func _check_warehouse_fire() -> void:
 	_expect_true(raid.depots.all(func(d: Node3D) -> bool: return d.can_interact() and d.prompt == "Set the warehouse alight"), "every stack offers to set the warehouse alight")
 	await _teleport(player, warehouse.global_position)
 	var waiting: int = fire.next_section.enemy_ids.size()
+	var waiting_men: int = fire.next_section.enemies.size()
 	raid.depots[1].interact(player)
 	await _frames(2)
 	_expect_true(fire.started and raid.depots[1].lit and not raid.depots[0].lit and not raid.depots[0].can_interact() and not raid.depots[2].can_interact(),
 		"one stack lit starts the fire, and the others take no more lighting")
 	_expect_true(fire.back_gate.is_closed() and not fire.next_gate.is_closed(), "the way back burns shut and the way on opens, even mid-fight")
-	_expect_true(fire.next_section.enemy_ids.size() == waiting + fire.ALARM_MEN.size(), "the alarm puts more men in the next ambush")
+	# A hand-built room's alarm men come through its door at once; a random room's join its ambush.
+	var next_room: Node3D = fire.next_section
+	_expect_true(next_room.enemy_ids.size() == waiting + fire.ALARM_MEN.size() or (next_room.posted and next_room.enemies.size() == waiting_men + fire.ALARM_MEN.size()),
+		"the alarm puts more men in the next ambush")
 	var line: Dictionary = root.get_node("Story").tracker_entries()[0]
 	_expect_true(line.step == "Get clear before it goes up" and line.progress.ends_with(" s"), "the tracker counts down (%s, %s)" % [line.step, line.progress])
 	# The fire takes the rest in turn; the job's done once all three burn.
@@ -1192,6 +1223,21 @@ func _check_posts() -> void:
 	await _frames(30)
 	var box_lid: Node3D = box.find_child("chest_lid", true, false)
 	_expect_true(box_lid != null and box_lid.rotation.x < -1.5 and not box.can_interact(), "a strongbox's lid swings open (%s)" % [box_lid.rotation.x if box_lid else 0.0])
+	# The camera draws back in an open street and comes in again indoors (quiet places: nobody to fight).
+	var rig: Node = raid.get_node("PlayerRig/CameraRig")
+	var street: Array = raid.sections.filter(func(s: Node3D) -> bool: return s.kind == "street" and s.open)
+	var indoors: Array = raid.sections.filter(func(s: Node3D) -> bool: return s.kind == "street" and not s.open)
+	if street.is_empty() or indoors.is_empty():
+		failures.append("the whole Quays has no quiet open street and quiet building to test the camera in")
+	else:
+		player.health = player.max_health
+		await _teleport(player, street[0].global_position)
+		await create_timer(3.0).timeout
+		var drawn_back: float = rig._open_pullback
+		await _teleport(player, indoors[0].global_position)
+		await create_timer(3.0).timeout
+		_expect_true(drawn_back > rig.open_pullback * 0.8 and rig._open_pullback < 1.0,
+			"the camera draws back in an open street (%.1f m) and comes in indoors (%.1f m)" % [drawn_back, rig._open_pullback])
 	raid.queue_free()
 	await _frames(3)
 
@@ -1314,6 +1360,9 @@ func _expect_true(condition: bool, what: String) -> void:
 
 
 func _expect_closed(section: Node3D, closed: bool, what: String) -> void:
+	# An open place on a hand-built map has no gates to bar or open (its fights hold by posts).
+	if section.gates.is_empty() and section.get("open") == true:
+		return
 	var gates: Array = section.gates.filter(func(g: Node3D) -> bool: return g.is_closed())
 	if (gates.size() == section.gates.size()) != closed or (not closed and not gates.is_empty()):
 		failures.append(what)

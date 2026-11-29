@@ -192,6 +192,14 @@ func _run() -> void:
 	skills.open("brenner")
 	await _seconds(0.8)
 	await _shot("21_dossier_skills")
+	# Cycle 9: two moves learned, Shield bash's card open, and the Moves line.
+	var kept_skills: Array = campaign.crew.brenner.skills.duplicate()
+	campaign.crew.brenner.skills = [&"braced", &"quick_hands", &"shield_bash", &"deep_lungs", &"roll_cut"]
+	skills._selected = &"shield_bash"
+	skills._rebuild()
+	await _seconds(0.5)
+	await _shot("21b_dossier_moves")
+	campaign.crew.brenner.skills = kept_skills
 	skills.close()
 	await _seconds(0.2)
 	var kit_briefing: CanvasLayer = hub.open_briefing(&"saltmarket")
@@ -428,11 +436,11 @@ func _crew_shots() -> void:
 	campaign.crew.brenner.wounded = 0
 	await _seconds(0.2)
 
-	campaign.crew.nell.skills = [&"nell_keen_edge", &"nell_soft_feet"]
+	campaign.crew.nell.skills = [&"nell_thrown_knife", &"nell_soft_feet"]
 	var dossier: CanvasLayer = load("res://scripts/ui/crew_dossier.gd").new()
 	hub.add_child(dossier)
 	dossier.open("nell")
-	dossier._selected = &"nell_nimble_fingers"
+	dossier._selected = &"nell_kick_in"
 	dossier._rebuild()
 	await _seconds(0.8)
 	await _shot("35_dossier_nell")

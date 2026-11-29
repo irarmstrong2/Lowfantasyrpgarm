@@ -5,6 +5,10 @@ extends RefCounted
 ## Points: one per level gained and one per flashback. Learned node ids live in the crew
 ## entry; Campaign.crew_bonus() folds their effects in.
 ## Effect keys: "+key" adds to whatever is there, a plain key sets the value.
+## Move nodes (docs/mockups/cycle9.html) unlock a move instead of a number: {"kind": "move",
+## "move": a CrewData "moves" id (the node's own id too), "name", "text" (plain words, the input
+## first), "against": the enemies it's good for, "replaces"/"was": the skill it took the place of
+## and what that did, for its card}. effects() gathers them into "moves".
 
 const TREES := {
 	"brenner": [
@@ -13,12 +17,16 @@ const TREES := {
 				"text": "Blocking costs less: a blow on the shield takes 65% of its damage from stamina instead of 80%."},
 			{"id": &"quick_hands", "name": "Quick hands", "effect": {"parry_window": 0.19},
 				"text": "A little longer to parry: the window grows from 0.15 to 0.19 seconds after you raise the shield."},
-			{"id": &"shoulder_in", "name": "Shoulder in", "effect": {"+shove_poise": 15.0},
-				"text": "The shove hits harder: 15 more poise damage, enough to stagger most men outright."},
+			{"id": &"shield_bash", "kind": "move", "move": &"shield_bash", "name": "Shield bash",
+				"text": "F after a parry: the shield's rim in his face. 8 damage, and he always staggers. 15 stamina.",
+				"against": "Shieldmen; a line of footmen",
+				"replaces": "Shoulder in", "was": "the shove hit harder"},
 			{"id": &"light_fingers", "name": "Light fingers", "effect": {"+officer_tier": 1},
 				"text": "The piece an officer drops comes one tier better."},
-			{"id": &"hold_the_line", "name": "Hold the line", "effect": {"hold_the_line": true},
-				"text": "After a parry, blocking costs no stamina for two seconds."},
+			{"id": &"guarded_thrust", "kind": "move", "move": &"guarded_thrust", "name": "Guarded thrust",
+				"text": "Attack while blocking: a thrust from behind the shield, which stays up through the wind-up. 20 damage, 18 stamina.",
+				"against": "A harbour warden's hook; Commission duellists",
+				"replaces": "Hold the line", "was": "free blocking for two seconds after a parry"},
 			# The sixth: needs the five before it and level 10, and costs 2 points.
 			{"id": &"iron_wall", "name": "Iron wall", "effect": {"iron_wall": true}, "level": 10, "cost": 2,
 				"text": "A perfect parry staggers every man within 3 m, not just the one who swung."},
@@ -26,8 +34,10 @@ const TREES := {
 		{"id": "veteran", "name": "Veteran", "line": "wind and nerve", "nodes": [
 			{"id": &"deep_lungs", "name": "Deep lungs", "effect": {"+max_stamina": 15.0},
 				"text": "15 more stamina."},
-			{"id": &"light_step", "name": "Light step", "effect": {"dodge_cost": 20.0},
-				"text": "A roll costs 20 stamina instead of 25."},
+			{"id": &"roll_cut", "kind": "move", "move": &"roll_cut", "name": "Roll cut",
+				"text": "Attack late in a roll: come up cutting, a wide stroke. 18 damage to everyone at your front and sides. 16 stamina.",
+				"against": "The end man of a footman line; a crossbowman reloading",
+				"replaces": "Light step", "was": "a roll cost 20 stamina, not 25"},
 			{"id": &"deep_pockets", "name": "Deep pockets", "effect": {"+belt_slots": 1},
 				"text": "One more slot on the belt for a fire pot or a flask."},
 			{"id": &"steady", "name": "Steady", "effect": {"hurt_time": 0.15},
@@ -43,8 +53,10 @@ const TREES := {
 				"text": "Every blow does 15% more damage."},
 			{"id": &"riposte", "name": "Riposte", "effect": {"riposte_mult": 2.5},
 				"text": "The blow after a parry does x2.5 instead of x2."},
-			{"id": &"cleave", "name": "Cleave", "effect": {"cleave": true},
-				"text": "The heavy third blow sweeps everyone in front of you, not just who it meets."},
+			{"id": &"overhand_chop", "kind": "move", "move": &"overhand_chop", "name": "Overhand chop",
+				"text": "Hold attack half a second: both hands over the top. 45 damage to everyone in front of you. 28 stamina.",
+				"against": "Pavisiers; shock troopers",
+				"replaces": "Cleave", "was": "the heavy third blow swept everyone in front"},
 			{"id": &"butchers_work", "name": "Butcher's work", "effect": {"opening_mult": 2.0},
 				"text": "A staggered man is wide open: your blows on him do x2 instead of x1.5."},
 			{"id": &"momentum", "name": "Momentum", "effect": {"kill_stamina": 20.0},
@@ -57,10 +69,14 @@ const TREES := {
 	# Nell's tree. Ids carry "nell_" so none is shared with Brenner's.
 	"nell": [
 		{"id": "knives", "name": "Knives", "line": "the short blade", "nodes": [
-			{"id": &"nell_keen_edge", "name": "Keen edge", "effect": {"+damage": 0.1},
-				"text": "Your cuts do a tenth more damage."},
-			{"id": &"nell_nimble_fingers", "name": "Nimble fingers", "effect": {"+swing_discount": 3.0},
-				"text": "Each swing costs 3 less stamina. Knives swing often, so it adds up."},
+			{"id": &"nell_thrown_knife", "kind": "move", "move": &"nell_thrown_knife", "name": "Thrown knife",
+				"text": "F while locked on, over 4 m off: a knife off the belt. 12 damage, and a crossbowman taking aim loses the shot. 3 seconds before the next.",
+				"against": "Crossbowmen; grenadiers",
+				"replaces": "Keen edge", "was": "cuts did a tenth more damage"},
+			{"id": &"nell_kick_in", "kind": "move", "move": &"nell_kick_in", "name": "Kick-in",
+				"text": "F as a cut recovers: a boot to the knee, and the next cut follows on as if you never stopped.",
+				"against": "Any man she's already cutting",
+				"replaces": "Nimble fingers", "was": "each swing cost 3 less stamina"},
 			{"id": &"nell_blind_side", "name": "Blind side", "effect": {"behind_mult": 1.75},
 				"text": "A strike from behind does ×1.75 instead of ×1.5."},
 			{"id": &"nell_red_ribbon", "name": "Red ribbon", "effect": {"bleed": 2.0},
@@ -79,10 +95,14 @@ const TREES := {
 				"text": "Your rolls carry you a fifth further."},
 			{"id": &"nell_third_roll", "name": "Third roll", "effect": {"+dodge_charges": 1},
 				"text": "A third roll in a row before you need a breather."},
-			{"id": &"nell_quick_catch", "name": "Quick catch", "effect": {"+catch_window": 0.05},
-				"text": "A little longer to catch a blow: a twentieth of a second more."},
-			{"id": &"nell_ghost", "name": "Ghost", "effect": {"ghost": true},
-				"text": "Roll through a blow and your next cut counts as from behind."},
+			{"id": &"nell_turn_the_blade", "kind": "move", "move": &"nell_turn_the_blade", "name": "Turn the blade",
+				"text": "F after a catch: turn his blade back on him. He reels for a second and a half.",
+				"against": "Any man who swings at her",
+				"replaces": "Quick catch", "was": "a twentieth of a second more to catch"},
+			{"id": &"nell_slip", "kind": "move", "move": &"nell_slip", "name": "Slip",
+				"text": "Attack late in a roll past him: a stab as you go by, 14 damage, counted as from behind.",
+				"against": "Commission duellists; shieldmen; pavisiers",
+				"replaces": "Ghost", "was": "rolling through a blow made the next cut count as from behind"},
 			# The sixth: needs the five before it and level 10, and costs 2 points.
 			{"id": &"nell_smoke_and_mirrors", "name": "Smoke and mirrors", "effect": {"vanish": true}, "level": 10, "cost": 2,
 				"text": "A caught blade makes every man within 4 m lose you: they reel for two seconds."},
@@ -109,12 +129,16 @@ const TREES := {
 				"text": "Your strikes do a tenth more damage."},
 			{"id": &"oddo_balanced", "name": "Balanced", "effect": {"+swing_discount": 3.0},
 				"text": "Each swing costs 3 less stamina."},
-			{"id": &"oddo_hook", "name": "Hook and pull", "effect": {"+shove_poise": 15.0},
-				"text": "The haft sweep breaks a guard faster: 15 more poise."},
+			{"id": &"oddo_hook_the_shield", "kind": "move", "move": &"oddo_hook_the_shield", "name": "Hook the shield",
+				"text": "F while locked on to a man with a shield: the hook over its rim. His guard is open for a second and a half, and he's pulled 1.5 m to you.",
+				"against": "Shieldmen; pavisiers",
+				"replaces": "Hook and pull", "was": "the haft sweep broke a guard faster"},
 			{"id": &"oddo_bill_edge", "name": "Bill edge", "effect": {"bleed": 2.0},
 				"text": "The hooked edge makes them bleed: 2 a second for three seconds."},
-			{"id": &"oddo_reaper", "name": "Reaper", "effect": {"flurry": true},
-				"text": "The spin at the end of the chain strikes twice."},
+			{"id": &"oddo_overhead", "kind": "move", "move": &"oddo_overhead", "name": "Overhead",
+				"text": "Hold attack: the whole haft brought down from above. 40 damage, and it breaks a guard.",
+				"against": "Pavisiers; shock troopers",
+				"replaces": "Reaper", "was": "the spin at the end of the chain struck twice"},
 			# The sixth: needs the five before it and level 10, and costs 2 points.
 			{"id": &"oddo_sweep_the_line", "name": "Sweep the line", "effect": {"cleave": true}, "level": 10, "cost": 2,
 				"text": "The heavy spin strikes every man around you, not just the ones in front."},
@@ -123,10 +147,14 @@ const TREES := {
 			{"id": &"oddo_wind", "name": "Long wind", "effect": {"+max_stamina": 15.0},
 				"text": "15 more stamina."},
 			# 5 under CrewData's dodge_cost of 24.
-			{"id": &"oddo_footwork", "name": "Footwork", "effect": {"dodge_cost": 19.0},
-				"text": "A roll costs 5 less stamina."},
-			{"id": &"oddo_steady", "name": "Planted feet", "effect": {"hurt_time": 0.15},
-				"text": "A hit staggers you for less time."},
+			{"id": &"oddo_backstep_jab", "kind": "move", "move": &"oddo_backstep_jab", "name": "Backstep jab",
+				"text": "Attack late in a roll backwards: a stab at the very end of the haft. 16 damage.",
+				"against": "Any man pressing him close",
+				"replaces": "Footwork", "was": "a roll cost 5 less stamina"},
+			{"id": &"oddo_set_the_haft", "kind": "move", "move": &"oddo_set_the_haft", "name": "Set the haft",
+				"text": "Hold right mouse and keep still: butt to the ground, point out. A man who charges onto it is stunned and takes 30.",
+				"against": "Shock troopers",
+				"replaces": "Planted feet", "was": "a hit staggered him for less time"},
 			{"id": &"oddo_turn_aside", "name": "Turn aside", "effect": {"+catch_window": 0.05},
 				"text": "A little longer to turn a blade with the haft."},
 			{"id": &"oddo_second_wind", "name": "Old soldier's luck", "effect": {"second_wind": true},
@@ -159,8 +187,10 @@ const TREES := {
 				"text": "Each cut costs 3 less stamina."},
 			{"id": &"ravel_anatomy", "name": "Anatomy", "effect": {"behind_mult": 1.6},
 				"text": "He knows where to cut: a strike from behind does x1.6."},
-			{"id": &"ravel_open_vein", "name": "Open vein", "effect": {"bleed": 2.5},
-				"text": "Your cuts make them bleed: 2.5 a second for three seconds."},
+			{"id": &"ravel_bleeder", "kind": "move", "move": &"ravel_bleeder", "name": "Bleeder",
+				"text": "Hold attack: one slow pull of the saw. He bleeds 4 a second for 4 seconds. 22 stamina.",
+				"against": "Big men he can't finish quickly",
+				"replaces": "Open vein", "was": "cuts bled 2.5 a second"},
 			{"id": &"ravel_amputate", "name": "Amputate", "effect": {"flurry": true},
 				"text": "The chop at the end of the chain strikes twice."},
 			# The sixth: needs the five before it and level 10, and costs 2 points.
@@ -172,8 +202,10 @@ const TREES := {
 				"text": "One more slot on the belt."},
 			{"id": &"ravel_strong_brew", "name": "Strong brew", "effect": {"+dressing_heal": 10.0},
 				"text": "Field dressings heal 10 more."},
-			{"id": &"ravel_caustic", "name": "Caustic powder", "effect": {"+shove_poise": 15.0},
-				"text": "The powder breaks a guard faster: 15 more poise."},
+			{"id": &"ravel_powder_then_cut", "kind": "move", "move": &"ravel_powder_then_cut", "name": "Powder, then cut",
+				"text": "Attack within a second of the powder (F): the cut counts as from behind.",
+				"against": "Any man facing him",
+				"replaces": "Caustic powder", "was": "the powder broke a guard faster"},
 			{"id": &"ravel_quick_catch", "name": "Surgeon's reflex", "effect": {"+catch_window": 0.05},
 				"text": "A little longer to catch a blade."},
 			{"id": &"ravel_last_draught", "name": "Last draught", "effect": {"second_wind": true},
@@ -187,12 +219,16 @@ const TREES := {
 				"text": "Strongboxes give a fifth more coin."},
 			{"id": &"ravel_measured_breath", "name": "Measured breath", "effect": {"+max_stamina": 15.0},
 				"text": "15 more stamina."},
-			{"id": &"ravel_light_step", "name": "Light step", "effect": {"dodge_cost": 15.0},
-				"text": "A roll costs 5 less stamina."},
+			{"id": &"ravel_vitriol", "kind": "move", "move": &"ravel_vitriol", "name": "Vitriol",
+				"text": "F while locked on, 3 to 6 m off: a short spray of oil of vitriol. It wears a guard down three times as fast.",
+				"against": "Shieldmen; anyone holding a guard",
+				"replaces": "Light step", "was": "a roll cost 5 less stamina"},
 			{"id": &"ravel_pharmacopoeia", "name": "Pharmacopoeia", "effect": {"+valuable_price": 0.15},
 				"text": "Valuables sell for 15% more. He knows what's rare."},
-			{"id": &"ravel_composure", "name": "Composure", "effect": {"hurt_time": 0.15},
-				"text": "A hit staggers you for less time."},
+			{"id": &"ravel_lunge", "kind": "move", "move": &"ravel_lunge", "name": "Lunge",
+				"text": "Attack late in a roll: out of it and in under his arm. 15 damage.",
+				"against": "A crossbowman reloading",
+				"replaces": "Composure", "was": "a hit staggered him for less time"},
 			# The sixth: needs the five before it and level 10, and costs 2 points.
 			{"id": &"ravel_field_surgeon", "name": "Field surgeon", "effect": {"+dressing_heal": 20.0}, "level": 10, "cost": 2,
 				"text": "Binding a wound heals 20 more, on top of Strong brew."},
@@ -250,11 +286,18 @@ static func points(level: int, flashbacks: int, learned: Array, start := 0, crew
 	return maxi(level - 1 + flashbacks + start - spent, 0)
 
 
-## All learned effects merged: "+key" values add up, plain keys are set.
+## All learned effects merged: "+key" values add up, plain keys are set. Move nodes ("kind":
+## "move") add their move id to "moves" instead (CrewData "moves"; Player.apply_loadout).
 static func effects(crew_id: String, learned: Array) -> Dictionary:
 	var out := {}
 	for id in learned:
-		for key: String in find(crew_id, id).get("effect", {}):
+		var node := find(crew_id, id)
+		if node.get("kind", "") == "move":
+			if not out.has("moves"):
+				out.moves = []
+			out.moves.append(StringName(node.move))
+			continue
+		for key: String in node.get("effect", {}):
 			var value = find(crew_id, id).effect[key]
 			if key.begins_with("+"):
 				var name := key.trim_prefix("+")

@@ -3,9 +3,18 @@ extends Node
 ## aim line, a charge lane, a grenadier winding up a throw, low health with dressings left,
 ## something to use.
 
-var player: Node3D
+var player: Node3D:
+	set(value):
+		player = value
+		# A move's card the first time it's used in a campaign (StoryData.TIPS "move_<id>").
+		if is_instance_valid(player) and player.has_signal("move_used") and not player.is_connected("move_used", _on_move_used):
+			player.connect("move_used", _on_move_used)
 
 var _wait := 0.0
+
+
+func _on_move_used(id: StringName) -> void:
+	Story.show_tip(StringName("move_%s" % id))
 
 
 func _process(delta: float) -> void:

@@ -174,6 +174,16 @@ Review round 3 corrections are complete, including the urgent prisoner-placement
 
 The user approved the new rebellion-job model sheet on 11 November. All five looks are now built on existing models and rigs: gallows/condemned, informer, opened grain stores, weapon racks and townsfolk. Each part has matched in-game views, focused/shared checks and a separate commit; `docs/rebellion-art-review.md` records the completed work. The existing-model/FX reuse above was independent work. Artist continuation has now connected the dedicated prisoner-release event and verified detachment before placeholder deletion; `docs/street-fixtures-art-review.md` records that integration. Remaining coder requests are Ravel's crew-context saw preview and the separately placed Old Baths rooms.
 
+## Stop: Saltmarket (from Claude, 28 November)
+The user chose **cycle 10** (`docs/mockups/cycle10.html`) as the Saltmarket map, and Claude is building it. Please
+stop your own Saltmarket build:
+- **Leave alone and don't commit:** the uncommitted `&"saltmarket"` entry in `scripts/raid/district_maps.gd`,
+  `scripts/fx/saltmarket_map_art.gd`, `tests/saltmarket_map_test.gd`, `tests/saltmarket_map_art_test.gd` and
+  `tests/saltmarket_fixture_bounds.gd`. Claude will replace the map entry with cycle 10's; the rest is yours to delete
+  or keep for reuse.
+- **Next:** once cycle 10 is built, dressing it (salt pans, sheds, the Weighing House, the Salt Gate, Ferren's yard,
+  the quay) will be your next art item, and your sketch's ideas are welcome there.
+
 ## 14c. Do these now (from Claude, 28 November, after the user played again)
 
 The user played the latest build and asked for these to be passed to you. One item at a time, matched stills from the
@@ -203,6 +213,31 @@ raid camera in a real raid, one commit per item.
    `district_landmark_art.gd`, `RaidKit` dressing). Keep anything that is cover the fights rely on, meaning a prop
    with collision. Claude owns template tile layouts: list any tile placements that read wrong, in your review
    doc, and Claude will move them. Those districts also get hand-built maps later, one at a time.
+5. **Background sound for each district** (the user asked for you to take this on).
+   - **What's wired:** `DistrictData.AMBIENCE` names each district's loops; `Music.ambience()` plays
+     `assets/audio/ambience/<id>.ogg|mp3|wav` and skips a missing file. Five exist (wind, rain, harbour, drips, fire).
+     Six are named but missing: `gulls` (with rigging and ropes), `flies`, `crowd` (a distant night murmur), `birds`
+     (night birds and crickets for Lindenhall), `bells` (distant tower bells) and `forge` (hammering at night).
+   - **Finding them:** source free CC0 recordings from sites with direct downloads (OpenGameArt, Kenney's audio
+     packs, Sonniss's free GDC bundles; Freesound needs a login, so skip it).
+   - **Making loops:** cut seamless loops of 20 to 60 s, keep files small, and set a level in `Music.AMBIENCE_DB`.
+     Add each to `CREDITS.md`.
+   - **Your call:** add positional sounds where they help, such as gulls over water, a hammer near a forge, or a
+     tavern near a lit window.
+   - **Before downloading:** list each file (name, source link, licence, size) for the user's yes.
+   - **Synthesizing:** only if nothing usable exists, and say so.
+6. **Visual flavor per district,** coded onto what exists (particles, small animated props, light), and never in
+   the way of a fight:
+   - gulls and drifting mist on the Quays;
+   - salt dust in Saltmarket;
+   - flies and steam in the tanneries;
+   - laundry lines and smoke in Low Town;
+   - dye-coloured run-off in Weavers' Steps;
+   - moths at lamps on the Terraces;
+   - banners and torch smoke in the Citadel.
+
+   Rats, cats or crows can scatter when you pass. Keep collision and navigation unchanged, and keep it cheap to
+   render.
 
 **Artist update, 28 November:** the opened Quays backdrop has batched roofs and the trade pass follows the new tiles (`2e4688c`); door frames fit the visible player and full-height or cutaway walls (`ce89e3f`). The forge's floor is clear of raised rubble (`9b2673d`), and selected incongruous decorative clutter is suppressed without moving cover or changing the other seeded placements (`6e58306`). `docs/14c-clutter-review.md` records before/after views and the authored cover needing layout attention. The Weavers' stair was inspected in an actual raid: its ramp and visible steps rise together, with 5–16 cm of centreline difference between the smooth slope and stepped treads; the climb and nav path pass. Eleven defined trophies were checked on three equipment looks in idle, running and guard poses; fine contact, intermediate tiers and attack/dodge poses have not all been verified. The Keep has no trophy definition.
 

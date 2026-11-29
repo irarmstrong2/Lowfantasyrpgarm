@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corvasse Cycle 10: Saltmarket, hand-built and open</title>
+<style>
+@font-face { font-family: "IM Fell English"; src: url(fonts/IMFellEnglish-Regular.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: "IM Fell English"; src: url(fonts/IMFellEnglish-Italic.ttf) format("truetype"); font-style: italic; font-display: swap; }
+@font-face { font-family: "IM Fell English SC"; src: url(fonts/IMFellEnglishSC-Regular.ttf) format("truetype"); font-display: swap; }
+:root { --soot:#0c0b0a; --iron:#5c4c3d; --parchment:#e0d4b3; --dim:#948a78; --teal:#73998f; --ochre:#c7994d; --blood:#c0412b;
+  --display:"IM Fell English SC", Georgia, serif; --body:"IM Fell English", Georgia, serif; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--soot); color: var(--parchment); font-family: var(--body); }
+.page { max-width: 1240px; margin: 0 auto; padding: 40px 16px 80px; display: grid; gap: 40px; }
+h1 { font: 400 44px/1.05 var(--display); margin: 0; }
+h2 { font: 400 30px/1.1 var(--display); margin: 0; }
+h2 .num { color: var(--ochre); margin-right: 10px; }
+p, li { font-size: 18px; line-height: 1.5; }
+.muted { color: var(--dim); }
+ul { margin: 0; padding-left: 20px; color: var(--dim); display: grid; gap: 4px; }
+ul b { color: var(--parchment); font-weight: 400; }
+.mapwrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+.map { width: 100%; height: auto; background: #12100e; border: 1px solid #2a241e; }
+.stages { display: flex; gap: 10px; flex-wrap: wrap; }
+.stages button { font: 18px var(--display); color: var(--parchment); background: #1c1814; border: 1px solid var(--iron); padding: 8px 16px; cursor: pointer; }
+.stages button[aria-pressed="true"] { border-color: var(--ochre); background: #2b2117; box-shadow: inset 0 -3px 0 var(--sc, var(--ochre)); }
+.stages button:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+.side { display: grid; gap: 14px; }
+.card { border: 1px solid var(--iron); background: #15120f; padding: 16px 18px; display: grid; gap: 8px; }
+.card h3 { font: 400 22px var(--display); margin: 0; }
+.card ol { margin: 0; padding-left: 20px; color: var(--parchment); font-size: 17px; line-height: 1.45; display: grid; gap: 3px; }
+.legend { display: grid; grid-template-columns: 26px 1fr; gap: 6px 10px; align-items: center; font-size: 16px; color: var(--dim); }
+.sw { width: 22px; height: 16px; border: 1px solid #000; }
+.footnote { color: var(--dim); font-size: 16px; line-height: 1.5; border-top: 1px solid #2a241e; padding-top: 18px; display: grid; gap: 8px; }
+.footnote b { color: var(--parchment); font-weight: 400; }
+pre { background: #15120f; border: 1px solid var(--iron); color: #cfc3a3; padding: 16px 18px; font: 13px/1.45 Consolas, "Courier New", monospace; overflow-x: auto; max-height: 560px; margin: 0; }
+@media (max-width: 900px) { .mapwrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <section style="display:grid;gap:12px;max-width:78ch">
+    <h1>Corvasse, cycle 10: Saltmarket, hand-built and open</h1>
+    <p>Saltmarket is the next district to be built by hand, the way the Quays now is. Today it's random rooms, any three of a market, a harbour street and a warehouse. This lays it out as one working town on the inlet. The salt comes in off the pans and the boats, gets weighed, gets taxed, and the ones who come up short end on Brede's gallows.</p>
+    <ul>
+      <li><b>Thirteen places on a 4 by 4 grid of 24 m squares</b>, each shaped by its work: the salt pans and the brine channels, the weighing house, the permit market, the tally yard, the salt sheds with the pens, the quay, Ferren's walled yard behind its gate.</li>
+      <li><b>Streets run through:</b> where two outdoor places meet there's no wall and no gate. Buildings keep their walls, and every way into one is a door 6 m wide.</li>
+      <li><b>The whole of Saltmarket every raid:</b> each raid's route decides where the fights, the job and the cellar hatch are; the other streets are quiet and walkable.</li>
+      <li><b>Each raid comes in a different way:</b> down from the city, off a boat at the pans, off a boat at the quay. The prison break in the salt sheds gets a route of its own.</li>
+      <li><b>The city goes on past the edge:</b> rooftops uphill, west and east; the inlet and the sea to the south.</li>
+    </ul>
+    <p class="muted">Nothing here is built. The tiles are the codes the build already knows. The page ends with the map and room data ready to paste. Reply with approve, change (say what), or drop.</p>
+  </section>
+
+  <section style="display:grid;gap:16px">
+    <h2><span class="num">1</span>The district map</h2>
+    <div class="stages" role="group" aria-label="Show a raid's route">
+      <button type="button" data-stage="0" aria-pressed="false" style="--sc:#9a8a70">All thirteen places</button>
+      <button type="button" data-stage="1" aria-pressed="true" style="--sc:#d8763f">Raid 1 · Spoil the salt</button>
+      <button type="button" data-stage="2" aria-pressed="false" style="--sc:#73b0a4">Raid 2 · The salt debt</button>
+      <button type="button" data-stage="3" aria-pressed="false" style="--sc:#d6b25c">Raid 3 · Ferren's yard</button>
+      <button type="button" data-stage="4" aria-pressed="false" style="--sc:#b08ad0">The pens (prison break)</button>
+    </div>
+    <div class="mapwrap">
+      <svg class="map" id="map" viewBox="0 0 740 780" role="img" aria-label="Top-down map of Saltmarket"></svg>
+      <div class="side">
+        <div class="card" id="route"></div>
+        <div class="card">
+          <h3>Key</h3>
+          <div class="legend">
+            <span class="sw" style="background:#5a4e42"></span><span>Stone building (a wall)</span>
+            <span class="sw" style="background:#6a5236"></span><span>Timber house (a wall)</span>
+            <span class="sw" style="background:#8a6a3a"></span><span>Cover: crates, sacks, carts, low walls, stalls (all solid)</span>
+            <span class="sw" style="background:#5d5448"></span><span>Clutter you can't walk through (barrels, tables, scales, benches)</span>
+            <span class="sw" style="background:#c0412b;border-radius:50%"></span><span>Guard post: standing, sitting or at a fire, there before you arrive</span>
+            <span class="sw" style="background:none;border:2px dashed #c0412b"></span><span>Patrol: two men walking between the marks</span>
+            <span class="sw" style="background:#73998f"></span><span>Door: where reinforcements come in (no one appears in the open)</span>
+            <span class="sw" style="background:none;border:2px solid #d6b25c;border-radius:50%"></span><span>The square's spot: way in, cellar hatch, strongbox or quiet corner</span>
+            <span class="sw" style="background:#e07a3a"></span><span>Salt sacks (raid 1's fire)</span>
+            <span class="sw" style="background:#d6b25c"></span><span>The gallows (raid 2)</span>
+            <span class="sw" style="background:#2b2420;border:2px solid #b08ad0"></span><span>A cage in the pens (the prison break)</span>
+            <span class="sw" style="background:#24393b"></span><span>Water: the inlet, the brine channels and the salt beds (can't be walked into)</span>
+            <span class="sw" style="background:#6b5a3e"></span><span>Planks: bridges, walkways and jetties</span>
+            <span class="sw" style="background:#4a3624;border-radius:40%"></span><span>Moored boat (on the water)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <h3 style="font:400 22px var(--display);margin:6px 0 0">Each place, shaped by its use</h3>
+    <ul id="uses"></ul>
+  </section>
+
+  <section style="display:grid;gap:12px;max-width:95ch">
+    <h2><span class="num">2</span>What changes, and what doesn't</h2>
+    <ul>
+      <li><b>Same jobs, same words:</b> the three stages keep their objectives and briefs: fire the salt sacks in the weighing house, cut the debtors down at the gallows, break the salt gate and kill Ferren in her yard.</li>
+      <li><b>The weighing house stays burned:</b> after raid 1 it's a gutted shell (a quiet corner to sit in), the way the Quays' warehouse is.</li>
+      <li><b>Ferren and her crossbow:</b> her yard has salt heaps and scales to put between you and her, and one gate in. The salt guards are shieldmen and crossbowmen, so the open streets give room to get round a shield line and out of a bolt's line.</li>
+      <li><b>The pens stay quiet unless the job is on:</b> on the three operation raids the sheds are a quiet street and the cages aren't built.</li>
+    </ul>
+    <div class="footnote">
+      <div><b>One thing the build needs:</b> today a quest job in a hand-built district takes raid 1's route, and raid 1's objective is the weighing house. The pens need their own route, so the data below carries a <code>"jobs"</code> entry for them; the engine would learn to read it (a small change in DistrictMaps and raid.gd). Without it, the pens job could only stay on today's random rooms.</div>
+      <div><b>The salt beds are drawn as water</b> (the code for the harbour): flat, shallow, not walkable. Codex can dress them pale and crusted later.</div>
+      <div><b>After this:</b> the rooms and map entry go in, a Saltmarket test like the Quays' (every route reachable, every objective there), a bot run, then you play it. Codex dresses it after.</div>
+    </div>
+  </section>
+
+  <section style="display:grid;gap:12px">
+    <h2><span class="num">3</span>The data, ready to paste</h2>
+    <p class="muted" style="max-width:80ch">For <code>scripts/raid/district_maps.gd</code> (MAPS) and <code>scripts/raid/section_templates.gd</code> (TEMPLATES). Built from the same tiles as the map above.</p>
+    <pre id="data"></pre>
+  </section>
+</main>
+<script>
+// Saltmarket on a grid of 24 m squares (8 x 8 tiles of 3 m; row 0 is north, uphill; the inlet is south).
+// A place may span two squares (`place` joins them, with no wall between). `open`: an outdoor place;
+// two open places meet with no wall and no gate. Codes are RaidGenerator's and SectionTemplates':
+// # stone, H timber, h half wall, c crate, C stacked crates, X stacked sacks, b barrel, k vat, n small barrels,
+// t long table (scales), T table, e bench, m/g/i stalls, w cart, W loaded cart, B low rail, U bollard,
+// f brazier, r rubble, G guard post, R patrol mark, d door, O officer, o supply stack, x the square's spot,
+// v the gallows, P a cage (pens), ~ water, = planks, V a boat's mooring.
+const CELLS = {
+  "0,0": {name: "Carters' Lane", id: "saltmarket_carters_lane", open: true, floor: "town/road",
+    rows: ["HH......", "Hd..w...", "HH.x....", "HH....G.", "Hd......", "HH..c...", "HH....W.", "HH......"]},
+  "1,0": {name: "The Permit Market", id: "saltmarket_permit_market_w", place: "market", open: true, floor: "town/road",
+    rows: ["#H##H#H#", "#d.m..i.", "..R.....", ".m..g..m", "........", ".i..R.g.", "........", "...G...."]},
+  "2,0": {name: "The Permit Market", id: "saltmarket_permit_market_e", place: "market", open: true, floor: "town/road",
+    rows: ["H##H##H#", ".m.d.m..", "........", "g..f..C.", "........", ".m.R.m..", "......C.", "C......."]},
+  "3,0": {name: "Ferren's Yard", id: "saltmarket_ferrens_yard", floor: "town/road",
+    rows: ["########", "#C.x..C#", "#.X..X.#", "#..O...#", "#d....f#", "#.X..X.#", "#Gt..tG#", "###..###"]},
+  "0,1": {name: "The Brine Channels", id: "saltmarket_brine_channels", open: true, floor: "town/road",
+    rows: ["H.......", "Hd..b...", "~~==~~==", "......G.", ".k..R...", "~~~==~~.", "......k.", "........"]},
+  "1,1": {name: "Gallows Square", id: "saltmarket_gallows_square", open: true, floor: "town/road",
+    rows: ["........", ".R....R.", "...vv...", "........", ".e.G..e.", "........", "..e..e.f", "Hd......"]},
+  "2,1": {name: "The Weighing House", id: "saltmarket_weighing_house", after: "saltmarket_weighing_house_burned", floor: "dungeon/floor_wood_large",
+    rows: ["###..###", "#o.T..o#", "#..G...#", "..X..X.#", "......d#", "#.T..T.#", "#o..G..#", "###..###"]},
+  "3,1": {name: "The Salt Gate", id: "saltmarket_salt_gate", floor: "town/road",
+    rows: ["###..###", "##G..G##", "#h....h#", "#..BB..#", "#d....f#", "#h....h#", "##G..G##", "###..###"]},
+  "0,2": {name: "The Salt Pans", id: "saltmarket_salt_pans_n", place: "pans", open: true, floor: "town/road",
+    rows: ["Hd......", "........", ".~~.~~.G", ".~~.~~..", "........", ".~~.~~R.", ".~~.~~..", "....X..."]},
+  "1,2": {name: "The Salt Sheds", id: "saltmarket_salt_sheds", floor: "dungeon/floor_wood_large_dark",
+    rows: ["########", "#PPP.XX#", "#......#", "........", "........", "#.G..R.#", "#X.d.CX#", "########"]},
+  "2,2": {name: "The Tally Yard", id: "saltmarket_tally_yard", open: true, floor: "town/road",
+    rows: ["H.......", "Hd..t...", "....t.c.", "..G.....", "......w.", ".c..R...", "........", "..C....."]},
+  "3,2": {name: "Coopers' Lane", id: "saltmarket_coopers_lane", open: true, floor: "town/road",
+    rows: ["#H....HH", ".x....dH", ".b.n...H", "....G..H", ".n....bH", "...R...H", ".k..n..H", "......HH"]},
+  "0,3": {name: "The Salt Pans", id: "saltmarket_salt_pans_s", place: "pans", open: true, floor: "town/road",
+    rows: ["........", ".~~.~~..", ".~~.~~..", "........", "=..x..c.", "~=......", "~~V==...", "~~~~~~~~"]},
+  "1,3": {name: "The Salt Quay", id: "saltmarket_salt_quay_w", place: "quay", open: true, floor: "town/road",
+    rows: ["........", "..c..b..", ".x...U..", "........", "U..U..U.", "~~~~V~~~", "~V~~~~~~", "~~~~~~~~"]},
+  "2,3": {name: "The Salt Quay", id: "saltmarket_salt_quay_e", place: "quay", open: true, floor: "town/road",
+    rows: ["........", "..Hd..x.", "..HH....", ".G...R..", "U..c..U.", "~~~~~~V~", "~~V~~~~~", "~~~~~~~~"]},
+  "3,3": {name: "The Sluice", id: "saltmarket_sluice", open: true, floor: "town/road",
+    rows: ["........", "..k...~~", ".x...=~~", "....==~~", "U..=~~~~", "~~~~~~V~", "~~~~~~~~", "~~~~~~~~"]},
+};
+// The weighing house after raid 1's fire: gutted, a corner to sit in.
+const AFTER = {
+  "saltmarket_weighing_house_burned": {floor: "dungeon/floor_wood_large",
+    rows: ["###..###", "#r..r.r#", "#......#", "...r...#", "....x..#", "#r.....#", "#..r..r#", "###..###"]},
+};
+// What each place is for, and so how it's shaped.
+const USES = [
+  ["Carters' Lane", "where the salt carts come down from the city: carters' houses along the west side, carts left against the walls"],
+  ["The Permit Market", "two squares wide: stalls under the posted prices and the Crown's notices. You buy the right to buy salt here, and the permit office's doors face the stalls"],
+  ["Ferren's Yard", "her walled weighing yard behind the market: salt heaps and scales to put between you and her crossbow, one gate in from the south, the cellar hatch at the back"],
+  ["The Brine Channels", "two cut channels carry brine up from the pans; plank bridges two men wide"],
+  ["Gallows Square", "where Brede hangs the ones who come up short: the scaffold on the north side, benches for those made to watch"],
+  ["The Weighing House", "inside: salt weighed in on the scales and stacked in sacks. Doors north, south and west; after the fire, a gutted shell"],
+  ["The Salt Gate", "a tight walled passage into Ferren's yard: a barrier across the middle, four posts, a brazier"],
+  ["The Salt Pans", "two squares of shallow beds where the sea is left to dry, walkways between them, a landing for boats at the south"],
+  ["The Salt Sheds", "a long store, doors east and west only: sacks along the walls and three cages on the north wall"],
+  ["The Tally Yard", "where carts are counted in and out: the tally-man's hut, his tables, crates waiting"],
+  ["Coopers' Lane", "barrels for packing salt fish; coopers' houses along the east side"],
+  ["The Salt Quay", "two squares: salt goes onto boats here, bollards along the edge, a loading shed"],
+  ["The Sluice", "where the inlet is let into the channels: a plank landing over the water"],
+];
+const STAGES = {
+  1: {colour: "#d8763f", title: "Raid 1 · Spoil the salt", route: ["0,0", "1,0", "2,0", "2,1", "2,2", "2,3"], objective: "2,1",
+      sides: {"3,2": ["cache", "2,2", "a strongbox"]},
+      steps: ["Down Carters' Lane from the city: carts to hide behind.", "The Permit Market: patrols between the stalls, men out of the permit office.", "On through the market to the weighing house.", "The Weighing House, in at the north door: fire a stack of salt sacks and get out the south door before the roof goes.", "The Tally Yard: the alarm brings men out of the tally hut.", "The Salt Quay: the rearguard holds the cellar hatch by the loading shed."]},
+  2: {colour: "#73b0a4", title: "Raid 2 · The salt debt", route: ["0,3", "0,2", "0,1", "1,1", "1,0", "0,0"], objective: "1,1", burned: true,
+      sides: {"2,1": ["quiet", "1,1", "the gutted weighing house (a quiet corner)"]},
+      steps: ["In by boat at the salt pans' landing.", "Up the walkways between the beds: a guard and a patrol.", "The Brine Channels: over the plank bridges.", "Gallows Square: cut Agna Pruett, Tobin Shaw and Cuddy Marl down before the bell takes them, while Ferren's men fight you for them.", "The Permit Market: north through the stalls.", "Carters' Lane: the rearguard at the cellar hatch."]},
+  3: {colour: "#d6b25c", title: "Raid 3 · Ferren's yard", route: ["1,3", "2,3", "2,2", "3,2", "3,1", "3,0"], objective: "3,1", burned: true,
+      sides: {"3,3": ["cache", "2,3", "a strongbox"], "2,1": ["quiet", "2,2", "the gutted weighing house (a quiet corner)"]},
+      steps: ["In by boat at the Salt Quay.", "Along the quay: the dock watch.", "The Tally Yard.", "Coopers' Lane, between the barrels.", "The Salt Gate: break it. Its guards hold behind the barrier.", "Ferren's Yard: Ferren and her crossbow. Close in and stay close; use the salt heaps. The cellar hatch is behind her."]},
+  // The prison break (A Name in the Pens): a quest job, not an operation stage. Needs the "jobs" entry.
+  4: {colour: "#b08ad0", title: "The pens (prison break)", job: "pens", route: ["0,0", "0,1", "0,2", "1,2", "2,2", "2,3"], objective: "1,2",
+      sides: {},
+      steps: ["Down Carters' Lane.", "The Brine Channels.", "The Salt Pans: a guard and a patrol on the walkways.", "The Salt Sheds, in at the west door: break the three locks, then hold the sheds for twenty seconds while the prisoners run out the east door.", "The Tally Yard.", "The Salt Quay: the rearguard at the cellar hatch."]},
+};
+const T = 20, CELL = 8 * T, X0 = 50, Y0 = 50;
+const FILL = {"#": "#5a4e42", "H": "#6a5236", "h": "#8a6a3a", "c": "#8a6a3a", "C": "#8a6a3a", "X": "#8a6a3a", "w": "#8a6a3a", "W": "#8a6a3a", "m": "#8a6a3a", "g": "#8a6a3a", "i": "#8a6a3a",
+  "b": "#5d5448", "k": "#5d5448", "n": "#5d5448", "t": "#5d5448", "T": "#5d5448", "e": "#5d5448", "r": "#6d6457", "o": "#e07a3a", "v": "#d6b25c"};
+const svg = document.getElementById("map");
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs, parent = svg) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent.appendChild(n); return n; };
+const cellAt = key => { const [x, y] = key.split(",").map(Number); return {x: X0 + x * CELL, y: Y0 + y * CELL}; };
+const centre = key => { const c = cellAt(key); return {x: c.x + CELL / 2, y: c.y + CELL / 2}; };
+// A square's tiles on this raid: the weighing house is burned after raid 1.
+const rowsOf = (key, s) => (s && s.burned && CELLS[key].after) ? AFTER[CELLS[key].after].rows : CELLS[key].rows;
+
+function draw(stage) {
+  svg.replaceChildren();
+  // The inlet and the sea south; the city goes on uphill, west and east.
+  el("rect", {x: 0, y: 0, width: 740, height: 780, fill: "#1b2a2c"});
+  el("rect", {x: 0, y: 0, width: 740, height: Y0 + 3 * CELL, fill: "#0f0d0b"});
+  const roofs = [];
+  for (let x = 0; x < 740; x += 37) roofs.push([x, 4 + (x * 7) % 13, 33, 40 - (x * 3) % 9]);
+  for (let y = 50; y < Y0 + 3 * CELL; y += 32) { roofs.push([4 + (y * 5) % 9, y, 40 - (y * 3) % 7, 28]); roofs.push([X0 + 4 * CELL + 6, y, 40 - (y * 5) % 7, 28 - (y * 7) % 5]); }
+  for (const [x, y, w, h] of roofs) el("rect", {x, y, width: w, height: h, fill: "#3b3229", stroke: "#1a1612", "stroke-width": 2, rx: 2});
+  for (let i = 0; i < 9; i++) el("path", {d: `M${20 + i * 80} ${Y0 + 4 * CELL + 30} q 18 -10 36 0`, stroke: "#2f4a4c", "stroke-width": 2, fill: "none"});
+  el("text", {x: 370, y: Y0 + 4 * CELL + 62, "text-anchor": "middle", fill: "#6f9192", "font-family": "IM Fell English SC", "font-size": 18}).textContent = "The inlet, and the sea";
+  el("text", {x: 370, y: 30, "text-anchor": "middle", fill: "#e0d4b3", "font-family": "IM Fell English SC", "font-size": 15, "paint-order": "stroke", stroke: "#0c0b0a", "stroke-width": 4}).textContent = "Rooftops: the city goes on, uphill";
+  const s = STAGES[stage];
+  const onRoute = key => !s || s.route.includes(key) || key in s.sides;
+  const labelled = {};
+  for (const key in CELLS) {
+    const c = cellAt(key);
+    // Every place is built every raid; the ones off the route are quiet streets.
+    const g = el("g", {opacity: onRoute(key) ? 1 : 0.62});
+    el("rect", {x: c.x, y: c.y, width: CELL, height: CELL, fill: "#2a241e"}, g);
+    // The pens' cages are only built when the prison break is on.
+    const cages = s && s.job === "pens";
+    rowsOf(key, s).forEach((row, r) => [...row].forEach((ch, i) => {
+      const x = c.x + i * T, y = c.y + r * T;
+      if (ch === "~" || ch === "V") el("rect", {x, y, width: T, height: T, fill: "#24393b"}, g);
+      if (ch === "=") el("rect", {x, y, width: T, height: T, fill: "#6b5a3e"}, g);
+      if (ch === "V") el("ellipse", {cx: x + T / 2, cy: y + T / 2, rx: 9, ry: 5, fill: "#4a3624", stroke: "#000"}, g);
+      if (ch === "U") el("circle", {cx: x + T / 2, cy: y + T / 2, r: 3.5, fill: "#3a332b", stroke: "#000"}, g);
+      if (ch === "B") el("rect", {x, y: y + T / 2 - 3, width: T, height: 6, fill: "#8a6a3a", stroke: "#000"}, g);
+      const wall = ch === "#" || ch === "H";
+      if (FILL[ch]) el("rect", wall ? {x, y, width: T, height: T, fill: FILL[ch]} : {x: x + 2, y: y + 2, width: T - 4, height: T - 4, fill: FILL[ch], rx: ch === "o" ? 3 : 1}, g);
+      if (ch === "P") {
+        el("rect", {x: x + 1, y: y + 1, width: T - 2, height: T - 2, fill: "#2b2420", stroke: cages ? "#b08ad0" : "#4a4038", "stroke-width": 2}, g);
+        for (let b = 1; b < 4; b++) el("line", {x1: x + b * 5, y1: y + T - 4, x2: x + b * 5, y2: y + T, stroke: cages ? "#b08ad0" : "#4a4038", "stroke-width": 1.5}, g);
+      }
+      if (ch === "G") el("circle", {cx: x + T / 2, cy: y + T / 2, r: 6, fill: "#c0412b", stroke: "#000"}, g);
+      if (ch === "O") el("circle", {cx: x + T / 2, cy: y + T / 2, r: 8, fill: "#c0412b", stroke: "#d6b25c", "stroke-width": 2}, g);
+      if (ch === "R") el("circle", {cx: x + T / 2, cy: y + T / 2, r: 5, fill: "none", stroke: "#c0412b", "stroke-width": 2, "stroke-dasharray": "3 2"}, g);
+      if (ch === "d") el("rect", {x: x + 3, y: y + 3, width: T - 6, height: T - 6, fill: "#73998f"}, g);
+      if (ch === "f") el("circle", {cx: x + T / 2, cy: y + T / 2, r: 5, fill: "#f0a050"}, g);
+      if (ch === "x") el("circle", {cx: x + T / 2, cy: y + T / 2, r: 6, fill: "none", stroke: "#d6b25c", "stroke-width": 2}, g);
+    }));
+  }
+  // A line where two different places meet; none inside a place that spans two squares. Two open places
+  // meet with no wall: a faint dotted line only marks where one place ends.
+  for (const key in CELLS) {
+    const c = cellAt(key), [x, y] = key.split(",").map(Number);
+    for (const [dx, dy] of [[1, 0], [0, 1]]) {
+      const other = CELLS[`${x + dx},${y + dy}`];
+      if (!other || (other.place && other.place === CELLS[key].place)) continue;
+      const edge = dx ? {x1: c.x + CELL, y1: c.y, x2: c.x + CELL, y2: c.y + CELL} : {x1: c.x, y1: c.y + CELL, x2: c.x + CELL, y2: c.y + CELL};
+      const both = other.open && CELLS[key].open;
+      el("line", Object.assign(edge, both ? {stroke: "#8a7d68", "stroke-width": 1, "stroke-dasharray": "2 5", opacity: 0.6} : {stroke: "#0c0b0a", "stroke-width": 2}));
+    }
+  }
+  // One name per place, on a dark tag at its first square's corner.
+  for (const key in CELLS) {
+    const cell = CELLS[key], id = cell.place || key;
+    if (labelled[id]) continue;
+    labelled[id] = true;
+    const c = cellAt(key);
+    const t = el("text", {x: c.x + 6, y: c.y + 14, fill: "#e6dbc0", "font-family": "IM Fell English SC", "font-size": 13, "paint-order": "stroke", stroke: "#0c0b0a", "stroke-width": 4, opacity: onRoute(key) ? 1 : 0.45});
+    t.textContent = cell.name;
+  }
+  if (!s) return;
+  // The route, start to hatch, through the real opening between each pair of squares.
+  const pts = [centre(s.route[0])];
+  for (let i = 1; i < s.route.length; i++) {
+    const a = s.route[i - 1], b = s.route[i], open = opening(a, b, s), ca = cellAt(a);
+    const [ax, ay] = a.split(",").map(Number), [bx, by] = b.split(",").map(Number);
+    const m = open.length ? (open[0] + open[open.length - 1] + 1) / 2 * T : CELL / 2;
+    const door = bx !== ax ? {x: ca.x + (bx > ax ? CELL : 0), y: ca.y + m} : {x: ca.x + m, y: ca.y + (by > ay ? CELL : 0)};
+    const last = pts[pts.length - 1];
+    // Square corners, so the line runs along streets rather than across roofs.
+    pts.push(bx !== ax ? {x: last.x, y: door.y} : {x: door.x, y: last.y}, door);
+    const cb = centre(b);
+    pts.push(bx !== ax ? {x: cb.x, y: door.y} : {x: door.x, y: cb.y});
+  }
+  el("polyline", {points: pts.map(p => `${p.x},${p.y}`).join(" "), fill: "none", stroke: s.colour, "stroke-width": 6, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.85});
+  const start = pts[0], obj = centre(s.objective), exit = centre(s.route[s.route.length - 1]);
+  el("circle", {cx: start.x, cy: start.y, r: 12, fill: "#0c0b0a", stroke: s.colour, "stroke-width": 4});
+  el("text", {x: start.x, y: start.y + 5, "text-anchor": "middle", fill: s.colour, "font-size": 14, "font-family": "IM Fell English SC"}).textContent = "in";
+  el("rect", {x: obj.x - 13, y: obj.y - 13, width: 26, height: 26, transform: `rotate(45 ${obj.x} ${obj.y})`, fill: "#d6b25c", stroke: "#0c0b0a", "stroke-width": 3});
+  el("rect", {x: exit.x - 12, y: exit.y - 12, width: 24, height: 24, fill: "#0c0b0a", stroke: s.colour, "stroke-width": 4});
+  el("path", {d: `M${exit.x - 7} ${exit.y - 7} L${exit.x + 7} ${exit.y + 7} M${exit.x + 7} ${exit.y - 7} L${exit.x - 7} ${exit.y + 7}`, stroke: s.colour, "stroke-width": 3});
+  for (const key in s.sides) {
+    const p = centre(key), near = centre(s.sides[key][1]);
+    el("line", {x1: near.x, y1: near.y, x2: p.x, y2: p.y, stroke: s.colour, "stroke-width": 3, "stroke-dasharray": "6 6", opacity: 0.7});
+  }
+}
+
+// The tiles walkable on both sides of the edge between squares a and b (0-7 along the edge).
+const walk = ch => ".=xGROdvs".includes(ch);
+function opening(a, b, s) {
+  const [ax, ay] = a.split(",").map(Number), [bx, by] = b.split(",").map(Number);
+  const A = rowsOf(a, s), B = rowsOf(b, s), open = [];
+  for (let k = 0; k < 8; k++) {
+    if (bx > ax && walk(A[k][7]) && walk(B[k][0])) open.push(k);
+    if (bx < ax && walk(A[k][0]) && walk(B[k][7])) open.push(k);
+    if (by > ay && walk(A[7][k]) && walk(B[0][k])) open.push(k);
+    if (by < ay && walk(A[0][k]) && walk(B[7][k])) open.push(k);
+  }
+  return open;
+}
+
+function card(stage) {
+  const box = document.getElementById("route");
+  box.replaceChildren();
+  const h = document.createElement("h3");
+  const s = STAGES[stage];
+  if (!s) {
+    h.textContent = "Thirteen places";
+    box.append(h, Object.assign(document.createElement("p"), {className: "muted", textContent: "Pick a raid to see its route. Each comes in a different way to a different objective, through the same streets. Every place is there on every raid; the ones off the route are quiet streets."}));
+    return;
+  }
+  h.textContent = s.title;
+  h.style.color = s.colour;
+  const ol = document.createElement("ol");
+  s.steps.forEach(t => ol.append(Object.assign(document.createElement("li"), {textContent: t})));
+  const sides = Object.entries(s.sides).map(([k, v]) => `${CELLS[k].name}: ${v[2]}`).join("; ");
+  box.append(h, ol, Object.assign(document.createElement("p"), {className: "muted", textContent: (sides ? "Off the route: " + sides + ". " : "") + "Diamond: the objective. Square with a cross: the cellar hatch."}));
+}
+
+// The paste-ready GDScript: the DistrictMaps entry and the room templates.
+function gd() {
+  const v = key => `Vector2i(${key.split(",").join(", ")})`;
+  const plan = s => {
+    const sides = Object.entries(s.sides).map(([k, x]) => `${v(k)}: ["${x[0]}", ${v(x[1])}]`).join(", ");
+    return `{"route": [${s.route.map(v).join(", ")}],\n\t\t\t\t"objective": ${v(s.objective)}, "sides": {${sides}}${s.burned ? ', "burned": true' : ""}}`;
+  };
+  let out = "# scripts/raid/district_maps.gd, in MAPS:\n";
+  out += `\t&"saltmarket": {\n\t\t# Hand-built and open (docs/mockups/cycle10.html): every place built each raid, the city past the edge.\n\t\t"whole": true, "backdrop": true,\n\t\t"cells": {\n`;
+  for (const key in CELLS) {
+    const c = CELLS[key];
+    out += `\t\t\t${v(key)}: {"template": &"${c.id}"${c.place ? `, "place": "${c.place}"` : ""}${c.after ? `, "after": &"${c.after}"` : ""}},\n`;
+  }
+  out += `\t\t},\n\t\t"stages": {\n`;
+  for (const n of [1, 2, 3]) out += `\t\t\t${n}: ${plan(STAGES[n])},\n`;
+  out += `\t\t},\n\t\t# NEW (needs engine support): a quest job's own route, keyed by its objective.\n\t\t"jobs": {\n\t\t\t&"pens": ${plan(STAGES[4])},\n\t\t},\n\t},\n\n`;
+  out += "# scripts/raid/section_templates.gd, in TEMPLATES:\n";
+  out += `\t# --- Saltmarket, hand-built (district_maps.gd; docs/mockups/cycle10.html) -------------------\n`;
+  out += `\t# Codes as the Quays'. Also: X stacked salt sacks, P a cage (the pens), v the gallows' two tiles.\n`;
+  const row = (id, t, open) => `\t&"${id}": {"map": true, ${open ? '"open": true, ' : ""}"floor": "${t.floor}", "rows": [\n\t\t${t.rows.map(r => `"${r}"`).join(", ")}]},\n`;
+  const seen = {};
+  for (const key in CELLS) {
+    const c = CELLS[key];
+    if (seen[c.id]) continue;
+    seen[c.id] = true;
+    out += row(c.id, c, c.open);
+    if (c.after) out += `\t# ${c.name} after raid 1's fire: gutted, a corner to sit in.\n` + row(c.after, AFTER[c.after], false);
+  }
+  return out;
+}
+
+document.querySelectorAll(".stages button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".stages button").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+  draw(+b.dataset.stage); card(+b.dataset.stage);
+}));
+for (const [name, use] of USES) {
+  const li = document.createElement("li");
+  const b = document.createElement("b");
+  b.textContent = name + ": ";
+  li.append(b, use + ".");
+  document.getElementById("uses").append(li);
+}
+document.getElementById("data").textContent = gd();
+draw(1); card(1);
+</script>
+</body>
+</html>

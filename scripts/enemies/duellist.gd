@@ -55,6 +55,13 @@ func is_guarding_against(from_position: Vector3) -> bool:
 	return (-body.global_basis.z).dot(toward.normalized()) > FRONT
 
 
+## Hook the shield (his blade, here): his guard is spent for `seconds`.
+func open_guard(seconds: float) -> void:
+	guard_open_left = seconds
+	parries_left = 0
+	_guard_wait = maxf(_guard_wait, seconds)
+
+
 ## A shove or a kick breaks his guard outright.
 func break_poise(amount: float) -> void:
 	parries_left = 0

@@ -111,6 +111,16 @@ func _plan_shift() -> void:
 		return
 
 
+## Nell's thrown knife: a knife in him while he's still aiming spoils the shot (no bolt; he has to
+## start again). True when there was a shot to spoil.
+func interrupt_aim() -> bool:
+	if state != State.ACTION or _action_name != &"shoot" or _shot:
+		return false
+	bark("", "Agh! My arm!")
+	_end_action()
+	return true
+
+
 func start_action(action_name: StringName, target: Node3D) -> void:
 	if action_name == &"shoot" and _shift_left > 0.0:
 		return

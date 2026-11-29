@@ -376,6 +376,23 @@ const TIPS := {
 	&"quartermaster": {"title": "The quartermaster", "text": "Pell's man sells six pieces of gear a week, each set against what its wearer has on. He buys valuables and spare gear at half their worth, or full once the fence is open."},
 	&"temper": {"title": "Tempering", "text": "The smith will temper a Masterwork weapon once, for coin and a valuable: Keen, Heavy or Light. It stays on the blade, so choose with care."},
 	&"capstone": {"title": "A sixth skill", "text": "A sixth skill is open on the crew board. It needs the five skills before it and level 10, and costs two points."},
+	# A move the first time it's used in a campaign (cycle 9): "move_" and the move's id (tip_watcher).
+	&"move_shield_bash": {"title": "A new move: Shield bash", "text": "Turn a blow with {key:block}, then press {key:shove} straight after, while he's still off balance: the shield's rim puts him on his heels. It costs 15 stamina."},
+	&"move_overhand_chop": {"title": "A new move: Overhand chop", "text": "Hold {key:attack} for half a second, then let go: an overhand chop that takes everyone in front of you. It costs 28 stamina. Good for a pavise or a shock trooper."},
+	&"move_roll_cut": {"title": "A new move: Roll cut", "text": "Press {key:attack} near the end of a {key:dodge} roll and you come up cutting, a wide stroke. Catch the last man of a line, or a crossbowman winding his bow."},
+	&"move_guarded_thrust": {"title": "A new move: Guarded thrust", "text": "Hold {key:block} to block, then press {key:attack}: you thrust with the shield still up. It costs 18 stamina. Good against a warden's hook or a duellist."},
+	&"move_nell_thrown_knife": {"title": "A new move: Thrown knife", "text": "Locked on with {key:lock_on} and more than 4 m off, {key:shove} throws a knife at him. It costs 10 stamina and comes back to hand after three seconds."},
+	&"move_nell_kick_in": {"title": "A new move: Kick-in", "text": "Press {key:shove} as a cut recovers: a kick that breaks into the chain, and the next cut follows on as if it never stopped. It costs 8 stamina."},
+	&"move_nell_turn_the_blade": {"title": "A new move: Turn the blade", "text": "Catch a blade with {key:block}, then press {key:shove} straight after: his own steel turned back on him, and he reels. It costs 10 stamina."},
+	&"move_nell_slip": {"title": "A new move: Slip", "text": "Press {key:attack} late in a {key:dodge} roll past his side: the knife goes in as if from behind. It costs 10 stamina."},
+	&"move_oddo_hook_the_shield": {"title": "A new move: Hook the shield", "text": "Locked on with {key:lock_on} to a man with a shield in reach, {key:shove} hooks the rim and drags it aside: his guard stays open for a moment. It costs 16 stamina."},
+	&"move_oddo_overhead": {"title": "A new move: Overhead", "text": "Hold {key:attack} for half a second, then let go: the whole haft comes down over the top. It costs 26 stamina. Good for a pavise or a shield wall."},
+	&"move_oddo_backstep_jab": {"title": "A new move: Backstep jab", "text": "Roll away from him with {key:dodge}, then press {key:attack}: the point comes out of the roll and keeps him at the haft's length. It costs 14 stamina."},
+	&"move_oddo_set_the_haft": {"title": "A new move: Set the haft", "text": "Hold {key:block} past the catch and the haft is set: a man who charges onto the point takes 30. Good against a shock trooper's rush."},
+	&"move_ravel_bleeder": {"title": "A new move: Bleeder", "text": "Hold {key:attack} for half a second, then let go: a slow cut along the vein that keeps bleeding after. It costs 22 stamina."},
+	&"move_ravel_powder_then_cut": {"title": "A new move: Powder, then cut", "text": "Throw the powder with {key:shove}, then press {key:attack} within a second: the saw goes in while he can't see, as if from behind."},
+	&"move_ravel_vitriol": {"title": "A new move: Vitriol", "text": "Locked on with {key:lock_on} 3 to 6 m off, {key:shove} throws a spray of vitriol that wears a guard down fast. It costs 16 stamina."},
+	&"move_ravel_lunge": {"title": "A new move: Lunge", "text": "Press {key:attack} late in a {key:dodge} roll and you lunge out of it, a long stab that carries you in. It costs 14 stamina."},
 }
 
 ## Lines for the weekly Gazette: proclamations by Varn Notice, and rumours on the bread line.

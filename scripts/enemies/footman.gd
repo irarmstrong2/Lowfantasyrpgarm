@@ -66,8 +66,14 @@ func line_slot(player: Node3D) -> Vector3:
 	return player.global_position + toward.normalized() * 1.2 + across * along
 
 
+## Hook the shield: his shield hauled out of the line for `seconds`.
+func open_guard(seconds: float) -> void:
+	guard_open_left = seconds
+	Sfx.play("hit_armour", global_position)
+
+
 func take_damage(amount: float, from_position: Vector3) -> void:
-	if in_line and state == State.ACTIVE:
+	if in_line and state == State.ACTIVE and guard_open_left <= 0.0:
 		var toward := from_position - global_position
 		toward.y = 0.0
 		if toward.length_squared() > 0.0001 and (-body.global_basis.z).dot(toward.normalized()) > FRONT:
@@ -79,5 +85,5 @@ func take_damage(amount: float, from_position: Vector3) -> void:
 func _physics_process(delta: float) -> void:
 	in_line = _lined and state == State.ACTIVE
 	_lined = false
-	model.set_guard(in_line)
+	model.set_guard(in_line and guard_open_left <= 0.0)
 	super(delta)

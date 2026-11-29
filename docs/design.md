@@ -24,7 +24,7 @@ One raid takes a few minutes (the bot gets through one in about two to two and a
 | Tanners' Row | **Apothecary** | Wounded crew recover 1 raid sooner; a third field dressing; sells flasks, smoke bombs and bitter draughts (25 each; fire pots only from Wick) |
 | Tier 2 | Informants, Printer, Recruiter | Side rooms on the raid map; Varn notice −1 a week; a fifth more experience |
 | Tier 3 | Moneylender, Agitators, Physician | +20 coin a week; the people +1 every second week (to 7); the wounded mend twice as fast |
-| Tier 4 | Armoury, Treasury, the Keep | A fire pot a week; +50 coin a week; the Keep's is the trial |
+| Tier 4 | Armoury, Treasury, the Keep | A fire pot a week; +30 coin a week; the Keep's is the trial |
 
 ## A raid
 ### The Quays: a three-raid operation
@@ -42,6 +42,22 @@ Strand has **270 health** and fights with his own blade and moves (DistrictData 
 **Veteran keeps Strand's two bodyguards.** Its increased incoming damage still applies, and its extra soldiers still populate the approach and the earlier rearguards. The final squad is capped to avoid a disproportionate first-boss difficulty spike. When an order is broken before the strike, the guards waiting for that count hesitate for **0.8 s**, then resume normally. Guards already fighting are unaffected: interrupting the commander buys an opening without disabling the entire squad.
 
 Only Strand drops his duty roster and Named piece. Failed raids repeat the current operation. A successful final extraction records his death; subsequent Quays raids and reprisals use replacement troops and a checkpoint, rather than resurrecting him. Briefings, loading cards, raid goals and map labels follow the current operation. Burned warehouse sections replace intact stores in stages two and three. In every district, a quest job's raid (a prison break, a rebellion job) also ends at the cellar rearguard: an officer is met only in his operation's third raid.
+
+**The Quays is hand-built and open** (cycles 7 and 8):
+- **The map:** fifteen squares of 24 m, twelve places shaped by their use (`scripts/raid/district_maps.gd`, the `quays_*` templates), and each raid takes its own route through them.
+- **Open edges:** outdoor places (`"open"`) meet with no wall or gate. The customs house, the warehouse, Strand's yard and the checkpoint keep their walls, doors and gates.
+- **The whole Quays:** every place is built on every raid (`"whole"`); those off the route are quiet streets.
+- **Past the edge:** rooftops and the harbour (`"backdrop"`).
+- **The camera** eases back 4 m in open places.
+- **Guards** stand at posts and walk patrols before you arrive, and reinforcements come through doors.
+
+**Saltmarket is hand-built and open too** (cycle 10):
+- **The places:** thirteen, from Carters' Lane down to the salt quay, among them the Permit Market, Gallows Square, the Weighing House, the salt pans, the salt sheds, the Salt Gate and Ferren's yard.
+- **The routes:** raid 1 fires the salt in the Weighing House, raid 2 cuts the debtors down at the gallows, and raid 3 breaks the Salt Gate to reach Ferren.
+- **Quest jobs:** a quest job can have its own route on a hand-built map (`DistrictMaps` "jobs"). The prison break goes through the pans to the salt sheds.
+- **The hatch on an open map:** a yard whose rearguard falls before the job is done opens its hatch the moment the job is done.
+
+**Stairs:** the Weavers' Steps stone stairs are climbable. An invisible ramp at about 41°, with side rails, sits under the steps, and the navmesh joins top and bottom.
 
 ### Every district's operation, and the rebellion's jobs
 Every district falls over three raids the same way (`DistrictData` "operation"): two stages that hit the occupation, each ending at a cellar rearguard, then the officer in his own yard. Besides burning stores, taking papers, breaking a post and killing a named lieutenant, every district but the Quays has at least one of the rebellion's jobs, with people at stake (`scripts/raid/rebel_job.gd` and its four; the outcome in `scripts/raid/rebellion.gd`):
@@ -95,11 +111,18 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
   - **Veteran:** more stamina, cheaper rolls, a fourth belt slot, shorter hurt time, *Second wind* (once a raid, below 25% health, heal 25), then *Long night* (8 health a kill).
   - **The sword:** see the Sixth cycle; its capstone is *Executioner* (a heavy blow kills a staggered man below a third of his health).
   - Nell's are Knives, Light feet and Thief; Oddo's Polearm, The wall and Soldier; Ravel's The saw, Bottles and Physician.
+  - **Moves on the board (cycle 9):** a move node has a second ring, crossed blades and rust red; its card says how to throw it (keys as bound), what it does, its stamina, who it's good against and the skill it took the place of. A Moves line under the tree lists them (unlearned ones dashed); the briefing's "Who goes" names the picked one's moves, and each move's first use in a campaign brings its tip card.
 
 ## Gear (kept for good)
 - **Slots:** weapon, armour, trinket.
 - **Tiers:** Rusted → Issue → Forged → Masterwork. Named pieces are unique sidegrades, with a story line each.
 - **Stats:** damage, max health, poise, stamina, dodge cost. Each tier up adds roughly **+12%** to its main stat. Named pieces trade numbers for one special trait.
+- **Prices** (balance pass, 28 November):
+  - **Reforging:** the smith charges **60 / 150 / 300** a tier step (a quarter less with the forge).
+  - **Buying:** Pell's man asks **three times** a piece's worth.
+  - **Officer drops:** an officer or rearguard drops gear a tier below his district's (0 / 0–1 / 1–2 / 2–3), so the smith and Pell are the road to the top tier.
+  - **Strongboxes** pay by city tier: 15–35, 25–45, 35–60 and 45–75 coin.
+  - **The aim:** the next tier for one crew member costs about one raid's coin on the Waterside, two in Low Town and two and a half on the Terraces. The bot's result line reports coin per raid.
 
 ## Factions (kept for good)
 - **Varn notice**, 0 to 10:
@@ -275,7 +298,7 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 - **Crew call-ins:** on C, once a raid, the highest-level crew member at home helps (Nell staggers everyone near, Oddo's bill sweeps, Ravel's fire pot, Brenner's rally). Vant's keyring makes it twice.
 - **Memories:** Nell's postern as it was (the scouts' orders, shown to her); Oddo's sea wall and the signal fire (fills the case board's last gap); Ravel's corpse cart, a sneak past lookouts (the poppy ledger, a Terraces strongbox). The trial's Nell, heir and Council-with-evidence verdicts need them.
 - **The week's condition** (from the campaign seed): rain (crossbows misfire), fog (strikes from behind x1.5), curfew (one more per ambush, fuller strongboxes), a feast day (slower enemy wind-ups), or quiet. Named in the briefing; the Gazette warns of next week's.
-- **The Old Baths improve** (bought from Pell): an infirmary (150: wounds half as long, never under a raid, and one more dressing), a forge (200: reforging a quarter cheaper), a map room (120: Varn notice falls by one each week).
+- **The Old Baths improve** (bought from Pell): an infirmary (150: wounds half as long, never under a raid, and one more dressing), a forge (200: reforging a quarter cheaper), a map room (180: Varn notice falls by one each week).
 - **Balance:** officer health rises by tier (x1.2 to x1.6); Low Town adds one man per ambush, the Terraces and Citadel two.
 
 ## Seventh cycle: the raid's texture and the long game
@@ -300,8 +323,8 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 - **Raid events** (`raid_events.gd`, 60% of raids): an alarm **bell** at the job (cut its rope inside 60 s, or 3 more men wait in the yard), a **patrol** of 2 that finds you 20 s after the job, or a chained **prisoner** to cut loose (the people +1 if you get out).
 - **World things** (`world_things.gd`): a notice board with the district's news, a courier's satchel with a letter, and two or three crates to smash, placed from the raid's seed.
 - **Side goals** (one a raid, from the seed, shown in the briefing): smash every crate (20 coin), get out inside four minutes (25 coin), bind no wounds (no Varn notice from the raid), or, from Low Town, kill an elite (a valuable).
-- **Kit:** fire pots (G), flasks (V), smoke bombs (X) and bitter draughts (B) on a three-slot belt. Wick sells all four at 20 (15 at +2) while the Tallow deal stands; the apothecary sells all but fire pots at 25.
-- **Tempering** at the smith: a worn Masterwork weapon that isn't Named, once, for 120 coin and the cheapest valuable in the stores: Keen (+10% damage), Heavy (15 more guard broken a blow) or Light (swings 2 stamina cheaper).
+- **Kit:** fire pots (G), flasks (V), smoke bombs (X) and bitter draughts (B) on a three-slot belt. Wick sells all four at 20 (15 at +2) while the Tallow deal stands; the apothecary sells all but fire pots at 20.
+- **Tempering** at the smith: a worn Masterwork weapon that isn't Named, once, for 200 coin and the cheapest valuable in the stores: Keen (+10% damage), Heavy (15 more guard broken a blow) or Light (swings 2 stamina cheaper).
 - **Crew talk:** after a crew member falls, Brenner falls while they're home, a district is freed or an improvement is built, one of the crew wants a word: comfort them (the people +1) or tell it hard (the people −1, 60 experience).
 - **Scars:** whoever falls on a raid keeps a scar they don't have yet (three at most), each a cost and a gift: a torn ear, a bad knee, cracked ribs, a burned hand.
 - **Inquirer Morrow,** the Commission's hunter: from Varn notice 6 he joins one fight in about half the raids, and the briefing warns of him. Each raid he lives through makes him tougher (three times at most). Killing him takes 2 off Varn notice for good and leaves his warrant (strikes from behind ×1.75).

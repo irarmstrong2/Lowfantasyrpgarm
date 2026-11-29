@@ -3,10 +3,13 @@ extends UiScreen
 ## gear; the skill tree (three branches of five, each node needing the one before, points from
 ## levels and flashbacks, reset free in the Old Baths); and what the crew member says happened
 ## that night against what the record says. Cycle 4 frame 2 adds the Crew board bar with a tab
-## per crew member, and Nell's page.
+## per crew member, and Nell's page. Cycle 9: move nodes (a second ring, crossed blades, rust),
+## a move's card (how to throw it, what it does, its stamina, what it's for, what it replaced) and
+## the Moves line under the tree.
 
 const NUMERALS := ["I", "II", "III", "IV", "V"]
 const ORDINALS := ["first", "second", "third", "fourth", "fifth", "sixth"]
+const MOVES := preload("res://scripts/ui/move_words.gd")
 
 var member_id := "brenner"
 var _selected: StringName = &""
@@ -23,7 +26,7 @@ func open(id := "brenner") -> void:
 	style.set_border_width_all(1)
 	style.set_content_margin_all(0)
 	_frame.add_theme_stylebox_override("panel", style)
-	place(_frame, Vector2(90, 50), Vector2(1420, 800))
+	place(_frame, Vector2(40, 16), Vector2(1520, 868))
 	root.add_child(_frame)
 	_rebuild()
 
@@ -54,8 +57,8 @@ func _rebuild() -> void:
 	var room := MarginContainer.new()
 	room.add_theme_constant_override("margin_left", 34)
 	room.add_theme_constant_override("margin_right", 34)
-	room.add_theme_constant_override("margin_top", 22)
-	room.add_theme_constant_override("margin_bottom", 22)
+	room.add_theme_constant_override("margin_top", 20)
+	room.add_theme_constant_override("margin_bottom", 20)
 	page.add_child(room)
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 36)
@@ -71,7 +74,7 @@ func _tab_bar() -> Control:
 	var bar := VBoxContainer.new()
 	bar.add_theme_constant_override("separation", 0)
 	var row := HBoxContainer.new()
-	row.custom_minimum_size.y = 71
+	row.custom_minimum_size.y = 60
 	row.add_theme_constant_override("separation", 30)
 	var room := MarginContainer.new()
 	room.add_theme_constant_override("margin_left", 34)
@@ -197,7 +200,7 @@ func _skills() -> Control:
 	var learned := _learned()
 	var points := _points()
 	var middle := VBoxContainer.new()
-	middle.add_theme_constant_override("separation", 16)
+	middle.add_theme_constant_override("separation", 8)
 	middle.custom_minimum_size.x = 690
 	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var head := HBoxContainer.new()
@@ -246,6 +249,7 @@ func _skills() -> Control:
 	middle.add_child(UiTheme.text(", ".join(sources), 17, UiTheme.DIM, "body", false))
 	for branch: Dictionary in SkillData.branches(member_id):
 		middle.add_child(_branch_row(branch, learned, points))
+	middle.add_child(_moves_strip(learned))
 	if _selected == &"":
 		_selected = _next_open(learned)
 	if _selected != &"":
@@ -286,6 +290,7 @@ func _node(node: Dictionary, index: int, state: String) -> Control:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
 	column.custom_minimum_size.x = 92
+	var is_move: bool = node.get("kind", "") == "move"
 	var button := Button.new()
 	button.custom_minimum_size = Vector2(50, 50)
 	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -305,6 +310,14 @@ func _node(node: Dictionary, index: int, state: String) -> Control:
 		_:
 			style.bg_color = Color(0.08, 0.07, 0.06)
 			style.border_color = Color(0.29, 0.24, 0.19)
+	if is_move and state == "learned":
+		style.bg_color = UiTheme.RUST_FILL
+		style.border_color = UiTheme.RUST_EDGE
+	elif is_move and state == "open":
+		style.bg_color = Color("2a1711")
+		style.border_color = UiTheme.RUST
+		style.shadow_color = Color(0.81, 0.42, 0.27, 0.45)
+		style.shadow_size = 12
 	if node.id == _selected:
 		style.border_color = Color(1, 0.9, 0.65)
 		style.set_border_width_all(3)
@@ -320,12 +333,14 @@ func _node(node: Dictionary, index: int, state: String) -> Control:
 		button.rotation = PI / 4
 		button.position = Vector2(25.0 - side * 0.5, 25.0 - side * 0.5)
 	else:
-		button.text = NUMERALS[index]
+		button.text = "" if is_move else NUMERALS[index]
 		button.add_theme_font_override("font", UiTheme.FONT)
 		button.add_theme_font_size_override("font_size", 19)
 		var ink := Color(0.12, 0.09, 0.06) if state == "learned" else (UiTheme.PARCHMENT if state == "open" else UiTheme.DIM)
 		for colour in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 			button.add_theme_color_override(colour, ink)
+	if is_move:
+		_move_marks(button, index, state)
 	button.pressed.connect(func() -> void:
 		_selected = node.id
 		_rebuild())
@@ -340,33 +355,153 @@ func _node(node: Dictionary, index: int, state: String) -> Control:
 	var name_label := UiTheme.text(node.name, 15, UiTheme.PARCHMENT if state != "locked" else UiTheme.DIM, "sc", false)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.custom_minimum_size.x = 92
-	column.add_child(name_label)
+	if is_move:
+		# "move" tucked close under the name, as the mockup sets it.
+		var names := VBoxContainer.new()
+		names.add_theme_constant_override("separation", -4)
+		names.add_child(name_label)
+		var under := UiTheme.text("move", 13, UiTheme.RUST, "italic", false)
+		under.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		names.add_child(under)
+		column.add_child(names)
+	else:
+		column.add_child(name_label)
 	return column
+
+
+## A move's node (cycle 9): a second ring outside the first, and crossed blades where the numeral
+## goes. Both sit on the button, so a diamond's turn takes them with it.
+func _move_marks(button: Button, index: int, state: String) -> void:
+	button.set_meta("move", true)
+	var ring := Panel.new()
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.show_behind_parent = true
+	var ring_style := StyleBoxFlat.new()
+	ring_style.bg_color = Color(0, 0, 0, 0)
+	ring_style.border_color = Color("5a3a2c") if state == "locked" else UiTheme.RUST
+	ring_style.set_border_width_all(2)
+	ring_style.set_corner_radius_all(30 if index < 4 else 6)
+	ring.add_theme_stylebox_override("panel", ring_style)
+	ring.position = Vector2(-5, -5)
+	ring.size = button.custom_minimum_size + Vector2(10, 10)
+	button.add_child(ring)
+	var side := 26.0 if index < 4 else 22.0
+	var mark: Control = MOVES.MARK.new(side, Color("8a6a5a") if state == "locked" else UiTheme.PARCHMENT)
+	mark.position = (button.custom_minimum_size - mark.custom_minimum_size) * 0.5
+	if index >= 4:
+		mark.rotation = -PI / 4
+	button.add_child(mark)
+
+
+## The Moves line under the tree (cycle 9): every move on the tree, learned ones with their keys,
+## the rest dashed; clicking one opens its card.
+func _moves_strip(learned: Array) -> Control:
+	var strip := VBoxContainer.new()
+	strip.name = "MovesStrip"
+	strip.add_theme_constant_override("separation", 0)
+	var room := MarginContainer.new()
+	room.add_theme_constant_override("margin_top", 5)
+	room.add_theme_constant_override("margin_bottom", 5)
+	strip.add_child(_strip_line())
+	strip.add_child(room)
+	strip.add_child(_strip_line())
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 8)
+	flow.add_theme_constant_override("v_separation", 6)
+	room.add_child(flow)
+	var title := UiTheme.text("Moves", 20, UiTheme.PARCHMENT, "sc", false)
+	title.custom_minimum_size.x = 66
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	flow.add_child(title)
+	if MOVES.learned_nodes(member_id, learned).is_empty():
+		var none := UiTheme.text("None yet. A skill with crossed blades teaches one.", 17, UiTheme.DIM, "italic", false)
+		none.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		flow.add_child(none)
+	for node: Dictionary in MOVES.move_nodes(member_id):
+		flow.add_child(_move_chip(node, learned.has(node.id)))
+	return strip
+
+
+func _strip_line() -> ColorRect:
+	var line := ColorRect.new()
+	line.color = Color("2e261e")
+	line.custom_minimum_size.y = 1
+	return line
+
+
+## One move on the Moves line: its mark, name and keys; a dashed "not learned" one before then.
+func _move_chip(node: Dictionary, got: bool) -> Control:
+	var chip: PanelContainer
+	var box: StyleBoxFlat
+	if got:
+		chip = PanelContainer.new()
+		box = UiTheme._box(Color("1d1511"), Color("6a3a2a"), 1, 0)
+	else:
+		chip = load("res://scripts/ui/dashed_panel.gd").new()
+		chip.dash = Color("3a302a")
+		box = UiTheme._box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, 0)
+	box.content_margin_left = 10
+	box.content_margin_right = 10
+	box.content_margin_top = 3
+	box.content_margin_bottom = 3
+	chip.add_theme_stylebox_override("panel", box)
+	chip.set_meta("move", node.id)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 7)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chip.add_child(row)
+	row.add_child(MOVES.MARK.new(18.0, UiTheme.RUST if got else Color("5a4a40")))
+	var name_label := UiTheme.text(node.name, 18, UiTheme.PARCHMENT if got else UiTheme.DIM, "sc", false)
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(name_label)
+	if got:
+		row.add_child(MOVES.key_row(MOVES.keys(member_id, node.move, true), 17))
+	else:
+		var not_yet := UiTheme.text("not learned", 17, UiTheme.DIM, "italic", false)
+		not_yet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(not_yet)
+	chip.mouse_filter = Control.MOUSE_FILTER_STOP
+	chip.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	chip.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			_selected = node.id
+			_rebuild())
+	return chip
 
 
 func _detail(id: StringName, learned: Array, points: int) -> Control:
 	var node := SkillData.find(member_id, id)
 	var where := SkillData.position_of(member_id, id)
 	var branch: Dictionary = SkillData.branches(member_id)[where.x]
+	var is_move: bool = node.get("kind", "") == "move"
 	var card := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.09, 0.075, 0.06, 0.96)
-	style.border_color = UiTheme.OCHRE
+	style.border_color = UiTheme.RUST if is_move else UiTheme.OCHRE
 	style.border_width_left = 3
 	style.set_content_margin_all(18)
 	style.content_margin_left = 22
+	if is_move:
+		# Its facts take room: the mockup's tighter edge.
+		style.content_margin_top = 12
+		style.content_margin_bottom = 12
 	card.add_theme_stylebox_override("panel", style)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 8)
+	column.add_theme_constant_override("separation", 6 if is_move else 8)
 	card.add_child(column)
 	var title := HBoxContainer.new()
 	title.add_theme_constant_override("separation", 12)
 	title.add_child(UiTheme.text(node.name, 28, UiTheme.PARCHMENT, "sc", false))
+	if is_move:
+		card.name = "MoveCard"
+		title.add_child(_move_tag())
 	title.add_child(UiTheme.text("%s, %s of %d" % [branch.name, ORDINALS[where.y], branch.nodes.size()], 18, UiTheme.DIM, "italic", false))
 	column.add_child(title)
-	var text := UiTheme.text(node.text, 22)
+	var text := UiTheme.text(node.text, 19 if is_move else 22)
 	text.custom_minimum_size.x = 600
 	column.add_child(text)
+	if is_move:
+		column.add_child(_move_facts(node))
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 12)
 	var need := SkillData.requires(member_id, id)
@@ -389,6 +524,65 @@ func _detail(id: StringName, learned: Array, points: int) -> Control:
 		foot.add_child(learn)
 	column.add_child(foot)
 	return card
+
+
+## The rust "A move" tag beside a move card's name.
+func _move_tag() -> Control:
+	var tag := PanelContainer.new()
+	var box := UiTheme._box(Color(0, 0, 0, 0), UiTheme.RUST, 1, 0)
+	box.content_margin_left = 8
+	box.content_margin_right = 8
+	box.content_margin_top = 1
+	box.content_margin_bottom = 2
+	tag.add_theme_stylebox_override("panel", box)
+	tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 5)
+	row.add_child(MOVES.MARK.new(14.0, UiTheme.RUST))
+	row.add_child(UiTheme.text("A move", 14, UiTheme.RUST, "sc", false))
+	tag.add_child(row)
+	return tag
+
+
+## A move card's facts: how to throw it, what it does, its stamina, who it's for, what it replaced.
+func _move_facts(node: Dictionary) -> Control:
+	var facts := GridContainer.new()
+	facts.columns = 2
+	facts.add_theme_constant_override("h_separation", 14)
+	facts.add_theme_constant_override("v_separation", 0)
+	var how := HFlowContainer.new()
+	how.add_theme_constant_override("h_separation", 8)
+	how.custom_minimum_size.x = 446
+	how.add_child(UiTheme.text(MOVES.how(member_id, node.move) + ".", 18, UiTheme.PARCHMENT, "sc", false))
+	how.add_child(MOVES.key_row(MOVES.keys(member_id, node.move), 18))
+	_fact(facts, "How", how)
+	_fact(facts, "What it does", _fact_words(MOVES.does(member_id, node.move)))
+	_fact(facts, "Stamina", _fact_words(MOVES.stamina(member_id, node.move)))
+	_fact(facts, "Good against", _fact_words(node.get("against", "")))
+	var was := HBoxContainer.new()
+	was.add_theme_constant_override("separation", 6)
+	was.custom_minimum_size.x = 446
+	was.add_child(UiTheme.text(node.get("replaces", ""), 18, UiTheme.PARCHMENT, "body", false))
+	var then := UiTheme.text("(%s)" % node.get("was", ""), 18, UiTheme.DIM)
+	then.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	was.add_child(then)
+	_fact(facts, "In place of", was)
+	return facts
+
+
+func _fact(grid: GridContainer, name: String, value: Control) -> void:
+	var label := UiTheme.text(name, 16, UiTheme.DIM, "sc", false)
+	label.custom_minimum_size.x = 140
+	label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	grid.add_child(label)
+	value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_child(value)
+
+
+func _fact_words(words: String) -> Label:
+	var label := UiTheme.text(words, 18)
+	label.custom_minimum_size.x = 446
+	return label
 
 
 func _next_open(learned: Array) -> StringName:

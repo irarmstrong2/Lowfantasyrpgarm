@@ -276,6 +276,8 @@ func crew_bonus(crew_id: String) -> Dictionary:
 		"officer_valuables": skills.get("officer_valuables", 0.0) + gear.get("officer_valuables", 0.0),
 		"riposte_mult": maxf(skills.get("riposte_mult", 2.0), gear.get("riposte_mult", 2.0)),
 		"call_ins": 1 + int(gear.get("call_ins", 0)),
+		# Moves their skills unlock (SkillData "kind": "move"): Player.apply_loadout's trigger table.
+		"moves": skills.get("moves", []),
 		# Which weapon line they're carrying: another line's moves replace their own (CrewData "lines").
 		"weapon_line": StringName(Items.wearing(crew_id).weapon.get("id", &"")),
 		# The hanged man come back: in Defaced plate, the garrison knows who he is.

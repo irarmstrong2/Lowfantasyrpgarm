@@ -188,14 +188,16 @@ static func generate(seed: int, district: StringName, raid_options := {}) -> Dic
 ## A hand-built district's rooms for the operation's stage (DistrictMaps), with this raid's enemies.
 static func _from_map(seed: int, district: StringName, data: Dictionary, objective: StringName, raid_options: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 	var stage := int(raid_options.get("map_stage", 1))
-	var cells: Array[Dictionary] = DISTRICT_MAPS.cells(district, stage)
+	# A quest job with its own route on the map (the Saltmarket pens) takes it instead of the stage's.
+	var job: StringName = objective if DISTRICT_MAPS.has_job(district, objective) else &""
+	var cells: Array[Dictionary] = DISTRICT_MAPS.cells(district, stage, job)
 	for cell: Dictionary in cells:
 		if cell.kind in ["start", "combat", "objective", "officer"]:
 			cell.enemies = _encounter(cell.kind, data, rng)
 		if cell.kind == "officer" and raid_options.has("encounter"):
 			cell.encounter = raid_options.encounter
 			cell.enemies = SQUADS.get(raid_options.encounter, [&"footman", &"crossbowman", &"footman"]).duplicate() as Array[StringName]
-	var layout := _finish(cells, DISTRICT_MAPS.objective_index(district, stage), objective, data, raid_options, rng, seed, district)
+	var layout := _finish(cells, DISTRICT_MAPS.objective_index(district, stage, job), objective, data, raid_options, rng, seed, district)
 	# Opt-in map flags (DistrictMaps): every square built, and the city past the edge.
 	for flag: String in ["whole", "backdrop"]:
 		if DISTRICT_MAPS.flag(district, flag):
@@ -345,8 +347,9 @@ static func build(layout: Dictionary, raid: Node3D, templates := {}) -> Dictiona
 				var theirs: Dictionary = templates[next.template] if not next.is_empty() else {}
 				var place: bool = DISTRICT_MAPS.same_place(district, cell.pos, other)
 				var both_open: bool = mine.get("open", false) and theirs.get("open", false)
-				# A whole district: built squares also meet off the route, where a street or a place runs on.
-				var meets: bool = linked or (whole and not next.is_empty() and (place or mine.get("open", false) or theirs.get("open", false)))
+				# A whole district: built squares also meet off the route, wherever both sides are walkable
+				# (an open street runs on; a building or walled yard opens only at its real doors).
+				var meets: bool = linked or (whole and not next.is_empty())
 				# No gate inside a place, along an open street, or between two quiet streets.
 				var joined: bool = meets and (place or both_open or (cell.kind == "street" and next.get("kind", "") == "street"))
 				gate = _build_map_edge(cell.pos, dir, mine, theirs, meets, joined, tall, kit, raid)

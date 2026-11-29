@@ -8,6 +8,25 @@ extends RefCounted
 ## optional keys described there), plus two of their own: "finisher" marks the last cut of a chain
 ## (Nell's Flurry doubles it) and "blunt" a move that isn't a cut (no bleeding, no Quick hands).
 ## "f_move" is what F does: Brenner's shield shove, Nell's kick.
+## "moves" are the moves skills unlock (SkillData "kind": "move"), each COMBO-shaped plus a
+## "trigger", the gesture that fires it once learned (Player._pick_attack):
+##   "hold_attack"  attack held (Player.HOLD_TIME into the first cut, which waits for it)
+##   "after_parry"  F inside the riposte window after a parry or a catch
+##   "roll_attack"  attack in the last 40% of a roll ("backward": only out of a roll away)
+##   "locked_f"     F while locked on, with optional "min_range"/"max_range" (m) and "needs" (a
+##                  method the target must have, as "open_guard")
+##   "hold_block"   right mouse held past the catch (no shield): a stance, not a swing
+##   "block_attack" attack while the shield is up
+##   "recovery_f"   F in a cut's recovery
+##   "after_powder" attack within Player.POWDER_TIME of Ravel's powder
+## Their own keys: "sweep" (radius, m: hits everyone that close in front; "arc" the least dot with
+## the facing, 0 a half-circle), "staggers" (seconds he reels, whatever his poise), "guarded"
+## (the guard stays up through the wind-up), "from_behind" (counts as a blow from behind),
+## "keep_chain" (the next cut follows on as if it never stopped), "cooldown" (s), "throw" (a
+## knife flies at the lock target instead of a cut), "cone" (range, m: a short spray instead),
+## "guard_wear" (times a guard is worn), "opens_guard" (s), "pull" (m toward you), "bleed"/
+## "bleed_ticks" (its own bleeding), "damage" for "hold_block" (what a charge onto it takes).
+## A weapon line may override any of them in lines.<line>.moves.
 ## Brenner's entry repeats the numbers in scripts/player.gd exactly; the smoke test holds them equal.
 
 const CREW := {
@@ -32,6 +51,16 @@ const CREW := {
 			"animation": "1H_Melee_Attack_Stab", "carry": true, "brake": 40.0, "next": 1},
 		"f_move": {"windup": 0.12, "active": 0.12, "recovery": 0.36, "damage": 5.0, "poise": 25.0, "push": 10.0,
 			"lunge": 2.0, "cost": 20.0, "animation": "Block_Attack"},
+		"moves": {
+			&"shield_bash": {"trigger": "after_parry", "windup": 0.1, "active": 0.12, "recovery": 0.36, "damage": 8.0,
+				"poise": 60.0, "staggers": 1.1, "push": 6.0, "lunge": 2.0, "cost": 15.0, "animation": "Block_Attack", "blunt": true},
+			&"overhand_chop": {"trigger": "hold_attack", "windup": 0.3, "active": 0.16, "recovery": 0.6, "damage": 45.0,
+				"poise": 70.0, "push": 5.0, "lunge": 3.0, "cost": 28.0, "animation": "1H_Melee_Attack_Chop", "heavy": true, "sweep": 2.2},
+			&"roll_cut": {"trigger": "roll_attack", "windup": 0.06, "active": 0.12, "recovery": 0.4, "damage": 18.0,
+				"lunge": 4.0, "cost": 16.0, "animation": "1H_Melee_Attack_Slice_Horizontal", "sweep": 2.2, "arc": -0.4},
+			&"guarded_thrust": {"trigger": "block_attack", "windup": 0.22, "active": 0.12, "recovery": 0.4, "damage": 20.0,
+				"lunge": 4.0, "cost": 18.0, "animation": "1H_Melee_Attack_Stab", "guarded": true},
+		},
 		"tree": "brenner",
 		"start_gear": {"weapon": &"sword", "armour": &"jack"},
 		# Other weapon lines he can fight with, and their moves (Player.apply_loadout swaps them in).
@@ -69,6 +98,16 @@ const CREW := {
 		# The kick: hardly a wound, but it knocks the wind out of them and puts a metre between you.
 		"f_move": {"windup": 0.10, "active": 0.10, "recovery": 0.30, "damage": 3.0, "poise": 30.0, "push": 7.0,
 			"lunge": 1.5, "cost": 15.0, "animation": "Unarmed_Melee_Attack_Kick", "blunt": true},
+		"moves": {
+			&"nell_slip": {"trigger": "roll_attack", "windup": 0.06, "active": 0.1, "recovery": 0.3, "damage": 14.0,
+				"lunge": 4.0, "cost": 10.0, "animation": "Dualwield_Melee_Attack_Stab", "from_behind": true, "next": 1},
+			&"nell_thrown_knife": {"trigger": "locked_f", "min_range": 4.0, "windup": 0.1, "active": 0.06, "recovery": 0.3,
+				"damage": 12.0, "lunge": 0.0, "cost": 10.0, "animation": "Throw", "throw": true, "cooldown": 3.0},
+			&"nell_turn_the_blade": {"trigger": "after_parry", "windup": 0.06, "active": 0.1, "recovery": 0.3, "damage": 4.0,
+				"poise": 20.0, "staggers": 1.5, "lunge": 1.5, "cost": 10.0, "animation": "Unarmed_Melee_Attack_Punch_B", "blunt": true},
+			&"nell_kick_in": {"trigger": "recovery_f", "windup": 0.06, "active": 0.1, "recovery": 0.22, "damage": 3.0,
+				"poise": 20.0, "push": 2.0, "lunge": 1.0, "cost": 8.0, "animation": "Unarmed_Melee_Attack_Kick", "blunt": true, "keep_chain": true},
+		},
 		"tree": "nell",
 		"start_gear": {"weapon": &"knives", "armour": &"jack", "trinket": &"charm"},
 		# The hooks: three slower cuts that break a guard (an opening for her blows from behind).
@@ -106,6 +145,18 @@ const CREW := {
 		# The haft sweep: low and wide, it takes their feet and their guard.
 		"f_move": {"windup": 0.14, "active": 0.14, "recovery": 0.4, "damage": 6.0, "poise": 25.0, "push": 5.0,
 			"lunge": 1.0, "cost": 16.0, "animation": "2H_Melee_Attack_Spinning", "blunt": true},
+		"moves": {
+			&"oddo_overhead": {"trigger": "hold_attack", "windup": 0.32, "active": 0.16, "recovery": 0.7, "damage": 40.0,
+				"poise": 80.0, "push": 4.0, "lunge": 2.0, "cost": 26.0, "animation": "2H_Melee_Attack_Chop", "heavy": true},
+			# The hook needs a guard to open, in the haft's reach.
+			&"oddo_hook_the_shield": {"trigger": "locked_f", "needs": "open_guard", "max_range": 2.6, "windup": 0.14, "active": 0.14,
+				"recovery": 0.4, "damage": 6.0, "opens_guard": 1.5, "pull": 1.5, "lunge": 0.5, "cost": 16.0,
+				"animation": "2H_Melee_Attack_Slice", "blunt": true},
+			# A stance: what a charge onto the point takes.
+			&"oddo_set_the_haft": {"trigger": "hold_block", "damage": 30.0, "animation": "Block"},
+			&"oddo_backstep_jab": {"trigger": "roll_attack", "backward": true, "windup": 0.08, "active": 0.14, "recovery": 0.45,
+				"damage": 16.0, "lunge": 6.0, "cost": 14.0, "animation": "2H_Melee_Attack_Stab", "carry": true, "brake": 30.0},
+		},
 		"tree": "oddo",
 		"start_gear": {"weapon": &"polearm", "armour": &"jack"},
 		# The maul: slow, heavy blows that break a guard and throw men back.
@@ -143,6 +194,17 @@ const CREW := {
 		# A handful of caustic powder in the face: no wound, but it takes the fight out of them.
 		"f_move": {"windup": 0.12, "active": 0.12, "recovery": 0.35, "damage": 2.0, "poise": 28.0, "push": 3.0,
 			"lunge": 0.5, "cost": 15.0, "animation": "Throw", "blunt": true},
+		"moves": {
+			&"ravel_powder_then_cut": {"trigger": "after_powder", "windup": 0.08, "active": 0.1, "recovery": 0.28, "damage": 11.0,
+				"lunge": 3.0, "animation": "1H_Melee_Attack_Slice_Horizontal", "from_behind": true, "next": 2},
+			&"ravel_bleeder": {"trigger": "hold_attack", "windup": 0.3, "active": 0.14, "recovery": 0.5, "damage": 12.0,
+				"lunge": 2.0, "cost": 22.0, "animation": "1H_Melee_Attack_Slice_Diagonal", "bleed": 4.0, "bleed_ticks": 4},
+			&"ravel_vitriol": {"trigger": "locked_f", "min_range": 3.0, "max_range": 6.0, "windup": 0.16, "active": 0.1,
+				"recovery": 0.4, "damage": 6.0, "poise": 12.0, "lunge": 0.0, "cost": 16.0, "animation": "Spellcast_Shoot",
+				"cone": 6.5, "cone_degrees": 30.0, "guard_wear": 3.0, "blunt": true},
+			&"ravel_lunge": {"trigger": "roll_attack", "windup": 0.06, "active": 0.12, "recovery": 0.38, "damage": 15.0,
+				"lunge": 9.0, "cost": 14.0, "animation": "1H_Melee_Attack_Stab", "carry": true, "brake": 36.0},
+		},
 		"tree": "ravel",
 		"start_gear": {"weapon": &"sword", "armour": &"jack"},
 		# How his gear looks in the stores when he wears it: the sword line is his bone saw.

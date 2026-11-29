@@ -635,8 +635,10 @@ func _nell_skills(player: CharacterBody3D, foe: CharacterBody3D, ahead: Vector3,
 		nell.skills = ids
 		player.apply_loadout(campaign.crew_bonus("nell"))
 
-	# Nimble fingers and Flurry: every cut 3 cheaper, and the fourth lands twice.
-	learn.call([&"nell_nimble_fingers", &"nell_flurry"])
+	# Flurry, with cuts 3 cheaper: the fourth lands twice. (Nimble fingers is a move now, Kick-in;
+	# a Light-tempered blade still takes 3 off a swing.)
+	learn.call([&"nell_flurry"])
+	player.swing_discount = 3.0
 	await _stand(foe, player, ahead * 1.3, true)
 	player._set_lock_target(foe)
 	await _frames(5)
@@ -663,7 +665,9 @@ func _nell_skills(player: CharacterBody3D, foe: CharacterBody3D, ahead: Vector3,
 
 	# Blind side and Ghost: from behind is three quarters more; a blow rolled through sets up the next
 	# cut the same way, even from the front, once.
-	learn.call([&"nell_blind_side", &"nell_ghost"])
+	# (Slip has Ghost's place in her tree; Ghost's code stays, set here by hand.)
+	learn.call([&"nell_blind_side"])
+	player.ghost = true
 	await _stand(foe, player, ahead * 1.3, false)
 	var before: float = foe.health
 	await _tap("attack")

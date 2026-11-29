@@ -15,6 +15,10 @@ const OCHRE := Color(0.78, 0.6, 0.3)
 const IRON := Color(0.36, 0.3, 0.24)
 const INK := Color(0.16, 0.13, 0.09)
 const PAPER := Color(0.85, 0.79, 0.63)
+## A move on the crew board (cycle 9): rust, so a move never reads as a stat skill.
+const RUST := Color("cf6a45")
+const RUST_FILL := Color("6e2a1c")
+const RUST_EDGE := Color("e08a62")
 
 
 static func make() -> Theme:

@@ -392,6 +392,46 @@ func _hub_tips() -> void:
 	_expect(&"capstone" in story.tips_seen, "a sixth skill coming open brings its tip")
 	dossier.close()
 	await _frames(2)
+	# Cycle 9: the crew board shows moves. Brenner with Shield bash and Roll cut learned.
+	brenner.level = 9
+	brenner.skills = [&"braced", &"quick_hands", &"shield_bash", &"deep_lungs", &"roll_cut"]
+	dossier = load("res://scripts/ui/crew_dossier.gd").new()
+	root.add_child(dossier)
+	dossier.open("brenner")
+	dossier._selected = &"shield_bash"
+	dossier._rebuild()
+	await _frames(3)
+	var move_nodes: Array = dossier.find_children("*", "Button", true, false).filter(func(button: Button) -> bool: return button.has_meta("move"))
+	var card: Node = dossier.find_child("MoveCard", true, false)
+	var card_words := _all_words(card) if card else ""
+	var strip: Node = dossier.find_child("MovesStrip", true, false)
+	var strip_words := _all_words(strip) if strip else ""
+	_expect(move_nodes.size() == 4, "Brenner's tree marks his four moves (%d)" % move_nodes.size())
+	_expect(card != null and "F after a parry" in card_words and "Turn a blow with" in card_words and "8 damage" in card_words
+		and "15" in card_words and "Shieldmen" in card_words and "Shoulder in" in card_words, "Shield bash's card: how, what it does, stamina, against, in place of (%s)" % card_words)
+	_expect(strip != null and "Shield bash" in strip_words and "Roll cut" in strip_words and strip_words.count("not learned") == 2,
+		"the Moves line lists his two moves and dashes the other two (%s)" % strip_words)
+	_expect(dossier._frame.size.y <= 868.5, "the crew board still fits the screen with a move's card open (%.0f)" % dossier._frame.size.y)
+	dossier.close()
+	await _frames(2)
+	var line: String = load("res://scripts/ui/move_words.gd").briefing_line("brenner", brenner.skills)
+	_expect(line == "Moves: Shield bash (F after a parry), Roll cut (attack late in a roll).", "the briefing names his moves (%s)" % line)
+	# First use in a raid: one tip card per move per campaign.
+	var missing := []
+	for crew_id in ["brenner", "nell", "oddo", "ravel"]:
+		for node: Dictionary in load("res://scripts/ui/move_words.gd").move_nodes(crew_id):
+			if not StoryData.TIPS.has(StringName("move_%s" % node.move)):
+				missing.append(node.move)
+	_expect(missing.is_empty(), "every move has its first-use tip (missing %s)" % [missing])
+	var watcher: Node = load("res://scripts/ui/tip_watcher.gd").new()
+	var fake := Node3D.new()
+	fake.add_user_signal("move_used", [{"name": "id", "type": TYPE_STRING_NAME}])
+	watcher.player = fake
+	fake.emit_signal("move_used", &"shield_bash")
+	fake.emit_signal("move_used", &"shield_bash")
+	_expect(story.tips_seen.count(&"move_shield_bash") == 1, "a move's first use shows its tip once (%s)" % [story.tips_seen])
+	watcher.free()
+	fake.free()
 	brenner.level = kept[0]
 	brenner.skills = kept[1]
 
@@ -589,10 +629,10 @@ func _nell() -> bool:
 	_expect(is_equal_approx(campaign.crew_bonus("brenner").max_health, 100.0) and campaign.crew_bonus("brenner").dodge_charges == 1, "Brenner's stay his")
 	items.wearing("brenner").trinket = ItemData.gear(&"vargas_penny")
 	_expect(campaign.dressings_for_raid("brenner") == 3 and campaign.dressings_for_raid("nell") == 2, "Varga's penny gives its dressing only to whoever wears it")
-	nell.skills = [&"nell_keen_edge", &"nell_soft_feet", &"nell_long_roll", &"nell_third_roll", &"nell_quick_catch", &"nell_light_purse"]
+	nell.skills = [&"nell_thrown_knife", &"nell_soft_feet", &"nell_long_roll", &"nell_third_roll", &"nell_turn_the_blade", &"nell_light_purse"]
 	bonus = campaign.crew_bonus("nell")
-	_expect(is_equal_approx(bonus.damage_mult, 1.1) and is_equal_approx(bonus.dodge_cost, base.dodge_cost - 4.0) and is_equal_approx(bonus.dodge_reach, 1.2)
-		and bonus.dodge_charges == 3 and is_equal_approx(bonus.catch_window, base.catch_window + 0.05) and is_equal_approx(bonus.strongbox_coin, 0.2 + (0.25 if campaign.week_condition() == &"curfew" else 0.0)),
+	_expect(bonus.moves == [&"nell_thrown_knife", &"nell_turn_the_blade"] and is_equal_approx(bonus.dodge_cost, base.dodge_cost - 4.0) and is_equal_approx(bonus.dodge_reach, 1.2)
+		and bonus.dodge_charges == 3 and is_equal_approx(bonus.catch_window, base.catch_window) and is_equal_approx(bonus.strongbox_coin, 0.2 + (0.25 if campaign.week_condition() == &"curfew" else 0.0)),
 		"Nell's skills fold into her crew bonus (%s)" % [bonus])
 
 	# Sent on a raid: the raid puts her on the player, with her loadout and dressings.
@@ -607,7 +647,7 @@ func _nell() -> bool:
 	_expect(player.crew_id == "nell" and not player.has_shield and player.model.model.resource_path == "res://assets/characters/Rogue.glb",
 		"a raid sending Nell puts her on the player (%s)" % player.crew_id)
 	_expect(is_equal_approx(player.max_health, base.max_health) and player.dodge_charges == 3 and is_equal_approx(player.dodge_cost, base.dodge_cost - 4.0)
-		and is_equal_approx(player.damage_mult, 1.1) and player.dressings == 2, "her loadout carries into the raid (health %.0f, rolls %d, dressings %d)" % [player.max_health, player.dodge_charges, player.dressings])
+		and is_equal_approx(player.damage_mult, 1.0) and player.moves.has("locked_f") and player.dressings == 2, "her loadout carries into the raid (health %.0f, rolls %d, dressings %d)" % [player.max_health, player.dodge_charges, player.dressings])
 	var named: Array = raid.hud.frame.find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return l.text == "Nell Quarry") if raid.hud.frame else []
 	_expect(not named.is_empty(), "the raid's HUD names Nell")
 	# Her Thief skills on the raid: Master key fills every strongbox, Fingersmith adds a valuable.

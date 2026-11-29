@@ -331,7 +331,7 @@ const DISTRICTS := {
 				"place": "the melting house",
 				"thing": "the charcoal stores"},
 		],
-		"pool": {&"duellist": 3, &"footman": 2, &"crossbowman": 2, &"clerk": 1, &"grenadier": 1, &"skirmisher": 1, &"shock_trooper": 1},
+		"pool": {&"duellist": 2, &"footman": 2, &"crossbowman": 2, &"gang_tough": 1, &"clerk": 1, &"grenadier": 1, &"skirmisher": 1, &"shock_trooper": 1},
 		"officer_health": 1.4,
 		"officer_signature": {"move": "reinforce", "death": "Weighed... and wanting.", "men": [&"footman", &"footman"], "line": "Guards! Earn your keep!", "brief": "Hurt him and he calls his guards."},
 	},
