@@ -3,6 +3,10 @@ extends SceneTree
 const DECOR := preload("res://scripts/raid/raid_decor.gd")
 const EXCLUSIONS := {
 	&"lindenhall_garden": ["dungeon/floor_dirt_small_weeds"],
+	&"lindenhall_summerhouse": ["dungeon/floor_dirt_small_weeds"],
+	&"lowtown_alley": ["dungeon/floor_dirt_small_weeds"],
+	&"shambles_yard": ["dungeon/floor_dirt_small_weeds"],
+	&"chapel_lane": ["dungeon/floor_dirt_small_weeds"],
 	&"goldsmiths_row": ["dungeon/sword_shield_broken"],
 	&"bourse_floor": ["dungeon/sword_shield_broken", "dungeon/candle_melted"],
 	&"treasury_vault": ["dungeon/sword_shield_broken", "dungeon/candle_melted"],
@@ -49,7 +53,8 @@ func _run() -> void:
 		assert(removed.get("%s:dungeon/sword_shield_broken" % template_id, 0) > 0)
 	for template_id in [&"bourse_floor", &"treasury_vault"]:
 		assert(removed.get("%s:dungeon/candle_melted" % template_id, 0) > 0)
-	assert(removed.get("lindenhall_garden:dungeon/floor_dirt_small_weeds", 0) > 0)
+	for template_id in [&"lindenhall_garden", &"lindenhall_summerhouse", &"lowtown_alley", &"shambles_yard", &"chapel_lane"]:
+		assert(removed.get("%s:dungeon/floor_dirt_small_weeds" % template_id, 0) > 0)
 	print("CLUTTER TEST PASSED: ", checked, " template/seed cases; only requested objects removed; all other transforms and lamp placements unchanged: ", removed)
 	quit()
 
