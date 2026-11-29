@@ -49,8 +49,9 @@ func is_guarding_against(from_position: Vector3) -> bool:
 		return false
 	var toward := from_position - global_position
 	toward.y = 0.0
+	# From straight above (fire, a building coming down): no shield turns that.
 	if toward.length_squared() < 0.0001:
-		return true
+		return false
 	return (-body.global_basis.z).dot(toward.normalized()) > FRONT
 
 

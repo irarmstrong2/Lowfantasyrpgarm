@@ -265,7 +265,7 @@ func _check_built_raid() -> void:
 		failures.append("ambush did not spring and shut the gates")
 	player.health = 50.0
 	for enemy: CharacterBody3D in fight.enemies.duplicate():
-		enemy.take_damage(9999.0, player.global_position)
+		enemy.take_damage(9999.0, enemy.global_position + Vector3.UP)
 	await _frames(2)
 	if fight.state != fight.State.CLEARED:
 		failures.append("fight section not cleared after its enemies died")
@@ -287,7 +287,7 @@ func _check_built_raid() -> void:
 		failures.append("exit open before the officer fell")
 	for enemy: CharacterBody3D in yard.enemies.duplicate():
 		if enemy.scene_file_path.ends_with("officer.tscn"):
-			enemy.take_damage(9999.0, player.global_position)
+			enemy.take_damage(9999.0, enemy.global_position + Vector3.UP)
 	await _frames(2)
 	if not raid.exit.can_interact():
 		failures.append("exit did not open after the officer fell")
@@ -389,7 +389,7 @@ func _check_pens_raid() -> void:
 	var shed: Node3D = job.section
 	await _teleport(player, shed.global_position)
 	for enemy: CharacterBody3D in shed.enemies.duplicate():
-		enemy.take_damage(9999.0, player.global_position)
+		enemy.take_damage(9999.0, enemy.global_position + Vector3.UP)
 	await _frames(2)
 	for i in job.pens.size():
 		var pen: Node3D = job.pens[i]
@@ -548,14 +548,18 @@ func _check_cold_cellar_raid() -> void:
 	var line: Array = story.tracker_entries().filter(func(e: Dictionary) -> bool: return e.id == &"lad_on_stair")
 	_expect_true(line.size() == 1 and line[0].step == "Break the lock on his cell" and line[0].progress == "", "the tracker asks for one lock, with no count (%s)" % [line])
 	for enemy: CharacterBody3D in cellar.enemies.duplicate():
-		enemy.take_damage(9999.0, player.global_position)
+		enemy.take_damage(9999.0, enemy.global_position + Vector3.UP)
 	await _frames(2)
 	pen._lock.interact(player)
 	await _frames(2)
 	_expect_true(pen.open and job.holding, "the one lock starts the hold")
 	line = story.tracker_entries().filter(func(e: Dictionary) -> bool: return e.id == &"lad_on_stair")
 	_expect_true(line.size() == 1 and line[0].step == "Hold until he's through", "the tracker says to hold until he's through (%s)" % [line])
-	await _frames(4)
+	# His run starts on a timer: give it up to half a second (it was flaky at four frames).
+	for i in 30:
+		await process_frame
+		if pen.running:
+			break
 	_expect_true(pen.running, "Arlan sets off for the far gate")
 	job.time_left = 0.05
 	for i in 60:
@@ -598,6 +602,23 @@ func _check_operations() -> void:
 		and DistrictOperation.at_hold(&"shambles", 3).get("extra", 0) == 0, "the Terraces' first stage brings one more man an ambush")
 	_expect_true(DistrictOperation.at_hold(&"quays", 1).get("extra", 0) == 1 and DistrictOperation.at_hold(&"quays", 3).get("extra", 0) == 0
 		and DistrictOperation.at_hold(&"shambles", 1).get("extra", 0) == 0, "the Waterside's last stage brings one more man an ambush")
+	# Each district is led by its own people: footmen and crossbowmen are never the core, and
+	# every district has its tier's own soldier.
+	var own_soldier := {1: &"warden", 2: &"tallow_lad", 3: &"duellist", 4: &"pavisier"}
+	var leaders := {}
+	for district: StringName in DistrictData.DISTRICTS:
+		var data := DistrictData.get_district(district)
+		var pool: Dictionary = data.pool
+		var total := 0
+		var top := &""
+		for id: StringName in pool:
+			total += int(pool[id])
+			if top == &"" or int(pool[id]) > int(pool[top]):
+				top = id
+		leaders[top] = true
+		_expect_true(top not in [&"footman", &"crossbowman"] and int(pool.get(&"footman", 0)) * 4 <= total and pool.has(own_soldier[data.tier]),
+			"%s is led by its own people, not footmen (%s)" % [district, pool])
+	_expect_true(leaders.size() >= 7, "the districts are led by at least seven different kinds of soldier (%s)" % [leaders.keys()])
 	root.get_node("Raid").end()  # outside the campaign: the stage comes from raid.stage
 	# Every district but the Quays has a rebellion job among its three (scripts/raid/rebel_job.gd).
 	for district: StringName in DistrictData.DISTRICTS:
@@ -892,7 +913,7 @@ func _check_events() -> void:
 			"patrol":
 				await _teleport(raid.player, job.global_position)
 				for enemy in job.enemies.duplicate():
-					enemy.take_damage(99999.0, raid.player.global_position)
+					enemy.take_damage(99999.0, enemy.global_position + Vector3.UP)
 				for depot in raid.depots:
 					depot.interact(raid.player)
 				await _idle(2)

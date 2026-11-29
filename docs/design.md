@@ -281,6 +281,19 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 ## Seventh cycle: the raid's texture and the long game
 - **Stage mixes:** each operation stage leans its district's pool three times toward a sort of soldier: regulars first (footmen, clerks, toughs), then specialists (crossbows, grenadiers, skirmishers, duellists, wardens, Tallow lads), then heavies for the officer (shieldmen, shock troopers, butchers, pavisiers). From the Terraces up the first stage has one more man an ambush; on the Waterside the last stage does.
 - **Each tier's own soldier:** the harbour warden (Waterside), the Tallow lad (Low Town), the Commission duellist (Terraces) and the pavisier (Citadel), with a tip the first time each is seen (see Enemies).
+- **Each district's own garrison** (28 November): footmen are filler (at most a quarter of a pool), never the core.
+  - The Quays: customs men (wardens, clerks).
+  - Saltmarket: salt guards (shieldmen, crossbowmen).
+  - Tanners' Row: gangs (toughs, butchers).
+  - The Shambles: butchers.
+  - Weavers' Steps: toughs and grenadiers.
+  - Candle Lane: Tallow lads.
+  - Goldsmiths' Walk and the Bourse: duellists (and clerks on the Bourse).
+  - Lindenhall: skirmishers.
+  - The Outer Ward: shieldmen.
+  - The Treasury: pavisiers and shieldmen.
+  - The Keep: shock troopers and pavisiers.
+- **Each tier's own music** (raid and ambush tracks), each district's own ambience, and a sky hook for its own night (Codex sets it).
 - **Elites:** 5%, 12%, 18% or 22% of soldiers by tier carry a word over their heads: Armoured (health ×1.5, guard ×2), Swift (faster), Burning (sets you alight) or Hardened (health and blows ×1.25). Each carries twice the coin.
 - **Named lieutenants:** a target job's man is an elite shock trooper with a name, among the objective's men; killing him opens the yard.
 - **Officers' arenas:** each officer fights in his own yard (`DistrictData` "yard"), and the stages' cellar rearguards fight there too. The way out is a chained **cellar hatch** against the yard's back wall: it opens once the yard is clear, and a marker points to it. A rearguard leaves a weapon from the crew's lines, at an officer's tier.
