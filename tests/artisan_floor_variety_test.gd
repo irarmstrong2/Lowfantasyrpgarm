@@ -30,6 +30,15 @@ func _case(district: StringName, number: int) -> void:
    if enemy.get("bt_player") != null: enemy.bt_player.active = false
   await process_frame
   if raid.nav_ready and raid.get_node("DistrictLandmarkArt").finished and raid.get_node("RaidWorldArt").dressed and frame > 12: break
+ if ART.ROOMS.has(district):
+  for i in 300:
+   if raid.has_meta("artisan_floor_variety_report"): break
+   await process_frame
+  if not raid.has_meta("artisan_floor_variety_report"): errors.append("automatic art did not finish before standalone test")
+  var automatic := raid.get_node_or_null("ArtisanFloorVariety")
+  if automatic:
+   automatic.queue_free()
+   await process_frame
  for i in 8: await process_frame
  var before := _snapshot(raid)
  var batches := {}

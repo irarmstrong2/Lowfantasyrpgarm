@@ -3,6 +3,7 @@ extends Node
 
 const GRIM := preload("res://scripts/fx/grim_surfaces.gd")
 const FLOOR_CORRECTION := preload("res://scripts/fx/floor_correction_art.gd")
+const ARTISAN_FLOOR := preload("res://scripts/fx/artisan_floor_variety.gd")
 const TRADE_FLOOR_DETAILS := preload("res://scripts/fx/trade_floor_details_art.gd")
 const SHAMBLES_TRADE := preload("res://scripts/fx/shambles_trade_art.gd")
 const TANNERS_TRADE := preload("res://scripts/fx/tanners_trade_art.gd")
@@ -140,6 +141,20 @@ func _apply() -> void:
 		floor_status = floor_report.status
 		if floor_report.status not in ["applied", "no_rooms"]:
 			push_warning("District floor correction skipped: %s" % str(floor_report))
+	if ARTISAN_FLOOR.ROOMS.has(StringName(raid.district)):
+		var landmarks := raid.get_node_or_null("DistrictLandmarkArt")
+		while is_instance_valid(raid) and is_instance_valid(landmarks) and not landmarks.finished:
+			await get_tree().process_frame
+		if not is_instance_valid(raid) or not raid.is_inside_tree():
+			return
+		var artisan_report: Dictionary
+		if not is_instance_valid(landmarks) or (raid.district == &"weavers_steps" and floor_status not in ["applied", "no_rooms"]):
+			artisan_report = {"status": "art_not_ready"}
+		else:
+			artisan_report = ARTISAN_FLOOR.dress(raid)
+		raid.set_meta("artisan_floor_variety_report", artisan_report)
+		if artisan_report.status not in ["applied", "no_rooms"]:
+			push_warning("Artisan floor variety skipped: %s" % str(artisan_report))
 	if TRADE_FLOOR_DETAILS.ROOMS.has(StringName(raid.district)):
 		var has_rooms := false
 		for cell: Dictionary in raid.layout.cells:
