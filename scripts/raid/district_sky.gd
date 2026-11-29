@@ -6,6 +6,12 @@ static func apply(night: Node, district: StringName) -> void:
 	var sky: Dictionary = DistrictData.SKIES.get(district, {})
 	if sky.is_empty() or night == null:
 		return
+	# The visual-only pass waits for the existing navigation bake before adding meshes.
+	if district in [&"goldsmiths_walk", &"bourse", &"lindenhall", &"outer_ward", &"treasury", &"keep"] and night.get_node_or_null("DistrictAtmosphere") == null:
+		var atmosphere := preload("res://scripts/fx/district_atmosphere.gd").new()
+		atmosphere.name = "DistrictAtmosphere"
+		atmosphere.district = district
+		night.add_child(atmosphere)
 	var world := night.get_node_or_null("WorldEnvironment") as WorldEnvironment
 	if world and world.environment:
 		var env: Environment = world.environment.duplicate()
