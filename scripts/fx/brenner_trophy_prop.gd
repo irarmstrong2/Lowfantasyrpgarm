@@ -18,7 +18,11 @@ func _ready() -> void:
 				_box(Vector3(0.045, 0.10, 0.018), Vector3(x, 0.0, 0.36), IRON)
 		&"tanners_row": # braided shoulder-knot nailed to shield
 			_ring(Vector3(0.0, 0.18, 0.15), 0.075, ROPE)
-		&"shambles": # butcher's hook on the belt
+		&"shambles": # butcher's hook, hung from a leather belt loop
+			# The loop bridges the hook to the belt without moving it into the plate skirt.
+			var loop := _box(Vector3(0.19, 0.035, 0.035), Vector3(-0.245, 0.075, 0.39), ROPE)
+			loop.name = "SornBeltLoop"
+			loop.rotation.z = 0.12
 			_box(Vector3(0.035, 0.18, 0.025), Vector3(-0.32, -0.025, 0.39), IRON)
 			var hook := _box(Vector3(0.14, 0.035, 0.025), Vector3(-0.27, -0.13, 0.39), IRON)
 			hook.rotation.z = 0.35
