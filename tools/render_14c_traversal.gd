@@ -109,5 +109,3 @@ func _quiet() -> void:
  for enemy in raid.get_node("Enemies").get_children():
   enemy.set_physics_process(false)
   if enemy.get("bt_player") != null: enemy.bt_player.active = false
-
-

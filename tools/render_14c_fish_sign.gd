@@ -47,4 +47,3 @@ func _run() -> void:
  if FileAccess.file_exists(campaign.save_path): DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
  print("FISH CAPTURES ", records.size())
  quit(0 if records.size() > 0 else 1)
-
