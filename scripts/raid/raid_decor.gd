@@ -58,6 +58,19 @@ static func cell(cell: Dictionary, template: Dictionary, section: Node3D, kit: R
 	var items: Array = CLUTTER[_floor_kind(floor)]
 	var parent := section.get_parent()
 	var keep_room: bool = parent != null and parent.get("district") == &"keep" and cell.template in [&"keep_hall", &"keep_throne", &"barracks", &"ward_wallwalk"]
+	# In the other established workrooms, leave the walk-through centre swept and
+	# retain the same seeded loose debris beside the walls and fixtures.
+	var district: StringName = StringName(parent.get("district")) if parent != null and parent.get("district") != null else &""
+	var trade_rooms := {
+		&"weavers_steps": [&"dye_works", &"weavers_landing", &"weavers_stairs"],
+		&"candle_lane": [&"candle_works", &"chapel_lane", &"candle_chapel"],
+		&"goldsmiths_walk": [&"goldsmiths_row", &"goldsmiths_assay"],
+		&"bourse": [&"bourse_floor", &"bourse_strongroom"],
+		&"lindenhall": [&"lindenhall_garden", &"lindenhall_summerhouse"],
+		&"outer_ward": [&"barracks", &"ward_wallwalk"],
+		&"treasury": [&"treasury_vault", &"treasury_cells"],
+	}
+	var swept_room: bool = cell.template in trade_rooms.get(district, [])
 	for row in TILES:
 		var line: String = template.rows[row]
 		for col in TILES:
@@ -69,7 +82,7 @@ static func cell(cell: Dictionary, template: Dictionary, section: Node3D, kit: R
 			# Trade workrooms keep their clear central paths; debris remains near the edges.
 			if cell.template in [&"shambles_yard", &"slaughter_hall", &"shambles_killfloor", &"tannery_yard", &"tanners_drying"] and row >= 2 and row <= 5 and col >= 2 and col <= 5:
 				keep = false
-			if keep_room and row >= 2 and row <= 5 and col >= 2 and col <= 5:
+			if (keep_room or swept_room) and row >= 2 and row <= 5 and col >= 2 and col <= 5:
 				keep = false
 			_clutter(kit, item, section.position + local, top, rng, keep)
 	if floor.begins_with("town/"):

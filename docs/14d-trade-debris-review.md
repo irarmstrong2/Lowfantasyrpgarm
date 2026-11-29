@@ -1,0 +1,7 @@
+# Trade-room debris follow-up
+
+The central four-by-four tile area of selected Weavers, Candle Lane, Goldsmiths, Bourse, Lindenhall, Outer Ward and Treasury workrooms no longer receives randomly scattered loose decor. Existing decor near the edges remains in its original position. The random draws are still consumed, so the filter does not shift subsequent decor or passage lamps. It changes no authored props, cover, collision, navigation, gameplay objects or Saltmarket templates.
+
+`tests/district_swept_clutter_test.gd` compared seven actual templates over twenty seeds (140 room-and-seed combinations). It checked that only selected central placements disappeared and every remaining placement and lamp transform matched the unswept result; 427 central pieces were removed in the sample.
+
+Real-raid views after the change, including both captured seeds, are in `C:/Users/irarm/Documents/Corvasse-review/14d-lindenhall-post-sweep-20261128/` and `C:/Users/irarm/Documents/Corvasse-review/14d-outer-ward-post-sweep-20261128/`. Their earlier same-seed camera views are in the corresponding `14d-lindenhall-trade-20261128/` and `14d-outer-ward-trade-20261128/` folders. Separate runs can differ in actor pose and lighting; these are not a human playthrough. Other listed districts have the automated placement check but have not yet all been visually compared after this particular sweep. The floor kit itself still contains evenly distributed stones in some rooms; removing loose decor does not remove those baked-in floor details.
