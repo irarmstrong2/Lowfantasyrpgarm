@@ -5,6 +5,8 @@ const OUT := "C:/Users/irarm/Documents/Corvasse-review/district-skies"
 var tier := 1
 var raid: Node3D
 func _initialize() -> void:
+	# Other review windows can cover this one; captures must not depend on window focus.
+	RenderingServer.viewport_set_update_mode(root.get_viewport_rid(), RenderingServer.VIEWPORT_UPDATE_ALWAYS)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--tier="): tier = int(arg.trim_prefix("--tier="))
 	_run.call_deferred()
@@ -68,6 +70,8 @@ func _run() -> void:
 		# Use an actual walkable spawn rather than putting Brenner inside a trade fixture.
 		var section: Node3D = raid.sections[mini(2, raid.sections.size() - 1)]
 		if not section.spawns.is_empty(): target = section.spawns[0]
+		# The first garden spawn is behind its summer-house roof from the explore angle.
+		if id == &"lindenhall" and section.spawns.size() > 1: target = section.spawns[-1]
 		raid.player.global_position = target
 		raid.player.reset_physics_interpolation()
 		camera.global_basis = explore.global_basis
@@ -136,7 +140,7 @@ func _shot(file: String) -> Image:
 	for frame in 5:
 		_freeze()
 		await process_frame
-	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw(false)
 	var shot := root.get_texture().get_image()
 	assert(shot.save_png(OUT.path_join(file+".png")) == OK)
 	return shot
