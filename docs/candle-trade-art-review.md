@@ -1,0 +1,7 @@
+# Candle Lane trade art
+
+`CandleTradeArt.dress(raid)` in `scripts/fx/candle_trade_art.gd` waits for the landmark pass and applies only in Candle Lane. Call it after the raid exists; it selects verified unclaimed stock fixtures and replaces their visual batches, leaving their collision and navigation intact. It is not hooked into shared raid code. The helper adds wax dipping vats, candle-making tables, wax residue within the cover footprint and a small warm work light. Existing surface staining remains responsible for the broader worksite floor. A layout without a suitable unclaimed fixture is skipped rather than guessed.
+
+Matched `before.png` and `after.png` show the same generated stage-three raid, seed 4243, at the same player position and exploration-camera FOV 32 and offset, manually applying the helper between shots. The pictured fixture is at (7.5, 0, -55.5); the player is at (4.5, 0.12, -55.5). The OpenGL compatibility renderer does not display volumetric fog; fire and lighting can fluctuate between frames. One view does not prove every angle or seed.
+
+`tests/candle_trade_art_test.gd` passed with the normal renderer for seeds 4243 and 7319, comparing layout, navigation mesh, navigation sources, collision shapes and areas before and after, checking fixture bounds, and confirming no added collision. The headless dummy renderer cannot reliably recover batched transforms after the existing surface pass, so this check must use a rendering backend. The work does not alter templates, gameplay, or the shared hook.
