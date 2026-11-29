@@ -97,6 +97,11 @@ func _candidates(raid: Node,main_only := false) -> Array[Dictionary]:
 		for row in 8:
 			for column in 8:
 				var mark: String = rows[row][column]
+				# The generator draws a rotation for each gold coffer, too. Keep the
+				# following props in step even though a coffer is not a trade fixture.
+				if mark == "A":
+					random.randi_range(0, 3)
+					continue
 				if not RaidGenerator.PROPS.has(mark): continue
 				var prop: Array = RaidGenerator.PROPS[mark]
 				# Replay only the visual prop yaw sequence, without consuming gameplay randomness.
