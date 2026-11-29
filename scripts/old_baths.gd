@@ -142,6 +142,7 @@ func _build_room() -> void:
 	geometry.name = "Geometry"
 	add_child(geometry)
 	var solid := StaticBody3D.new()
+	solid.add_to_group("nav_source")
 	add_child(solid)
 	_box(solid, Vector3(HALF * 2, 1, HALF * 2), Vector3(0, -0.5, 0))
 
@@ -159,12 +160,18 @@ func _build_room() -> void:
 		var t := -HALF + TILE * (i + 0.5)
 		kit.add("dungeon/wall" if i != 2 else "dungeon/wall_window_open", Transform3D(Basis.IDENTITY, Vector3(t, 0, -HALF)))
 		kit.add("dungeon/wall", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-HALF, 0, t)))
-		kit.add("dungeon/barrier", Transform3D(Basis.IDENTITY, Vector3(t, 0, HALF)))
-		kit.add("dungeon/barrier", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(HALF, 0, t)))
-	for edge in [Vector3(0, 1.5, -HALF), Vector3(0, 1.5, HALF)]:
-		_box(solid, Vector3(HALF * 2, 3, 0.6), edge)
-	for edge in [Vector3(-HALF, 1.5, 0), Vector3(HALF, 1.5, 0)]:
-		_box(solid, Vector3(0.6, 3, HALF * 2), edge)
+		# Two east doors and the south stair entrance replace individual wall segments.
+		if i != 3:
+			kit.add("dungeon/barrier", Transform3D(Basis.IDENTITY, Vector3(t, 0, HALF)))
+		if i not in [1, 4]:
+			kit.add("dungeon/barrier", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(HALF, 0, t)))
+	_box(solid, Vector3(18, 3, 0.6), Vector3(0, 1.5, -HALF))
+	_box(solid, Vector3(0.6, 3, 18), Vector3(-HALF, 1.5, 0))
+	for segment in [Vector2(-4.5, 9.0), Vector2(6.0, 6.0)]:
+		_box(solid, Vector3(segment.y, 3, 0.6), Vector3(segment.x, 1.5, HALF))
+	for segment in [Vector2(-7.5, 3.0), Vector2(0, 6.0), Vector2(7.5, 3.0)]:
+		_box(solid, Vector3(0.6, 3, segment.y), Vector3(HALF, 1.5, segment.x))
+	_build_wings(kit, solid)
 
 	# The dry plunge bath in the middle, ringed by low stone.
 	for x in [-1.5, 1.5]:
@@ -198,8 +205,138 @@ func _build_room() -> void:
 		add_child(brazier)
 
 
+# The two ground-floor wings share the hall's floor level. The upper room is outside the
+# hall's footprint, so neither its floor nor a roof can conceal people below the camera.
+func _build_wings(kit: RaidKit, solid: StaticBody3D) -> void:
+	_box(solid, Vector3(12, 1, 18), Vector3(15, -0.5, 0))
+	# Long pale flagstones for the infirmary; smaller dark hearthstones in the boiler.
+	for ix in 4:
+		for iz in 6:
+			_surface_box(Vector3(2.94, 0.10, 1.44), Vector3(10.5 + ix * 3.0, 0.03, -8.25 + iz * 1.5), Color("77796d") if (ix + iz) % 3 else Color("676d63"))
+	for ix in 6:
+		for iz in 5:
+			_surface_box(Vector3(1.94, 0.10, 1.74), Vector3(10.0 + ix * 2.0, 0.03, 0.9 + iz * 1.8), Color("514b42") if (ix + iz) % 3 else Color("60564a"))
+	# Workplaces against the outside walls, away from the doors and walking lanes.
+	kit.add("dungeon/shelf_small", Transform3D(Basis.IDENTITY, Vector3(19.5, 0, -8.2)))
+	kit.add("dungeon/barrel_large", Transform3D(Basis.IDENTITY, Vector3(11.0, 0, 7.6)))
+	kit.add("dungeon/crates_stacked", Transform3D(Basis.IDENTITY, Vector3(12.5, 0, 7.5)))
+	# Infirmary and boiler are separate, with their own hall entrances.
+	for x in [10.5, 13.5, 16.5, 19.5]:
+		kit.add("dungeon/wall", Transform3D(Basis.IDENTITY, Vector3(x, 0, -9)))
+		kit.add("dungeon/barrier", Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
+		kit.add("dungeon/barrier", Transform3D(Basis.IDENTITY, Vector3(x, 0, 9)))
+	for z in [-7.5, -4.5, -1.5, 1.5, 4.5, 7.5]:
+		kit.add("dungeon/barrier", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(21, 0, z)))
+	_box(solid, Vector3(12, 3, 0.6), Vector3(15, 1.5, -9))
+	_box(solid, Vector3(12, 2, 0.6), Vector3(15, 1, 0))
+	_box(solid, Vector3(12, 2, 0.6), Vector3(15, 1, 9))
+	_box(solid, Vector3(0.6, 2, 18), Vector3(21, 1, 0))
+	# A shallow enclosed water trough at the end of the boiler room.
+	var water := MeshInstance3D.new()
+	var water_mesh := BoxMesh.new()
+	water_mesh.size = Vector3(2.3, 0.08, 1.2)
+	water.mesh = water_mesh
+	var water_material := StandardMaterial3D.new()
+	water_material.albedo_color = Color("365b60")
+	water_material.roughness = 0.2
+	water_material.emission_enabled = true
+	water_material.emission = Color("294e50")
+	water_material.emission_energy_multiplier = 0.45
+	water.material_override = water_material
+	water.position = Vector3(19, 0.27, 7.7)
+	add_child(water)
+	# Stone curb contains the water. The one existing collider covers only the basin.
+	for x in [17.7, 20.3]:
+		_surface_box(Vector3(0.22, 0.38, 1.7), Vector3(x, 0.19, 7.7), Color("77766a"))
+	for z in [6.95, 8.45]:
+		_surface_box(Vector3(2.7, 0.38, 0.2), Vector3(19, 0.19, z), Color("77766a"))
+	_box(solid, Vector3(2.8, 0.45, 1.7), Vector3(19, 0.225, 7.7))
+	# A lower stone court extends below and around the stair; it is visual support,
+	# never a second walking surface or an invisible obstruction.
+	for ix in 3:
+		for iz in 6:
+			_surface_box(Vector3(2.96, 0.18, 2.96), Vector3(-1.5 + ix * 3.0, -0.18, 10.5 + iz * 3.0), Color("484a42") if (ix + iz) % 2 else Color("535248"))
+	# Masonry stringers support the sloping flight, leaving its centre clear.
+	for x in [-0.3, 3.3]:
+		for i in 8:
+			var height := (i + 0.5) * 3.0 / 8.0
+			_surface_box(Vector3(0.45, height, 1.02), Vector3(x, height / 2.0 - 0.03, 9.5 + i), Color("5f5c50"))
+	# Stair rises three metres over eight: a continuous sloped collider and shallow
+	# visual treads. Rails stop the player falling sideways; the landing remains open.
+	var slope := -atan(3.0 / 8.0)
+	var ramp := CollisionShape3D.new()
+	var ramp_box := BoxShape3D.new()
+	ramp_box.size = Vector3(3.0, 0.16, sqrt(73.0))
+	ramp.shape = ramp_box
+	ramp.position = Vector3(1.5, 1.42, 13.0)
+	ramp.rotation.x = slope
+	solid.add_child(ramp)
+	for x in [-0.15, 3.15]:
+		var rail := CollisionShape3D.new()
+		var rail_box := BoxShape3D.new()
+		rail_box.size = Vector3(0.3, 1.2, sqrt(73.0))
+		rail.shape = rail_box
+		rail.position = Vector3(x, 2.0, 13.0)
+		rail.rotation.x = slope
+		solid.add_child(rail)
+		var rail_visual := MeshInstance3D.new()
+		var rail_mesh := BoxMesh.new()
+		rail_mesh.size = Vector3(0.18, 0.22, sqrt(73.0))
+		rail_visual.mesh = rail_mesh
+		var rail_material := StandardMaterial3D.new()
+		rail_material.albedo_color = Color("594a39")
+		rail_visual.material_override = rail_material
+		rail_visual.position = Vector3(x, 2.32, 13.0)
+		rail_visual.rotation.x = slope
+		add_child(rail_visual)
+	for x in [-0.15, 3.15]:
+		for z in [10.0, 12.0, 14.0, 16.0]:
+			var foot: float = (z - 9.0) * 3.0 / 8.0
+			_surface_box(Vector3(0.18, 0.95, 0.18), Vector3(x, foot + 0.48, z), Color("594a39"))
+	for i in 16:
+		var tread := MeshInstance3D.new()
+		var step := BoxMesh.new()
+		step.size = Vector3(3, 0.12, 0.52)
+		tread.mesh = step
+		var stone := StandardMaterial3D.new()
+		stone.albedo_color = Color("665c4d")
+		tread.material_override = stone
+		tread.position = Vector3(1.5, (i + 0.5) * 3.0 / 16.0 - 0.07, 9.25 + i * 0.5)
+		add_child(tread)
+	# Upper map room, floor at +3. The near-facing sides are cut away.
+	_box(solid, Vector3(9, 0.4, 9), Vector3(1.5, 2.8, 21.5))
+	# Timber boards distinguish the dry upstairs planning room from the bath floors.
+	for i in 15:
+		_surface_box(Vector3(0.56, 0.10, 8.94), Vector3(-2.7 + i * 0.6, 3.03, 21.5), Color("665440") if i % 3 else Color("594a3a"))
+	kit.add("dungeon/shelf_small", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-2.4, 3, 24.5)))
+	for z in [18.5, 21.5, 24.5]:
+		kit.add("dungeon/wall", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-3, 3, z)))
+		kit.add("dungeon/barrier", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(6, 3, z)))
+	for x in [-1.5, 1.5, 4.5]:
+		kit.add("dungeon/barrier", Transform3D(Basis.IDENTITY, Vector3(x, 3, 26)))
+	_box(solid, Vector3(0.6, 3, 9), Vector3(-3, 4.5, 21.5))
+	_box(solid, Vector3(0.6, 2, 9), Vector3(6, 4, 21.5))
+	_box(solid, Vector3(9, 2, 0.6), Vector3(1.5, 4, 26))
+	# Landing edges either side of the stair opening.
+	for x in [-1.5, 4.5]:
+		_box(solid, Vector3(3.0, 1.1, 0.3), Vector3(x, 3.55, 17))
+
+
+func _surface_box(size: Vector3, at: Vector3, colour: Color) -> void:
+	var surface := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	surface.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = colour
+	material.roughness = 0.9
+	surface.material_override = material
+	surface.position = at
+	add_child(surface)
+
+
 func _build_stations() -> void:
-	var table := _station(&"map", "Study the city map", Vector3(-1.5, 0, 4.0))
+	var table := _station(&"map", "Study the city map", Vector3(1.5, 3.0, 21.0))
 	_prop(table, "res://assets/dungeon/table_long.gltf.glb", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3.ZERO))
 	_prop(table, "res://assets/dungeon/candle_triple.gltf.glb", Transform3D(Basis.IDENTITY, Vector3(-0.9, 0.75, 0)))
 	_prop(table, "res://assets/dungeon/coin_stack_small.gltf.glb", Transform3D(Basis.IDENTITY, Vector3(0.8, 0.75, 0.1)))
@@ -217,7 +354,7 @@ func _build_stations() -> void:
 	_prop(board, "res://assets/dungeon/shelf_small.gltf.glb", Transform3D(Basis.IDENTITY, Vector3.ZERO))
 
 	if Campaign.has_service(&"smith"):
-		var smith := _station(&"smith", "Talk to the smith", Vector3(6.8, 0, -1.5))
+		var smith := _station(&"smith", "Talk to the smith", Vector3(16.5, 0, 3.0))
 		_prop(smith, "res://assets/dungeon/keg.gltf.glb", Transform3D(Basis.IDENTITY, Vector3(0.6, 0, 0.8)))
 		_prop(smith, "res://assets/dungeon/sword_shield_broken.gltf.glb", Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(0.9, 0.8, -0.6)))
 		_prop(smith, "res://assets/dungeon/box_large.gltf.glb", Transform3D(Basis.IDENTITY, Vector3(-0.4, 0, -0.5)))
