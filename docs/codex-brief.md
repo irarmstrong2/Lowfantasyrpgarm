@@ -174,6 +174,36 @@ Review round 3 corrections are complete, including the urgent prisoner-placement
 
 The user approved the new rebellion-job model sheet on 11 November. All five looks are now built on existing models and rigs: gallows/condemned, informer, opened grain stores, weapon racks and townsfolk. Each part has matched in-game views, focused/shared checks and a separate commit; `docs/rebellion-art-review.md` records the completed work. The existing-model/FX reuse above was independent work. Artist continuation has now connected the dedicated prisoner-release event and verified detachment before placeholder deletion; `docs/street-fixtures-art-review.md` records that integration. Remaining coder requests are Ravel's crew-context saw preview and the separately placed Old Baths rooms.
 
+## Audit: visuals Claude made (the user asked you to audit them, 28 November)
+The user is having you audit art Claude created, for anything subpar. Here is everything visual that Claude or its
+agents made, some of it inside gameplay code where it doesn't look like art. Judge each one, and replace or
+restyle what's weak; keep the gameplay behaviour and collision.
+- **Raid world** (`scripts/raid/raid_generator.gd`):
+  - the harbour water plane and its sheen (`_water`, `WATER_COLOUR`, `WATER_SHEEN`);
+  - the camera-side cutaway half-blocks (`_street_beyond`);
+  - the backdrop ring and horizon water (`_build_backdrop`, `_water_edge`; you dressed the roofs);
+  - the coffer's glint light;
+  - the stone stair's invisible ramp (collision only, `_stair_ramp`).
+- **The warehouse fire:** its flames, the blast flash and the spreading ground (`scripts/raid/warehouse_fire.gd`
+  `_flames`).
+- **Strongboxes opening:** the lid tween, the glint fade and the sparks (`scripts/raid/strongbox.gd`).
+- **Moves in combat** (`scripts/player.gd`):
+  - Ravel's vitriol spray (`_spray`);
+  - the thrown knife (`scripts/items/thrown_knife.gd`);
+  - the parry and catch sparks;
+  - the footman's shield-line guard pose (`scripts/enemies/footman.gd`, `model.set_guard`).
+- **UI:**
+  - the move nodes' crossed-blades mark and rust colours (`scripts/ui/move_mark.gd`, `ui_theme.gd`);
+  - the Moves strip and move cards on the crew board (`scripts/ui/crew_dossier.gd`, `move_words.gd`);
+  - the briefing's moves line;
+  - Strand's order ring and words (`scripts/enemies/officer.gd` `_build_order_tell`).
+- **Cinematics** (`scripts/cutscene/`):
+  - the letterbox, the subtitle and name-card styling and the "hold to skip" hint (`scene_player.gd`);
+  - the opening's stand-ins (gate leaves, ships, postern, crowd, gibbets, `opening_stage.gd`);
+  - the officer scenes' camera marks (`officer_scenes.gd`, `raid_scenes.gd`).
+- **Mockup pages** `docs/mockups/cycle7`–`cycle15` are design documents, not game art; ignore them unless one
+  shapes a screen you're redoing.
+
 ## The main screen is yours (the user, 28 November)
 The user wants the main screen redone, and gave it to you rather than Claude: "Give the main screen to codex".
 - **What's wrong now** (`scripts/ui/title.gd`): in-game raid footage with random torches behind a plain title and
