@@ -65,9 +65,9 @@ func _build(raid: Node3D) -> void:
 					A.book(self, at + Vector3(0, 0.66, 0), Color("404941"))
 					A.chart(self, at + Vector3(0, 0.82, 0.5), 0.45)
 				elif mark == "m" and trade.contains("fish_market"):
-					_sign(at + Vector3(0, 1.80, 1.18), "FISH", Color("465e5c"))
+					_sign(at + Vector3(0, 1.80, 1.58), "FISH", Color("465e5c"))
 				elif mark == "m" and trade.contains("chandlers"):
-					_sign(at + Vector3(0, 1.80, 1.18), "CHANDLER", WOOD)
+					_sign(at + Vector3(0, 1.80, 1.58), "CHANDLER", WOOD)
 	for batch: MultiMeshInstance3D in _removed:
 		var original := batch.multimesh
 		var kept: Array[Transform3D] = []
