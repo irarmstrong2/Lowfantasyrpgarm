@@ -8,6 +8,7 @@ const ARTISAN_FLOOR := preload("res://scripts/fx/artisan_floor_variety.gd")
 const TRADE_FLOOR_DETAILS := preload("res://scripts/fx/trade_floor_details_art.gd")
 const SHAMBLES_TRADE := preload("res://scripts/fx/shambles_trade_art.gd")
 const TANNERS_TRADE := preload("res://scripts/fx/tanners_trade_art.gd")
+const TANNERS_MAP := preload("res://scripts/fx/tanners_map_art.gd")
 const KEEP_TRADE := preload("res://scripts/fx/keep_trade_art.gd")
 const SALTMARKET_TRADE := preload("res://scripts/fx/saltmarket_map_art.gd")
 const LINDENHALL_TRADE := preload("res://scripts/fx/lindenhall_trade_art.gd")
@@ -94,6 +95,7 @@ func _apply() -> void:
 			return
 	elif raid.district == &"tanners_row":
 		TANNERS_TRADE.dress(raid)
+		_dress_tanners_map(raid)
 	elif raid.district == &"keep":
 		KEEP_TRADE.dress(raid)
 	elif raid.district == &"saltmarket":
@@ -184,6 +186,15 @@ func _apply() -> void:
 		raid.set_meta("trade_floor_details_report", detail_report)
 		if detail_report.status not in ["applied", "no_rooms"]:
 			push_warning("Trade floor details skipped: %s" % str(detail_report))
+
+
+## Tanners' Row's hand-built dressing (tanners_map_art.gd, cycle 11): last, once the landmarks and the
+## floor passes are done (the trade-floor pass always leaves its report on the raid).
+func _dress_tanners_map(raid: Node3D) -> void:
+	while is_instance_valid(raid) and raid.is_inside_tree() and not raid.has_meta("trade_floor_details_report"):
+		await get_tree().process_frame
+	if is_instance_valid(raid) and raid.is_inside_tree():
+		TANNERS_MAP.dress(raid)
 
 
 ## Landmarks may replace a fixture's mesh; wait so details never float over a removed support.
