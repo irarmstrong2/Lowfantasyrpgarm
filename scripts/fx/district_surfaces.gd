@@ -5,6 +5,14 @@ const GRIM := preload("res://scripts/fx/grim_surfaces.gd")
 const SHAMBLES_TRADE := preload("res://scripts/fx/shambles_trade_art.gd")
 const TANNERS_TRADE := preload("res://scripts/fx/tanners_trade_art.gd")
 const KEEP_TRADE := preload("res://scripts/fx/keep_trade_art.gd")
+const SALTMARKET_TRADE := preload("res://scripts/fx/saltmarket_map_art.gd")
+const LINDENHALL_TRADE := preload("res://scripts/fx/lindenhall_trade_art.gd")
+const OUTER_WARD_TRADE := preload("res://scripts/fx/outer_ward_trade_art.gd")
+const GOLDSMITHS_TRADE := preload("res://scripts/fx/goldsmiths_trade_art.gd")
+const BOURSE_TRADE := preload("res://scripts/fx/bourse_strongroom_art.gd")
+const TREASURY_TRADE := preload("res://scripts/fx/treasury_trade_art.gd")
+const WEAVERS_TRADE := preload("res://scripts/fx/weavers_trade_art.gd")
+const CANDLE_TRADE := preload("res://scripts/fx/candle_trade_art.gd")
 const DEPOSITS := {
 	&"weavers_steps": [Color(0.31, 0.46, 0.53), 0.80, 6], # old blue dye worked into the timber beside vats
 	&"candle_lane": [Color(0.58, 0.52, 0.36), 0.76, 5], # dirty tallow around chandlery tubs and tables
@@ -67,6 +75,22 @@ func _apply() -> void:
 		TANNERS_TRADE.dress(raid)
 	elif raid.district == &"keep":
 		KEEP_TRADE.dress(raid)
+	elif raid.district == &"saltmarket":
+		_dress_saltmarket(raid)
+	elif raid.district == &"lindenhall":
+		LINDENHALL_TRADE.dress(raid)
+	elif raid.district == &"outer_ward":
+		OUTER_WARD_TRADE.dress(raid)
+	elif raid.district == &"goldsmiths_walk":
+		GOLDSMITHS_TRADE.dress(raid)
+	elif raid.district == &"bourse":
+		BOURSE_TRADE.dress(raid)
+	elif raid.district == &"treasury":
+		TREASURY_TRADE.dress(raid)
+	elif raid.district == &"weavers_steps":
+		WEAVERS_TRADE.dress(raid)
+	elif raid.district == &"candle_lane":
+		CANDLE_TRADE.dress(raid)
 	var geometry := raid.get_node_or_null("Geometry")
 	if geometry == null:
 		set_process(false)
@@ -91,6 +115,21 @@ func _apply() -> void:
 				batch.multimesh = batch.multimesh.duplicate()
 				batch.multimesh.mesh = copy
 	_update_rain()
+
+
+## Landmarks may replace a fixture's mesh; wait so details never float over a removed support.
+func _dress_saltmarket(raid: Node3D) -> void:
+	var landmarks := raid.get_node_or_null("DistrictLandmarkArt")
+	while is_instance_valid(raid) and is_instance_valid(landmarks) and not landmarks.finished:
+		await get_tree().process_frame
+	if not is_instance_valid(raid) or not raid.is_inside_tree():
+		return
+	for i in mini(raid.layout.cells.size(), raid.sections.size()):
+		var cell: Dictionary = raid.layout.cells[i]
+		var template: Dictionary = SectionTemplates.TEMPLATES.get(cell.template, {})
+		SALTMARKET_TRADE.cell(cell, template, raid.sections[i])
+	SALTMARKET_TRADE.backdrop(raid)
+	raid.set_meta("saltmarket_art_ready", true)
 
 
 ## Ground marks cluster around existing trade fixtures, with no new collision or props.

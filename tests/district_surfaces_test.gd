@@ -89,11 +89,30 @@ func _case(district: StringName) -> void:
 	if upper:
 		var after_nodes := raid.find_children("*", "", true, false)
 		after_nodes.erase(dressing)
-		_expect(after_nodes == nodes, "%s adds no props or other nodes" % district)
+		# The upper-city trade passes now add art-only details. Preserve every
+		# existing node and permit new nodes only under that district's art root.
+		var trade_roots := {&"goldsmiths_walk": "GoldsmithsTradeArt", &"bourse": "BourseStrongroomArt",
+			&"lindenhall": "LindenhallTradeArt", &"outer_ward": "OuterWardTradeArt",
+			&"treasury": "TreasuryTradeArt", &"keep": "KeepTradeArt"}
+		var trade: Node = raid.get_node_or_null(trade_roots[district])
+		_expect(trade != null, "%s creates its trade art" % district)
+		for prior: Node in nodes:
+			_expect(prior in after_nodes, "%s retains existing nodes" % district)
+		for added: Node in after_nodes:
+			if added in nodes: continue
+			_expect(trade != null and (added == trade or trade.is_ancestor_of(added)), "%s only adds nodes under its trade art" % district)
+			_expect(not added is CollisionObject3D and not added is CollisionShape3D and not added is NavigationRegion3D, "%s adds visual-only trade art" % district)
 	_expect(raid.get_node("Geometry").get_child_count() == batches.size(), "%s retains geometry batch count" % district)
 	for entry: Array in batches:
 		var batch: MultiMeshInstance3D = entry[0]
-		_expect(batch.transform == entry[1] and batch.multimesh.buffer == entry[2] and batch.multimesh.instance_count == entry[3], "%s retains kit placements" % district)
+		# These trade passes intentionally replace selected existing visual instances;
+		# their own rendered tests verify the replacements and unchanged physics.
+		var replaces_visuals := district in [&"tanners_row", &"shambles", &"candle_lane", &"weavers_steps", &"keep"]
+		_expect(batch.transform == entry[1], "%s retains kit batch transforms" % district)
+		if replaces_visuals:
+			_expect(batch.multimesh.instance_count <= entry[3], "%s does not add instances to original kit batches" % district)
+		else:
+			_expect(batch.multimesh.buffer == entry[2] and batch.multimesh.instance_count == entry[3], "%s retains kit placements" % district)
 		for surface in batch.multimesh.mesh.get_surface_count():
 			var arrays: Array = batch.multimesh.mesh.surface_get_arrays(surface)
 			for channel in Mesh.ARRAY_MAX:
