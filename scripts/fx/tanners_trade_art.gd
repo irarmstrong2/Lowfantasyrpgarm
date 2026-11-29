@@ -63,19 +63,30 @@ static func _clear_flames(raid: Node3D, at: Vector3) -> bool:
 	return true
 
 static func _rack(root: Node3D) -> void:
-	for x in [-0.88, 0.88]: P.box(root, Vector3(0.14, 2.65, 0.14), Vector3(x, 1.33, 0), WOOD)
-	P.box(root, Vector3(1.9, 0.14, 0.14), Vector3(0, 2.65, 0), WOOD)
-	var hide := PackedVector3Array([Vector3(-0.72,2.47,0.04), Vector3(0.72,2.47,0.04), Vector3(0.54,1.91,0.07), Vector3(0.64,0.84,0.11), Vector3(0.15,1.05,0.1), Vector3(-0.35,0.9,0.1), Vector3(-0.62,1.15,0.08)])
-	P.panel(root, hide, Color("a18a69"))
-	for x in [-0.65,0.65]: A.bar(root, Vector3(x,2.6,0), Vector3(x,2.38,0.04), 0.025, Color("827254"))
+	# Orient the hide toward the exploration camera while staying inside the cover footprint.
+	var frame := Node3D.new()
+	frame.name = "HideFrame"
+	frame.rotation.y = PI * 0.25
+	root.add_child(frame)
+	for x in [-0.88, 0.88]: P.box(frame, Vector3(0.14, 2.65, 0.14), Vector3(x, 1.33, 0), WOOD)
+	P.box(frame, Vector3(1.9, 0.14, 0.14), Vector3(0, 2.65, 0), WOOD)
+	var hide := PackedVector3Array([Vector3(-0.75,2.48,0.04), Vector3(0.72,2.48,0.04), Vector3(0.60,2.05,0.07), Vector3(0.70,1.60,0.09), Vector3(0.52,0.78,0.11), Vector3(0.12,0.98,0.10), Vector3(-0.22,0.78,0.10), Vector3(-0.66,1.02,0.08), Vector3(-0.57,1.72,0.07)])
+	P.panel(frame, hide, Color("b69a76"))
+	for x in [-0.65, 0.0, 0.65]: A.bar(frame, Vector3(x,2.6,0), Vector3(x,2.38,0.04), 0.035, Color("827254"))
+	# A few irregular scrape lines sell the stretched hide without cluttering the silhouette.
+	for i in 3: A.bar(frame, Vector3(-0.36+i*0.30, 1.35+i*0.21, 0.115), Vector3(-0.19+i*0.30, 1.63+i*0.21, 0.115), 0.015, Color("8c7257"))
 
 static func _basin(root: Node3D, lime: bool) -> void:
 	# Rim and liquid stay within nominal 2.4 m cover footprint.
 	P.box(root, Vector3(2.04, 0.20, 1.82), Vector3(0, 0.10, 0), WOOD)
 	for x in [-0.97, 0.97]: P.box(root, Vector3(0.14, 0.64, 1.82), Vector3(x, 0.48, 0), WOOD)
 	for z in [-0.84, 0.84]: P.box(root, Vector3(1.83, 0.64, 0.14), Vector3(0, 0.48, z), WOOD)
-	P.box(root, Vector3(1.76, 0.035, 1.48), Vector3(0, 0.63, 0), Color("aaa58b") if lime else Color("4b4430"))
+	P.box(root, Vector3(1.76, 0.035, 1.48), Vector3(0, 0.63, 0), Color("b7af91") if lime else Color("776b49"))
 	for z in [-0.85, 0.85]: P.box(root, Vector3(2.1, 0.08, 0.10), Vector3(0, 0.74, z), IRON)
+	# Uneven pale deposits at the rim and surface distinguish a working vat from a crate.
+	var residue := Color("c1b89b") if lime else Color("aaa080")
+	P.box(root, Vector3(0.65, 0.015, 0.06), Vector3(-0.37, 0.66, -0.27), residue)
+	P.box(root, Vector3(0.37, 0.015, 0.06), Vector3(0.41, 0.66, 0.22), residue)
 	if not lime:
 		A.bar(root, Vector3(-0.7, 0.7, 0.0), Vector3(0.65, 1.25, 0.25), 0.035, WOOD.lightened(0.2))
 

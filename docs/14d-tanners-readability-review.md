@@ -1,0 +1,9 @@
+# Tanners' Row trade readability — 28 November
+
+The hide rack now faces the exploration camera, has a wider irregular hanging hide and visible attachment cords, and remains within the existing cover footprint. Lime and tanning vats have more legible liquid and restrained surface deposits. The trade pass still skips landmark replacements and refuses a rack close to existing flames. No shared hook, floor, fire, collision, navigation or gameplay file was changed.
+
+Matched stage-three raid-camera comparisons, seed 4243, are [drying hide](art-reviews/14d-tanners-readability/DryingHideRack.png), [lime basin](art-reviews/14d-tanners-readability/LimeBasin.png) and [tanning vat](art-reviews/14d-tanners-readability/TanningVat.png). The camera uses a 32-degree field of view and the player's `(12, 12, 12)` exploration offset. Real raid actors remain visible and may change pose between captures. The same fixture views for seeds 4243 and 7319, capture logs, and wider room views are in `C:/Users/irarm/Documents/Corvasse-review/14d-readability/`. `tools/render_14d_trade_readability.gd` reproduces the focused comparisons.
+
+Coverage is limited to `tannery_yard` and `tanners_drying` rooms where the existing `b` or `q` cover can be replaced; the number and type of fittings depend on available markers, landmark claims and flame clearance. The normal-camera view makes the hide silhouette clearer; small stitch/scrape details remain secondary. The vats are still rectangular work basins, not newly authored round models.
+
+`tanners_trade_art_test.gd` passed for seeds 4243 and 7319 in the graphical renderer, checking fixture footprints, fire clearance, collision shapes, areas, navigation, and layout. Its headless run cannot match the batched cover on this Godot build because the dummy renderer does not return the visual placement transforms.
