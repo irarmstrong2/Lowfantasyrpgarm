@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/old_baths.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/night_environment.tscn" id="2_env"]
 [ext_resource type="PackedScene" path="res://scenes/player_rig.tscn" id="3_rig"]
+[ext_resource type="Script" path="res://scripts/fx/hub_people_art.gd" id="4_people"]
 
 [node name="OldBaths" type="Node3D"]
 script = ExtResource("1_script")
@@ -10,3 +11,6 @@ script = ExtResource("1_script")
 [node name="NightEnvironment" parent="." instance=ExtResource("2_env")]
 
 [node name="PlayerRig" parent="." instance=ExtResource("3_rig")]
+
+[node name="HubPeopleArt" type="Node3D" parent="."]
+script = ExtResource("4_people")
