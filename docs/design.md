@@ -126,17 +126,17 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 ## Enemies
 | Enemy | Role | Key numbers (start) |
 |---|---|---|
-| **Varn footman** | Basic melee (sword and shield); telegraphed thrust | Health 70, poise 30, damage 18, wind-up 0.7 s |
-| **Crossbowman** | Keeps 7 to 10 m away; a red **aim line** shows where the bolt will go; long reload after each shot | Health 45, poise 15, bolt damage 25, aiming 1.0 s, reload 2.5 s |
+| **Varn footman** | Basic melee (sword and shield); telegraphed thrust. Two or more within 7 m of you form a **shield line** across your front (1.6 m apart, shields up, at 70% pace); a shield in the line turns 35% of a blow from the front | Health 70, poise 30, damage 18, wind-up 0.7 s |
+| **Crossbowman** | Keeps 7 to 10 m away; a red **aim line** shows where the bolt will go; long reload after each shot, then he **shifts** 3.5 m to a side spot that still sees you (no shot while moving) | Health 45, poise 15, bolt damage 25, aiming 1.0 s, reload 2.5 s |
 | **Shock trooper** | Heavy armour; his charge lane shows on the ground, then he **shoulder-charges**; hitting a wall stuns him for 2 s | Health 140, poise 60, charge damage 21 (bash 13), telegraph 1.0 s |
-| **Gang tough** | Fast, weak brawler; below 30% health he runs, sometimes drops Coin | Health 35, poise 10, damage 10 |
+| **Gang tough** | Fast, weak brawler; from 3.5 to 8 m he squares up and shouts (0.45 s), then **rushes** you into a jab (every 4.5 s at most); below 30% health he runs, sometimes drops Coin | Health 35, poise 10, damage 10 |
 | **Garrison officer** | Elite; a sweep (wide, short) and a lunge (narrow, long); calls out each attack | Health 300 (× the district's officer health, 1.0 to 1.4), poise 80, sweep 20 and lunge 23; one footman guards the yard with him |
 | **Shieldman** | Blows from the front land on his shield and wear his guard; he bashes back. From behind, or once his guard breaks, he's open | Health 80, poise 40, bash 12, thrust 16 |
 | **Butcher** | A telegraphed cut, two quick ones, then he's open; a stagger breaks the chain | Health 45, poise 12, 8 a cut |
-| **Commission clerk** | Keeps away; six seconds after he sees you he whistles once and two footmen come; one to an ambush | Health 30, poise 8 |
+| **Commission clerk** | Keeps away; six seconds after he sees you he whistles once and two footmen come; one to an ambush. In a hand-built room he **runs for the nearest door** and whistles as soon as he's there | Health 30, poise 8 |
 | **Skirmisher** | Circles to your back before he stabs, then does it again | Health 40, poise 12, stab 14 |
 | **Grenadier** (Low Town up) | Hangs back 6 to 9 m and lobs fire pots; a ring shows where each lands, and the ground burns | Health 50, poise 12, wind-up 0.6 s |
-| **Harbour warden** (the Waterside's own) | Casts a boathook 3 to 6 m along a thin line; if it lands he drags you to his feet; jabs up close | Health 65, poise 30 |
+| **Harbour warden** (the Waterside's own) | Casts a boathook 3 to 6 m along a thin line; if it lands he drags you to his feet; jabs up close; between casts he **works round your flank** at his distance | Health 65, poise 30 |
 | **Tallow lad** (Low Town's own) | Lobs pots of fat: on the slick you move at half speed and can't roll | Health 45, poise 10, coin 2 to 6 |
 | **Commission duellist** (the Terraces' own) | No shield: turns the first 2 blows from the front with a riposte, then his guard is spent for 3 s | Health 60, poise 25, coin 4 to 9 |
 | **Pavisier** (the Citadel's own) | Plants a tall pavise between you and the nearest crossbowman; blows from the front barely wear him | Health 90, poise 50, coin 5 to 10 |

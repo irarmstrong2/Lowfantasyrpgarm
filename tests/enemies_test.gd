@@ -17,6 +17,7 @@ func _run() -> void:
 	await _duellist()
 	await _pavisier()
 	await _warden()
+	await _quays_pool()
 	await _officers()
 	_flavour()
 	_elites()
@@ -335,6 +336,118 @@ func _flavour() -> void:
 	for id: StringName in districts.DISTRICTS:
 		_expect(barks.OFFICERS.has(id) and barks.ARRIVALS.get(id, []).size() >= 2, "%s has its officer's line and arrival lines" % id)
 	_expect(barks.LETTERS.all(func(l: String) -> bool: return l.count("%s") == 1), "every letter names its officer once")
+
+
+## The Quays pool fights apart: footmen form a shield line, the crossbowman holds his shot while
+## he moves, the tough squares up and rushes, the clerk runs for a door, the warden waits at his
+## post and then works round your flank.
+func _quays_pool() -> void:
+	var ground := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = Vector3(60, 1, 60)
+	ground.add_child(shape)
+	root.add_child(ground)
+	ground.global_position = Vector3(0, -0.5, 0)
+	var player := _Target.new()
+	player.add_to_group("player")
+	root.add_child(player)
+	player.global_position = Vector3.ZERO
+
+	# Three footmen closing from the north form a line across your front, in order.
+	var men: Array = []
+	for x in [-2.0, 0.5, 2.5]:
+		var man = await _spawn("res://scenes/enemies/footman.tscn")
+		man.set_physics_process(false)
+		man.global_position = Vector3(x, 0, -5)
+		men.append(man)
+	var slots: Array = men.map(func(m) -> Vector3: return m.line_slot(player))
+	var ordered: bool = slots[0].x < slots[1].x and slots[1].x < slots[2].x
+	var close: bool = slots.all(func(s: Vector3) -> bool: return Vector2(s.x, s.z).length() < 2.2)
+	_expect(ordered and close and absf(slots[1].x - slots[0].x - 1.6) < 0.1, "footmen form a line across your front, side by side and in reach (%s)" % [slots])
+	men[0].in_line = true
+	men[0].body.rotation.y = 0.0
+	var before: float = men[0].health
+	men[0].take_damage(20.0, men[0].global_position + Vector3(0, 0, -2))
+	_expect(is_equal_approx(before - men[0].health, 13.0), "a shield in the line turns part of a blow from the front (%.0f)" % (before - men[0].health))
+	men[1].queue_free()
+	men[2].queue_free()
+	await _frames(2)
+	_expect(men[0].line_slot(player) == Vector3.INF, "a footman alone keeps no line")
+	men[0].queue_free()
+
+	# The crossbowman holds his shot while he moves to his new mark, and gets there.
+	var bow = await _spawn("res://scenes/enemies/crossbowman.tscn")
+	bow._shift_to = Vector3(3, 0, 0)
+	bow._shift_left = 1.5
+	bow.start_action(&"shoot", player)
+	_expect(bow.state == bow.State.ACTIVE, "no shot while the crossbowman shifts")
+	for i in 60:
+		await physics_frame
+	_expect(Vector2(bow.global_position.x - 3.0, bow.global_position.z).length() < 1.0, "he moves to his new mark (%s)" % bow.global_position)
+	bow.queue_free()
+
+	# The tough squares up, then rushes you into a jab.
+	var tough = await _spawn("res://scenes/enemies/gang_tough.tscn")
+	tough.global_position = Vector3(0, 0, -6)
+	tough._rush_wait = 0.0
+	for i in 20:
+		await physics_frame
+	_expect(tough.rushes == 1 and tough.is_rushing() and Vector2(tough.global_position.x, tough.global_position.z + 6.0).length() < 0.6, "the tough squares up before his rush")
+	for i in 70:
+		await physics_frame
+	var reached: float = Vector2(tough.global_position.x, tough.global_position.z).length()
+	_expect(reached < 2.6 and tough.state == tough.State.ACTION, "then rushes you into a jab (%.1f m off)" % reached)
+	tough.queue_free()
+
+	# In a hand-built room the clerk runs for its door and whistles there, well before six seconds.
+	var clerk = await _spawn("res://scenes/enemies/clerk.tscn")
+	clerk.global_position = Vector3(0, 0, -3)
+	var room := _DoorRoom.new()
+	room.doors = [Vector3(6, 0, -3)]
+	root.add_child(room)
+	clerk.section = room
+	for i in 60 * 3:
+		await physics_frame
+		if clerk.has_whistled:
+			break
+	_expect(clerk.has_whistled and clerk.global_position.distance_to(Vector3(6, 0, -3)) < 2.0 and room.called.size() == 2, "the clerk runs for the door and whistles from it (%s)" % clerk.global_position)
+	clerk.queue_free()
+	room.queue_free()
+
+	# The warden keeps his post until raised; then he works round your flank between casts.
+	var warden = await _spawn("res://scenes/enemies/warden.tscn")
+	warden.global_position = Vector3(0, 0, -4.5)
+	warden.alerted = false
+	warden.post_look = Vector3(0, 0, -1)
+	player.global_position = Vector3(0, 0, 4)
+	for i in 30:
+		await physics_frame
+	_expect(Vector2(warden.global_position.x, warden.global_position.z + 4.5).length() < 0.3, "the warden keeps his post until he's raised")
+	player.global_position = Vector3.ZERO
+	warden.alerted = true
+	warden._hook_wait = 99.0
+	for i in 60:
+		await physics_frame
+	_expect(absf(warden.global_position.x) > 0.8, "raised, he works round your side (%s)" % warden.global_position)
+	warden.queue_free()
+	player.queue_free()
+	ground.queue_free()
+	await _frames(2)
+
+
+class _Target extends Node3D:
+	func is_alive() -> bool:
+		return true
+
+
+class _DoorRoom extends Node3D:
+	var hand_built := true
+	var doors: Array[Vector3] = []
+	var spawns: Array[Vector3] = [Vector3.ZERO]
+	var called: Array = []
+	func spawn_wave(ids: Array[StringName], _points: Array[Vector3]) -> void:
+		called.append_array(ids)
 
 
 func _expect(condition: bool, what: String) -> void:

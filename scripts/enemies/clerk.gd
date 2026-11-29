@@ -2,6 +2,7 @@ extends EnemyBase
 ## A Commission clerk with the patrol: no blade worth the name, a ledger and a whistle. He
 ## keeps his distance, and if he's still standing WHISTLE_TIME after he sees you, two footmen
 ## come running. Kill him first. (raid_section.gd hands him his section, for the footmen.)
+## In a hand-built room he runs for its nearest door instead, and whistles as soon as he's there.
 
 signal whistled(enemy: EnemyBase)
 
@@ -15,6 +16,9 @@ var section: Node3D
 var whistle_left := WHISTLE_TIME
 var has_whistled := false
 var _seen := false
+## The door he's running for (hand-built rooms), and how close counts as there.
+var _door := Vector3.INF
+const DOOR_REACH := 1.5
 
 
 func _init() -> void:
@@ -46,7 +50,20 @@ func _physics_process(delta: float) -> void:
 		if _seen:
 			_keep_away(player, away)
 		return
-	_keep_away(player, away)
+	# In a hand-built room he runs for its nearest door and whistles from there.
+	if _door == Vector3.INF and is_instance_valid(section) and section.get("hand_built") == true and not section.doors.is_empty():
+		_door = section.doors[0]
+		for door: Vector3 in section.doors:
+			if door.distance_to(global_position) < _door.distance_to(global_position):
+				_door = door
+		Fx.bark(global_position + Vector3.UP * 2.2, "I'll fetch the guard!")
+	if _door != Vector3.INF:
+		move_toward_point(_door)
+		if Vector2(_door.x - global_position.x, _door.z - global_position.z).length() < DOOR_REACH:
+			_whistle()
+			return
+	else:
+		_keep_away(player, away)
 	whistle_left -= delta * (0.6 if dread else 1.0)  # in dread, his lips won't hold the whistle
 	if whistle_left <= 0.0:
 		_whistle()

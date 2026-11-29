@@ -181,7 +181,18 @@ The user approved the new rebellion-job model sheet on 11 November. All five loo
 2. The gibbet's hanged man (`street_gibbet_art.gd`) reads badly to the user. Rework the figure.
 3. Oddo's portrait and his model must be the same man. The user says he reads as a goon. Match them (and check Ravel's too).
 
-**Then, the Quays rework.** The user chose hand-built district maps, starting with the Quays. Claude will mock up the map first; once the user approves it, dress its new cells (stills first). Also: Strand's own weapon (a customs officer's sabre, replacing the greatsword) and distinct silhouettes for the Quays pool (footman, crossbowman, gang tough, clerk, harbour warden), which read too alike at the raid camera.
+**Then, the Quays rework.** The user approved the map (`docs/mockups/cycle7.html`) and Claude has built it: `scripts/raid/district_maps.gd` (routes per stage) and the `quays_*` templates in `scripts/raid/section_templates.gd`. The gameplay is in; the art isn't. In order, stills first for each:
+1. **Dress the Quays cells.** The buildings are plain blocks. Give the warehouse, customs house, chandlers, net-menders, fish market, checkpoint, harbour steps, crane wharf and long quay their trade; the boats (`V`), cranes (`K`), net racks (`Y`) and bollards (`U`) are placeholder boxes. Keep every collision box as it is, because the bot and the navmesh rely on them.
+2. **Doors on `d` tiles.** Reinforcements now walk in through a room's doors (a clerk's whistle, the bell, the fire's alarm), but a `d` tile shows nothing. Put a door there, in the wall it sits against.
+3. **Strand's sabre.** He fights one-handed now, with three counted cuts and a lunge (`officer_signature` in `scripts/raid/district_data.gd`: `"weapon": ["1H_Sword"]` shows the Knight's one-handed blade). Make a customs officer's sabre for that hand slot. Either name its mesh in `"weapon"` yourself, or tell Claude the node name.
+4. **The Quays five, told apart at the raid camera.** Each now fights its own way, so its look should say so:
+   - **Footman:** forms a shield line with the others, shields raised, so the shield should read big from above.
+   - **Crossbowman:** shifts to a new spot after every shot.
+   - **Gang tough:** squares up, then rushes in with a knife.
+   - **Clerk:** runs for a door to whistle; ledger and whistle.
+   - **Harbour warden:** works round your flank with his boathook.
+
+   They're on four KayKit bodies today and read too alike.
 
 ## 15. Next tasks (from Claude, 11 November)
 

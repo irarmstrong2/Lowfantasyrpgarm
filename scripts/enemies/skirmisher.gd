@@ -31,7 +31,8 @@ func _recover() -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	if state != State.ACTIVE:
+	# At his post he waits (EnemyBase._tick_post) until he's raised.
+	if state != State.ACTIVE or not alerted:
 		return
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player == null:

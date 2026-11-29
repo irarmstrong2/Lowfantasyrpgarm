@@ -15,6 +15,9 @@ const PULL_STOP := 1.6
 const JAB_RANGE := 2.4
 const KEEP := 4.5
 
+const ORBIT_PACE := 0.7
+## Which way round you he works (1 or -1), from where he started.
+var _orbit := 1.0 if randf() < 0.5 else -1.0
 var _hook_wait := 1.5
 var _jab_wait := 0.0
 var _pulled := false
@@ -55,7 +58,8 @@ func _physics_process(delta: float) -> void:
 		var target := _action_target
 		if is_instance_valid(target) and target.get("health") != null and float(target.health) < _health_at_cast:
 			_pull(target)
-	if state != State.ACTIVE:
+	# At his post he waits (EnemyBase._tick_post) until he's raised.
+	if state != State.ACTIVE or not alerted:
 		return
 	_hook_wait -= delta
 	_jab_wait -= delta
@@ -72,6 +76,21 @@ func _physics_process(delta: float) -> void:
 		start_action(&"jab", player)
 	elif distance > KEEP + 1.0:
 		move_toward_point(player.global_position)
+	elif distance >= JAB_RANGE:
+		_swing_wide(player, distance)
+
+
+## Between casts he works round your side at his distance, so the hook comes from your flank
+## while his men are at your front. A wall turns him the other way.
+func _swing_wide(player: Node3D, distance: float) -> void:
+	var to_player := player.global_position - global_position
+	to_player.y = 0.0
+	if is_on_wall():
+		_orbit = -_orbit
+	var across := Vector3(-to_player.z, 0.0, to_player.x).normalized() * _orbit
+	move_toward_point(global_position + across * 2.0 + to_player.normalized() * (distance - KEEP) * 0.5)
+	_move_dir *= ORBIT_PACE
+	face_point(player.global_position)
 
 
 ## Drags `target` (a CharacterBody3D) toward him over PULL_TIME, sliding along whatever's in the way.

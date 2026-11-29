@@ -25,6 +25,16 @@ var _aim_material: StandardMaterial3D
 @onready var muzzle: Marker3D = $Body/Muzzle
 
 
+## After each shot and reload he moves: a few metres to one side, to a spot that still sees you,
+## so he isn't where you were closing on. No shot while he moves.
+const SHIFT := 3.5
+const SHIFT_TIME := 1.6
+const SHIFT_LINES := ["Moving!", "New mark!", "Shifting!"]
+var shifts := 0
+var _shift_to := Vector3.ZERO
+var _shift_left := 0.0
+
+
 func _init() -> void:
 	# Point-blank shove if someone gets right on top of him.
 	melee_actions = {
@@ -68,7 +78,54 @@ func _process_custom_action(delta: float) -> Vector3:
 		model.play_action("2H_Ranged_Reload", reload_time - 0.3)
 	if _state_time >= aim_time + reload_time:
 		_end_action()
+		_plan_shift()
 	return Vector3.ZERO
+
+
+## Somewhere a few metres to the side, on the navmesh, from where he can still see the target.
+func _plan_shift() -> void:
+	if not is_instance_valid(_action_target) or not is_inside_tree():
+		return
+	var to_me := global_position - _action_target.global_position
+	to_me.y = 0.0
+	if to_me.length() < 0.1:
+		return
+	var across := Vector3(-to_me.z, 0.0, to_me.x).normalized()
+	var side := 1.0 if randf() < 0.5 else -1.0
+	var map := get_world_3d().navigation_map
+	for spot: Vector3 in [global_position + across * SHIFT * side, global_position - across * SHIFT * side,
+			global_position + across * SHIFT * 0.6 * side + to_me.normalized() * 1.5]:
+		var on_foot := NavigationServer3D.map_get_closest_point(map, spot)
+		if NavigationServer3D.map_get_iteration_id(map) == 0 or Vector2(on_foot.x - spot.x, on_foot.z - spot.z).length() > 1.0:
+			continue
+		var query := PhysicsRayQueryParameters3D.create(on_foot + Vector3.UP * 1.5, _action_target.global_position + Vector3.UP * 1.2, 1)
+		query.exclude = [get_rid()]
+		if _action_target is CollisionObject3D:
+			query.exclude.append(_action_target.get_rid())
+		if not get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+			continue
+		_shift_to = on_foot
+		_shift_left = SHIFT_TIME
+		shifts += 1
+		bark("", SHIFT_LINES.pick_random())
+		return
+
+
+func start_action(action_name: StringName, target: Node3D) -> void:
+	if action_name == &"shoot" and _shift_left > 0.0:
+		return
+	super(action_name, target)
+
+
+func _physics_process(delta: float) -> void:
+	# Moving to his new mark: this overrides the tree's footwork until he's there.
+	if _shift_left > 0.0:
+		_shift_left -= delta
+		if state != State.ACTIVE or Vector2(_shift_to.x - global_position.x, _shift_to.z - global_position.z).length() < 0.4:
+			_shift_left = 0.0
+		else:
+			move_toward_point(_shift_to)
+	super(delta)
 
 
 func _fire() -> void:
