@@ -17,6 +17,8 @@ func _run() -> void:
 	music = root.get_node("Music")
 	for mood in music.MOODS:
 		_expect(music._clips.has(mood), "the %s mood has a track" % mood)
+	for id in music.TIER_MOODS:
+		_expect(music._clips.has(id), "the %s tier track loads" % id)
 	for id in [&"victory", &"defeat"]:
 		_expect(music.load_loop(music.MUSIC_DIR, StringName("sting_" + id), false) != null, "the %s sting loads" % id)
 	for id in music.AMBIENCE_DB:

@@ -65,8 +65,16 @@ Textures in `assets/characters`, `assets/weapons`, `assets/dungeon` and `assets/
 | Title and opening | "Dark Times" | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100747 |
 | The breakout | "Witch Hunt" | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100444 |
 | The Old Baths | "Heavy Heart" | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600002 |
-| Raids | "Oppressive Gloom" | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100885 |
-| Ambushes | "Satiate - only percussion" | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200057 |
+| Raids (shared) | "Oppressive Gloom" | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100885 |
+| Ambushes (shared) | "Satiate - only percussion" | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200057 |
+| Waterside raids (`raid_1`) | "Long Note Two" | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Long%20Note%20Two.mp3 |
+| Waterside ambushes (`combat_1`) | "Interloper" | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Interloper.mp3 |
+| Low Town raids (`raid_2`) | "Gloom Horizon" | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gloom%20Horizon.mp3 |
+| Low Town ambushes (`combat_2`) | "StompDance" | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/mp3-royaltyfree/StompDance.mp3 |
+| Terraces raids (`raid_3`) | "Darkest Child" | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Darkest%20Child.mp3 |
+| Terraces ambushes (`combat_3`) | "Constance" | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Constance.mp3 |
+| Citadel raids (`raid_4`) | "Crusade" | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Crusade.mp3 |
+| Citadel ambushes (`combat_4`) | "Five Armies" | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Five%20Armies.mp3 |
 | The officer's yard | "Ringing of steel" | Alexandr Zhelanov | CC BY 4.0 | https://opengameart.org/content/ringing-of-steel |
 | Raid won | "Danse Macabre - Low Strings Finale" | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100552 |
 | Raid lost | "Game Over" | Kistol | CC0 | https://opengameart.org/content/game-over |
