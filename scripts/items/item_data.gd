@@ -52,7 +52,7 @@ const ITEMS := {
 
 	# --- Gear: Named pieces, one per tier-1 officer -------------------------------------
 	&"strands_tally": {"kind": "gear", "slot": "trinket", "named": true,
-		"name": "Strand's tally-stick", "model": "code:tally_stick", "officer": &"quays",
+		"name": "Strand's tally-stick", "model": "res://assets/items/trade/strands_tally.scn", "model_rot": Vector3(PI / 2, 0, 0.6), "tint": Color.WHITE, "officer": &"quays",
 		"text": "Captain Strand notched a stick for every crate he counted, and every man he hanged.",
 		"trait": "Strongboxes give a quarter more coin", "strongbox_coin": 0.25, "worth": 80},
 	&"ferrens_bracer": {"kind": "gear", "slot": "armour", "named": true,
@@ -65,7 +65,7 @@ const ITEMS := {
 		"trait": "One more field dressing every raid", "dressings": 1, "worth": 40, "tint": Color(0.72, 0.42, 0.28)},
 
 	# --- Kit -----------------------------------------------------------------------------
-	&"dressing": {"kind": "kit", "name": "Field dressings", "model": "code:bandage", "key": "bind",
+	&"dressing": {"kind": "kit", "name": "Field dressings", "model": "res://assets/items/trade/dressing.scn", "model_rot": Vector3(PI / 2, 0, 0.3), "tint": Color.WHITE, "key": "bind",
 		"text": "given every raid", "worth": 0},
 	&"fire_pot": {"kind": "kit", "name": "Fire pots", "model": "res://assets/weapons/smokebomb.gltf", "key": "throw",
 		"text": "burns and staggers", "worth": 15},
@@ -79,7 +79,7 @@ const ITEMS := {
 	# --- Valuables -----------------------------------------------------------------------
 	&"varn_silver": {"kind": "valuable", "name": "Varn silver", "model": "res://assets/dungeon/coin_stack_small.gltf.glb",
 		"text": "Confederacy coin, good anywhere a Varn soldier drinks.", "worth": 30},
-	&"commission_seal": {"kind": "valuable", "name": "Commission seals", "model": "code:seal",
+	&"commission_seal": {"kind": "valuable", "name": "Commission seals", "model": "res://assets/items/trade/commission_seal.scn", "model_rot": Vector3(PI / 2, 0, 0), "tint": Color.WHITE,
 		"text": "Wax seals of the Commission of Inquiry. Forgers pay well for them.", "worth": 45},
 	&"salt_permit": {"kind": "valuable", "name": "Salt permit", "model": "res://assets/items/scroll.fbx",
 		"text": "A licence to buy salt, which is to say a licence to eat.", "worth": 20},
@@ -159,11 +159,11 @@ const ITEMS := {
 
 	# --- Gear: Named pieces, one per tier-2 officer (Low Town) ----------------------------
 	&"sorns_apron": {"kind": "gear", "slot": "armour", "named": true,
-		"name": "Sorn's apron", "model": "code:apron", "officer": &"shambles",
+		"name": "Sorn's apron", "model": "res://assets/items/trade/sorns_apron.scn", "tint": Color.WHITE, "officer": &"shambles",
 		"text": "A slaughterman's leather apron, worn over mail. Captain Sorn never once had to wash his coat.",
 		"trait": "Burning ground hurts half as much", "burn_resist": 0.5, "health": 30, "worth": 90},
 	&"vanes_thimble": {"kind": "gear", "slot": "trinket", "named": true,
-		"name": "Vane's thimble", "model": "code:thimble", "officer": &"weavers_steps",
+		"name": "Vane's thimble", "model": "res://assets/items/trade/vanes_thimble.scn", "tint": Color.WHITE, "officer": &"weavers_steps",
 		"text": "Silver, dented, worn smooth by thirty years of counting. Major Vane kept it on a chain and tapped the table with it when the numbers were wrong.",
 		"trait": "One more slot on the belt", "belt_slots": 1, "worth": 70},
 	&"dasks_tallow_stub": {"kind": "gear", "slot": "trinket", "named": true,
