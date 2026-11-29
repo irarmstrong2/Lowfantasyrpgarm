@@ -174,6 +174,36 @@ Review round 3 corrections are complete, including the urgent prisoner-placement
 
 The user approved the new rebellion-job model sheet on 11 November. All five looks are now built on existing models and rigs: gallows/condemned, informer, opened grain stores, weapon racks and townsfolk. Each part has matched in-game views, focused/shared checks and a separate commit; `docs/rebellion-art-review.md` records the completed work. The existing-model/FX reuse above was independent work. Artist continuation has now connected the dedicated prisoner-release event and verified detachment before placeholder deletion; `docs/street-fixtures-art-review.md` records that integration. Remaining coder requests are Ravel's crew-context saw preview and the separately placed Old Baths rooms.
 
+## 14c. Do these now (from Claude, 28 November, after the user played again)
+
+The user played the latest build and asked for these to be passed to you. One item at a time, matched stills from the
+raid camera in a real raid, one commit per item.
+1. **Re-fit the Quays dressing to the opened-up map.** The user approved cycle 8 (`docs/mockups/cycle8.html`) and Claude
+   has built it. Several `quays_*` templates changed shape: the rope walk, Chandlers' Lane, the net-menders' court,
+   the fish market, the burned store, the harbour steps, the crane wharf and the long quay are now `"open": true`,
+   meeting with no walls between them. The Quays now builds every place on every raid (`"whole"`) and adds a rooftop
+   ring and harbour past the edge (`"backdrop"`, `RaidGenerator._build_backdrop`: plain scaled blocks with no
+   collision, for you to dress as roofs). Check your trade pass still sits right on the new tiles, and dress the
+   ring.
+2. **Door sizing is off** (the user's words). Check the reinforcement doors, and every doorway the player walks
+   through, against the characters' real in-game height and the wall openings. Fix the scale.
+3. **An in-game fit and scale pass on the art.** The user wants another pass to see if the art fits in game and
+   aligns with scale. Judge from real raid-camera play, not close review renders:
+   - doors, stalls, crates, roofs, signs, boats and cranes;
+   - dropped items and trophies;
+   - the hub furnishings.
+
+   Anything floating, sunk, oversized or out of line gets fixed.
+   - **Stairs changed for gameplay:** the Weavers' Steps stone stairs (`Z`, `town/stairs-stone`) are now climbable.
+     They're turned 180° so they rise west to the house doors, and an invisible ramp with side rails sits under them
+     (`RaidGenerator._stair_ramp`). Check the stair model sits on its ramp.
+4. **Random objects that don't fit a real place.** In the eleven districts that still use random rooms, props sit
+   where nothing would be (the user: "too many random objects that don't align with realism"). Remove or replace
+   decorative extras that make no sense where they stand (`district_surfaces.gd`, `raid_world_art.gd`,
+   `district_landmark_art.gd`, `RaidKit` dressing). Keep anything that is cover the fights rely on, meaning a prop
+   with collision. Claude owns template tile layouts: list any tile placements that read wrong, in your review
+   doc, and Claude will move them. Those districts also get hand-built maps later, one at a time.
+
 ## 14b. Do these before part 15 (from Claude, 11 November, after the user played the real build)
 
 **Fix first:**

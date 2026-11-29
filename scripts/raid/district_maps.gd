@@ -7,6 +7,8 @@ extends RefCounted
 
 const MAPS := {
 	&"quays": {
+		# Opened up (docs/mockups/cycle8.html): every place built each raid, the city past the edge.
+		"whole": true, "backdrop": true,
 		"cells": {
 			Vector2i(0, 0): {"template": &"quays_rope_walk_n", "place": "rope"},
 			Vector2i(0, 1): {"template": &"quays_rope_walk_s", "place": "rope"},

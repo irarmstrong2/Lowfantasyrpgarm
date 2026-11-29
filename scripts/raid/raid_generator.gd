@@ -85,7 +85,8 @@ const PROPS := {
 	"e": ["town/stall-bench", Vector3(0.8, 0.7, 2.8), false],
 	"H": ["town/wall-wood-block", Vector3(3, 3, 3), false],
 	"W": ["town/cart-high", Vector3(2.7, 2.6, 4.2), false],
-	"Z": ["town/stairs-stone", Vector3(3.0, 3.0, 1.5), false],
+	# No box: a ramp you can walk up (_stair_ramp).
+	"Z": ["town/stairs-stone", Vector3.ZERO, false],
 	# The Terraces and the Citadel: shops, the Bourse, the gardens, the wall, the vaults, the Keep.
 	# "A", a gold coffer, is no prop: it opens (_build_cell, scripts/raid/strongbox.gd).
 	"D": ["dungeon/table_long_tablecloth", Vector3(1.5, 0.8, 3.0), false],
@@ -395,6 +396,10 @@ static func _build_cell(cell: Dictionary, template: Dictionary, section: Node3D,
 			if PROPS.has(char):
 				var prop: Array = PROPS[char]
 				var yaw := rng.randi_range(0, 3) * PI * 0.5 if prop[2] else 0.0
+				# The kit's stone stair rises east; the Steps' stairs climb west to the house doors.
+				if char == "Z":
+					yaw = PI
+					_stair_ramp(solid, local)
 				var piece: String = prop[0]
 				# Cutaway: in a hand-built room, a building on the camera's side of the street (south or
 				# east of floor) shows at half height so it doesn't hide who's in the street. Its
@@ -758,6 +763,28 @@ static func _wall_sides(row: int, col: int) -> Array[Vector2i]:
 	elif row == TILES - 1:
 		sides.append(Vector2i(0, 1))
 	return sides
+
+
+## The stone stair's collider ("Z", turned to rise west): an invisible wedge under the steps,
+## 3 m up from its east foot to the wall, 1.5 m wide. Its foot runs 0.5 m past the bottom step so
+## the slope (about 41 degrees) sits under the bodies' and the navmesh's 45-degree limit.
+## Invisible rails along its sides and over its head keep you off the wall-tops it meets (a
+## stair head flush with a 3 m wall let you walk out over the rooftops).
+static func _stair_ramp(body: StaticBody3D, at: Vector3) -> void:
+	for z: float in [-0.8, 0.8]:
+		_box(body, Vector3(TILE, 5.0, 0.1), at + Vector3(0, 2.5, z))
+	_box(body, Vector3(0.2, 2.0, 1.7), at + Vector3(-TILE * 0.5 - 0.1, 4.0, 0))
+	var foot := TILE * 0.5 + 0.5
+	var top := -TILE * 0.5
+	var points := PackedVector3Array()
+	for z: float in [-0.75, 0.75]:
+		points.append_array([Vector3(foot, 0, z), Vector3(top, 0, z), Vector3(top, 3.0, z)])
+	var wedge := ConvexPolygonShape3D.new()
+	wedge.points = points
+	var shape := CollisionShape3D.new()
+	shape.shape = wedge
+	shape.position = at
+	body.add_child(shape)
 
 
 static func _box(body: StaticBody3D, size: Vector3, at: Vector3) -> void:

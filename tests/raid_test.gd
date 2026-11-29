@@ -84,7 +84,9 @@ func _check_quays_map() -> void:
 							and RaidGenerator._walkable(RaidGenerator._edge_tile(SectionTemplates.TEMPLATES[other.template], -dir, i)):
 						open += 1
 				var joined: bool = maps.same_place(&"quays", c.pos, other.pos)
-				if (joined and open < 2) or (not joined and open != 2):
+				# Two open (outdoor) places meet wide; a door into a building is a gate's width.
+				var wide: bool = SectionTemplates.TEMPLATES[c.template].get("open", false) and SectionTemplates.TEMPLATES[other.template].get("open", false)
+				if ((joined or wide) and open < 2) or (not joined and not wide and open != 2):
 					failures.append("quays %d: %s to %s opens %d tiles" % [stage, c.template, other.template, open])
 		var objective: Dictionary = cells[maps.objective_index(&"quays", stage)]
 		var text := "".join(SectionTemplates.TEMPLATES[objective.template].rows)
@@ -185,7 +187,9 @@ func _check_layouts() -> void:
 			var layout := RaidGenerator.generate(seed, district)
 			var cells: Array = layout.cells
 			var kinds := cells.map(func(c: Dictionary) -> String: return c.kind)
-			if cells.size() < 6 or cells.size() > 9:
+			# A "whole" map builds every place each raid; its route and sides are the rest of this check.
+			var route := kinds.filter(func(k: String) -> bool: return k != "street").size()
+			if route < 6 or route > 9 or (not DistrictMaps.flag(district, "whole") and cells.size() != route):
 				failures.append("%s/%d: %d sections" % [district, seed, cells.size()])
 			for kind in ["start", "objective", "officer"]:
 				if kinds.count(kind) != 1:
@@ -1167,7 +1171,8 @@ func _check_posts() -> void:
 	await _teleport(player, next.global_position)
 	var sprung: bool = next.state == next.State.FIGHTING and next.enemies.size() == count
 	sprung = sprung and next.enemies.all(func(e: Node) -> bool: return e.alerted)
-	sprung = sprung and next.gates.any(func(g: Node3D) -> bool: return g.is_closed())
+	# An open place has no gates to shut; a room with gates shuts them.
+	sprung = sprung and ((next.open and next.gates.is_empty()) or next.gates.any(func(g: Node3D) -> bool: return g.is_closed()))
 	_expect_true(sprung, "walking in springs a room, and nobody appears")
 	# The fire: its alarm men come in through the wharf's door, and wait there.
 	var fire: Node = raid.warehouse_fire

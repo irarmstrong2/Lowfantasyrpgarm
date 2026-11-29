@@ -1,7 +1,13 @@
 # Working in Corvasse alongside Claude
 
 ## Codex: current orders (read first)
-**Before any other work, open `docs/codex-brief.md` and do section 14b in order** (three fixes the user found in play, then the Quays art: the map is approved and built, and four art items wait there: cells, doors, Strand's sabre, the five enemy looks), then part 15. One item at a time: before-and-after stills to the user, one commit per item.
+**Before any other work, open `docs/codex-brief.md` and do section 14c in order** (from the user's latest play, 28 November):
+1. re-fit the Quays dressing to the opened-up map;
+2. door sizing;
+3. an in-game fit and scale pass on the art;
+4. random objects that don't fit a real place.
+
+Then whatever remains of 14b and part 15. One item at a time: before-and-after stills to the user, one commit per item.
 
 Two agents (Codex and Claude Code) may edit this folder at the same time, on `main`. These
 rules keep them from overwriting each other.
