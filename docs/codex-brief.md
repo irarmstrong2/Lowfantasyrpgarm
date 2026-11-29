@@ -254,6 +254,13 @@ The user: "raid loading screens should be unique and go through codex as well."
   Restyle it freely; keep what it says (the tier, the name, the raid's line or the officer's, the tip, the
   progress), the 1.8 s minimum, and the pause and fade logic in `_process`.
 - **Process:** show the user two or three districts' cards first, before doing all of them.
+- **Done (your two requests, 29 November):**
+  - A quest raid's `Campaign.raid_data()` now has `quest_title` (for example "A Name in the Pens") and
+    `job_line` (the job's order, for example "Free the prisoners in the salt sheds"), for display only.
+    `district_card.gd` shows the quest title in the stage-title slot and the job line in place of the flavour;
+    restyle as you like.
+  - The quest raids' officer line no longer says "his": "Keeps behind the yard walls. A handful of the garrison
+    hold the cellar hatch."
 
 ## First, urgent: the rubble boulder (the user, 28 November)
 The user flagged `dungeon/rubble_half` again: the big, chunky, faceted rock "is all over the place on levels and seems

@@ -91,8 +91,13 @@ func _run() -> void:
 	_expect(story.is_step(&"pells_flour", 1), "a won Saltmarket raid moves Pell's Flour on")
 
 	# A Name in the Pens: Saltmarket's raids get the pens job until the prisoners are out.
-	_expect(story.job_in(&"saltmarket") == {"quest": &"pens", "objective": "pens"}, "the pens quest gives Saltmarket the pens job (%s)" % [story.job_in(&"saltmarket")])
+	var pens_job: Dictionary = story.job_in(&"saltmarket")
+	_expect(pens_job.get("quest") == &"pens" and pens_job.get("objective") == "pens", "the pens quest gives Saltmarket the pens job (%s)" % [pens_job])
 	_expect(story.job_in(&"quays").is_empty(), "other districts keep the stores")
+	# Its loading card names the quest and the job, and the officer line has no "his" (Ferren).
+	var pens_data: Dictionary = root.get_node("Campaign").raid_data(&"saltmarket")
+	_expect(pens_data.quest_title == "A Name in the Pens" and pens_data.job_line == "Free the prisoners in the salt sheds" and not " his " in " %s " % pens_data.officer_line,
+		"a quest raid's card names the quest and its job (%s / %s / %s)" % [pens_data.quest_title, pens_data.job_line, pens_data.officer_line])
 	story.begin_raid_tracking(&"saltmarket")
 	story.set_live_step(&"pens", "Break the locks on the pens", "1 / 3")
 	var pens_line: Array = story.tracker_entries().filter(func(e: Dictionary) -> bool: return e.id == &"pens")
@@ -194,7 +199,9 @@ func _lad_on_stair(report: Dictionary) -> bool:
 	var said := await _talk_through("pell")
 	_expect(not said.is_empty() and "Shambles" in said[0], "Pell starts with the news from the Shambles (%s)" % [said.slice(0, 1)])
 	_expect(story.is_step(&"lad_on_stair", 1) and story.is_step(&"pells_flour", 1), "hearing Pell out moves only The Lad on the Stair on")
-	_expect(story.job_in(&"shambles") == {"quest": &"lad_on_stair", "objective": "cold_cellar", "prisoners": ["arlan"]}, "the Shambles get the cold cellar job with Arlan in it (%s)" % [story.job_in(&"shambles")])
+	var cellar_job: Dictionary = story.job_in(&"shambles")
+	_expect(cellar_job.get("quest") == &"lad_on_stair" and cellar_job.get("objective") == "cold_cellar" and cellar_job.get("prisoners") == ["arlan"],
+		"the Shambles get the cold cellar job with Arlan in it (%s)" % [cellar_job])
 	_expect(story.job_in(&"weavers_steps").is_empty() and story.job_in(&"saltmarket").is_empty(), "other districts keep their jobs")
 	# Freed on the raid (pens_job.gd sets the flag), he waits at the Old Baths.
 	story.set_flag("arlan_freed")

@@ -65,14 +65,17 @@ func open(raid_node: Node3D, district: StringName, raid_seed: int) -> void:
 	root.add_child(words)
 	words.add_child(UiTheme.text(DistrictData.TIER_NAMES[data.tier], 22, UiTheme.OCHRE, "sc", false))
 	words.add_child(UiTheme.text(data.name, 78, UiTheme.PARCHMENT, "sc"))
-	if not String(data.get("title", "")).is_empty():
-		words.add_child(UiTheme.text(data.title, 27, UiTheme.OCHRE, "sc"))
+	# A quest's raid names the quest; an operation's, its stage.
+	var title := String(data.get("quest_title", data.get("title", "")))
+	if not title.is_empty():
+		words.add_child(UiTheme.text(title, 27, UiTheme.OCHRE, "sc"))
 	var rule := ColorRect.new()
 	rule.color = Color(0.67, 0.5, 0.29, 0.7)
 	rule.custom_minimum_size = Vector2(110, 1)
 	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	words.add_child(rule)
-	words.add_child(UiTheme.text(data.flavor, 29, UiTheme.PARCHMENT, "italic"))
+	# A quest's job line in place of the district's flavour.
+	words.add_child(UiTheme.text(String(data.get("job_line", "")) if data.get("job_line", "") != "" else data.flavor, 29, UiTheme.PARCHMENT, "italic"))
 	words.add_child(UiTheme.text("Held by %s: %s" % [data.officer, data.officer_line], 23, UiTheme.DIM))
 
 	var foot := VBoxContainer.new()

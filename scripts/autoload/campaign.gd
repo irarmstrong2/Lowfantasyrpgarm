@@ -601,8 +601,11 @@ func raid_data(district: StringName) -> Dictionary:
 		# A quest job's raid ends at the cellar rearguard (raid.gd quest_rearguard).
 		if job.has("card"):
 			data.card = job.card
+		# For the loading card only: the quest's title and the job's line.
+		data.quest_title = String(StoryData.QUESTS.get(StringName(job.quest), {}).get("title", ""))
+		data.job_line = String(load("res://scripts/raid/pens_job.gd").JOBS.get(StringName(job.objective), {}).get("order", ""))
 		data.encounter = "rearguard"
-		data.officer_line = "Stays behind his own walls. A handful of his men hold the cellar hatch."
+		data.officer_line = "Keeps behind the yard walls. A handful of the garrison hold the cellar hatch."
 	return data
 
 
