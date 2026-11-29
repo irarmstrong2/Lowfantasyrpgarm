@@ -1,0 +1,74 @@
+[
+	{
+		"counts": {
+			"IronBasket": 1,
+			"StoneHearth": 0
+		},
+		"district": "saltmarket",
+		"position": "(46.5, 0.0, -1.5)",
+		"seed": 4243,
+		"stage": 3,
+		"style": "IronBasket",
+		"template": "saltmarket_permit_market_e"
+	},
+	{
+		"counts": {
+			"IronBasket": 3,
+			"StoneHearth": 5
+		},
+		"district": "shambles",
+		"position": "(-1.5, 0.0, -67.5)",
+		"seed": 4243,
+		"stage": 3,
+		"style": "IronBasket",
+		"template": "lowtown_alley"
+	},
+	{
+		"counts": {
+			"IronBasket": 7,
+			"StoneHearth": 0
+		},
+		"district": "tanners_row",
+		"position": "(-4.5, 0.0, -7.5)",
+		"seed": 4243,
+		"stage": 3,
+		"style": "IronBasket",
+		"template": "start"
+	},
+	{
+		"counts": {
+			"IronBasket": 3,
+			"StoneHearth": 5
+		},
+		"district": "candle_lane",
+		"position": "(7.5, 0.0, -40.5)",
+		"seed": 4243,
+		"stage": 3,
+		"style": "IronBasket",
+		"template": "candle_works"
+	},
+	{
+		"counts": {
+			"IronBasket": 3,
+			"StoneHearth": 2
+		},
+		"district": "outer_ward",
+		"position": "(-4.5, 0.0, -40.5)",
+		"seed": 4243,
+		"stage": 3,
+		"style": "StoneHearth",
+		"template": "ward_wallwalk"
+	},
+	{
+		"counts": {
+			"IronBasket": 2,
+			"StoneHearth": 3
+		},
+		"district": "goldsmiths_walk",
+		"position": "(7.5, 0.0, -76.5)",
+		"seed": 4243,
+		"stage": 3,
+		"style": "IronBasket",
+		"template": "chapel_lane"
+	}
+]

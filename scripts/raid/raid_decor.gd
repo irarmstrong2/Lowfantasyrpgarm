@@ -7,6 +7,7 @@ extends RefCounted
 
 const FIRE := preload("res://scripts/fx/fire_fx.gd")
 const FLICKER := preload("res://scripts/fx/flicker_light.gd")
+const TRADE_FIRE_ART := preload("res://scripts/fx/trade_fire_art.gd")
 const CELL := 24.0
 const TILE := 3.0
 const TILES := 8
@@ -87,6 +88,7 @@ static func cell(cell: Dictionary, template: Dictionary, section: Node3D, kit: R
 			_clutter(kit, item, section.position + local, top, rng, keep)
 	if floor.begins_with("town/"):
 		_lamps(cell, section, kit, rng)
+	TRADE_FIRE_ART.dress(section, district, cell)
 
 
 ## Torches along a tall wall's inner face (the outer north and west walls), each with a flame and a
