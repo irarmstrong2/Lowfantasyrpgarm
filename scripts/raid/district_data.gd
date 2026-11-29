@@ -34,13 +34,13 @@ const DISTRICTS := {
 		"yard": &"quays_customs_yard",
 		# Its operation (DistrictOperation): one stage per raid.
 		"operation": [
-			{"title": "1 / 3 · Empty the larders", "objective": &"depot", "encounter": "rearguard",
+			{"title": "1 / 3 · Empty the larders", "card": "res://assets/ui/districts/quays_01_warehouse.png", "objective": &"depot", "encounter": "rearguard",
 				"order": "Fire the warehouse and get out before it goes up",
 				"brief": "Set the warehouse stores alight and get out ahead before it goes up: the way back burns behind you. Then clear the rearguard at the cellar hatch. Strand stays behind his customs-house walls.",
 				"officer": "The warehouse rearguard", "officer_line": "Strand has left his stores to a handful of men.",
 				"rumour": "Burn the flour and Strand will have to move his accounts out into the open.",
 				"tip": "Light one stack and the fire takes the rest. Get out ahead before it goes up, then clear the rearguard to open the cellar hatch."},
-			{"title": "2 / 3 · Take his measure", "objective": &"dispatches", "encounter": "rearguard",
+			{"title": "2 / 3 · Take his measure", "card": "res://assets/ui/districts/quays_02_dispatch.png", "objective": &"dispatches", "encounter": "rearguard",
 				"sections": [&"harbour_street", &"harbour_quay", &"quays_burned_store"],
 				"order": "Seize the dispatch chest and defeat the counterattack",
 				"brief": "Take the dispatch chest in the counting house. Hold for fifteen seconds AND defeat the counterattack, then clear the cellar rearguard. The papers reveal Strand's last checkpoint.",
@@ -48,7 +48,7 @@ const DISTRICTS := {
 				"rumour": "His flour is ash. Now his clerks carry the patrol orders from warehouse to warehouse.",
 				"tip": "Taking the dispatches brings a counterattack. Kill its soldiers as well as waiting out the hold.",
 				"chest": "the dispatch chest"},
-			{"title": "3 / 3 · Break the count", "objective": &"checkpoint", "encounter": "strand",
+			{"title": "3 / 3 · Break the count", "card": "res://assets/ui/districts/quays_03_checkpoint.png", "objective": &"checkpoint", "encounter": "strand",
 				"sections": [&"checkpoint", &"harbour_quay", &"quays_burned_store"],
 				"order": "Break the checkpoint, then defeat Captain Strand",
 				"brief": "Clear the customs checkpoint to reach Strand's yard. He orders his surviving guards to strike together. Shove him while he calls an order to break it. Defeat the whole squad, then escape to free the Quays.",
@@ -80,7 +80,7 @@ const DISTRICTS := {
 		"yard": &"saltmarket_weighyard",
 		# Its operation (DistrictOperation): one stage per raid.
 		"operation": [
-			{"title": "1 / 3 · Spoil the salt",
+			{"title": "1 / 3 · Spoil the salt", "card": "res://assets/ui/districts/saltmarket_01_weighing_house.png",
 				"objective": &"depot",
 				"encounter": "rearguard",
 				"order": "Fire the salt sacks and get out before the weighing house goes up",

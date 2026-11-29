@@ -62,7 +62,7 @@ const QUESTS := {
 		"text": "When the Quays fell, the Varn marched their prisoners up to the salt sheds in Saltmarket to wait on the Commission's pleasure. The smith says one of them keeps asking after a brother called Tam.",
 		"steps": [
 			{"text": "Free the prisoners in Saltmarket's salt sheds", "when": {"flag": "pens_freed"},
-				"job": {"district": "saltmarket", "objective": "pens"}},
+				"job": {"district": "saltmarket", "objective": "pens", "card": "res://assets/ui/districts/saltmarket_quest_pens.png"}},
 			{"text": "Talk to the prisoner who asked after Tam", "when": {"talked": "nell"}},
 		],
 		"reward": {"morale": 1, "crew": "nell"},
@@ -95,7 +95,7 @@ const QUESTS := {
 		"steps": [
 			{"text": "Hear what Pell has heard from the Shambles", "when": {"talked": "pell"}},
 			{"text": "Free the guardsman from the Shambles' cold cellars", "when": {"flag": "arlan_freed"},
-				"job": {"district": "shambles", "objective": "cold_cellar", "prisoners": ["arlan"]}},
+				"job": {"district": "shambles", "objective": "cold_cellar", "prisoners": ["arlan"], "card": "res://assets/ui/districts/shambles_quest_cold_cellar.png"}},
 			{"text": "Talk to the guardsman at the Old Baths", "when": {"talked": "arlan"}},
 		],
 		"reward": {"morale": 1},
