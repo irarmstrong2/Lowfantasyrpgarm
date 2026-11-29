@@ -55,18 +55,25 @@ func _ready() -> void:
 	shade.color = Color(0.02, 0.018, 0.022)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
-	var art := UiTheme.backdrop("res://assets/ui/intro/fall.jpg", 0.72, false)
+	var art := UiTheme.backdrop("res://assets/ui/title/harbour_gate.png", 1.0, false)
 	if art:
 		add_child(art)
+		# A slow shift in lamplight keeps the harbour alive without distracting from the menu.
+		var light := create_tween().set_loops()
+		light.tween_property(art, "modulate", Color(0.94, 0.94, 0.96), 6.0).set_trans(Tween.TRANS_SINE)
+		light.tween_property(art, "modulate", Color.WHITE, 6.0).set_trans(Tween.TRANS_SINE)
+	_add_proclamation()
 
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 14)
+	box.add_theme_constant_override("separation", 12)
 	box.custom_minimum_size = Vector2(560, 0)
-	box.position = Vector2(150, 250)
+	box.position = Vector2(100, 105)
 	add_child(box)
-	box.add_child(UiTheme.text("Corvasse", 104, UiTheme.PARCHMENT, "sc", false))
-	box.add_child(UiTheme.text("A year ago the gate opened. Somebody opened it.", 26, UiTheme.DIM, "italic", false))
-	box.add_child(Control.new())
+	box.add_child(UiTheme.text("CORVASSE", 100, UiTheme.PARCHMENT, "sc", false))
+	box.add_child(UiTheme.text("WHO OPENED THE HARBOUR GATE?", 23, Color("c9ad80"), "sc", false))
+	var space := Control.new()
+	space.custom_minimum_size.y = 36
+	box.add_child(space)
 	_menu = VBoxContainer.new()
 	_menu.add_theme_constant_override("separation", 12)
 	box.add_child(_menu)
@@ -76,6 +83,28 @@ func _ready() -> void:
 	_settings.position = Vector2(760, 90)
 	_settings.visible = false
 	add_child(_settings)
+
+
+## Live text keeps the charge accurate and localisable over the illustrated notice.
+func _add_proclamation() -> void:
+	var notice := VBoxContainer.new()
+	notice.position = Vector2(1250, 220)
+	notice.rotation = -0.12
+	notice.custom_minimum_size.x = 230
+	notice.add_theme_constant_override("separation", 18)
+	notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(notice)
+	for line in [
+		["THE COMMISSION", 19, "sc"],
+		["NOTICE OF EXECUTION", 20, "sc"],
+		["HASK BRENNER", 24, "sc"],
+		["Sergeant of the palace guard,\ncharged with opening\nthe Harbour Gate.", 17, "body"],
+		["TO HANG THURSDAY", 20, "sc"],
+	]:
+		var label := UiTheme.text(line[0], line[1], Color("2d2119"), line[2], false)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		notice.add_child(label)
 
 
 ## Continue and Load when there are saves, then New campaign, Settings, Credits and Quit.
@@ -90,7 +119,35 @@ func _main_menu() -> void:
 	_add(UiTheme.key_button("", "Settings", _toggle_settings))
 	_add(UiTheme.key_button("", "Credits", _credits))
 	_add(UiTheme.key_button("", "Quit", get_tree().quit))
+	for child in _menu.get_children():
+		if child is Button:
+			_style_main_button(child)
 	(_menu.get_child(0) as Button).grab_focus.call_deferred()
+
+
+## The title's controls remain real buttons with normal keyboard and pad focus.
+func _style_main_button(button: Button) -> void:
+	button.custom_minimum_size.x = 520
+	for state in ["normal", "pressed", "hover", "focus"]:
+		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	var row := button.get_child(0) as HBoxContainer
+	row.position.x = 32
+	var label := row.get_child(row.get_child_count() - 1) as Label
+	label.add_theme_font_size_override("font_size", 27)
+	label.add_theme_color_override("font_color", Color("bca98d"))
+	var marker := UiTheme.text("◆", 14, Color("e4be7b"), "body", false)
+	marker.position = Vector2(5, 12)
+	marker.visible = false
+	marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(marker)
+	var update := func(active: bool) -> void:
+		if is_instance_valid(label):
+			label.add_theme_color_override("font_color", Color("f4d9a4") if active else Color("bca98d"))
+			marker.visible = active
+	button.focus_entered.connect(func() -> void: update.call(true))
+	button.focus_exited.connect(func() -> void: update.call(false))
+	button.mouse_entered.connect(func() -> void: update.call(true))
+	button.mouse_exited.connect(func() -> void: update.call(button.has_focus()))
 
 
 ## Continue, with the save it loads in small italics at its right end: "Week 9, slot 1".
@@ -509,15 +566,13 @@ func _first_empty() -> int:
 
 ## The menu button whose panel is open gets the picked look (frame 9); with none open, the
 ## first button keeps it, as built.
-func _mark_on(which: String) -> void:
+func _mark_on(_which: String) -> void:
 	for key: String in _menu_buttons:
 		var button: Button = _menu_buttons[key]
 		if not is_instance_valid(button):
 			continue
-		if key == which or (which == "" and button == _menu.get_child(0)):
-			button.add_theme_stylebox_override("normal", UiTheme._box(Color(0.17, 0.13, 0.09), UiTheme.OCHRE, 1, 10))
-		else:
-			button.remove_theme_stylebox_override("normal")
+		# Focus and hover keep the title menu's marker; opening a panel does not add a box.
+		button.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 
 
 func _close_slots() -> void:
