@@ -64,8 +64,8 @@ static func cell(cell: Dictionary, template: Dictionary, section: Node3D, kit: R
 			var local := Vector3(-CELL * 0.5 + TILE * (col + 0.5), 0.0, -CELL * 0.5 + TILE * (row + 0.5))
 			var item: Array = items[rng.randi() % items.size()]
 			var keep := not _suppressed(cell.template, item[0])
-			# Shambles workrooms keep their clear central paths; debris remains near the edges.
-			if cell.template in [&"shambles_yard", &"slaughter_hall", &"shambles_killfloor"] and row >= 2 and row <= 5 and col >= 2 and col <= 5:
+			# Trade workrooms keep their clear central paths; debris remains near the edges.
+			if cell.template in [&"shambles_yard", &"slaughter_hall", &"shambles_killfloor", &"tannery_yard", &"tanners_drying"] and row >= 2 and row <= 5 and col >= 2 and col <= 5:
 				keep = false
 			_clutter(kit, item, section.position + local, top, rng, keep)
 	if floor.begins_with("town/"):

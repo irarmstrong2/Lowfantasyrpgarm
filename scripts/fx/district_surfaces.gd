@@ -3,6 +3,7 @@ extends Node
 
 const GRIM := preload("res://scripts/fx/grim_surfaces.gd")
 const SHAMBLES_TRADE := preload("res://scripts/fx/shambles_trade_art.gd")
+const TANNERS_TRADE := preload("res://scripts/fx/tanners_trade_art.gd")
 const DEPOSITS := {
 	&"weavers_steps": [Color(0.31, 0.46, 0.53), 0.80, 6], # old blue dye worked into the timber beside vats
 	&"candle_lane": [Color(0.58, 0.52, 0.36), 0.76, 5], # dirty tallow around chandlery tubs and tables
@@ -61,6 +62,8 @@ func _apply() -> void:
 	_dress_workplaces(raid)
 	if raid.district == &"shambles":
 		SHAMBLES_TRADE.dress(raid)
+	elif raid.district == &"tanners_row":
+		TANNERS_TRADE.dress(raid)
 	var geometry := raid.get_node_or_null("Geometry")
 	if geometry == null:
 		set_process(false)

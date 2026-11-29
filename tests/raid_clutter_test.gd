@@ -40,8 +40,8 @@ func _run() -> void:
 				var at: Vector3 = entry[1].origin - old_section.position
 				var row := floori((at.z + 12.0) / 3.0)
 				var col := floori((at.x + 12.0) / 3.0)
-				var clear_shambles: bool = template_id in [&"shambles_yard", &"slaughter_hall", &"shambles_killfloor"] and row >= 2 and row <= 5 and col >= 2 and col <= 5
-				if entry[0] in EXCLUSIONS.get(template_id, []) or clear_shambles:
+				var clear_trade: bool = template_id in [&"shambles_yard", &"slaughter_hall", &"shambles_killfloor", &"tannery_yard", &"tanners_drying"] and row >= 2 and row <= 5 and col >= 2 and col <= 5
+				if entry[0] in EXCLUSIONS.get(template_id, []) or clear_trade:
 					var key := "%s:%s" % [template_id, entry[0]]
 					removed[key] = removed.get(key, 0) + 1
 				else:
