@@ -1,0 +1,1202 @@
+[
+	{
+		"cell": "(0, 0)",
+		"district": "tanners_row",
+		"image": "tanners_row-4243-start-0_0.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "start"
+	},
+	{
+		"cell": "(0, -1)",
+		"district": "tanners_row",
+		"image": "tanners_row-4243-tannery_yard-0_-1.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "tannery_yard"
+	},
+	{
+		"cell": "(0, -2)",
+		"district": "tanners_row",
+		"image": "tanners_row-4243-lowtown_alley-0_-2.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "lowtown_alley"
+	},
+	{
+		"cell": "(0, -3)",
+		"district": "tanners_row",
+		"image": "tanners_row-4243-lowtown_alley-0_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "lowtown_alley"
+	},
+	{
+		"cell": "(1, -3)",
+		"district": "tanners_row",
+		"image": "tanners_row-4243-target-1_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "target"
+	},
+	{
+		"cell": "(2, -3)",
+		"district": "tanners_row",
+		"image": "tanners_row-4243-lowtown_alley-2_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "lowtown_alley"
+	},
+	{
+		"cell": "(2, -4)",
+		"district": "tanners_row",
+		"image": "tanners_row-4243-tanners_drying-2_-4.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "tanners_drying"
+	},
+	{
+		"cell": "(-1, -1)",
+		"district": "tanners_row",
+		"image": "tanners_row-4243-quiet--1_-1.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "quiet"
+	},
+	{
+		"cell": "(-1, -2)",
+		"district": "tanners_row",
+		"image": "tanners_row-4243-cache--1_-2.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "cache"
+	},
+	{
+		"cell": "(0, 0)",
+		"district": "tanners_row",
+		"image": "tanners_row-7319-start-0_0.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "start"
+	},
+	{
+		"cell": "(0, -1)",
+		"district": "tanners_row",
+		"image": "tanners_row-7319-tannery_yard-0_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "tannery_yard"
+	},
+	{
+		"cell": "(1, -1)",
+		"district": "tanners_row",
+		"image": "tanners_row-7319-target-1_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "target"
+	},
+	{
+		"cell": "(1, -2)",
+		"district": "tanners_row",
+		"image": "tanners_row-7319-tannery_yard-1_-2.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "tannery_yard"
+	},
+	{
+		"cell": "(1, -3)",
+		"district": "tanners_row",
+		"image": "tanners_row-7319-tanners_drying-1_-3.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "tanners_drying"
+	},
+	{
+		"cell": "(-1, -1)",
+		"district": "tanners_row",
+		"image": "tanners_row-7319-quiet--1_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "quiet"
+	},
+	{
+		"cell": "(0, 0)",
+		"district": "shambles",
+		"image": "shambles-4243-start-0_0.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "start"
+	},
+	{
+		"cell": "(0, -1)",
+		"district": "shambles",
+		"image": "shambles-4243-slaughter_hall-0_-1.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "slaughter_hall"
+	},
+	{
+		"cell": "(0, -2)",
+		"district": "shambles",
+		"image": "shambles-4243-shambles_yard-0_-2.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "shambles_yard"
+	},
+	{
+		"cell": "(0, -3)",
+		"district": "shambles",
+		"image": "shambles-4243-lowtown_alley-0_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "lowtown_alley"
+	},
+	{
+		"cell": "(1, -3)",
+		"district": "shambles",
+		"image": "shambles-4243-target-1_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "target"
+	},
+	{
+		"cell": "(2, -3)",
+		"district": "shambles",
+		"image": "shambles-4243-slaughter_hall-2_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "slaughter_hall"
+	},
+	{
+		"cell": "(2, -4)",
+		"district": "shambles",
+		"image": "shambles-4243-shambles_killfloor-2_-4.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "shambles_killfloor"
+	},
+	{
+		"cell": "(-1, -1)",
+		"district": "shambles",
+		"image": "shambles-4243-quiet--1_-1.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "quiet"
+	},
+	{
+		"cell": "(-1, -2)",
+		"district": "shambles",
+		"image": "shambles-4243-cache--1_-2.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "cache"
+	},
+	{
+		"cell": "(0, 0)",
+		"district": "shambles",
+		"image": "shambles-7319-start-0_0.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "start"
+	},
+	{
+		"cell": "(0, -1)",
+		"district": "shambles",
+		"image": "shambles-7319-shambles_yard-0_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "shambles_yard"
+	},
+	{
+		"cell": "(1, -1)",
+		"district": "shambles",
+		"image": "shambles-7319-target-1_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "target"
+	},
+	{
+		"cell": "(1, -2)",
+		"district": "shambles",
+		"image": "shambles-7319-lowtown_alley-1_-2.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "lowtown_alley"
+	},
+	{
+		"cell": "(1, -3)",
+		"district": "shambles",
+		"image": "shambles-7319-shambles_killfloor-1_-3.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "shambles_killfloor"
+	},
+	{
+		"cell": "(-1, -1)",
+		"district": "shambles",
+		"image": "shambles-7319-quiet--1_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "quiet"
+	},
+	{
+		"cell": "(0, 0)",
+		"district": "weavers_steps",
+		"image": "weavers_steps-4243-start-0_0.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "start"
+	},
+	{
+		"cell": "(0, -1)",
+		"district": "weavers_steps",
+		"image": "weavers_steps-4243-dye_works-0_-1.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "dye_works"
+	},
+	{
+		"cell": "(0, -2)",
+		"district": "weavers_steps",
+		"image": "weavers_steps-4243-weavers_stairs-0_-2.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "weavers_stairs"
+	},
+	{
+		"cell": "(0, -3)",
+		"district": "weavers_steps",
+		"image": "weavers_steps-4243-lowtown_alley-0_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "lowtown_alley"
+	},
+	{
+		"cell": "(1, -3)",
+		"district": "weavers_steps",
+		"image": "weavers_steps-4243-checkpoint-1_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "checkpoint"
+	},
+	{
+		"cell": "(2, -3)",
+		"district": "weavers_steps",
+		"image": "weavers_steps-4243-dye_works-2_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "dye_works"
+	},
+	{
+		"cell": "(2, -4)",
+		"district": "weavers_steps",
+		"image": "weavers_steps-4243-weavers_landing-2_-4.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "weavers_landing"
+	},
+	{
+		"cell": "(-1, -1)",
+		"district": "weavers_steps",
+		"image": "weavers_steps-4243-quiet--1_-1.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "quiet"
+	},
+	{
+		"cell": "(-1, -2)",
+		"district": "weavers_steps",
+		"image": "weavers_steps-4243-cache--1_-2.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "cache"
+	},
+	{
+		"cell": "(0, 0)",
+		"district": "weavers_steps",
+		"image": "weavers_steps-7319-start-0_0.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "start"
+	},
+	{
+		"cell": "(0, -1)",
+		"district": "weavers_steps",
+		"image": "weavers_steps-7319-weavers_stairs-0_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "weavers_stairs"
+	},
+	{
+		"cell": "(1, -1)",
+		"district": "weavers_steps",
+		"image": "weavers_steps-7319-checkpoint-1_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "checkpoint"
+	},
+	{
+		"cell": "(1, -2)",
+		"district": "weavers_steps",
+		"image": "weavers_steps-7319-lowtown_alley-1_-2.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "lowtown_alley"
+	},
+	{
+		"cell": "(1, -3)",
+		"district": "weavers_steps",
+		"image": "weavers_steps-7319-weavers_landing-1_-3.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "weavers_landing"
+	},
+	{
+		"cell": "(-1, -1)",
+		"district": "weavers_steps",
+		"image": "weavers_steps-7319-quiet--1_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "quiet"
+	},
+	{
+		"cell": "(0, 0)",
+		"district": "candle_lane",
+		"image": "candle_lane-4243-start-0_0.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "start"
+	},
+	{
+		"cell": "(0, -1)",
+		"district": "candle_lane",
+		"image": "candle_lane-4243-chapel_lane-0_-1.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "chapel_lane"
+	},
+	{
+		"cell": "(0, -2)",
+		"district": "candle_lane",
+		"image": "candle_lane-4243-candle_works-0_-2.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "candle_works"
+	},
+	{
+		"cell": "(0, -3)",
+		"district": "candle_lane",
+		"image": "candle_lane-4243-lowtown_alley-0_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "lowtown_alley"
+	},
+	{
+		"cell": "(1, -3)",
+		"district": "candle_lane",
+		"image": "candle_lane-4243-checkpoint-1_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "checkpoint"
+	},
+	{
+		"cell": "(2, -3)",
+		"district": "candle_lane",
+		"image": "candle_lane-4243-chapel_lane-2_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "chapel_lane"
+	},
+	{
+		"cell": "(2, -4)",
+		"district": "candle_lane",
+		"image": "candle_lane-4243-candle_chapel-2_-4.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "candle_chapel"
+	},
+	{
+		"cell": "(-1, -1)",
+		"district": "candle_lane",
+		"image": "candle_lane-4243-quiet--1_-1.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "quiet"
+	},
+	{
+		"cell": "(-1, -2)",
+		"district": "candle_lane",
+		"image": "candle_lane-4243-cache--1_-2.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "cache"
+	},
+	{
+		"cell": "(0, 0)",
+		"district": "candle_lane",
+		"image": "candle_lane-7319-start-0_0.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "start"
+	},
+	{
+		"cell": "(0, -1)",
+		"district": "candle_lane",
+		"image": "candle_lane-7319-candle_works-0_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "candle_works"
+	},
+	{
+		"cell": "(1, -1)",
+		"district": "candle_lane",
+		"image": "candle_lane-7319-checkpoint-1_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "checkpoint"
+	},
+	{
+		"cell": "(1, -2)",
+		"district": "candle_lane",
+		"image": "candle_lane-7319-lowtown_alley-1_-2.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "lowtown_alley"
+	},
+	{
+		"cell": "(1, -3)",
+		"district": "candle_lane",
+		"image": "candle_lane-7319-candle_chapel-1_-3.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "candle_chapel"
+	},
+	{
+		"cell": "(-1, -1)",
+		"district": "candle_lane",
+		"image": "candle_lane-7319-quiet--1_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "quiet"
+	},
+	{
+		"cell": "(0, 0)",
+		"district": "goldsmiths_walk",
+		"image": "goldsmiths_walk-4243-start-0_0.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "start"
+	},
+	{
+		"cell": "(0, -1)",
+		"district": "goldsmiths_walk",
+		"image": "goldsmiths_walk-4243-market_square-0_-1.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "market_square"
+	},
+	{
+		"cell": "(0, -2)",
+		"district": "goldsmiths_walk",
+		"image": "goldsmiths_walk-4243-goldsmiths_row-0_-2.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "goldsmiths_row"
+	},
+	{
+		"cell": "(0, -3)",
+		"district": "goldsmiths_walk",
+		"image": "goldsmiths_walk-4243-chapel_lane-0_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "chapel_lane"
+	},
+	{
+		"cell": "(1, -3)",
+		"district": "goldsmiths_walk",
+		"image": "goldsmiths_walk-4243-depot-1_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "depot"
+	},
+	{
+		"cell": "(2, -3)",
+		"district": "goldsmiths_walk",
+		"image": "goldsmiths_walk-4243-market_square-2_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "market_square"
+	},
+	{
+		"cell": "(2, -4)",
+		"district": "goldsmiths_walk",
+		"image": "goldsmiths_walk-4243-goldsmiths_assay-2_-4.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "goldsmiths_assay"
+	},
+	{
+		"cell": "(-1, -1)",
+		"district": "goldsmiths_walk",
+		"image": "goldsmiths_walk-4243-quiet--1_-1.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "quiet"
+	},
+	{
+		"cell": "(-1, -2)",
+		"district": "goldsmiths_walk",
+		"image": "goldsmiths_walk-4243-cache--1_-2.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "cache"
+	},
+	{
+		"cell": "(0, 0)",
+		"district": "goldsmiths_walk",
+		"image": "goldsmiths_walk-7319-start-0_0.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "start"
+	},
+	{
+		"cell": "(0, -1)",
+		"district": "goldsmiths_walk",
+		"image": "goldsmiths_walk-7319-goldsmiths_row-0_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "goldsmiths_row"
+	},
+	{
+		"cell": "(1, -1)",
+		"district": "goldsmiths_walk",
+		"image": "goldsmiths_walk-7319-depot-1_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "depot"
+	},
+	{
+		"cell": "(1, -2)",
+		"district": "goldsmiths_walk",
+		"image": "goldsmiths_walk-7319-chapel_lane-1_-2.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "chapel_lane"
+	},
+	{
+		"cell": "(1, -3)",
+		"district": "goldsmiths_walk",
+		"image": "goldsmiths_walk-7319-goldsmiths_assay-1_-3.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "goldsmiths_assay"
+	},
+	{
+		"cell": "(-1, -1)",
+		"district": "goldsmiths_walk",
+		"image": "goldsmiths_walk-7319-quiet--1_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "quiet"
+	},
+	{
+		"cell": "(0, 0)",
+		"district": "bourse",
+		"image": "bourse-4243-start-0_0.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "start"
+	},
+	{
+		"cell": "(0, -1)",
+		"district": "bourse",
+		"image": "bourse-4243-goldsmiths_row-0_-1.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "goldsmiths_row"
+	},
+	{
+		"cell": "(0, -2)",
+		"district": "bourse",
+		"image": "bourse-4243-bourse_floor-0_-2.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "bourse_floor"
+	},
+	{
+		"cell": "(0, -3)",
+		"district": "bourse",
+		"image": "bourse-4243-dispatches-0_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "dispatches"
+	},
+	{
+		"cell": "(1, -3)",
+		"district": "bourse",
+		"image": "bourse-4243-dispatches-1_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "dispatches"
+	},
+	{
+		"cell": "(2, -3)",
+		"district": "bourse",
+		"image": "bourse-4243-goldsmiths_row-2_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "goldsmiths_row"
+	},
+	{
+		"cell": "(2, -4)",
+		"district": "bourse",
+		"image": "bourse-4243-bourse_strongroom-2_-4.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "bourse_strongroom"
+	},
+	{
+		"cell": "(-1, -1)",
+		"district": "bourse",
+		"image": "bourse-4243-quiet--1_-1.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "quiet"
+	},
+	{
+		"cell": "(-1, -2)",
+		"district": "bourse",
+		"image": "bourse-4243-cache--1_-2.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "cache"
+	},
+	{
+		"cell": "(0, 0)",
+		"district": "bourse",
+		"image": "bourse-7319-start-0_0.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "start"
+	},
+	{
+		"cell": "(0, -1)",
+		"district": "bourse",
+		"image": "bourse-7319-bourse_floor-0_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "bourse_floor"
+	},
+	{
+		"cell": "(1, -1)",
+		"district": "bourse",
+		"image": "bourse-7319-dispatches-1_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "dispatches"
+	},
+	{
+		"cell": "(1, -2)",
+		"district": "bourse",
+		"image": "bourse-7319-dispatches-1_-2.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "dispatches"
+	},
+	{
+		"cell": "(1, -3)",
+		"district": "bourse",
+		"image": "bourse-7319-bourse_strongroom-1_-3.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "bourse_strongroom"
+	},
+	{
+		"cell": "(-1, -1)",
+		"district": "bourse",
+		"image": "bourse-7319-quiet--1_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "quiet"
+	},
+	{
+		"cell": "(0, 0)",
+		"district": "lindenhall",
+		"image": "lindenhall-4243-start-0_0.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "start"
+	},
+	{
+		"cell": "(0, -1)",
+		"district": "lindenhall",
+		"image": "lindenhall-4243-chapel_lane-0_-1.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "chapel_lane"
+	},
+	{
+		"cell": "(0, -2)",
+		"district": "lindenhall",
+		"image": "lindenhall-4243-lindenhall_garden-0_-2.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "lindenhall_garden"
+	},
+	{
+		"cell": "(0, -3)",
+		"district": "lindenhall",
+		"image": "lindenhall-4243-bourse_floor-0_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "bourse_floor"
+	},
+	{
+		"cell": "(1, -3)",
+		"district": "lindenhall",
+		"image": "lindenhall-4243-checkpoint-1_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "checkpoint"
+	},
+	{
+		"cell": "(2, -3)",
+		"district": "lindenhall",
+		"image": "lindenhall-4243-chapel_lane-2_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "chapel_lane"
+	},
+	{
+		"cell": "(2, -4)",
+		"district": "lindenhall",
+		"image": "lindenhall-4243-lindenhall_summerhouse-2_-4.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "lindenhall_summerhouse"
+	},
+	{
+		"cell": "(-1, -1)",
+		"district": "lindenhall",
+		"image": "lindenhall-4243-quiet--1_-1.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "quiet"
+	},
+	{
+		"cell": "(-1, -2)",
+		"district": "lindenhall",
+		"image": "lindenhall-4243-cache--1_-2.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "cache"
+	},
+	{
+		"cell": "(0, 0)",
+		"district": "lindenhall",
+		"image": "lindenhall-7319-start-0_0.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "start"
+	},
+	{
+		"cell": "(0, -1)",
+		"district": "lindenhall",
+		"image": "lindenhall-7319-lindenhall_garden-0_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "lindenhall_garden"
+	},
+	{
+		"cell": "(1, -1)",
+		"district": "lindenhall",
+		"image": "lindenhall-7319-checkpoint-1_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "checkpoint"
+	},
+	{
+		"cell": "(1, -2)",
+		"district": "lindenhall",
+		"image": "lindenhall-7319-bourse_floor-1_-2.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "bourse_floor"
+	},
+	{
+		"cell": "(1, -3)",
+		"district": "lindenhall",
+		"image": "lindenhall-7319-lindenhall_summerhouse-1_-3.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "lindenhall_summerhouse"
+	},
+	{
+		"cell": "(-1, -1)",
+		"district": "lindenhall",
+		"image": "lindenhall-7319-quiet--1_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "quiet"
+	},
+	{
+		"cell": "(0, 0)",
+		"district": "outer_ward",
+		"image": "outer_ward-4243-start-0_0.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "start"
+	},
+	{
+		"cell": "(0, -1)",
+		"district": "outer_ward",
+		"image": "outer_ward-4243-barracks-0_-1.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "barracks"
+	},
+	{
+		"cell": "(0, -2)",
+		"district": "outer_ward",
+		"image": "outer_ward-4243-ward_wallwalk-0_-2.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "ward_wallwalk"
+	},
+	{
+		"cell": "(0, -3)",
+		"district": "outer_ward",
+		"image": "outer_ward-4243-checkpoint-0_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "checkpoint"
+	},
+	{
+		"cell": "(1, -3)",
+		"district": "outer_ward",
+		"image": "outer_ward-4243-target-1_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "target"
+	},
+	{
+		"cell": "(2, -3)",
+		"district": "outer_ward",
+		"image": "outer_ward-4243-barracks-2_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "barracks"
+	},
+	{
+		"cell": "(2, -4)",
+		"district": "outer_ward",
+		"image": "outer_ward-4243-outer_gatehouse-2_-4.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "outer_gatehouse"
+	},
+	{
+		"cell": "(-1, -1)",
+		"district": "outer_ward",
+		"image": "outer_ward-4243-quiet--1_-1.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "quiet"
+	},
+	{
+		"cell": "(-1, -2)",
+		"district": "outer_ward",
+		"image": "outer_ward-4243-cache--1_-2.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "cache"
+	},
+	{
+		"cell": "(0, 0)",
+		"district": "outer_ward",
+		"image": "outer_ward-7319-start-0_0.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "start"
+	},
+	{
+		"cell": "(0, -1)",
+		"district": "outer_ward",
+		"image": "outer_ward-7319-ward_wallwalk-0_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "ward_wallwalk"
+	},
+	{
+		"cell": "(1, -1)",
+		"district": "outer_ward",
+		"image": "outer_ward-7319-target-1_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "target"
+	},
+	{
+		"cell": "(1, -2)",
+		"district": "outer_ward",
+		"image": "outer_ward-7319-checkpoint-1_-2.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "checkpoint"
+	},
+	{
+		"cell": "(1, -3)",
+		"district": "outer_ward",
+		"image": "outer_ward-7319-outer_gatehouse-1_-3.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "outer_gatehouse"
+	},
+	{
+		"cell": "(-1, -1)",
+		"district": "outer_ward",
+		"image": "outer_ward-7319-quiet--1_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "quiet"
+	},
+	{
+		"cell": "(0, 0)",
+		"district": "treasury",
+		"image": "treasury-4243-start-0_0.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "start"
+	},
+	{
+		"cell": "(0, -1)",
+		"district": "treasury",
+		"image": "treasury-4243-dispatches-0_-1.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "dispatches"
+	},
+	{
+		"cell": "(0, -2)",
+		"district": "treasury",
+		"image": "treasury-4243-treasury_vault-0_-2.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "treasury_vault"
+	},
+	{
+		"cell": "(0, -3)",
+		"district": "treasury",
+		"image": "treasury-4243-checkpoint-0_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "checkpoint"
+	},
+	{
+		"cell": "(1, -3)",
+		"district": "treasury",
+		"image": "treasury-4243-depot-1_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "depot"
+	},
+	{
+		"cell": "(2, -3)",
+		"district": "treasury",
+		"image": "treasury-4243-dispatches-2_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "dispatches"
+	},
+	{
+		"cell": "(2, -4)",
+		"district": "treasury",
+		"image": "treasury-4243-treasury_cells-2_-4.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "treasury_cells"
+	},
+	{
+		"cell": "(-1, -1)",
+		"district": "treasury",
+		"image": "treasury-4243-quiet--1_-1.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "quiet"
+	},
+	{
+		"cell": "(-1, -2)",
+		"district": "treasury",
+		"image": "treasury-4243-cache--1_-2.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "cache"
+	},
+	{
+		"cell": "(0, 0)",
+		"district": "treasury",
+		"image": "treasury-7319-start-0_0.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "start"
+	},
+	{
+		"cell": "(0, -1)",
+		"district": "treasury",
+		"image": "treasury-7319-treasury_vault-0_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "treasury_vault"
+	},
+	{
+		"cell": "(1, -1)",
+		"district": "treasury",
+		"image": "treasury-7319-depot-1_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "depot"
+	},
+	{
+		"cell": "(1, -2)",
+		"district": "treasury",
+		"image": "treasury-7319-checkpoint-1_-2.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "checkpoint"
+	},
+	{
+		"cell": "(1, -3)",
+		"district": "treasury",
+		"image": "treasury-7319-treasury_cells-1_-3.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "treasury_cells"
+	},
+	{
+		"cell": "(-1, -1)",
+		"district": "treasury",
+		"image": "treasury-7319-quiet--1_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "quiet"
+	},
+	{
+		"cell": "(0, 0)",
+		"district": "keep",
+		"image": "keep-4243-start-0_0.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "start"
+	},
+	{
+		"cell": "(0, -1)",
+		"district": "keep",
+		"image": "keep-4243-barracks-0_-1.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "barracks"
+	},
+	{
+		"cell": "(0, -2)",
+		"district": "keep",
+		"image": "keep-4243-keep_hall-0_-2.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "keep_hall"
+	},
+	{
+		"cell": "(0, -3)",
+		"district": "keep",
+		"image": "keep-4243-ward_wallwalk-0_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "ward_wallwalk"
+	},
+	{
+		"cell": "(1, -3)",
+		"district": "keep",
+		"image": "keep-4243-checkpoint-1_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "checkpoint"
+	},
+	{
+		"cell": "(2, -3)",
+		"district": "keep",
+		"image": "keep-4243-barracks-2_-3.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "barracks"
+	},
+	{
+		"cell": "(2, -4)",
+		"district": "keep",
+		"image": "keep-4243-keep_throne-2_-4.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "keep_throne"
+	},
+	{
+		"cell": "(-1, -1)",
+		"district": "keep",
+		"image": "keep-4243-quiet--1_-1.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "quiet"
+	},
+	{
+		"cell": "(-1, -2)",
+		"district": "keep",
+		"image": "keep-4243-cache--1_-2.png",
+		"seed": 4243,
+		"stage": 3,
+		"template": "cache"
+	},
+	{
+		"cell": "(0, 0)",
+		"district": "keep",
+		"image": "keep-7319-start-0_0.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "start"
+	},
+	{
+		"cell": "(0, -1)",
+		"district": "keep",
+		"image": "keep-7319-keep_hall-0_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "keep_hall"
+	},
+	{
+		"cell": "(1, -1)",
+		"district": "keep",
+		"image": "keep-7319-checkpoint-1_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "checkpoint"
+	},
+	{
+		"cell": "(1, -2)",
+		"district": "keep",
+		"image": "keep-7319-ward_wallwalk-1_-2.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "ward_wallwalk"
+	},
+	{
+		"cell": "(1, -3)",
+		"district": "keep",
+		"image": "keep-7319-keep_throne-1_-3.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "keep_throne"
+	},
+	{
+		"cell": "(-1, -1)",
+		"district": "keep",
+		"image": "keep-7319-quiet--1_-1.png",
+		"seed": 7319,
+		"stage": 3,
+		"template": "quiet"
+	}
+]

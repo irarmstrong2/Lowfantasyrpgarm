@@ -139,7 +139,8 @@ static func _glow(at: Vector3, size: float) -> MeshInstance3D:
 
 
 static func _suppressed(template: StringName, piece: String) -> bool:
-	if template == &"lindenhall_garden" and piece == "dungeon/floor_dirt_small_weeds":
+	# These raised square dirt meshes read as loose slabs on the surrounding dirt floors.
+	if template in [&"lindenhall_garden", &"lindenhall_summerhouse", &"lowtown_alley", &"shambles_yard", &"chapel_lane"] and piece == "dungeon/floor_dirt_small_weeds":
 		return true
 	if template in [&"goldsmiths_row", &"bourse_floor", &"treasury_vault", &"keep_hall"] and piece == "dungeon/sword_shield_broken":
 		return true
