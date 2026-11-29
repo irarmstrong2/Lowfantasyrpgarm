@@ -56,6 +56,8 @@ static func cell(cell: Dictionary, template: Dictionary, section: Node3D, kit: R
 	var floor: String = template.floor
 	var top := _top_of(floor)
 	var items: Array = CLUTTER[_floor_kind(floor)]
+	var parent := section.get_parent()
+	var keep_room: bool = parent != null and parent.get("district") == &"keep" and cell.template in [&"keep_hall", &"keep_throne", &"barracks", &"ward_wallwalk"]
 	for row in TILES:
 		var line: String = template.rows[row]
 		for col in TILES:
@@ -66,6 +68,8 @@ static func cell(cell: Dictionary, template: Dictionary, section: Node3D, kit: R
 			var keep := not _suppressed(cell.template, item[0])
 			# Trade workrooms keep their clear central paths; debris remains near the edges.
 			if cell.template in [&"shambles_yard", &"slaughter_hall", &"shambles_killfloor", &"tannery_yard", &"tanners_drying"] and row >= 2 and row <= 5 and col >= 2 and col <= 5:
+				keep = false
+			if keep_room and row >= 2 and row <= 5 and col >= 2 and col <= 5:
 				keep = false
 			_clutter(kit, item, section.position + local, top, rng, keep)
 	if floor.begins_with("town/"):
