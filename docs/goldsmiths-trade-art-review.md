@@ -1,0 +1,9 @@
+# Goldsmiths' Walk trade details — 14d
+
+The optional helper adds a touchstone, assay samples, weight and a small ledger to each existing small Goldsmiths landmark strongbox. These are visual-only and stay on the closed, non-interactive landmark; actual opening coffers and their prompts are untouched. The helper does not replace cover, place anything on the floor or alter navigation. It is not wired into raids yet.
+
+Integration: preload `res://scripts/fx/goldsmiths_trade_art.gd` and call `await GoldsmithsTradeArt.dress(raid)` once after raid creation. It waits for `DistrictLandmarkArt.finished`, checks the district, and is idempotent while its `GoldsmithsTradeArt` root exists. Removing that root removes its details. It uses the landmark pass's current small-fixture geometry; if that geometry changes, refit and rerun the test. Sections with no small landmark are deliberately skipped.
+
+Renderer-backed test `tests/goldsmiths_trade_art_test.gd` passed for seeds 4243 and 7319, checking support transforms, chest footprint, unchanged layout, collision shapes, areas and navigation mesh. Paired actual 32-degree exploration-camera screenshots, made in the same raid immediately before and after manual application, are in `C:/Users/irarm/Documents/Corvasse-review/14d-goldsmiths-trade-final/` with camera and placement records in `evidence.json`; reproduce with `tools/render_goldsmiths_trade_art.gd -- --out=<new absolute folder>`. Actors and animated lighting can differ between captures. Details are modest at camera distance, sometimes screened by existing stalls; this is not a room-wide lighting, floor or debris pass.
+
+For Claude: `goldsmiths_assay` has long tablecloth `D` at zero-based (row,column) (2,1), (2,6), and decorated meal tables `E` at (5,3), (5,4). These are unchanged; assess whether meal settings suit an assay office before changing template/cover.
