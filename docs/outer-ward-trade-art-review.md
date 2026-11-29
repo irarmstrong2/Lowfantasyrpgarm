@@ -1,0 +1,7 @@
+# Outer Ward guard equipment — 14d
+
+Barracks tables carry folded bedding, helmets, belts and small work lanterns. Existing wall blocks carry stored spears, stakes and gathered straw, with warm guard lights. All fittings stay inside the source cover footprint and skip landmark-claimed props. There are no new colliders or layout changes. Existing floor scatter and surfaces are retained. The gatehouse has no suitable fixture and its charge lane is undressed; wall-walk fittings can be near the camera edge.
+
+Call `await preload("res://scripts/fx/outer_ward_trade_art.gd").dress(raid)` after adding an Outer Ward raid to the tree. The helper waits for DistrictLandmarkArt and is idempotent; it is not wired into gameplay. It supports generated raids with that landmark node and layout.
+
+Matched stage-three raid-camera captures before and after manual application on the same raid are in `C:/Users/irarm/Documents/Corvasse-review/14d-outer-ward-trade-20261128/`, with seed, camera and navigation metadata. Reproduce with `tools/render_14d_outer_ward.gd` using a rendering driver and a new `--out` directory. Actors, animations and fire can differ between captures. Renderer-backed `tests/outer_ward_trade_art_test.gd` passes on seeds 4243 and 7319 with existing district surfaces enabled; it checks fixture bounds, idempotence, layout, nav polygons, collision shapes and areas. The barracks are present on seed 4243, not 7319.
