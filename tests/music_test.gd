@@ -23,6 +23,22 @@ func _run() -> void:
 		_expect(music.load_loop(music.MUSIC_DIR, StringName("sting_" + id), false) != null, "the %s sting loads" % id)
 	for id in music.AMBIENCE_DB:
 		_expect(music.load_loop(music.AMBIENCE_DIR, id) != null, "the %s ambience loads" % id)
+	for id in [&"gulls", &"flies", &"crowd", &"birds", &"bells", &"forge"]:
+		var stream: AudioStream = music.load_loop(music.AMBIENCE_DIR, id)
+		_expect(music.AMBIENCE_DB.has(id), "%s has its own level" % id)
+		_expect(stream is AudioStreamWAV and stream.loop_mode == AudioStreamWAV.LOOP_FORWARD,
+			"%s loops forwards" % id)
+		if stream:
+			_expect(stream.get_length() >= 20.0 and stream.get_length() <= 60.0,
+				"%s is 20–60 seconds" % id)
+		if stream is AudioStreamWAV:
+			var wav := stream as AudioStreamWAV
+			_expect(wav.format == AudioStreamWAV.FORMAT_16_BITS and not wav.stereo,
+				"%s keeps its mono PCM samples" % id)
+			if wav.format == AudioStreamWAV.FORMAT_16_BITS and not wav.stereo and wav.data.size() >= 4:
+				var samples := wav.data
+				_expect(samples.decode_s16(0) == samples.decode_s16(samples.size() - 2),
+					"%s has matched loop endpoints" % id)
 
 	music.play(&"title")
 	await _frames(2)

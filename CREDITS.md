@@ -91,5 +91,14 @@ Each Kevin MacLeod track: "Title" Kevin MacLeod (incompetech.com). Licensed unde
 | Rain | rain loop from "30 CC0 SFX loops" | rubberduck | CC0 | https://opengameart.org/content/30-cc0-sfx-loops |
 | Fire (braziers) | "Fireplace Sound loop" | PagDev | CC0 | https://opengameart.org/content/fireplace-sound-loop |
 | Cellar drips | "Dripping Water" | spookymodem | CC BY 3.0 | https://opengameart.org/content/dripping-water |
+| Gulls | "Gulls on the Harbor" (2573) | Joseph Sardin | CC0 | https://bigsoundbank.com/gulls-on-the-harbor-s2573.html |
+| Gulls (rigging) | "Big rope" (3426) | Joseph Sardin and Axeline T. | CC0 | https://bigsoundbank.com/big-rope-s3426.html |
+| Flies | "Many flies" (822) | Joseph Sardin | CC0 | https://bigsoundbank.com/many-flies-s0822.html |
+| Crowd | "Walla Group: Averages Discussions" (684) | Joseph Sardin | CC0 | https://bigsoundbank.com/walla-group-averages-discussions-s0684.html |
+| Birds | "Birds at Night" (315) | Joseph Sardin | CC0 | https://bigsoundbank.com/birds-at-night-s0315.html |
+| Birds (crickets) | `cricket ambienc276.ogg` from "Random Sounds Samples" | Brandon Morris | CC0 | https://opengameart.org/content/random-sounds-samples |
+| Bells | "Church Bells 10 Hours" (994) | Joseph Sardin | CC0 | https://bigsoundbank.com/church-bells-10-hours-s0994.html |
+| Forge | "Blacksmith's Hammer" | VishwaJai | CC0 | https://opengameart.org/content/blacksmiths-hammer |
 
 Wind, fire and drips were converted to 16-bit mono; wind and fire were also halved to 22 kHz.
+The six district loops were edited, mixed and crossfaded to 32-second, 22.05 kHz mono recordings; the crowd and bells were filtered for distance, and the hammer strikes arranged into a sparse pattern.

@@ -27,7 +27,11 @@ const OUT_OF_COMBAT := 3.0
 const COMBAT_LINGER := 3.0
 const MUSIC_DB := -3.0
 ## Loudness of each ambience loop.
-const AMBIENCE_DB := {&"wind": -17.0, &"rain": -14.0, &"harbour": -16.0, &"drips": -15.0, &"fire": -8.0}
+const AMBIENCE_DB := {
+	&"wind": -17.0, &"rain": -14.0, &"harbour": -16.0, &"drips": -15.0, &"fire": -8.0,
+	&"gulls": -20.0, &"flies": -19.0, &"crowd": -22.0, &"birds": -21.0,
+	&"bells": -24.0, &"forge": -23.0,
+}
 const AMBIENCE_FADE := 2.0
 
 ## The mood the scene asked for; the clip playing is "combat" instead while an ambush is live.
