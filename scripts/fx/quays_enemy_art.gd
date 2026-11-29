@@ -1,6 +1,7 @@
 extends RefCounted
 const P := preload("res://scripts/fx/art_parts.gd")
 const RUNNER := preload("res://scripts/fx/enemy_warden_tallow_art.gd")
+const WARDROBE := preload("res://scripts/fx/character_wardrobe.gd")
 static var enabled := true
 
 static func apply(wrapper: Node3D, actor: CharacterBody3D, kind: StringName) -> void:
@@ -15,6 +16,20 @@ static func apply(wrapper: Node3D, actor: CharacterBody3D, kind: StringName) -> 
 	var root := Node3D.new()
 	root.name = "QuaysUniform"
 	instance.add_child(root)
+	# Reuse the existing palette shader; only cloth cells change, including the hood.
+	# Faces retain the same skin/hair uniforms and every mesh retains its rig.
+	if kind in [&"footman", &"crossbowman", &"clerk"]:
+		var cloth := Color("4f6871") if kind == &"footman" else (Color("3f4f59") if kind == &"crossbowman" else Color("414b47"))
+		for mesh: MeshInstance3D in instance.find_children("*","MeshInstance3D",true,false):
+			if "Head" in String(mesh.name) and kind != &"crossbowman": continue
+			for surface in mesh.mesh.get_surface_count():
+				var original := mesh.get_active_material(surface) as ShaderMaterial
+				if original == null or original.shader != WARDROBE.SHADER: continue
+				var local: ShaderMaterial = original.duplicate()
+				local.set_shader_parameter("cloth",cloth)
+				local.set_shader_parameter("trim",Color("8c8b70"))
+				if kind == &"clerk": local.set_shader_parameter("linen",Color("7f8575"))
+				mesh.set_surface_override_material(surface,local)
 	var chest := BoneAttachment3D.new()
 	chest.name = "QuaysTradeChest"
 	rig.add_child(chest)
