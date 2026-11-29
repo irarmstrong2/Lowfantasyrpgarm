@@ -162,6 +162,30 @@ func _build() -> void:
 	if skeleton:
 		_skeleton_path = String(instance.get_path_to(skeleton))
 	_build_tree()
+	# Hub players use the default crew without calling Player.set_crew(). Capture this
+	# instance so a same-frame switch to another crew member cannot dress their rig.
+	if current_crew == "brenner" and not in_memory:
+		_dress_initial_trophies.call_deferred(instance)
+
+
+func _dress_initial_trophies(built_instance: Node) -> void:
+	if built_instance != _instance or not is_instance_valid(built_instance):
+		return
+	var actor := get_parent()
+	while actor and not actor is CharacterBody3D:
+		if actor.get("is_memory") == true:
+			return
+		actor = actor.get_parent()
+	if actor == null or actor.get("crew_id") != "brenner":
+		return
+	var ancestor := actor.get_parent()
+	while ancestor:
+		if ancestor.get("is_memory") == true:
+			return
+		ancestor = ancestor.get_parent()
+	var campaign := get_node_or_null("/root/Campaign")
+	if campaign:
+		BRENNER_TROPHIES.dress(self, campaign.trophies())
 
 
 ## Changes only the appearance when the equipped pieces change; never rebuild the rig mid-action.

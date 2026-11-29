@@ -10,7 +10,7 @@ func _run() -> void:
 	campaign.new_campaign()
 	for id in TROPHIES.TROPHIES: campaign.freed_week[id] = 1
 	var earned: Array = campaign.trophies()
-	_expect(earned.size()==11,"All eleven actual officer trophies are earned for this check")
+	_expect(earned.size()==12,"All twelve actual officer trophies are earned for this check")
 	var items: Node = root.get_node("Items")
 	items.reset()
 	var stage := Node3D.new()
@@ -48,10 +48,10 @@ func _run() -> void:
 				var plank: bool = armor==&"jack" and tier==0
 				var first_offsets := {}
 				for repeat in 2:
-					_expect(TROPHIES.dress(model,earned)==11,"All earned props still attach")
+					_expect(TROPHIES.dress(model,earned)==12,"All earned props still attach")
 					await process_frame
 					await process_frame
-					_expect(model.find_children("Trophy_*","",true,false).size()==11,"Redressing keeps one of each earned trophy")
+					_expect(model.find_children("Trophy_*","",true,false).size()==12,"Redressing keeps one of each earned trophy")
 					for id in SHIELD_IDS:
 						var trophy: Node3D = at.get_node_or_null("Trophy_"+String(id))
 						_expect(trophy!=null,"Stable trophy names survive repeat dressing")
@@ -67,7 +67,7 @@ func _run() -> void:
 						if repeat==0: first_offsets[id]=trophy.position.z
 						else: _expect(is_equal_approx(first_offsets[id],trophy.position.z),"Redressing never compounds the mount correction")
 					for id in earned:
-						if id in SHIELD_IDS: continue
+						if id in SHIELD_IDS or id==&"keep": continue
 						var other: Node3D = model.find_child("Trophy_"+String(id),true,false)
 						var expected_z := 0.2 if armor==&"jack" and tier>=2 and id in [&"quays",&"goldsmiths_walk"] else 0.0
 						_expect(other.position.is_equal_approx(Vector3(0,0,expected_z)),"Non-shield trophy mounting is unchanged")

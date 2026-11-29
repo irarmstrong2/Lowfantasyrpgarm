@@ -40,6 +40,11 @@ func _ready() -> void:
 			feather.rotation.z = -0.35
 		&"outer_ward":
 			_ring(Vector3(0.0, 0.24, 0.0), 0.23, IRON, Vector3.ZERO)
+		&"keep": # Haldt's broken black pommel, nailed low on the shield
+			_cylinder(Vector3(0.17, -0.16, 0.15), 0.075, 0.032, Color("303334"), Vector3(PI * 0.5, 0, 0))
+			var break_mark := _box(Vector3(0.018, 0.12, 0.012), Vector3(0.17, -0.16, 0.174), IRON)
+			break_mark.rotation.z = -0.45
+			_cylinder(Vector3(0.17, -0.16, 0.184), 0.012, 0.012, BRASS, Vector3(PI * 0.5, 0, 0))
 		&"treasury":
 			_ring(Vector3(0.34, -0.06, 0.38), 0.065, IRON)
 			for x in [0.29, 0.35, 0.41]:

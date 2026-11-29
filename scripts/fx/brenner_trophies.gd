@@ -18,6 +18,7 @@ const TROPHIES := {
 	&"lindenhall": {"name": "Aster's plume", "on": "Round_Shield", "look": "A colonel's black plume, snapped, tied to the shield's rim."},
 	&"outer_ward": {"name": "Kask's gorget", "on": "chest", "look": "A dented Varn gorget worn over his own collar."},
 	&"treasury": {"name": "Vant's keys", "on": "spine", "look": "The warden's iron keyring at his hip."},
+	&"keep": {"name": "Haldt's broken pommel", "on": "Round_Shield", "look": "The marshal's black sword pommel, broken and nailed to the shield."},
 }
 
 
