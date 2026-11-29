@@ -9,7 +9,9 @@
 5. background sound for each district (the user approved the 8 recordings in `docs/ambience-source-proposal.md`: download them and cut the loops);
 6. visual flavor per district.
 
-Then whatever remains of 14b and part 15. One item at a time: before-and-after stills to the user, one commit per item.
+Then **section 14d** (the art review's points 2–4, in the user's order: district trade dressing, lights and floor
+debris; the Keep's and Tanners' Row's nights; real-world crosses replaced with in-world sigils). Its point 1, the
+people's proportions, waits for the user's decision. Then whatever remains of 14b and part 15. One item at a time: before-and-after stills to the user, one commit per item.
 
 Two agents (Codex and Claude Code) may edit this folder at the same time, on `main`. These
 rules keep them from overwriting each other.

@@ -174,6 +174,25 @@ Review round 3 corrections are complete, including the urgent prisoner-placement
 
 The user approved the new rebellion-job model sheet on 11 November. All five looks are now built on existing models and rigs: gallows/condemned, informer, opened grain stores, weapon racks and townsfolk. Each part has matched in-game views, focused/shared checks and a separate commit; `docs/rebellion-art-review.md` records the completed work. The existing-model/FX reuse above was independent work. Artist continuation has now connected the dedicated prisoner-release event and verified detachment before placeholder deletion; `docs/street-fixtures-art-review.md` records that integration. Remaining coder requests are Ravel's crew-context saw preview and the separately placed Old Baths rooms.
 
+## 14d. From the art review, the user's order (28 November)
+Read `docs/art-review-2026-11-28.md`. The user chose its points **2, 3 and 4 first**. **Point 1 (the people's
+proportions, skin and rim light) waits for the user's decision, so don't start it.** Do these in order, with
+matched raid-camera stills, and one commit per item:
+1. **Each district's trade in its rooms** (review point 2):
+   - Dress the random-room districts with their trade, using existing kit pieces and coded props: hooks,
+     carcasses and blood troughs in the Shambles; vats, hide racks and lime pits in Tanners' Row; banners, weapon
+     racks and armour stands in the Keep. Then the rest.
+   - Vary the light sources (wall torches, lanterns, fire pits, window glow, not one cone brazier everywhere).
+   - Gather floor debris where it would collect, instead of uniform pebble dots, and break up the floors with
+     mixed paving, mud, drains, straw and worn paths.
+   - Keep collision and navigation, and anything that's cover. List any template tile that reads wrong for
+     Claude.
+2. **The nights that lose the grim** (point 3): the Keep, from lavender and pink to cold, dark blue-grey with hard
+   contrast; Tanners' Row, keeping the yellow murk but adding contrast and darker shadows.
+3. **Setting breaks** (point 4): replace every real-world cross on boards and signs with an in-world sigil
+   (the Varn's mark, the Confederacy's, the old ducal arms). Note any bark or name tag overlapping figures for
+   Claude.
+
 ## Stop: Saltmarket (from Claude, 28 November)
 The user chose **cycle 10** (`docs/mockups/cycle10.html`) as the Saltmarket map, and Claude is building it. Please
 stop your own Saltmarket build:

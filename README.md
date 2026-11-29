@@ -74,7 +74,9 @@ The gaoler, Arlan, Coss, Wick and Pell's man now have 400-square KayKit portrait
 | Esc | Pause: resume, journal, settings, abandon the raid (counts as a failed raid) or leave a memory (costs nothing), quit to title |
 | Space, 1 to 9 | In conversation: finish the line or move on; pick a numbered choice. Choices marked "will remember this" come up again. |
 
-Esc → Settings rebinds every action above except Esc and the conversation keys, and has volume, fullscreen, screen shake, damage numbers, and amber attack telegraphs for colour-blind players. The title screen has the same settings.
+A gamepad works out of the box (Xbox names; PlayStation pads map the same): left stick move (analog), right stick aim, RT attack, LT block, A roll, B pack / stores, X interact, Y bind wounds, RB shove, LB sprint, R3 lock on, L3 call in the crew, d-pad up flask / down draught / left smoke / right fire pot, Back raid map (the journal outside raids), Start pause. In screens A accepts, B backs out and the d-pad moves between buttons. Prompts name pad buttons while you're using the pad.
+
+Esc → Settings rebinds every action above except Esc and the conversation keys (keys and mouse only; pad buttons stay), and has volume, fullscreen, screen shake, damage numbers, and amber attack telegraphs for colour-blind players. The title screen has the same settings.
 
 ## The loop
 
@@ -90,7 +92,14 @@ The twelve district officers have individual faces, hair and history-related cos
 0. **The opening:** five narrated cards, then "Thursday", the breakout from the customs house cells. Each room teaches one thing: moving (the cell), striking and reading a blow (the guardroom), locking on and the crossbow's line (the archive, where Brenner takes his own case file), then a free fight with dressings, sprint and the shield (the yard). Blows land softer here, and dying restarts the room you were in.
 1. **The Old Baths (hub):** the map table, the crew board (the crew dossier), Pell, and services unlocked by freeing districts. Bought improvements dress the existing work areas with cots and boiled-water supplies, a lit forge and bellows, and charts with runners' notes. The smith comes first. A gold diamond over someone means they have work for you; a teal tick means a quest to hand in. The tracker in the top right follows the tracked quest and one errand.
 2. **The map table:** opens the journal's City page. Pick a Varn-held district to read its briefing: the officer, the objective, the enemies to expect, a rumour, and the quests the raid would advance. Send a crew member who isn't wounded; while the Tallow deal stands, Q sends the raid quiet (fewer men, strikes from behind count, no Varn notice, lighter strongboxes). If nobody is fit to go, the briefing offers to lie low for a week.
-3. **The raid:** a seeded, procedurally built district, behind a card with the district, its officer and a tip while it builds.
+3. **The raid:** a seeded district, behind a card with the district, its officer and a tip while it builds.
+   - **The hand-built districts:** the Quays and Saltmarket are built by hand and open (`scripts/raid/district_maps.gd`).
+     - Every place is there on every raid, with outdoor places meeting without walls and the city running on past the edge.
+     - Each of the three raids takes its own route, and a quest job can have its own route too.
+     - Guards stand at posts and walk patrols before you arrive, and reinforcements come through doors.
+   - **The other districts** build seeded rooms until their own maps come, one at a time.
+   - **Sound and look:** each city tier has its own raid and ambush music, each district its own background sound, and Codex is giving each district its own night.
+   - **Garrisons:** each district has its own (customs men on the Quays, salt guards in Saltmarket, gangs in Tanners' Row, duellists on the Terraces, shieldmen and pavisiers in the Citadel).
    - Ambushes lock the gates until they're cleared.
    - The Commission's hunter, Inquirer Morrow, wears a dark travelling coat, broad hat and paper satchel. Each survived raid adds visible wear: sword-hand wraps, then a shin brace, then a cheek scar and torn coat tail; his warrant is a sealed packet.
    - Quiet rooms offer 1 of 3 Advantages for this raid only.
@@ -109,6 +118,15 @@ The twelve district officers have individual faces, hair and history-related cos
    - **Pell's man sells as well** (the quartermaster): six pieces of gear a week, from the crew's weapon lines (second weapons among them), both armour lines and charms, at two and a half times their worth. Rusted and Issue from the start, Forged once a Low Town district is free, Masterwork once a Terraces one is. The fence's piece of the week joins the stock once Saltmarket is free, and the apothecary's shelf (flasks, smoke bombs, bitter draughts) once Tanners' Row is. The stock turns over after every raid.
    - **Keepsakes** are story items with a close-up you can turn; evidence pins to the case board.
 6. **Skills:** the crew dossier holds each crew member's three branches of six (Brenner's are Shieldwall, Veteran and The sword). Each node needs the one before, and the sixth also needs level 10 and costs 2 points; a point comes with each level and each flashback, and resetting is free in the Old Baths.
+   - **Moves:** four nodes per crew member unlock a move rather than a number. They use the same gestures for everyone:
+     - hold attack for a charged blow;
+     - F after a parry or catch for a follow-up;
+     - attack late in a roll;
+     - F while locked on for a reach move;
+     - hold block for a stance.
+   - **Examples:** Brenner's shield bash and overhand chop, Nell's slip and thrown knife, Oddo's shield hook and set haft, Ravel's powder cut and bleeder.
+   - **On screen:** move nodes look different on the board, a Moves strip lists what's learned, the briefing names them, and each shows a tip the first time it's used.
+   - **Prices:** the smith reforges for 60 / 150 / 300 a step, Pell's man asks three times worth, and officers drop gear a tier below their district's.
 7. **Difficulty:** Recruit, Sergeant or Veteran, chosen at New campaign and changeable in Settings.
    **The crew:** Nell Quarry joins after A Name in the Pens: paired knives, two rolls in a row, a catch (a parry with no shield) instead of a block, extra damage from behind, and her own skill tree. Oddo Lenk (a bill, out of Tanners' Row's conscript pens) and Master Ravel (a bone saw and a belt of bottles, found through his Commission file) join by side quests. The briefing's crew cards pick who goes (click, or the number keys).
    **Reprisals and factions:** once Varn notice reaches 3, a free district can be retaken at a week's end (more likely with high notice and low spirits among the people); its service stops until you drive them out. The Old Council's man and the Tallow Men's runner come to the Old Baths with offers; standing with each shows on the People page.
@@ -148,6 +166,8 @@ godot --headless --path . -s res://tests/scripts_test.gd    # every script and n
 godot --headless --path . -s res://tests/music_test.gd      # each mood has a track, ambush drums come and go, ambience fades
 godot --headless --path . -s res://tests/items_test.gd      # gear, the belt, the raid pack, selling, the fence, saves, skills, the quartermaster
 godot --headless --path . -s res://tests/wardrobe_test.gd   # Brenner's equipped looks, Varn uniforms and flashback appearance
+godot --headless --path . -s res://tests/moves_test.gd      # each learned move fires from its gesture, unlearned ones don't, taps still start the combo
+godot --headless --path . -s res://tests/stairs_test.gd     # the Weavers' Steps stairs can be climbed, and their rails keep you off the roofs
 godot --headless --path . -s res://tests/smoke_test.gd      # momentum, combat, effects, lock-on strafe and rolls, shield, sprint, first enemy
 godot --headless --path . -s res://tests/roster_test.gd     # crossbow aim and lock, trooper wall stun, tough flees, officer
 godot --headless --path . -s res://tests/raid_test.gd       # seeded layouts over 600 seeds, navmesh reachability, raid flow, the pens job
