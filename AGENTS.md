@@ -6,7 +6,7 @@
 2. door sizing;
 3. an in-game fit and scale pass on the art;
 4. random objects that don't fit a real place;
-5. background sound for each district (list files for the user's yes first);
+5. background sound for each district (the user approved the 8 recordings in `docs/ambience-source-proposal.md`: download them and cut the loops);
 6. visual flavor per district.
 
 Then whatever remains of 14b and part 15. One item at a time: before-and-after stills to the user, one commit per item.

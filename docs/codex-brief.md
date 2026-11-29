@@ -214,6 +214,9 @@ raid camera in a real raid, one commit per item.
    with collision. Claude owns template tile layouts: list any tile placements that read wrong, in your review
    doc, and Claude will move them. Those districts also get hand-built maps later, one at a time.
 5. **Background sound for each district** (the user asked for you to take this on).
+   - **APPROVED (the user, 28 November): download all 8 recordings in `docs/ambience-source-proposal.md`**
+     (13.1 MB). Then cut the loops, set their levels and credit them. Drop any that turn out unsuitable rather
+     than forcing them in.
    - **What's wired:** `DistrictData.AMBIENCE` names each district's loops; `Music.ambience()` plays
      `assets/audio/ambience/<id>.ogg|mp3|wav` and skips a missing file. Five exist (wind, rain, harbour, drips, fire).
      Six are named but missing: `gulls` (with rigging and ropes), `flies`, `crowd` (a distant night murmur), `birds`
