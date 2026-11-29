@@ -2,6 +2,7 @@ extends Node3D
 ## One tall trade landmark and modest section fixtures replace existing blocked props.
 ## Their old colliders, layout and every other batched placement remain unchanged.
 const SHAPES := preload("res://scripts/fx/district_landmark_shapes.gd")
+const BOURSE_TABLES := preload("res://scripts/fx/bourse_counting_art.gd")
 const PREFERRED := {
 	&"quays":"Cw", &"saltmarket":"Cm", &"tanners_row":"bkS", &"shambles":"WT",
 	&"weavers_steps":"mg", &"candle_lane":"qg", &"goldsmiths_walk":"im",
@@ -53,6 +54,7 @@ func _dress() -> void:
 			placed = true
 			break
 		if not placed: skipped_sections.append(cell.pos)
+	BOURSE_TABLES.dress(raid, self, candidates)
 	finished = true
 
 func _replace(raid: Node,candidate: Dictionary,plan: Dictionary,main: bool) -> Node3D:

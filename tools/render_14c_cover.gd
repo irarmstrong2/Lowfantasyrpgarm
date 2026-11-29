@@ -49,6 +49,17 @@ func _capture(district: StringName, version: String) -> void:
    selected = cell
    break
  assert(not selected.is_empty())
+ if district == &"bourse" and version == "after":
+  var art: Node3D = raid.get_node("DistrictLandmarkArt")
+  var details := art.find_children("BourseCountingDetails*", "Node3D", true, false)
+  var surviving := 0
+  for candidate: Dictionary in art._candidates(raid):
+   if candidate.cell != selected.pos or candidate.mark != "T": continue
+   var exists: bool = not art._replacement_plan(raid, candidate).is_empty()
+   var attached := details.filter(func(d): return d.global_position.is_equal_approx(candidate.at)).size()
+   assert(attached == (1 if exists else 0), "Counting details must follow surviving tables only")
+   if exists: surviving += 1
+  assert(surviving > 0)
  var target: Vector3 = RaidGenerator.cell_center(selected.pos) + Vector3(-3, 0, -1.5)
  raid.player.global_position = target + Vector3(0, 0.1, 3)
  raid.player.reset_physics_interpolation()
