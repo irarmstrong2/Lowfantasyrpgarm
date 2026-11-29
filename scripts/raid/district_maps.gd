@@ -45,7 +45,17 @@ static func has_map(district: StringName) -> bool:
 ## The stage's rooms as RaidGenerator cells, route first (start, ..., objective, ..., the hatch's
 ## room as "officer"), then the side rooms. Enemies are left for the generator to fill. `stage` 1-3.
 static func cells(district: StringName, stage: int) -> Array[Dictionary]:
-	var map: Dictionary = MAPS[district]
+	return cells_of(MAPS[district], stage)
+
+
+## Opt-in district flags: "whole" (every square built each stage; those off the route are quiet
+## "street" rooms after the sides) and "backdrop" (rooftops and water past the map's edge).
+static func flag(district: StringName, key: String) -> bool:
+	return MAPS.has(district) and MAPS[district].get(key, false)
+
+
+## `cells` for a map dictionary shaped like MAPS' entries (tests pass their own).
+static func cells_of(map: Dictionary, stage: int) -> Array[Dictionary]:
 	var plan: Dictionary = map.stages[clampi(stage, 1, map.stages.size())]
 	var route: Array = plan.route
 	var out: Array[Dictionary] = []
@@ -70,6 +80,10 @@ static func cells(district: StringName, stage: int) -> Array[Dictionary]:
 		var from: Vector2i = pos - side[1]
 		out[route.find(side[1])].links.append(from)
 		out.append(_cell(map, pos, side[0], [-from] as Array[Vector2i], plan))
+	if map.get("whole", false):
+		for pos: Vector2i in map.cells:
+			if not route.has(pos) and not plan.sides.has(pos):
+				out.append(_cell(map, pos, "street", [] as Array[Vector2i], plan))
 	return out
 
 
@@ -82,6 +96,8 @@ static func objective_index(district: StringName, stage: int) -> int:
 
 ## Whether two squares belong to the same place (joined with no gate or wall between them).
 static func same_place(district: StringName, a: Vector2i, b: Vector2i) -> bool:
+	if not MAPS.has(district):
+		return false
 	var map_cells: Dictionary = MAPS[district].cells
 	if not map_cells.has(a) or not map_cells.has(b):
 		return false

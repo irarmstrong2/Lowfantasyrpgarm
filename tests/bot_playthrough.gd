@@ -405,7 +405,8 @@ func _visit_order() -> Array:
 	var cells: Array = raid.layout.cells
 	var order: Array = []
 	for cell: Dictionary in cells:
-		if cell.kind in ["quiet", "cache"]:
+		# Side rooms come after their room; a quiet street (DistrictMaps "whole") is no stop at all.
+		if cell.kind in ["quiet", "cache", "street"]:
 			continue
 		order.append(by_pos[cell.pos])
 		for side: Dictionary in cells:

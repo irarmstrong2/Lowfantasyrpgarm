@@ -67,6 +67,8 @@ const LIEUTENANT_HEALTH := 1.8
 ## A hand-built room (DistrictMaps): its men stand at posts and walk patrols before you arrive,
 ## and extra men come in through its doors. The generator fills these from the "G", "R" and "d" tiles.
 var hand_built := false
+## An outdoor place (template "open"): no gates to its open neighbours, the camera eases back here.
+var open := false
 var posts: Array[Dictionary] = []
 var patrol_marks: Array[Vector3] = []
 var doors: Array[Vector3] = []

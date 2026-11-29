@@ -47,6 +47,9 @@ const WATER_SHEEN := Color(0.035, 0.07, 0.08)
 ## has a building block on that edge's middle tiles).
 const EXIT_INSET := 1.6
 const EXIT_INSET_WALLED := 4.6
+## A "backdrop" map's ring of rooftops, in squares past the built ones, and how far its open water runs (m).
+const BACKDROP_RING := 2
+const HORIZON := 600.0
 ## The pens' wave: how many come in from the yard side while the prisoners run.
 const PENS_WAVE := 4
 
@@ -191,7 +194,12 @@ static func _from_map(seed: int, district: StringName, data: Dictionary, objecti
 		if cell.kind == "officer" and raid_options.has("encounter"):
 			cell.encounter = raid_options.encounter
 			cell.enemies = SQUADS.get(raid_options.encounter, [&"footman", &"crossbowman", &"footman"]).duplicate() as Array[StringName]
-	return _finish(cells, DISTRICT_MAPS.objective_index(district, stage), objective, data, raid_options, rng, seed, district)
+	var layout := _finish(cells, DISTRICT_MAPS.objective_index(district, stage), objective, data, raid_options, rng, seed, district)
+	# Opt-in map flags (DistrictMaps): every square built, and the city past the edge.
+	for flag: String in ["whole", "backdrop"]:
+		if DISTRICT_MAPS.flag(district, flag):
+			layout[flag] = true
+	return layout
 
 
 ## What every layout gets once its rooms are laid: going quiet, the Tallow lads, the hunter, extra
@@ -307,12 +315,17 @@ static func build(layout: Dictionary, raid: Node3D, templates := {}) -> Dictiona
 		section.wave.assign(cell.get("wave", []))
 		section.encounter = cell.get("encounter", "")
 		section.hand_built = templates[cell.template].get("map", false)
+		section.open = templates[cell.template].get("open", false)
 		raid.add_child(section)
+		if section.open:
+			section.add_to_group(&"open_section")
 		sections_by_pos[cell.pos] = section
 		result.sections.append(section)
 		_build_cell(cell, templates[cell.template], section, kit, result, layout.seed)
 
 	# Edges: each shared or outer cell edge once.
+	var district := StringName(layout.get("district", ""))
+	var whole: bool = layout.get("whole", false)
 	var done := {}
 	for cell: Dictionary in layout.cells:
 		for dir: Vector2i in DIRECTIONS:
@@ -327,13 +340,24 @@ static func build(layout: Dictionary, raid: Node3D, templates := {}) -> Dictiona
 			var gate: Node3D
 			if cell.get("map", false):
 				var next: Dictionary = by_pos.get(other, {})
-				var joined: bool = linked and DISTRICT_MAPS.same_place(StringName(layout.get("district", "")), cell.pos, other)
-				gate = _build_map_edge(cell.pos, dir, templates[cell.template], templates[next.template] if not next.is_empty() else {}, linked, joined, tall, kit, raid)
+				var mine: Dictionary = templates[cell.template]
+				var theirs: Dictionary = templates[next.template] if not next.is_empty() else {}
+				var place: bool = DISTRICT_MAPS.same_place(district, cell.pos, other)
+				var both_open: bool = mine.get("open", false) and theirs.get("open", false)
+				# A whole district: built squares also meet off the route, where a street or a place runs on.
+				var meets: bool = linked or (whole and not next.is_empty() and (place or mine.get("open", false) or theirs.get("open", false)))
+				# No gate inside a place, along an open street, or between two quiet streets.
+				var joined: bool = meets and (place or both_open or (cell.kind == "street" and next.get("kind", "") == "street"))
+				gate = _build_map_edge(cell.pos, dir, mine, theirs, meets, joined, tall, kit, raid)
 			else:
 				gate = _build_edge(cell.pos, dir, linked, tall, kit, raid)
 			if gate:
-				sections_by_pos[cell.pos].gates.append(gate)
-				sections_by_pos[other].gates.append(gate)
+				# A quiet street never fights, so it holds no gates.
+				for side: Node3D in [sections_by_pos[cell.pos], sections_by_pos[other]]:
+					if side.kind != "street":
+						side.gates.append(gate)
+	if layout.get("backdrop", false):
+		_build_backdrop(layout, templates, raid)
 	kit.finish(geometry)
 	return result
 
@@ -395,6 +419,9 @@ static func _build_cell(cell: Dictionary, template: Dictionary, section: Node3D,
 								size.z += gap
 								at.z += side.y * gap * 0.5
 					_box(solid, size, at)
+			# A quiet street (DistrictMaps "whole") carries no job: no stores, no cages.
+			if cell.kind == "street" and char in ["o", "P"]:
+				continue
 			match char:
 				"f":
 					var brazier: Node3D = load(BRAZIER_SCENE).instantiate()
@@ -492,9 +519,9 @@ static func _post_facing(template: Dictionary, row: int, col: int, cell: Diction
 
 
 ## The harbour's surface under a room's water tiles, one batch per room (Codex dresses it).
-static func _water(tiles: Array[Vector3]) -> MultiMeshInstance3D:
+static func _water(tiles: Array[Vector3], size := Vector2(TILE, TILE)) -> MultiMeshInstance3D:
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(TILE, TILE)
+	plane.size = size
 	var material := StandardMaterial3D.new()
 	material.albedo_color = WATER_COLOUR
 	material.roughness = 0.08
@@ -512,6 +539,89 @@ static func _water(tiles: Array[Vector3]) -> MultiMeshInstance3D:
 	instance.name = "Water"
 	instance.multimesh = multimesh
 	return instance
+
+
+## The city past a "backdrop" map's edge (DistrictMaps): rooftops on each unbuilt square in a ring
+## round the built ones (low where the camera looks over them, taller further out), and water past
+## a harbour edge out to the horizon. Scenery only: no colliders, so the navmesh is unchanged.
+static func _build_backdrop(layout: Dictionary, templates: Dictionary, raid: Node3D) -> void:
+	var built := {}
+	var lo := Vector2i(1 << 20, 1 << 20)
+	var hi := -lo
+	for cell: Dictionary in layout.cells:
+		built[cell.pos] = templates[cell.template]
+		lo = Vector2i(mini(lo.x, cell.pos.x), mini(lo.y, cell.pos.y))
+		hi = Vector2i(maxi(hi.x, cell.pos.x), maxi(hi.y, cell.pos.y))
+	var backdrop := Node3D.new()
+	backdrop.name = "Backdrop"
+	raid.add_child(backdrop)
+	var kit := RaidKit.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([layout.get("seed", 0), "backdrop"])
+	var water: Array[Vector3] = []
+	var shores := {}
+	for y in range(lo.y - BACKDROP_RING, hi.y + BACKDROP_RING + 1):
+		for x in range(lo.x - BACKDROP_RING, hi.x + BACKDROP_RING + 1):
+			var g := Vector2i(x, y)
+			if built.has(g):
+				continue
+			var shore := _shore(built, g)
+			if shore != Vector2i.ZERO:
+				water.append(cell_center(g))
+				shores[shore] = true
+				continue
+			# Next to a built square or a square beyond; behind = on the camera's side of a street.
+			var near := false
+			var behind := false
+			for k in range(1, BACKDROP_RING + 1):
+				for step: Vector2i in [NORTH, WEST, NORTH + WEST, SOUTH, EAST, SOUTH + EAST, NORTH + EAST, SOUTH + WEST]:
+					if built.has(g + step * k):
+						near = near or k == 1
+						behind = behind or step in [NORTH, WEST, NORTH + WEST]
+			var span := Vector2(2.0, 4.0) if behind and near else Vector2(3.0, 6.0) if behind else Vector2(4.0, 8.0) if near else Vector2(7.0, 14.0)
+			# Blocks of two tiles a side, each its own height.
+			for i in 4:
+				for j in 4:
+					var at := cell_center(g) + Vector3(-CELL * 0.5 + TILE * (2 * i + 1), 0.0, -CELL * 0.5 + TILE * (2 * j + 1))
+					var piece := "town/wall-block" if rng.randf() < 0.6 else "town/wall-wood-block"
+					kit.add(piece, Transform3D(Basis.from_scale(Vector3(2.0, rng.randf_range(span.x, span.y) / TILE, 2.0)), at))
+	if not water.is_empty():
+		backdrop.add_child(_water(water, Vector2(CELL, CELL)))
+	# Open water from the ring's harbour side to the horizon, each side a hair lower than the last.
+	var low := cell_center(lo - Vector2i.ONE * BACKDROP_RING) - Vector3(CELL, 0, CELL) * 0.5
+	var high := cell_center(hi + Vector2i.ONE * BACKDROP_RING) + Vector3(CELL, 0, CELL) * 0.5
+	var middle := (low + high) * 0.5
+	var drop := 0.0
+	for dir: Vector2i in shores:
+		var out := Vector3(dir.x, 0, dir.y)
+		var reach := absf((high - low).dot(out)) * 0.5 + HORIZON * 0.5
+		var sea := _water([middle + out * reach + Vector3(0, -drop, 0)] as Array[Vector3], Vector2(HORIZON, HORIZON))
+		sea.name = "Horizon"
+		backdrop.add_child(sea)
+		drop += 0.02
+	kit.finish(backdrop)
+
+
+## Which way a harbour edge faces from unbuilt square `g`: a built square one or two squares
+## back whose edge toward `g` is mostly water. Zero when there is none.
+static func _shore(built: Dictionary, g: Vector2i) -> Vector2i:
+	for dir: Vector2i in DIRECTIONS:
+		for k in range(1, BACKDROP_RING + 1):
+			var back: Vector2i = g - dir * k
+			if built.has(back):
+				if _water_edge(built[back], dir):
+					return dir
+				break
+	return Vector2i.ZERO
+
+
+## Whether half or more of a template's `dir` edge is water.
+static func _water_edge(template: Dictionary, dir: Vector2i) -> bool:
+	var wet := 0
+	for i in TILES:
+		if _edge_tile(template, dir, i) in ["~", "V"]:
+			wet += 1
+	return wet * 2 >= TILES
 
 
 ## A cage's fixed walls: the back (just inside the tile's north side) and the sides, shared with

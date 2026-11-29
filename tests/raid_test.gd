@@ -17,6 +17,7 @@ func _run() -> void:
 	_check_quays_map()
 	_check_layouts()
 	_check_pens_layouts()
+	await _check_open_maps()
 	await _check_built_raid()
 	await _check_warehouse_fire()
 	await _check_posts()
@@ -1198,6 +1199,108 @@ func _check_posts() -> void:
 	_expect_true(walker != null and not walker.alerted and walker.global_position.distance_to(from) > 1.0, "a patrol walks its beat")
 	raid.queue_free()
 	await _frames(3)
+
+
+## Opt-in open maps, on made-up squares (the real Quays untouched): two "open" squares meet with no
+## gate, a room keeps its gates, an open fight with no gates still springs and clears; the backdrop
+## builds only when asked and adds no floor or wall; a "whole" map builds its off-route squares as
+## quiet streets after the route, open to each other and through a room's door, with no gates.
+func _check_open_maps() -> void:
+	var rows: Array = ["........", "........", "........", "...s....", "........", "........", "........", "........"]
+	var quay_rows: Array = rows.slice(0, 7) + ["~~~~~~~~"]
+	var templates := {&"t_open": {"map": true, "open": true, "floor": "town/road", "rows": rows},
+		&"t_quay": {"map": true, "open": true, "floor": "town/road", "rows": quay_rows},
+		&"t_room": {"map": true, "floor": "town/road", "rows": rows}}
+	var e := Vector2i(1, 0)
+	var w := Vector2i(-1, 0)
+	var cells: Array[Dictionary] = [
+		{"pos": Vector2i(0, 0), "kind": "start", "template": &"t_quay", "links": [e] as Array[Vector2i], "enemies": [] as Array[StringName], "map": true},
+		{"pos": Vector2i(1, 0), "kind": "combat", "template": &"t_quay", "links": [w, e] as Array[Vector2i], "enemies": [&"footman"] as Array[StringName], "map": true},
+		{"pos": Vector2i(2, 0), "kind": "combat", "template": &"t_room", "links": [w, e] as Array[Vector2i], "enemies": [] as Array[StringName], "map": true},
+		{"pos": Vector2i(3, 0), "kind": "officer", "template": &"t_room", "links": [w] as Array[Vector2i], "enemies": [] as Array[StringName], "map": true}]
+	var plain: Node3D = await _built_map({"seed": 5, "district": &"", "cells": cells}, templates)
+	var s: Array = plain.get_meta(&"sections")
+	var counts: Array = s.map(func(x: Node3D) -> int: return x.gates.size())
+	_expect_true(counts == [0, 1, 2, 1] and s[1].open and not s[2].open, "two open squares meet with no gate, a room keeps its gates (%s)" % [counts])
+	_expect_true(_walls_between(plain, Vector2i(0, 0), Vector2i(1, 0)) == 0, "an open street runs straight through")
+	_expect_true(plain.get_tree().get_nodes_in_group(&"open_section").size() == 2, "open squares join the camera's group")
+	# An open fight with no gates springs and clears.
+	var fight: Node3D = s[1]
+	var walker := Node3D.new()
+	walker.add_to_group("player")
+	plain.add_child(walker)
+	walker.global_position = fight.global_position
+	fight._on_body_entered(walker)
+	for enemy: Node in fight.enemies:
+		enemy.process_mode = Node.PROCESS_MODE_DISABLED
+	var sprung: bool = fight.state == fight.State.FIGHTING and fight.enemies.size() == 1
+	await _clear(fight)
+	_expect_true(sprung and fight.state == fight.State.CLEARED, "an open fight with no gates springs and clears (state %d)" % fight.state)
+	_expect_true(plain.get_node_or_null("Backdrop") == null, "no backdrop unless the map asks")
+	var shapes := plain.find_children("*", "CollisionShape3D", true, false).filter(func(c: Node) -> bool: return c.get_parent() is StaticBody3D).size()
+	walker.free()
+	plain.queue_free()
+	await _frames(2)
+	var backed: Node3D = await _built_map({"seed": 5, "district": &"", "cells": cells, "backdrop": true}, templates)
+	var backdrop: Node = backed.get_node_or_null("Backdrop")
+	var backed_shapes := backed.find_children("*", "CollisionShape3D", true, false).filter(func(c: Node) -> bool: return c.get_parent() is StaticBody3D).size()
+	_expect_true(backdrop != null and backdrop.find_children("*", "MultiMeshInstance3D", true, false).size() >= 2 and backdrop.get_node_or_null("Horizon") != null,
+		"the backdrop builds roofs, and water to the horizon off a harbour edge")
+	_expect_true(backdrop != null and backdrop.find_children("*", "CollisionShape3D", true, false).is_empty() and backed_shapes == shapes,
+		"the backdrop adds no floor or wall (%d shapes, %d without)" % [backed_shapes, shapes])
+	backed.queue_free()
+	await _frames(2)
+
+	# "whole": every square built, those off the route quiet streets after it.
+	var maps: Script = load("res://scripts/raid/district_maps.gd")
+	var map := {"whole": true, "cells": {Vector2i(0, 0): {"template": &"t_open"}, Vector2i(1, 0): {"template": &"t_open"}, Vector2i(2, 0): {"template": &"t_room"},
+		Vector2i(0, 1): {"template": &"t_open"}, Vector2i(1, 1): {"template": &"t_room"}},
+		"stages": {1: {"route": [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0)], "objective": Vector2i(1, 0), "sides": {}}}}
+	var whole_cells: Array[Dictionary] = maps.cells_of(map, 1)
+	var kinds: Array = whole_cells.map(func(c: Dictionary) -> String: return c.kind)
+	var route_only := map.duplicate()
+	route_only.erase("whole")
+	_expect_true(kinds == ["start", "objective", "officer", "street", "street"] and whole_cells[3].links.is_empty() and whole_cells[3].enemies.is_empty() and maps.cells_of(route_only, 1).size() == 3,
+		"a whole map builds its other squares as streets after the route (%s)" % [kinds])
+	var whole: Node3D = await _built_map({"seed": 6, "district": &"", "cells": whole_cells, "whole": true}, templates)
+	s = whole.get_meta(&"sections")
+	counts = s.map(func(x: Node3D) -> int: return x.gates.size())
+	_expect_true(counts == [0, 2, 1, 0, 0], "a whole map's streets hold no gates; a room's door onto one keeps its gate (%s)" % [counts])
+	_expect_true(_walls_between(whole, Vector2i(0, 0), Vector2i(0, 1)) == 0 and _walls_between(whole, Vector2i(0, 1), Vector2i(1, 1)) == 0,
+		"a whole map's open squares meet off the route")
+	whole.queue_free()
+	await _frames(2)
+	var parted: Node3D = await _built_map({"seed": 6, "district": &"", "cells": whole_cells}, templates)
+	_expect_true(_walls_between(parted, Vector2i(0, 0), Vector2i(0, 1)) > 0, "without whole, squares off the route stay walled")
+	parted.queue_free()
+	await _frames(2)
+
+
+## Builds `layout` from `templates` under a bare raid node; its sections in meta "sections".
+func _built_map(layout: Dictionary, templates: Dictionary) -> Node3D:
+	var raid := Node3D.new()
+	var enemies := Node3D.new()
+	enemies.name = "Enemies"
+	raid.add_child(enemies)
+	root.add_child(raid)
+	var built := RaidGenerator.build(layout, raid, templates)
+	raid.set_meta(&"sections", built.sections)
+	await _frames(2)
+	return raid
+
+
+## Wall colliders the generator put on the edge between squares `a` and `b`.
+func _walls_between(raid: Node3D, a: Vector2i, b: Vector2i) -> int:
+	var mid := (RaidGenerator.cell_center(a) + RaidGenerator.cell_center(b)) * 0.5
+	var count := 0
+	for body: Node in raid.get_children():
+		if body is StaticBody3D:
+			for shape: Node in body.get_children():
+				var off: Vector3 = (shape as Node3D).position - mid
+				var across := absf(off.x) if a.y == b.y else absf(off.z)
+				if across < 0.5 and absf(off.x) < RaidGenerator.CELL * 0.5 and absf(off.z) < RaidGenerator.CELL * 0.5:
+					count += 1
+	return count
 
 
 func _expect_true(condition: bool, what: String) -> void:

@@ -767,7 +767,9 @@ func _on_enemy_defeated(enemy: EnemyBase) -> void:
 
 ## A breather after each ambush: a little health back.
 func _on_section_cleared(section: Node3D) -> void:
-	Music.combat(false)
+	# Walking a quiet street (no gates) out of a fight doesn't end its drums.
+	if section.kind != "street":
+		Music.combat(false)
 	if not operation.is_empty() or quest_rearguard:
 		if section.kind == "objective" and _job_is(&"checkpoint"):
 			checkpoint_cleared = true
