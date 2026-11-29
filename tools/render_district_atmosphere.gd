@@ -1,6 +1,6 @@
 extends SceneTree
-const CASES := {&"goldsmiths_walk": ["Moths"], &"outer_ward": ["Banner"]}
-const OUT := "C:/Users/irarm/Documents/Corvasse-review/14c-atmosphere-delivered"
+const CASES := {&"quays": ["Gull", "Mist"], &"tanners_row": ["Flies", "Steam", "Laundry"], &"shambles": ["Laundry", "TorchSmoke"], &"weavers_steps": ["DyeRunoff"], &"outer_ward": ["TorchSmoke"]}
+const OUT := "C:/Users/irarm/Documents/Corvasse-review/14c-atmosphere-torch-clearance"
 var raid: Node3D
 func _initialize() -> void:
 	RenderingServer.viewport_set_update_mode(root.get_viewport_rid(), RenderingServer.VIEWPORT_UPDATE_ALWAYS)
@@ -29,19 +29,33 @@ func _run() -> void:
 		assert(raid.nav_ready and fx.finished)
 		for label: String in CASES[id]:
 			var nodes := fx.find_children(label + "*", "Node3D", true, false)
+			var target: Vector3
+			var capture_label := label
 			if nodes.is_empty():
 				print("REVIEW MISSING ", id, " ", label)
-				continue
-			var target: Vector3 = nodes[0].global_position
+				if label != "Laundry": continue
+				var alleys: Array = raid.layout.cells.filter(func(cell: Dictionary) -> bool: return cell.template == &"lowtown_alley")
+				if alleys.is_empty(): continue
+				target = RaidGenerator.cell_center(alleys[0].pos) + Vector3(0, 3.35, -8.9)
+				capture_label = "Laundry-skipped"
+			else:
+				target = nodes[0].global_position
 			# Stand near the existing effect, retaining the live camera's lens, angle and follow distance.
 			var ground: Vector3 = raid.player.global_position
 			var nearest := INF
-			for section in raid.sections:
-				for spawn: Vector3 in section.spawns:
-					var distance := Vector2(spawn.x - target.x, spawn.z - target.z).length_squared()
-					if distance < nearest:
-						nearest = distance
-						ground = spawn
+			for cell: Dictionary in raid.layout.cells:
+				var template: Dictionary = SectionTemplates.TEMPLATES.get(cell.template, {})
+				if template.is_empty(): continue
+				var center: Vector3 = RaidGenerator.cell_center(cell.pos)
+				for row in 8:
+					for col in 8:
+						if template.rows[row][col] not in ".=": continue
+						var point := center + Vector3(-10.5 + 3.0 * col, 0.12, -10.5 + 3.0 * row)
+						if label == "Laundry" and not nodes.is_empty() and fx._laundry_near_actor(fx.to_local(target), fx.to_local(point)): continue
+						var distance := Vector2(point.x - target.x, point.z - target.z).length_squared()
+						if distance < nearest:
+							nearest = distance
+							ground = point
 			raid.player.global_position = ground
 			raid.player.reset_physics_interpolation()
 			raid.get_node("PlayerRig/CameraRig")._physics_process(10.0)
@@ -70,8 +84,8 @@ func _run() -> void:
 			var pair := Image.create(before.get_width() * 2, before.get_height(), false, before.get_format())
 			pair.blit_rect(before, Rect2i(Vector2i.ZERO, before.get_size()), Vector2i.ZERO)
 			pair.blit_rect(after, Rect2i(Vector2i.ZERO, after.get_size()), Vector2i(before.get_width(), 0))
-			pair.save_png(OUT.path_join(String(id) + "-" + label + ".png"))
-			print("REVIEW CAPTURE ", id, " ", label, " at ", target)
+			pair.save_png(OUT.path_join(String(id) + "-" + capture_label + ".png"))
+			print("REVIEW CAPTURE ", id, " ", capture_label, " at ", target)
 			camera.queue_free()
 		raid.queue_free()
 		await process_frame
