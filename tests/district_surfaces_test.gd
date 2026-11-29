@@ -1,7 +1,13 @@
 extends SceneTree
 ## All twelve finishes: authored markers, geometry/nav, private sources and wet/dry weather.
+const FLOOR_ART := preload("res://scripts/fx/floor_correction_art.gd")
 const SUBJECTS := {
-	&"saltmarket": [1, 0.58, {}],
+	&"saltmarket": [1, 0.58, {
+		&"saltmarket_permit_market_w": "mg", &"saltmarket_permit_market_e": "mg",
+		&"saltmarket_weighing_house": "TX", &"saltmarket_salt_sheds": "XC",
+		&"saltmarket_salt_pans_n": "X", &"saltmarket_salt_pans_s": "c",
+		&"saltmarket_tally_yard": "tC", &"saltmarket_coopers_lane": "n",
+		&"saltmarket_salt_quay_w": "c", &"saltmarket_salt_quay_e": "c"}],
 	&"tanners_row": [2, 0.78, {&"tannery_yard": "k"}],
 	&"shambles": [3, 0.72, {&"shambles_yard": "TWk", &"slaughter_hall": "TWk"}],
 	&"quays": [4, 0.72, {&"harbour_quay": "bkcCw", &"harbour_warehouse": "bkcCw"}],
@@ -47,6 +53,8 @@ func _case(district: StringName) -> void:
 	var raid: Node3D = load("res://scenes/raid/raid.tscn").instantiate()
 	raid.district = district
 	raid.raid_seed = 4243
+	# Ensure the three floor-integrated districts exercise their authored target rooms.
+	if district in [&"lindenhall", &"tanners_row", &"weavers_steps"]: raid.stage = 3
 	raid.event = ""
 	raid.show_card = false
 	var dressing: Node = raid.get_node("DistrictSurfaces")
@@ -60,6 +68,9 @@ func _case(district: StringName) -> void:
 	_expect(raid.nav_ready, "%s navigation bake finishes" % district)
 	var nav: NavigationMesh = raid.region.navigation_mesh
 	var polygons := nav.get_polygon_count()
+	var vertices := nav.vertices
+	var nav_polygons := []
+	for i in polygons: nav_polygons.append(nav.get_polygon(i))
 	var sources := get_nodes_in_group("nav_source").duplicate()
 	var shapes := _shapes(raid)
 	var layout: Dictionary = raid.layout.duplicate(true)
@@ -70,6 +81,7 @@ func _case(district: StringName) -> void:
 		for surface in mesh.get_surface_count():
 			surfaces.append([mesh.surface_get_arrays(surface), mesh.surface_get_material(surface)])
 		batches.append([batch, batch.transform, batch.multimesh.buffer, batch.multimesh.instance_count, surfaces, batch.material_override])
+	var floor_plan := _floor_plan(raid, district)
 	var actors: Array = []
 	for actor: Node in [raid.player, raid.get_node("Enemies")]:
 		for mesh: MeshInstance3D in actor.find_children("*", "MeshInstance3D", true, false):
@@ -83,7 +95,14 @@ func _case(district: StringName) -> void:
 		for frame in 300:
 			if raid.get_meta("saltmarket_art_ready", false): break
 			await process_frame
-	_expect(raid.region.navigation_mesh == nav and nav.get_polygon_count() == polygons and polygons > 0, "%s retains baked navigation" % district)
+	if not floor_plan.is_empty():
+		for frame in 300:
+			if raid.has_meta("floor_correction_report"): break
+			await process_frame
+		_expect(raid.has_meta("floor_correction_report"), "%s finishes automatic floor correction" % district)
+	var current_polygons := []
+	for i in nav.get_polygon_count(): current_polygons.append(nav.get_polygon(i))
+	_expect(raid.region.navigation_mesh == nav and nav.get_polygon_count() == polygons and polygons > 0 and nav.vertices == vertices and current_polygons == nav_polygons, "%s retains baked navigation" % district)
 	_expect(_shapes(raid) == shapes and get_nodes_in_group("nav_source") == sources, "%s retains collision and nav sources" % district)
 	_expect(raid.layout == layout, "%s retains authored layout" % district)
 	if upper:
@@ -100,15 +119,25 @@ func _case(district: StringName) -> void:
 			_expect(prior in after_nodes, "%s retains existing nodes" % district)
 		for added: Node in after_nodes:
 			if added in nodes: continue
-			_expect(trade != null and (added == trade or trade.is_ancestor_of(added)), "%s only adds nodes under its trade art" % district)
+			var corrected := not floor_plan.is_empty() and added is MultiMeshInstance3D and added.get_parent() == raid.get_node("Geometry") and String(added.name).begins_with("CorrectedFloorBatch")
+			_expect((trade != null and (added == trade or trade.is_ancestor_of(added))) or corrected, "%s only adds trade art or corrected floor batches" % district)
 			_expect(not added is CollisionObject3D and not added is CollisionShape3D and not added is NavigationRegion3D, "%s adds visual-only trade art" % district)
-	_expect(raid.get_node("Geometry").get_child_count() == batches.size(), "%s retains geometry batch count" % district)
+	var added_floors := 0
+	if not floor_plan.is_empty() and raid.has_meta("floor_correction_report"):
+		var report: Dictionary = raid.get_meta("floor_correction_report")
+		_expect(report.status == "applied" and report.tiles == floor_plan.targets.size(), "%s corrects every target floor tile" % district)
+		added_floors = int(report.get("added_batches", -1))
+		_verify_floor(raid, district, floor_plan)
+	_expect(raid.get_node("Geometry").get_child_count() == batches.size() + added_floors, "%s retains expected geometry batch count" % district)
 	for entry: Array in batches:
 		var batch: MultiMeshInstance3D = entry[0]
 		# These trade passes intentionally replace selected existing visual instances;
 		# their own rendered tests verify the replacements and unchanged physics.
 		var replaces_visuals := district in [&"tanners_row", &"shambles", &"candle_lane", &"weavers_steps", &"keep"]
 		_expect(batch.transform == entry[1], "%s retains kit batch transforms" % district)
+		if not floor_plan.is_empty() and batch == floor_plan.batch:
+			_check_source(entry[5], district)
+			continue # Checked in detail by _verify_floor, including the old source and all placements.
 		if replaces_visuals:
 			_expect(batch.multimesh.instance_count <= entry[3], "%s does not add instances to original kit batches" % district)
 		else:
@@ -123,6 +152,8 @@ func _case(district: StringName) -> void:
 		_expect(entry[0].mesh == entry[1] and entry[0].material_override == entry[2], "%s retains actor materials" % district)
 	_expect(not dressing._materials.is_empty(), "%s receives private materials" % district)
 	_expect(dressing._work_sites == _expected_sites(district, raid.layout.cells), "%s follows exact authored fixtures" % district)
+	if district == &"saltmarket":
+		_expect(dressing._work_sites.size() == 30, "Saltmarket includes all 30 intact-map sites within the shader limit")
 	var props := raid.get_node_or_null("DistrictWorkplaceProps")
 	if district == &"saltmarket":
 		_expect(raid.get_meta("saltmarket_art_ready", false), "Saltmarket finishes the cycle 10 art hook")
@@ -156,6 +187,66 @@ func _case(district: StringName) -> void:
 	raid.queue_free()
 	await process_frame
 	await process_frame
+
+
+## Snapshot the original floor batch and expected target transforms before the pass.
+func _floor_plan(raid: Node3D, district: StringName) -> Dictionary:
+	if not FLOOR_ART.TARGETS.has(district): return {}
+	var targets: Array[Transform3D] = []
+	var piece := ""
+	var kit := RaidKit.new()
+	for cell: Dictionary in raid.layout.cells:
+		if not FLOOR_ART.TARGETS[district].has(cell.template): continue
+		piece = FLOOR_ART.TARGETS[district][cell.template]
+		var part: Array = kit._parts(piece)[0]
+		for row in 8:
+			for col in 8:
+				var pos: Vector3 = RaidGenerator.cell_center(cell.pos) + Vector3(-10.5 + 3.0*col, 0, -10.5 + 3.0*row)
+				targets.append(Transform3D(Basis.from_scale(Vector3.ONE*RaidKit.DUNGEON_SCALE),pos) * part[1])
+	if targets.is_empty():
+		_expect(false, "%s test needs an authored floor correction room" % district)
+		return {}
+	var source: Mesh = kit._parts(piece)[0][0]
+	var expected: Mesh = kit._parts("dungeon/floor_tile_large")[0][0] if district == &"weavers_steps" else FLOOR_ART._ground_only(source)
+	_expect(expected != null, "%s derives corrected floor mesh" % district)
+	if expected == null: return {}
+	var batch: MultiMeshInstance3D = null
+	for candidate: MultiMeshInstance3D in raid.get_node("Geometry").get_children():
+		if raid.get_node("DistrictLandmarkArt")._same_geometry(candidate.multimesh.mesh, source):
+			_expect(batch == null, "%s has one source floor batch" % district)
+			batch = candidate
+	_expect(batch != null, "%s has its source floor batch" % district)
+	if batch == null: return {}
+	var originals: Array[Transform3D] = []
+	for i in batch.multimesh.instance_count: originals.append(batch.multimesh.get_instance_transform(i))
+	for at: Transform3D in targets: _expect(originals.count(at) == 1, "%s target exists exactly once before correction" % district)
+	return {"batch":batch, "targets":targets, "originals":originals, "source":source, "corrected":expected}
+
+## Only target transforms may change mesh. Untargeted source transforms must survive exactly.
+func _verify_floor(raid: Node3D, district: StringName, plan: Dictionary) -> void:
+	var original_arrays: Array = plan.source.surface_get_arrays(0)
+	var corrected_arrays: Array = plan.corrected.surface_get_arrays(0)
+	var old_transforms: Array[Transform3D] = []
+	var new_transforms: Array[Transform3D] = []
+	for batch: MultiMeshInstance3D in raid.get_node("Geometry").get_children():
+		var mesh: Mesh = batch.multimesh.mesh
+		if mesh.get_surface_count() != 1: continue
+		var arrays: Array = mesh.surface_get_arrays(0)
+		var is_old: bool = arrays[Mesh.ARRAY_VERTEX] == original_arrays[Mesh.ARRAY_VERTEX] and arrays[Mesh.ARRAY_INDEX] == original_arrays[Mesh.ARRAY_INDEX]
+		var is_new: bool = arrays[Mesh.ARRAY_VERTEX] == corrected_arrays[Mesh.ARRAY_VERTEX] and arrays[Mesh.ARRAY_INDEX] == corrected_arrays[Mesh.ARRAY_INDEX]
+		if not is_old and not is_new: continue
+		for i in batch.multimesh.instance_count:
+			var at := batch.multimesh.get_instance_transform(i)
+			if at not in plan.originals: continue
+			if is_old: old_transforms.append(at)
+			if is_new:
+				new_transforms.append(at)
+				_expect(batch.material_override is ShaderMaterial and batch.material_override.get_shader_parameter("district_wear_kind") == SUBJECTS[district][0], "%s corrected floor retains district material" % district)
+	for at: Transform3D in plan.originals:
+		if at in plan.targets:
+			_expect(old_transforms.count(at) == 0 and new_transforms.count(at) == 1, "%s corrects each target exactly once" % district)
+		else:
+			_expect(old_transforms.count(at) == 1 and new_transforms.count(at) == 0, "%s preserves untargeted original floors" % district)
 
 func _expected_sites(district: StringName, cells: Array) -> PackedVector4Array:
 	var result := PackedVector4Array()
