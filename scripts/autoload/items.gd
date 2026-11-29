@@ -282,7 +282,7 @@ func valuables_worth(at_fence := true) -> int:
 
 const STOCK_SIZE := 6
 ## He sells at two and a half times a piece's worth: Forged about 150, Masterwork about 300.
-const STOCK_MARKUP := 2.5
+const STOCK_MARKUP := 3.0
 ## Three weapons, two armour, a charm.
 const STOCK_SLOTS := ["weapon", "weapon", "weapon", "armour", "armour", "trinket"]
 ## How likely each tier is, by how far it is below the best the city allows (best, one below,

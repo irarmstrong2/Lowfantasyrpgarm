@@ -66,7 +66,7 @@ const IMPROVEMENTS := {
 	&"infirmary": {"name": "An infirmary", "cost": 150,
 		"does": "wounded crew are out half as long (never less than a raid), and everyone carries one more field dressing"},
 	&"forge": {"name": "A forge", "cost": 200, "does": "the smith works here: reforging costs a quarter less"},
-	&"map_room": {"name": "A map room", "cost": 120, "does": "charts and runners: Varn notice falls by one every week"},
+	&"map_room": {"name": "A map room", "cost": 180, "does": "charts and runners: Varn notice falls by one every week"},
 }
 const DAMAGE_PER_LEVEL := 0.05
 ## While you take the Council's coin and the people's spirits reach this, the Alderwoman gets
@@ -77,7 +77,7 @@ const HEAVY_NOTICE := 6
 ## From this Notice the Commission hangs people you know (StoryData.KNOWN_HANGINGS).
 const KNOWN_HANG_NOTICE := 7
 const WOUND_RAIDS := 2
-const SMITH_COSTS := [40, 90, 160]
+const SMITH_COSTS := [60, 150, 300]
 ## The recruiter's drill (Candle Lane): raids give this much more experience.
 const RECRUITER_XP := 1.2
 const WEAPON_TIERS := ["Rusted", "Issue", "Forged", "Masterwork"]
@@ -589,7 +589,7 @@ func raid_data(district: StringName) -> Dictionary:
 
 ## Tempering at the smith (ItemData.TEMPERS): a worn Masterwork weapon, not Named, not tempered
 ## yet, for TEMPER_COST coin and the cheapest valuable in the stores.
-const TEMPER_COST := 120
+const TEMPER_COST := 200
 
 
 func can_temper(crew_id: String) -> bool:
@@ -823,8 +823,8 @@ func _upper_services(report: Dictionary) -> void:
 		coin += 20
 		said.append("20 coin from the moneylender on Goldsmiths' Walk.")
 	if has_service(&"treasury"):
-		coin += 50
-		said.append("50 coin from the Treasury vaults.")
+		coin += 30
+		said.append("30 coin from the Treasury vaults.")
 	if has_service(&"agitators") and week % 2 == 0 and morale < 7:
 		morale += 1
 		said.append("The Bourse agitators have the people singing. The people +1.")
@@ -1328,7 +1328,7 @@ func choose(choice) -> void:
 ## coin isn't there.
 ## The apothecary (freed with Tanners' Row) sells kit without the Tallow deal: everything but fire
 ## pots, which only Wick's barrow carries, at APOTHECARY_PRICE.
-const APOTHECARY_PRICE := 25
+const APOTHECARY_PRICE := 20
 ## (Field dressings come with every raid, so they aren't sold: a bought one would sit unused.)
 const APOTHECARY_SELLS: Array[StringName] = [&"flask", &"smoke_bomb", &"draught"]
 

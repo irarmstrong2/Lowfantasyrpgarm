@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corvasse Cycle 9: skills that teach moves</title>
+<style>
+/* The game's own faces, from assets/fonts (SIL OFL, see fonts/OFL.txt). */
+@font-face { font-family: "IM Fell English"; src: url(fonts/IMFellEnglish-Regular.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: "IM Fell English"; src: url(fonts/IMFellEnglish-Italic.ttf) format("truetype"); font-style: italic; font-display: swap; }
+@font-face { font-family: "IM Fell English SC"; src: url(fonts/IMFellEnglishSC-Regular.ttf) format("truetype"); font-display: swap; }
+:root { --soot:#0c0b0a; --panel:rgba(16,14,12,0.95); --iron:#5c4c3d; --parchment:#e0d4b3; --dim:#948a78; --teal:#73998f; --ochre:#c7994d; --blood:#c0412b;
+  /* New for moves: a rust red, so a move never reads as a stat. */
+  --move:#cf6a45; --movefill:#6e2a1c; --moveedge:#e08a62;
+  --forged:#78a39d; --named:#d9774a;
+  --display:"IM Fell English SC", Georgia, serif; --body:"IM Fell English", Georgia, serif; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--soot); color: var(--parchment); font-family: var(--body); }
+.page { max-width: 1240px; margin: 0 auto; padding: 40px 16px 80px; display: grid; gap: 48px; }
+h1 { font: 400 44px/1.05 var(--display); margin: 0; }
+h2 { font: 400 30px/1.1 var(--display); margin: 0; }
+h2 .num { color: var(--ochre); margin-right: 10px; }
+p, li { font-size: 18px; line-height: 1.5; margin: 0; }
+.muted { color: var(--dim); }
+ul { margin: 0; padding-left: 20px; color: var(--dim); display: grid; gap: 4px; max-width: 95ch; }
+ul b { color: var(--parchment); font-weight: 400; }
+.controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.controls button { font: 18px var(--display); color: var(--parchment); background: #1c1814; border: 1px solid var(--iron); padding: 8px 16px; cursor: pointer; }
+.controls button[aria-pressed="true"] { border-color: var(--ochre); background: #2b2117; box-shadow: inset 0 -3px 0 var(--ochre); }
+button:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+.footnote { color: var(--dim); font-size: 16px; line-height: 1.5; border-top: 1px solid #2a241e; padding-top: 18px; display: grid; gap: 8px; max-width: 95ch; }
+.footnote b { color: var(--parchment); font-weight: 400; }
+.key { display: inline-block; min-width: 26px; padding: 0 7px 1px; text-align: center; border: 1px solid #6d5c48; border-bottom-width: 3px; border-radius: 4px; background: #1d1915; font: 16px/1.3 var(--display); color: var(--parchment); vertical-align: 1px; white-space: nowrap; }
+
+/* ---- A 1600x900 game screen, scaled ---- */
+.frame { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #000; border: 1px solid #2a241e; }
+.screen { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; overflow: hidden; color: var(--parchment); background: radial-gradient(ellipse at 50% 40%, #1a1612, #070605 75%); }
+.plate { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.sc { font-family: var(--display); }
+.it { font-style: italic; }
+.dim { color: var(--dim); }
+.ochre { color: var(--ochre); }
+
+/* The dossier frame, as scripts/ui/crew_dossier.gd lays it out. */
+.dossier { position: absolute; left: 40px; top: 16px; right: 40px; bottom: 16px; background: #110f0d; border: 1px solid #4a3d30; display: flex; flex-direction: column; }
+.tabs { display: flex; align-items: stretch; gap: 0; border-bottom: 1px solid #2e261e; padding: 0 30px; height: 60px; }
+.tabs .title { font: 20px var(--display); color: var(--dim); align-self: center; margin-right: 26px; }
+.tab { display: flex; align-items: center; gap: 10px; padding: 0 20px; font: 21px var(--display); color: var(--dim); border-bottom: 3px solid transparent; }
+.tab.on { color: var(--parchment); border-bottom-color: var(--ochre); }
+.tab .face { width: 34px; height: 34px; border: 1px solid var(--iron); background: #2a221b center/cover; display: grid; place-items: center; font: 16px var(--display); color: var(--dim); }
+.tabs .close { margin-left: auto; align-self: center; font: 18px var(--display); color: var(--dim); }
+.room { display: flex; gap: 32px; padding: 20px 30px; flex: 1; min-height: 0; }
+.left { width: 230px; flex: none; display: grid; gap: 8px; align-content: start; }
+.portrait { width: 230px; height: 170px; border: 1px solid var(--iron); background: url(img/portrait_brenner.jpg) center 30%/cover; }
+.chip { display: inline-block; font: 15px var(--display); padding: 3px 8px; border: 1px solid currentColor; margin: 0 4px 4px 0; }
+.stats { display: grid; grid-template-columns: 96px 1fr; font-size: 19px; row-gap: 2px; }
+.middle { flex: 1; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.right { width: 270px; flex: none; display: grid; gap: 12px; align-content: start; }
+.quote { background: #1d1914; border-left: 3px solid var(--ochre); padding: 12px 16px; display: grid; gap: 6px; }
+.quote.sealed { border-left-color: #6b6152; }
+.quote .t { font: 15px var(--display); color: var(--ochre); }
+.quote.sealed .t { color: var(--dim); }
+.quote .w { font: italic 19px/1.4 var(--body); }
+.head { display: flex; align-items: center; gap: 12px; }
+.pip { width: 14px; height: 14px; background: var(--ochre); display: inline-block; margin-right: 3px; }
+.reset { margin-left: auto; font: 18px var(--display); color: var(--dim); background: #1c1814; border: 1px solid var(--iron); padding: 5px 14px 6px; cursor: pointer; }
+
+/* Branch rows and nodes. */
+.branch { display: flex; align-items: flex-start; }
+.blabel { width: 140px; flex: none; padding-top: 6px; }
+.blabel .n { font: 22px var(--display); }
+.blabel .l { font: italic 15px var(--body); color: var(--dim); }
+.link { width: 16px; height: 2px; margin-top: 25px; background: #4a3d30; flex: none; }
+.link.on { background: var(--ochre); }
+.col { width: 86px; flex: none; display: grid; justify-items: center; gap: 4px; cursor: pointer; }
+.col .name { font: 14px/1.1 var(--display); text-align: center; min-height: 30px; }
+.col .name small { display: block; font: italic 12px var(--body); color: var(--move); }
+.node { width: 50px; height: 50px; display: grid; place-items: center; border: 2px solid #4a3d30; background: #141210; border-radius: 50%; font: 19px var(--display); color: var(--dim); position: relative; }
+.node.dia { border-radius: 3px; width: 36px; height: 36px; margin: 7px; transform: rotate(45deg); }
+.node.dia.cap { width: 42px; height: 42px; margin: 4px; }
+.node.dia > * { transform: rotate(-45deg); }
+.node.learned { background: var(--ochre); border-color: #f2c773; color: #1f170f; }
+.node.open { background: #2b2117; border-color: var(--ochre); color: var(--parchment); box-shadow: 0 0 9px 1px rgba(207,158,79,0.45); }
+/* A move: a second ring outside the first, crossed blades in place of the numeral, rust instead of ochre. */
+.node.move { box-shadow: 0 0 0 3px #110f0d, 0 0 0 5px #5a3a2c; color: #8a6a5a; }
+.node.move.learned { background: var(--movefill); border-color: var(--moveedge); color: var(--parchment); box-shadow: 0 0 0 3px #110f0d, 0 0 0 5px var(--move); }
+.node.move.open { background: #2a1711; border-color: var(--move); color: var(--parchment); box-shadow: 0 0 0 3px #110f0d, 0 0 0 5px var(--move), 0 0 14px 3px rgba(207,106,69,0.45); }
+.node.sel { border-color: #fff0c4 !important; border-width: 3px; }
+.node svg { width: 26px; height: 26px; display: block; }
+.dia svg { width: 22px; height: 22px; }
+
+/* The detail card under the tree. */
+.detail { background: rgba(23,19,15,0.96); border-left: 3px solid var(--ochre); padding: 12px 20px 12px 22px; display: grid; gap: 6px; }
+.detail.move { border-left-color: var(--move); }
+.detail .top { display: flex; align-items: baseline; gap: 12px; }
+.detail .top .n { font: 27px var(--display); }
+.detail .top .w { font: italic 17px var(--body); color: var(--dim); }
+.tag { font: 14px var(--display); color: var(--move); border: 1px solid var(--move); padding: 1px 8px; align-self: center; display: inline-flex; gap: 5px; align-items: center; }
+.tag svg { width: 14px; height: 14px; }
+.detail .txt { font-size: 19px; line-height: 1.3; }
+.facts { display: grid; grid-template-columns: 140px 1fr; gap: 2px 14px; font-size: 18px; line-height: 1.3; }
+.facts dt { font: 16px/1.6 var(--display); color: var(--dim); }
+.facts dd { margin: 0; }
+.facts .was { color: var(--dim); }
+.foot { display: flex; align-items: center; gap: 12px; font-size: 18px; color: var(--dim); }
+.learn { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; padding: 6px 16px; border: 1px solid var(--ochre); background: #2b2117; font: 22px var(--display); color: var(--parchment); cursor: pointer; }
+.learn[disabled] { border-color: var(--iron); background: #1a1714; color: var(--dim); cursor: default; }
+
+/* The Moves strip. */
+.moves { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px solid #2e261e; border-bottom: 1px solid #2e261e; padding: 8px 0; }
+.moves .lab { font: 20px var(--display); width: 66px; }
+.mv { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; background: #1d1511; border: 1px solid #6a3a2a; font-size: 17px; cursor: pointer; }
+.mv svg { width: 18px; height: 18px; color: var(--move); flex: none; }
+.mv .nm { font: 18px var(--display); }
+.mv.not { border-style: dashed; border-color: #3a302a; background: none; color: var(--dim); }
+.mv.not svg { color: #5a4a40; }
+
+/* Compact strips for the other three (section 2). */
+.crew3 { display: grid; gap: 22px; }
+.mini { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 1fr); gap: 22px; border: 1px solid #2a241e; background: #110f0d; padding: 18px 20px; align-items: start; }
+.mini h3 { font: 400 26px var(--display); margin: 0 0 2px; }
+.mini .fights { font: italic 17px var(--body); color: var(--dim); margin-bottom: 8px; }
+.mini .branch .blabel { width: 112px; padding-top: 2px; }
+.mini .blabel .n { font-size: 18px; }
+.mini .blabel .l { font-size: 13px; }
+.mini .col { width: 78px; }
+.mini .col .name { font-size: 13px; min-height: 28px; }
+.mini .node { width: 32px; height: 32px; font-size: 14px; }
+.mini .node.dia { width: 24px; height: 24px; margin: 4px; }
+.mini .node.dia.cap { width: 27px; height: 27px; margin: 2.5px; }
+.mini .node svg { width: 18px; height: 18px; }
+.mini .link { width: 8px; margin-top: 16px; }
+.mini .moves { grid-column: 1 / -1; }
+.mini .moves .lab { width: 112px; }
+.mini .detail .top .n { font-size: 23px; }
+.mini .detail .txt { font-size: 18px; }
+.mini .facts { grid-template-columns: 120px 1fr; font-size: 17px; }
+.mini .facts dt { font-size: 14px; }
+
+/* Section 3. */
+.pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; align-items: start; }
+.pair .brief { max-width: 780px; }
+.brief { background: var(--panel); border: 1px solid var(--iron); padding: 20px 22px; display: grid; gap: 12px; }
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.ccard { border: 1px solid var(--iron); background: #1a1612; padding: 8px 10px; position: relative; display: grid; gap: 2px; }
+.ccard.on { border-color: var(--ochre); box-shadow: inset 0 -3px 0 var(--ochre); }
+.ccard .n { font: 18px var(--display); }
+.ccard .r { font: italic 14px var(--body); color: var(--dim); }
+.ccard .key { position: absolute; right: 6px; top: 6px; font-size: 13px; min-width: 20px; padding: 0 5px; }
+.note { font-size: 18px; line-height: 1.45; color: var(--parchment); }
+.note .new { display: block; margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--move); }
+.note .new b { font-weight: 400; font-family: var(--display); color: var(--parchment); }
+.rule { height: 1px; background: linear-gradient(90deg, transparent, var(--iron) 12%, var(--iron) 88%, transparent); }
+.tipcard { position: absolute; left: 60px; top: 110px; width: 620px; background: rgba(16,14,12,0.95); border-left: 3px solid var(--ochre); padding: 16px 24px 18px; display: grid; gap: 6px; }
+.tipcard .t { font: 22px var(--display); color: var(--ochre); }
+.tipcard .w { font-size: 23px; line-height: 1.4; }
+.tipcard .w .key { font-size: 19px; }
+.tipcard .f { font: italic 17px var(--body); color: var(--dim); }
+@media (max-width: 900px) { .mini, .pair { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <section style="display:grid;gap:12px;max-width:80ch">
+    <h1>Corvasse, cycle 9: skills that teach moves</h1>
+    <p>You said skills only change numbers, never what a man can do with his hands. This turns four of each crew member's fifteen skills into moves: a new blow he can throw, learned from the tree like any other skill. The rest stay as they are.</p>
+    <ul>
+      <li><b>Four moves each, in place of four number skills.</b> Each move takes the slot of the old skill closest to it, so the tree keeps its shape, its order, its costs and its free reset.</li>
+      <li><b>The same hands for everyone:</b> hold attack is a heavy blow, F straight after a parry or a catch is a follow-up, attack late in a roll comes up cutting, F while locked on reaches out, holding block (or attacking from behind it) is a stance. Each man does it his own way.</li>
+      <li><b>Nothing changes until it's learned.</b> Before then, F is still the plain shove and holding attack is still the plain chain.</li>
+      <li><b>The screen shows the difference:</b> a move has its own mark on the tree, its card says exactly how to throw it and what it's for, and a Moves line lists what he knows.</li>
+    </ul>
+    <p class="muted">Reply with approve, change (say what), or drop. Nothing here is built. Words and numbers are first drafts. Click any node to see its card; <b>Learn it</b> and <b>Reset</b> work on the mock.</p>
+  </section>
+
+  <section style="display:grid;gap:14px">
+    <h2><span class="num">1</span>The crew board, Brenner's skills</h2>
+    <ul>
+      <li><b>A move looks different:</b> a second ring round the node, crossed blades where the numeral was, and rust red where a number skill is gold. The word <i>move</i> sits under its name.</li>
+      <li><b>Its card</b> says how to throw it, what it does, its stamina, who it's good against, and which old skill it takes the place of.</li>
+      <li><b>The Moves line</b> under the tree lists every move he knows with its keys; ones not yet learned are dashed. Click one to open its card.</li>
+      <li>Everything else (portrait, stats, gear, the night of the gate) is today's screen.</li>
+    </ul>
+    <div class="controls" role="group" aria-label="Brenner's progress">
+      <button type="button" data-preset="mid" aria-pressed="true">Mid-campaign, level 9</button>
+      <button type="button" data-preset="all" aria-pressed="false">Later, all four moves</button>
+      <button type="button" data-preset="new" aria-pressed="false">Fresh, nothing learned</button>
+    </div>
+    <div class="frame"><div class="screen">
+      <div class="dossier">
+        <div class="tabs">
+          <span class="title">Crew board</span>
+          <span class="tab on"><span class="face" style="background-image:url(img/portrait_brenner.jpg)"></span>Brenner</span>
+          <span class="tab"><span class="face">N</span>Nell</span>
+          <span class="tab"><span class="face">O</span>Oddo</span>
+          <span class="tab"><span class="face">R</span>Ravel</span>
+          <span class="close"><span class="key">Esc</span> Close</span>
+        </div>
+        <div class="room">
+          <div class="left">
+            <div class="portrait"></div>
+            <div class="sc" style="font-size:31px">Hask Brenner</div>
+            <div class="it dim" style="font-size:18px">Sergeant of the palace guard, disgraced</div>
+            <div><span class="chip" style="color:var(--teal)">Ready</span><span class="chip">Sword and shield</span></div>
+            <div class="rule"></div>
+            <div class="stats" id="stats"></div>
+            <div class="sc dim" style="font-size:16px">Gear</div>
+            <div style="font-size:18px;display:grid;gap:1px"><span style="color:var(--forged)">Forged sword</span><span>Issue jack</span><span style="color:var(--named)">Strand's tally-stick</span></div>
+          </div>
+          <div class="middle" id="tree"></div>
+          <div class="right">
+            <div class="sc dim" style="font-size:17px">The night of the gate</div>
+            <div class="quote"><span class="t">What he says</span><span class="w">"I held the stair as long as a man could."</span></div>
+            <div class="quote sealed"><span class="t">What the record says</span><span class="w">The duke was cut down on the keep stair while fleeing. The stair was unguarded.</span></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section style="display:grid;gap:14px">
+    <h2><span class="num">2</span>Nell, Oddo and Ravel</h2>
+    <p class="muted" style="max-width:95ch">Their pages work the same way; shown here compact, with each one's four moves on the tree and the Moves line under it. Nell and Oddo know all four; Ravel hasn't learned Lunge yet, so it shows dashed. Click a node for its card.</p>
+    <div class="crew3" id="crew3"></div>
+  </section>
+
+  <section style="display:grid;gap:14px">
+    <h2><span class="num">3</span>In the briefing, and the first time in a raid</h2>
+    <ul>
+      <li><b>Briefing:</b> under "Who goes", the picked man's "how he fights" line gains a second line naming the moves he knows and how to throw each. It's missing if he knows none.</li>
+      <li><b>First use:</b> a tip card the first time the chance comes up in a raid after he learns it (his first parry after Shield bash, his first roll after Roll cut). Like every tip, it shows once and goes into the journal's Lessons.</li>
+    </ul>
+    <div class="pair">
+      <div class="brief">
+        <div style="display:flex;align-items:center"><span class="sc dim" style="font-size:19px">Who goes</span><span class="dim" style="margin-left:auto;font-size:16px"><span class="key">1</span>–<span class="key">4</span> to pick</span></div>
+        <div class="cards">
+          <div class="ccard on"><span class="key">1</span><span class="n">Brenner</span><span class="r">Sword and shield</span></div>
+          <div class="ccard"><span class="key">2</span><span class="n">Nell</span><span class="r">Paired knives</span></div>
+          <div class="ccard"><span class="key">3</span><span class="n">Oddo</span><span class="r">Polearm</span></div>
+          <div class="ccard"><span class="key">4</span><span class="n">Ravel</span><span class="r">Bone saw</span></div>
+        </div>
+        <div class="note" id="briefnote"></div>
+        <div class="rule"></div>
+        <div class="dim it" style="font-size:16px">The rest of the briefing is as it is today. Shown with Brenner at mid-campaign (three moves).</div>
+      </div>
+      <div style="display:grid;gap:10px">
+        <div class="controls" role="group" aria-label="Which tip">
+          <button type="button" data-tip="shield_bash" aria-pressed="true">Shield bash</button>
+          <button type="button" data-tip="overhand_chop" aria-pressed="false">Overhand chop</button>
+          <button type="button" data-tip="roll_cut" aria-pressed="false">Roll cut</button>
+          <button type="button" data-tip="guarded_thrust" aria-pressed="false">Guarded thrust</button>
+        </div>
+        <div class="frame"><div class="screen">
+          <div class="plate" style="background-image:url(img/raid_fight.jpg)"></div>
+          <div class="tipcard" id="tipcard"></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="display:grid;gap:12px">
+    <h2><span class="num">4</span>What changes, and what doesn't</h2>
+    <ul>
+      <li><b>Changes:</b> sixteen skills, four per crew member, become moves. The old skill's number goes with it (Brenner's Cleave sweep lives on in the Overhand chop, which sweeps).</li>
+      <li><b>Doesn't:</b> points, the order in each branch, the one-point cost, the level-10 sixth skills, the free reset in the Old Baths, and every other skill.</li>
+      <li><b>Keys are shown as they're bound now</b> and follow a rebind, like the tips already do.</li>
+    </ul>
+    <div class="footnote">
+      <div><b>Names checked against skill_data.gd:</b> all sixteen replaced skills exist under the names used here, in the branch shown. No stand-ins were needed. Two "Light step"s exist: Brenner's (Veteran, replaced by Roll cut) and Ravel's (Physician, replaced by Vitriol).</div>
+      <div><b>Brenner's other skills:</b> the design's keep-list names Braced, Quick hands, Edge, Steady, Second wind, Iron wall and Executioner. Light fingers, Deep lungs, Deep pockets, Riposte, Butcher's work, Momentum and Long night aren't named either way; they're kept as they are.</div>
+      <div><b>Thrown knife</b> takes Nell's first Knives slot (Keen edge), so it's the first thing on that branch.</div>
+      <div><b>Stamina not given in the design</b> for Roll cut or for Nell's, Oddo's and Ravel's moves: their cards say "to be set" until balance.</div>
+      <div><b>After this:</b> once you approve the screen, the moves are built one crew member at a time, Brenner first, with tests, then you play it.</div>
+    </div>
+  </section>
+</main>
+<script>
+// Crossed blades: the mark of a move.
+const BLADES = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4L15.5 15.5M13 18.5L18.5 13M16.5 16.5L20 20"/><path d="M20 4L8.5 15.5M11 18.5L5.5 13M7.5 16.5L4 20"/></g></svg>';
+const NUM = ["I", "II", "III", "IV"];
+const ORD = ["first", "second", "third", "fourth", "fifth", "sixth"];
+// [Key] in a string becomes a drawn key, as bound now (attack left mouse, block right mouse, shove F, lock on Q, roll Space).
+const keys = s => s.replace(/\[([^\]]+)\]/g, '<span class="key">$1</span>');
+// Stat nodes: [id, name, text, extra]. Moves: {move: true, ...}. Names and stat text from scripts/story/skill_data.gd.
+const S = (id, name, text, extra = {}) => ({id, name, text, ...extra});
+const M = (id, name, o) => ({id, name, move: true, ...o});
+const CAP = {level: 10, cost: 2};
+const TREES = {
+  brenner: {who: "Brenner", fights: "Sword and shield. Blows land on the shield; raised just as one lands, it turns it aside.", branches: [
+    {name: "Shieldwall", line: "the shield first", nodes: [
+      S("braced", "Braced", "Blocking costs less: a blow on the shield takes 65% of its damage from stamina instead of 80%."),
+      S("quick_hands", "Quick hands", "A little longer to parry: the window grows from 0.15 to 0.19 seconds after you raise the shield."),
+      M("shield_bash", "Shield bash", {how: "F after a parry", keys: "Turn a blow with [Right mouse], then [F] straight after", text: "Straight after a parry, drive the shield's rim into his face. Little blood in it, but he goes back on his heels every time.", does: "8 damage. He always staggers.", stam: "15", vs: "Shieldmen; a line of footmen", rep: "Shoulder in", was: "the shove hit harder"}),
+      S("light_fingers", "Light fingers", "The piece an officer drops comes one tier better."),
+      M("guarded_thrust", "Guarded thrust", {how: "Attack while blocking", keys: "Hold [Right mouse], then [Left mouse]", text: "Thrust from behind the shield. It stays up while you draw back to strike, so his answer lands on wood and iron.", does: "20 damage. Your guard stays up through the wind-up.", stam: "18", vs: "A harbour warden's hook; Commission duellists", rep: "Hold the line", was: "free blocking for two seconds after a parry"}),
+      S("iron_wall", "Iron wall", "A perfect parry staggers every man within 3 m, not just the one who swung.", CAP)]},
+    {name: "Veteran", line: "wind and nerve", nodes: [
+      S("deep_lungs", "Deep lungs", "15 more stamina."),
+      M("roll_cut", "Roll cut", {how: "Attack late in a roll", keys: "[Left mouse] in the last part of a [Space] roll", text: "Come up out of a roll already cutting: a wide, low stroke that takes whoever's at your side.", does: "18 damage in a wide arc.", stam: "to be set", vs: "The end man of a footman line; a crossbowman reloading", rep: "Light step", was: "a roll cost 20 stamina, not 25"}),
+      S("deep_pockets", "Deep pockets", "One more slot on the belt for a fire pot or a flask."),
+      S("steady", "Steady", "A hit staggers you for half as long."),
+      S("second_wind", "Second wind", "Once a raid, falling below a quarter of your health brings 25 back."),
+      S("long_night", "Long night", "Every man you kill gives you 8 health back.", CAP)]},
+    {name: "The sword", line: "the killing end", nodes: [
+      S("edge", "Edge", "Every blow does 15% more damage."),
+      S("riposte", "Riposte", "The blow after a parry does x2.5 instead of x2."),
+      M("overhand_chop", "Overhand chop", {how: "Hold attack", keys: "Hold [Left mouse] half a second, then let go", text: "Both hands, over the top. Slow to come, and it breaks whatever's standing in front of you.", does: "45 damage. Sweeps everyone in front of you.", stam: "28", vs: "Pavisiers; shock troopers", rep: "Cleave", was: "the heavy third blow swept everyone in front"}),
+      S("butchers_work", "Butcher's work", "A staggered man is wide open: your blows on him do x2 instead of x1.5."),
+      S("momentum", "Momentum", "Every kill gives you 20 stamina back."),
+      S("executioner", "Executioner", "A heavy blow on a staggered man below a third of his health kills him outright.", CAP)]}]},
+  nell: {who: "Nell", fights: "Paired knives. Rolls twice. No shield: right mouse catches a blade instead.", branches: [
+    {name: "Knives", line: "the short blade", nodes: [
+      M("nell_thrown_knife", "Thrown knife", {how: "F while locked on, over 4 m off", keys: "Lock on with [Q], then [F] from more than 4 m", text: "A knife off the belt, end over end. It won't kill much, but a crossbowman who takes one loses his aim.", does: "12 damage. Spoils a crossbow's aim. 3 seconds before the next.", stam: "to be set", vs: "Crossbowmen; grenadiers", rep: "Keen edge", was: "cuts did a tenth more damage"}),
+      M("nell_kick_in", "Kick-in", {how: "F as a cut recovers", keys: "[F] while a [Left mouse] cut is recovering", text: "A boot to the knee between cuts, and straight back to the knives.", does: "Carries the chain on: the next cut follows as if you'd never stopped.", stam: "to be set", vs: "Any man she's already cutting", rep: "Nimble fingers", was: "each swing cost 3 less stamina"}),
+      S("nell_blind_side", "Blind side", "A strike from behind does ×1.75 instead of ×1.5."),
+      S("nell_red_ribbon", "Red ribbon", "Your cuts make them bleed: 2 a second for three seconds."),
+      S("nell_flurry", "Flurry", "The fourth cut of the chain strikes twice."),
+      S("nell_unseen", "Unseen", "A strike from behind gives you back a roll.", CAP)]},
+    {name: "Light feet", line: "out of reach", nodes: [
+      S("nell_soft_feet", "Soft feet", "A roll costs 4 less stamina."),
+      S("nell_long_roll", "Long roll", "Your rolls carry you a fifth further."),
+      S("nell_third_roll", "Third roll", "A third roll in a row before you need a breather."),
+      M("nell_turn_the_blade", "Turn the blade", {how: "F after a catch", keys: "Catch a blow with [Right mouse], then [F] straight after", text: "Catch his blade, then turn it back on him. He's left reeling.", does: "He reels for 1.5 seconds.", stam: "to be set", vs: "Any man who swings at her", rep: "Quick catch", was: "a twentieth of a second more to catch"}),
+      M("nell_slip", "Slip", {how: "Attack mid-roll, past his side", keys: "[Left mouse] halfway through a [Space] roll past him", text: "Roll past his shoulder and cut as you go by. He's still facing where you were.", does: "Counts as a strike from behind.", stam: "to be set", vs: "Commission duellists; shieldmen; pavisiers", rep: "Ghost", was: "rolling through a blow made the next cut count as from behind"}),
+      S("nell_smoke_and_mirrors", "Smoke and mirrors", "A caught blade makes every man within 4 m lose you: they reel for two seconds.", CAP)]},
+    {name: "Thief", line: "coin and pockets", nodes: [
+      S("nell_light_purse", "Light purse", "Strongboxes give a fifth more coin."),
+      S("nell_fingersmith", "Fingersmith", "Officers turn out to be carrying one more valuable than they thought."),
+      S("nell_fences_friend", "Fence's friend", "Valuables sell for 15% more. The fence remembers a friendly face."),
+      S("nell_deep_pockets", "Lined coat", "One more slot on the belt for a fire pot or a flask, sewn inside where the Varn don't search."),
+      S("nell_master_key", "Master key", "Every strongbox you open holds a valuable."),
+      S("nell_jackpot", "Jackpot", "Strongboxes hold twice the coin.", CAP)]}]},
+  oddo: {who: "Oddo", fights: "A polearm. Long reach and wide sweeps, slow to recover. No shield: right mouse turns a blade with the haft.", branches: [
+    {name: "Polearm", line: "the long haft", nodes: [
+      S("oddo_long_haft", "Long haft", "Your strikes do a tenth more damage."),
+      S("oddo_balanced", "Balanced", "Each swing costs 3 less stamina."),
+      M("oddo_hook_the_shield", "Hook the shield", {how: "F while locked on to a shield", keys: "Lock on to a shieldman with [Q], then [F]", text: "Get the bill's hook over the shield's rim and haul. The shield comes away, and him with it.", does: "His guard is open for 1.5 seconds. Pulls him 1.5 m towards you.", stam: "to be set", vs: "Shieldmen; pavisiers", rep: "Hook and pull", was: "the haft sweep broke a guard faster"}),
+      S("oddo_bill_edge", "Bill edge", "The hooked edge makes them bleed: 2 a second for three seconds."),
+      M("oddo_overhead", "Overhead", {how: "Hold attack", keys: "Hold [Left mouse], then let go", text: "The whole length of the haft brought down from above. Nothing he's holding stops it.", does: "40 damage.", stam: "to be set", vs: "Pavisiers; shock troopers", rep: "Reaper", was: "the spin at the end of the chain struck twice"}),
+      S("oddo_sweep_the_line", "Sweep the line", "The heavy spin strikes every man around you, not just the ones in front.", CAP)]},
+    {name: "The wall", line: "what he stood for", nodes: [
+      S("oddo_wind", "Long wind", "15 more stamina."),
+      M("oddo_backstep_jab", "Backstep jab", {how: "Attack after a backward roll", keys: "[Space] roll away, then [Left mouse]", text: "Give ground, then stab out at the very end of the haft, where they think they're safe.", does: "16 damage at full reach.", stam: "to be set", vs: "Any man pressing him close", rep: "Footwork", was: "a roll cost 5 less stamina"}),
+      M("oddo_set_the_haft", "Set the haft", {how: "Hold block", keys: "Hold [Right mouse] and keep still", text: "Butt to the ground, point at his chest, the way the wall was held. Let him run onto it.", does: "A man who charges into it is stunned and takes 30.", stam: "to be set", vs: "Shock troopers", rep: "Planted feet", was: "a hit staggered him for less time"}),
+      S("oddo_turn_aside", "Turn aside", "A little longer to turn a blade with the haft."),
+      S("oddo_second_wind", "Old soldier's luck", "Once a raid, falling to a sliver of health gives you some back."),
+      S("oddo_hold_the_gate", "Hold the gate", "The haft sweep breaks 30 more guard: it puts most men down.", CAP)]},
+    {name: "Soldier", line: "what the army taught", nodes: [
+      S("oddo_scavenger", "Scavenger", "Strongboxes give a fifth more coin."),
+      S("oddo_kit_bag", "Kit bag", "One more slot on the belt for a fire pot or a flask."),
+      S("oddo_quartermaster", "Quartermaster's eye", "Valuables sell for 15% more."),
+      S("oddo_salvage", "Salvage", "Shock troopers drop twice the loot."),
+      S("oddo_old_rank", "Old rank", "Officers' gear comes a tier better."),
+      S("oddo_old_sweat", "Old sweat", "With three or more men within 4 m of you, you take 15% less damage.", CAP)]}]},
+  ravel: {who: "Ravel", fights: "A bone saw and a belt full of bottles. He brews a fire pot and a flask before every raid. No shield: right mouse catches a blade.", branches: [
+    {name: "The saw", line: "close work", nodes: [
+      S("ravel_sharp_teeth", "Sharp teeth", "Your cuts do a tenth more damage."),
+      S("ravel_steady_hand", "Steady hand", "Each cut costs 3 less stamina."),
+      S("ravel_anatomy", "Anatomy", "He knows where to cut: a strike from behind does x1.6."),
+      M("ravel_bleeder", "Bleeder", {how: "Hold attack", keys: "Hold [Left mouse], then let go", text: "One slow, deliberate pull of the saw, where the big vessels run.", does: "He bleeds 4 a second for 4 seconds.", stam: "to be set", vs: "Big men he can't finish quickly", rep: "Open vein", was: "cuts bled 2.5 a second"}),
+      S("ravel_amputate", "Amputate", "The chop at the end of the chain strikes twice."),
+      S("ravel_surgeons_eye", "Surgeon's eye", "A staggered man takes double from your blows, not half again.", CAP)]},
+    {name: "Bottles", line: "what burns and what heals", nodes: [
+      S("ravel_spare_rack", "Spare rack", "One more slot on the belt."),
+      S("ravel_strong_brew", "Strong brew", "Field dressings heal 10 more."),
+      M("ravel_powder_then_cut", "Powder, then cut", {how: "Attack within a second of the powder", keys: "Throw the powder with [F], then [Left mouse] within a second", text: "Powder in his eyes, then the saw while he's clawing at them.", does: "The cut counts as a strike from behind.", stam: "to be set", vs: "Any man facing him", rep: "Caustic powder", was: "the powder broke a guard faster"}),
+      S("ravel_quick_catch", "Surgeon's reflex", "A little longer to catch a blade."),
+      S("ravel_last_draught", "Last draught", "Once a raid, falling to a sliver of health gives you some back."),
+      S("ravel_wildfire", "Wildfire", "Your fire pots burn half again as wide.", CAP)]},
+    {name: "Physician", line: "the infirmary", nodes: [
+      S("ravel_fees", "Fees", "Strongboxes give a fifth more coin."),
+      S("ravel_measured_breath", "Measured breath", "15 more stamina."),
+      M("ravel_vitriol", "Vitriol", {how: "F while locked on, 3 to 6 m off", keys: "Lock on with [Q], then [F] from 3 to 6 m", text: "A flask of oil of vitriol flung in a short spray. It eats through leather and nerve alike.", does: "A short cone. Wears a guard down three times as fast.", stam: "to be set", vs: "Shieldmen; anyone holding a guard", rep: "Light step", was: "a roll cost 5 less stamina"}),
+      S("ravel_pharmacopoeia", "Pharmacopoeia", "Valuables sell for 15% more. He knows what's rare."),
+      M("ravel_lunge", "Lunge", {how: "Attack after a roll", keys: "[Space] roll, then [Left mouse]", text: "Out of the roll and in under his arm, saw first.", does: "15 damage.", stam: "to be set", vs: "A crossbowman reloading", rep: "Composure", was: "a hit staggered him for less time"}),
+      S("ravel_field_surgeon", "Field surgeon", "Binding a wound heals 20 more, on top of Strong brew.", CAP)]}]},
+};
+
+// The Moves line's short form of each move's keys.
+const SHORT = {shield_bash: "[F] after a parry", guarded_thrust: "[Left mouse] while blocking", roll_cut: "[Left mouse] late in a roll", overhand_chop: "Hold [Left mouse]",
+  nell_thrown_knife: "[F] locked on, far off", nell_kick_in: "[F] as a cut recovers", nell_turn_the_blade: "[F] after a catch", nell_slip: "[Left mouse] mid-roll",
+  oddo_hook_the_shield: "[F] locked on a shield", oddo_overhead: "Hold [Left mouse]", oddo_backstep_jab: "[Left mouse] after rolling back", oddo_set_the_haft: "Hold [Right mouse]",
+  ravel_bleeder: "Hold [Left mouse]", ravel_powder_then_cut: "[Left mouse] after the powder", ravel_vitriol: "[F] locked on, near", ravel_lunge: "[Left mouse] after a roll"};
+// Find a node and where it sits.
+function where(tree, id) {
+  for (let b = 0; b < tree.branches.length; b++)
+    for (let i = 0; i < tree.branches[b].nodes.length; i++)
+      if (tree.branches[b].nodes[i].id === id) return {b, i, node: tree.branches[b].nodes[i], branch: tree.branches[b]};
+}
+const cost = n => n.cost || 1;
+// Same rule as SkillData.can_learn: the one before learned, points enough, level enough.
+function canLearn(st, tree, id) {
+  const w = where(tree, id);
+  const need = w.i === 0 ? null : w.branch.nodes[w.i - 1].id;
+  return !st.learned.has(id) && st.points() >= cost(w.node) && st.level >= (w.node.level || 1) && (!need || st.learned.has(need));
+}
+function nodeState(st, tree, id) { return st.learned.has(id) ? "learned" : canLearn(st, tree, id) ? "open" : "locked"; }
+
+function nodeHtml(st, tree, n, i) {
+  const state = nodeState(st, tree, n.id);
+  const shape = i >= 4 ? " dia" + (i === 5 ? " cap" : "") : "";
+  const inner = n.move ? (i >= 4 ? `<span>${BLADES}</span>` : BLADES) : (i < 4 ? NUM[i] : "<span></span>");
+  return `<div class="col" data-id="${n.id}"><div class="node ${state}${shape}${n.move ? " move" : ""}${st.sel === n.id ? " sel" : ""}">${inner}</div>` +
+    `<div class="name" style="color:${state === "locked" ? "var(--dim)" : "var(--parchment)"}">${n.name}${n.move ? "<small>move</small>" : ""}</div></div>`;
+}
+function branchHtml(st, tree, br) {
+  let h = `<div class="branch"><div class="blabel"><div class="n">${br.name}</div><div class="l">${br.line}</div></div>`;
+  br.nodes.forEach((n, i) => {
+    h += nodeHtml(st, tree, n, i);
+    if (i < br.nodes.length - 1) h += `<div class="link${st.learned.has(n.id) ? " on" : ""}"></div>`;
+  });
+  return h + "</div>";
+}
+function movesHtml(st, tree) {
+  let h = `<div class="moves"><span class="lab">Moves</span>`;
+  const all = tree.branches.flatMap(b => b.nodes).filter(n => n.move);
+  if (!all.some(n => st.learned.has(n.id))) h += `<span class="dim it" style="font-size:17px">None yet. A skill with crossed blades teaches one.</span>`;
+  for (const n of all) {
+    const got = st.learned.has(n.id);
+    h += `<span class="mv${got ? "" : " not"}" data-id="${n.id}">${BLADES}<span class="nm">${n.name}</span>${got ? `<span>${keys(SHORT[n.id])}</span>` : `<span class="it">not learned</span>`}</span>`;
+  }
+  return h + "</div>";
+}
+function detailHtml(st, tree, id) {
+  const w = where(tree, id), n = w.node;
+  const need = w.i === 0 ? null : w.branch.nodes[w.i - 1];
+  let needs = need ? `Needs ${need.name} ${st.learned.has(need.id) ? "✓" : "first"}` : "The first of its branch";
+  if (n.level) needs += `  ·  level ${n.level} ${st.level >= n.level ? "✓" : "first"}`;
+  needs += `  ·  costs ${cost(n)} point${cost(n) === 1 ? "" : "s"}`;
+  const btn = st.learned.has(id) ? `<span class="sc ochre" style="margin-left:auto;font-size:19px">Learned</span>` :
+    `<button class="learn" data-learn="${id}"${canLearn(st, tree, id) ? "" : " disabled"}><span class="key">Enter</span> Learn it</button>`;
+  let body = `<div class="txt">${n.text}</div>`;
+  if (n.move) body += `<dl class="facts">
+      <dt>How</dt><dd><b class="sc" style="font-weight:400">${n.how}.</b> ${keys(n.keys)}</dd>
+      <dt>What it does</dt><dd>${n.does}</dd>
+      <dt>Stamina</dt><dd>${n.stam === "to be set" ? '<span class="dim it">to be set</span>' : n.stam}</dd>
+      <dt>Good against</dt><dd>${n.vs}</dd>
+      <dt>In place of</dt><dd>${n.rep} <span class="was">(${n.was})</span></dd></dl>`;
+  return `<div class="detail${n.move ? " move" : ""}"><div class="top"><span class="n">${n.name}</span>` +
+    (n.move ? `<span class="tag">${BLADES}A move</span>` : "") +
+    `<span class="w">${w.branch.name}, ${ORD[w.i]} of ${w.branch.nodes.length}</span></div>${body}<div class="foot"><span>${needs}</span>${btn}</div></div>`;
+}
+function wire(root, st, redraw) {
+  root.querySelectorAll("[data-id]").forEach(el => el.addEventListener("click", () => { st.sel = el.dataset.id; redraw(); }));
+  root.querySelectorAll("[data-learn]").forEach(el => el.addEventListener("click", () => {
+    if (canLearn(st, TREES[st.crew], el.dataset.learn)) { st.learned.add(el.dataset.learn); redraw(); }
+  }));
+}
+function makeState(crew, level, flashbacks, learned, sel) {
+  return {crew, level, flashbacks, learned: new Set(learned), sel,
+    spent() { let s = 0; this.learned.forEach(id => s += cost(where(TREES[crew], id).node)); return s; },
+    points() { return Math.max(this.level - 1 + this.flashbacks - this.spent(), 0); }};
+}
+
+// ---- Section 1: Brenner's page ----
+const PRESETS = {
+  mid: [9, 1, ["braced", "quick_hands", "shield_bash", "deep_lungs", "roll_cut", "edge", "riposte", "overhand_chop"], "shield_bash"],
+  all: [11, 2, ["braced", "quick_hands", "shield_bash", "light_fingers", "guarded_thrust", "deep_lungs", "roll_cut", "deep_pockets", "edge", "riposte", "overhand_chop"], "guarded_thrust"],
+  new: [2, 0, [], "braced"],
+};
+let B;
+function setPreset(p) { B = makeState("brenner", ...PRESETS[p]); drawBrenner(); }
+function drawBrenner() {
+  const t = TREES.brenner, pts = B.points(), el = document.getElementById("tree");
+  let h = `<div class="head"><span class="sc" style="font-size:31px">Skills</span>` +
+    (pts ? `<span>${'<span class="pip"></span>'.repeat(pts)}</span><span class="sc ochre" style="font-size:19px">${pts} point${pts === 1 ? "" : "s"} to spend</span>` : `<span class="sc dim" style="font-size:19px">no points to spend</span>`) +
+    `<button class="reset" id="reset">Reset, free here</button></div>`;
+  h += `<div class="dim" style="font-size:17px">${B.level - 1} from levels, ${B.flashbacks} from ${B.flashbacks === 1 ? "a flashback" : "flashbacks"}, ${B.spent()} spent</div>`;
+  h += t.branches.map(br => branchHtml(B, t, br)).join("") + movesHtml(B, t) + detailHtml(B, t, B.sel);
+  el.innerHTML = h;
+  wire(el, B, drawBrenner);
+  document.getElementById("reset").addEventListener("click", () => { B.learned.clear(); drawBrenner(); });
+  const dmg = 15 * (B.learned.has("edge") ? 1 : 0) + 10;
+  document.getElementById("stats").innerHTML = [["Level", `${B.level}  (${B.level * 40} / ${B.level * 60})`], ["Health", "122"], ["Damage", `+${dmg}%`],
+    ["Stamina", String(100 + (B.learned.has("deep_lungs") ? 15 : 0))], ["Dressings", "2"]].map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join("");
+}
+document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-preset]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  setPreset(b.dataset.preset);
+}));
+setPreset("mid");
+
+// ---- Section 2: the other three, compact, all four moves learned ----
+const MINI = {
+  nell: [12, 1, ["nell_thrown_knife", "nell_kick_in", "nell_blind_side", "nell_soft_feet", "nell_long_roll", "nell_third_roll", "nell_turn_the_blade", "nell_slip", "nell_light_purse"], "nell_thrown_knife"],
+  oddo: [10, 1, ["oddo_long_haft", "oddo_balanced", "oddo_hook_the_shield", "oddo_bill_edge", "oddo_overhead", "oddo_wind", "oddo_backstep_jab", "oddo_set_the_haft", "oddo_scavenger"], "oddo_set_the_haft"],
+  ravel: [10, 0, ["ravel_sharp_teeth", "ravel_steady_hand", "ravel_anatomy", "ravel_bleeder", "ravel_spare_rack", "ravel_strong_brew", "ravel_powder_then_cut", "ravel_fees", "ravel_measured_breath", "ravel_vitriol"], "ravel_vitriol"],
+};
+const box = document.getElementById("crew3");
+for (const crew of Object.keys(MINI)) {
+  // Ravel's Lunge stays unlearned here, to show a dashed move on the line.
+  const st = makeState(crew, ...MINI[crew]);
+  const card = document.createElement("div");
+  card.className = "mini";
+  box.appendChild(card);
+  const draw = () => {
+    const t = TREES[crew];
+    card.innerHTML = `<div><h3>${t.who}</h3><div class="fights">${t.fights}</div>${t.branches.map(br => branchHtml(st, t, br)).join("")}</div>` +
+      `<div>${detailHtml(st, t, st.sel)}</div>${movesHtml(st, t)}`;
+    wire(card, st, draw);
+  };
+  draw();
+}
+
+// ---- Section 3: briefing line and the first-use tip ----
+{
+  const t = TREES.brenner, st = makeState("brenner", ...PRESETS.mid);
+  const known = t.branches.flatMap(b => b.nodes).filter(n => n.move && st.learned.has(n.id));
+  document.getElementById("briefnote").innerHTML = `${t.fights}<span class="new"><b>Moves:</b> ${known.map(n => `${n.name} (${n.how.replace(/^(Hold|Attack)/, m => m.toLowerCase())})`).join(", ")}.</span>`;
+}
+const TIPS = {
+  shield_bash: ["A new move: Shield bash", "You've just turned a blow. Press [F] now, while he's still off balance, and the shield's rim puts him on his heels. It costs 15 stamina."],
+  overhand_chop: ["A new move: Overhand chop", "Hold [Left mouse] for half a second, then let go: an overhand chop that takes everyone in front of you. It costs 28 stamina. Good for a pavise or a shock trooper."],
+  roll_cut: ["A new move: Roll cut", "Press [Left mouse] near the end of a roll and you come up cutting, a wide stroke. Catch the last man of a line, or a crossbowman winding his bow."],
+  guarded_thrust: ["A new move: Guarded thrust", "Hold [Right mouse] to block, then press [Left mouse]: you thrust with the shield still up. It costs 18 stamina. Good against a warden's hook or a duellist."],
+};
+function drawTip(id) {
+  document.getElementById("tipcard").innerHTML = `<span class="t">${TIPS[id][0]}</span><span class="w">${keys(TIPS[id][1])}</span><span class="f">Tips show once. Read them again in the journal.</span>`;
+}
+document.querySelectorAll("[data-tip]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-tip]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  drawTip(b.dataset.tip);
+}));
+drawTip("shield_bash");
+
+// Scale each 1600x900 screen to its frame.
+const fit = () => document.querySelectorAll(".frame").forEach(frame => {
+  frame.querySelector(".screen").style.transform = `scale(${frame.clientWidth / 1600})`;
+});
+new ResizeObserver(fit).observe(document.body);
+fit();
+</script>
+</body>
+</html>

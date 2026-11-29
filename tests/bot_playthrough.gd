@@ -357,7 +357,7 @@ func _play(district: StringName, seed: int, damage_scale: float, difficulty: Str
 	for action in ["attack", "dodge", "interact", "block", "shove"]:
 		Input.action_release(action)
 	var result := {"district": district, "seed": seed, "difficulty": difficulty, "outcome": outcome,
-		"time": time, "damage": raw_damage, "kills": kills, "condition": String(raid.condition), "calls": calls, "hunter": hunter, "advantages": raid_state.advantages.size(),
+		"time": time, "damage": raw_damage, "kills": kills, "coin": int(raid.coins_found), "condition": String(raid.condition), "calls": calls, "hunter": hunter, "advantages": raid_state.advantages.size(),
 		"sections": raid.sections.size(), "note": note, "sturdy": "", "sturdy_note": "",
 		"scale": damage_scale, "damage_by": damage_by.duplicate(), "death": death_note,
 		"blocks": blocks, "parries": parries, "dressings": player.dressings, "crew": crew, "rolls": rolls, "chained": chained, "nudges": nudges,
@@ -1271,9 +1271,9 @@ func _row(r: Dictionary) -> String:
 	var extra := ""
 	if r.sturdy != "":
 		extra = "  | invulnerable replay: %s %s" % [r.sturdy, r.sturdy_note]
-	return "%-12s seed %-4d %-9s %-8s %-7s calls %d %5.0fs  dmg taken %4.0f  kills %2d  adv %d  blocked %d  parried %d  rolled %d (+%d)  dressings left %d  %s%s
+	return "%-12s seed %-4d %-9s %-8s %-7s calls %d %5.0fs  dmg taken %4.0f  kills %2d  coin %3d  adv %d  blocked %d  parried %d  rolled %d (+%d)  dressings left %d  %s%s
       damage by %s  %s" % [
-		r.district, r.seed, r.difficulty, r.outcome, r.condition if r.condition != "" else "quiet", r.calls, r.time, r.damage, r.kills, r.advantages, r.blocks, r.parries, r.rolls, r.chained, r.dressings, r.note, extra, r.damage_by, r.death]
+		r.district, r.seed, r.difficulty, r.outcome, r.condition if r.condition != "" else "quiet", r.calls, r.time, r.damage, r.kills, r.get("coin", 0), r.advantages, r.blocks, r.parries, r.rolls, r.chained, r.dressings, r.note, extra, r.damage_by, r.death]
 
 
 func _report(ms: int) -> void:

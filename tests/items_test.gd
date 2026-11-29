@@ -374,10 +374,10 @@ func _quartermaster() -> void:
 	week = campaign.week
 	stock = items.quartermaster_stock(week)
 	campaign.coin = 1000
-	var price := roundi(ItemData.worth(stock[0]) * 2.5)
+	var price := roundi(ItemData.worth(stock[0]) * 3.0)
 	var spare_before: int = items.spare.size()
-	_expect(items.stock_price(0) == price and roundi(ItemData.worth(ItemData.gear(&"sword", 2)) * items.STOCK_MARKUP) == 150,
-		"he asks two and a half times worth (%d; a Forged sword 150)" % items.stock_price(0))
+	_expect(items.stock_price(0) == price and roundi(ItemData.worth(ItemData.gear(&"sword", 2)) * items.STOCK_MARKUP) == 180,
+		"he asks three times worth (%d; a Forged sword 180)" % items.stock_price(0))
 	_expect(campaign.buy_gear(0) and campaign.coin == 1000 - price and items.spare.size() == spare_before + 1 and items.spare[-1] == stock[0] and items.stock_sold[0],
 		"buying spends %d, puts the piece in the stores, and marks it sold" % price)
 	_expect(not campaign.buy_gear(0) and campaign.coin == 1000 - price, "a sold piece can't be bought twice")

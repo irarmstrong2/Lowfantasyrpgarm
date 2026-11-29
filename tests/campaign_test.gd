@@ -56,7 +56,7 @@ func _run() -> void:
 	_expect(not paused, "closing the report resumes")
 
 	var items: Node = root.get_node("Items")
-	_expect(campaign.smith_upgrade("brenner") and items.wearing("brenner").weapon.tier == 1 and campaign.coin == 50, "the smith reforges for 40 coin")
+	_expect(campaign.smith_upgrade("brenner") and items.wearing("brenner").weapon.tier == 1 and campaign.coin == 30, "the smith reforges for 60 coin")
 	var bonus: Dictionary = campaign.crew_bonus("brenner")
 	_expect(is_equal_approx(bonus.max_health, 112.0) and is_equal_approx(bonus.damage_mult, 1.1 * 1.2), "crew bonus reflects level and the Issue sword (%s)" % [bonus])
 	_expect(campaign.dressings_for_raid() == 2, "two dressings per raid without the apothecary")
@@ -160,7 +160,7 @@ func _run() -> void:
 	# A failed raid wounds; quiet weeks heal.
 	raid_state.begin(&"saltmarket", "brenner", 200)
 	report = campaign.finish_raid(false, 50, 0, false)
-	_expect(campaign.hold[&"saltmarket"] == 3 and campaign.coin == 50, "a failed raid changes no Hold and loses its loot")
+	_expect(campaign.hold[&"saltmarket"] == 3 and campaign.coin == 30, "a failed raid changes no Hold and loses its loot")
 	_expect(brenner.wounded == 2 and not campaign.available_crew().has("brenner"), "failure leaves Brenner out for two raids")
 	_expect(not report.won and report.wounded == 2 and report.coin == 0, "the report shows the wound and the lost loot")
 	report = campaign.lie_low()
@@ -861,7 +861,7 @@ func _upper_city() -> bool:
 	var coin_before: int = campaign.coin
 	var pots: int = root.get_node("Items").kit.get(&"fire_pot", 0)
 	campaign.lie_low()
-	_expect(campaign.coin >= coin_before + 70 and root.get_node("Items").kit.get(&"fire_pot", 0) == pots + 1,
+	_expect(campaign.coin >= coin_before + 50 and root.get_node("Items").kit.get(&"fire_pot", 0) == pots + 1,
 		"the moneylender, the Treasury and the armoury pay at the week's end (%d → %d)" % [coin_before, campaign.coin])
 
 	# Escalation: one more Varn per ambush at high Notice, and one more in the Citadel.

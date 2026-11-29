@@ -11,6 +11,8 @@ const BREATHER_HEAL := 15.0
 const CARD := "res://scripts/ui/district_card.gd"
 const PENS_JOB := "res://scripts/raid/pens_job.gd"
 const DISTRICT_SKY := preload("res://scripts/raid/district_sky.gd")
+## A strongbox's coin by city tier (Waterside, Low Town, Terraces, Citadel).
+const STRONGBOX_COIN: Array[Vector2i] = [Vector2i(15, 35), Vector2i(25, 45), Vector2i(35, 60), Vector2i(45, 75)]
 ## The rebellion's jobs, by objective (scripts/raid/rebel_job.gd).
 const REBEL_JOBS := {&"gallows": "res://scripts/raid/gallows_job.gd", &"collaborator": "res://scripts/raid/collaborator_job.gd",
 	&"bread": "res://scripts/raid/bread_job.gd", &"armoury": "res://scripts/raid/armoury_job.gd"}
@@ -578,7 +580,9 @@ func _on_coffer_opened(coffer: Node3D) -> void:
 
 func _on_cache_opened(cache: Node3D) -> void:
 	var bonus := _crew_bonus()
-	var found := roundi(randi_range(15, 35) * (1.0 + bonus.get("strongbox_coin", 0.0)) * (Campaign.QUIET_COIN if Raid.quiet else 1.0))
+	# Upper-city boxes pay for upper-city prices (by the district's tier).
+	var coin: Vector2i = STRONGBOX_COIN[clampi(int(DistrictData.get_district(district).get("tier", 1)), 1, 4) - 1]
+	var found := roundi(randi_range(coin.x, coin.y) * (1.0 + bonus.get("strongbox_coin", 0.0)) * (Campaign.QUIET_COIN if Raid.quiet else 1.0))
 	_add_coins(found, true)
 	Sfx.play("coins", cache.global_position)
 	if Raid.active:
@@ -700,9 +704,11 @@ func _officer_drops() -> void:
 
 ## The tier of an officer's piece: up the city, better kit (Waterside 0-1, Low Town 1-2, the
 ## Terraces and Citadel 2-3), and Light fingers makes it one better.
+## An officer's (or rearguard's) gear: a tier below the district's (0 / 0-1 / 1-2 / 2-3), so the
+## smith and Pell's man are the road to the top tier.
 func _officer_tier() -> int:
-	var top := clampi(int(DistrictData.get_district(district).get("tier", 1)), 1, 3)
-	return clampi(randi_range(top - 1, top) + int(_crew_bonus().get("officer_tier", 0)), 0, 3)
+	var top := clampi(int(DistrictData.get_district(district).get("tier", 1)), 1, 4)
+	return clampi(randi_range(top - 2, top - 1) + int(_crew_bonus().get("officer_tier", 0)), 0, 3)
 
 
 func _trooper_drops() -> void:
