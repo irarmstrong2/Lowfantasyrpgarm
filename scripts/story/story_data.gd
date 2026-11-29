@@ -146,7 +146,7 @@ const QUESTS := {
 		"text": "The Varn keep the city's men in pens under the tannery racks in Tanners' Row, for the levy. One of them stood the sea wall the night it fell, and won't stop telling the guards so.",
 		"steps": [
 			{"text": "Free the conscripts in Tanners' Row", "when": {"flag": "oddo_freed"},
-				"job": {"district": "tanners_row", "objective": "conscripts"}},
+				"job": {"district": "tanners_row", "objective": "conscripts", "card": "res://assets/ui/districts/tanners_row_quest_conscripts.png"}},
 			{"text": "Talk to the conscript who stood the wall", "when": {"talked": "oddo"}},
 		],
 		"reward": {"morale": 1, "crew": "oddo"},
