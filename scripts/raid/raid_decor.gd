@@ -160,6 +160,9 @@ static func _glow(at: Vector3, size: float) -> MeshInstance3D:
 
 
 static func _suppressed(template: StringName, piece: String) -> bool:
+	# Keep the selection and random draws, but do not scatter the boulder as floor debris.
+	if piece == "dungeon/rubble_half":
+		return true
 	# These raised square dirt meshes read as loose slabs on the surrounding dirt floors.
 	if template in [&"lindenhall_garden", &"lindenhall_summerhouse", &"lowtown_alley", &"shambles_yard", &"chapel_lane"] and piece == "dungeon/floor_dirt_small_weeds":
 		return true

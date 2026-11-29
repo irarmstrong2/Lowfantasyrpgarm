@@ -432,13 +432,13 @@ static func _edict_board(spot: Array, rng: RandomNumberGenerator) -> StaticBody3
 	return body
 
 
-## A barricade across the street: a timber barrier, rubble and a crate heaped against it.
+## A barricade across the street: a timber barrier, broken furniture and a crate.
 static func _barricade(spot: Array, rng: RandomNumberGenerator) -> StaticBody3D:
 	var body := _body(spot, Vector3(2.6, 1.0, 0.8))
 	body.name = "Barricade"
 	body.rotation.y = 0.0 if rng.randf() < 0.5 else PI * 0.5
 	_kit(body, "res://assets/dungeon/barrier.gltf.glb", KIT_SCALE * 0.85, Vector3.ZERO, 0.0)
-	_kit(body, "res://assets/dungeon/rubble_half.gltf.glb", KIT_SCALE, Vector3(-0.8, 0, 0.35), 0.4)
+	_kit(body, "res://assets/dungeon/table_medium_broken.gltf.glb", KIT_SCALE * 0.6, Vector3(-0.8, 0, 0.2), 0.4)
 	_kit(body, "res://assets/dungeon/box_small.gltf.glb", KIT_SCALE, Vector3(0.7, 0, 0.3), 0.3)
 	return body
 
@@ -453,7 +453,9 @@ static func _burned_cart(spot: Array, rng: RandomNumberGenerator) -> StaticBody3
 	var charred := WorldThings._material(CHAR)
 	for mesh: MeshInstance3D in cart.find_children("*", "MeshInstance3D", true, false):
 		mesh.material_override = charred
-	_kit(body, "res://assets/dungeon/rubble_half.gltf.glb", KIT_SCALE, Vector3(0.6, 0, 1.1), 1.2)
+	var wreckage := _kit(body, "res://assets/dungeon/table_medium_broken.gltf.glb", KIT_SCALE * 0.6, Vector3(0.6, 0, 1.1), 1.2)
+	for mesh: MeshInstance3D in wreckage.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_override = charred
 	return body
 
 

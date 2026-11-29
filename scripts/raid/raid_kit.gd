@@ -6,6 +6,7 @@ extends RefCounted
 
 ## Gives the batched level geometry its grime (soot, damp, mottling); see scripts/fx/grim_surfaces.gd.
 const GRIM := preload("res://scripts/fx/grim_surfaces.gd")
+const RUBBLE_ART := preload("res://scripts/fx/rubble_cover_art.gd")
 ## Scale that puts each kit on the 3 m tile grid used by sections.
 const DUNGEON_SCALE := 0.75
 const TOWN_SCALE := 3.0
@@ -17,6 +18,13 @@ var _piece_of := {}  # Mesh -> the piece it came from, which picks its grim styl
 
 ## Places a kit piece. `name` is "dungeon/<file>" or "town/<file>" without extension.
 func add(piece: String, where: Transform3D) -> void:
+	if piece == "dungeon/rubble_half":
+		for part in RUBBLE_ART.parts():
+			var mesh: Mesh = part[0]
+			if not _batches.has(mesh):
+				_batches[mesh] = []
+			_batches[mesh].append(where * part[1])
+		return
 	var scale := DUNGEON_SCALE if piece.begins_with("dungeon/") else TOWN_SCALE
 	var placed := where * Transform3D(Basis.from_scale(Vector3.ONE * scale), Vector3.ZERO)
 	for part in _parts(piece):
