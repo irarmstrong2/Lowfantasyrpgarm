@@ -9,6 +9,31 @@ const DEPOSITS := {
 	&"saltmarket": [Color(0.59, 0.58, 0.52), 0.58, 1], # crusted salt and brine
 	&"tanners_row": [Color(0.23, 0.18, 0.10), 0.78, 2], # lye and tannery runoff
 	&"shambles": [Color(0.28, 0.09, 0.065), 0.72, 3], # old butcher-yard stains
+	&"goldsmiths_walk": [Color(0.25, 0.20, 0.12), 0.72, 7], # assay dust, boot dirt, worn ochre plaster
+	&"bourse": [Color(0.20, 0.18, 0.15), 0.70, 8], # tracked grime across the trading floor
+	&"lindenhall": [Color(0.16, 0.24, 0.10), 0.82, 9], # damp moss below garden stonework
+	&"outer_ward": [Color(0.21, 0.15, 0.085), 0.86, 10], # trampled mud, straw, iron runoff
+	&"treasury": [Color(0.19, 0.18, 0.16), 0.76, 11], # pale worn stone, soot and vault dust
+	&"keep": [Color(0.18, 0.13, 0.085), 0.88, 12], # soldiers' mud over the old ceremonial finish
+}
+
+## Only authored fixtures: x/z/radius/type (0 boots/work, 1 brazier soot, 2 garden damp).
+const UPPER_WORK_SITES := {
+	&"goldsmiths_walk": {&"goldsmiths_row": "iAmgf", &"goldsmiths_assay": "DEQf"},
+	&"bourse": {&"bourse_floor": "DEQf", &"bourse_strongroom": "AEQf"},
+	&"lindenhall": {&"lindenhall_garden": "FLJef", &"lindenhall_summerhouse": "Lef"},
+	&"outer_ward": {&"ward_wallwalk": "hJkbfC", &"outer_gatehouse": "f", &"barracks": "NzTf"},
+	&"treasury": {&"treasury_vault": "AQSzf", &"treasury_cells": "Bzf"},
+	&"keep": {&"keep_hall": "DEaf", &"keep_throne": "af", &"barracks": "NzTf"},
+}
+## Dressed stone and surviving painted lime finish, kept on private material copies.
+const UPPER_FINISHES := {
+	&"goldsmiths_walk": [Color(0.66, 0.59, 0.45), Color(0.51, 0.35, 0.16)],
+	&"bourse": [Color(0.49, 0.52, 0.53), Color(0.25, 0.34, 0.36)],
+	&"lindenhall": [Color(0.59, 0.63, 0.49), Color(0.40, 0.49, 0.31)],
+	&"outer_ward": [Color(0.43, 0.42, 0.36), Color(0.29, 0.28, 0.22)],
+	&"treasury": [Color(0.54, 0.54, 0.49), Color(0.31, 0.35, 0.34)],
+	&"keep": [Color(0.43, 0.46, 0.48), Color(0.28, 0.23, 0.20)],
 }
 
 var _materials: Dictionary = {}
@@ -84,6 +109,8 @@ func _find_work_sites(raid: Node) -> void:
 			&"shambles":
 				if cell.template in [&"shambles_yard", &"slaughter_hall"]:
 					markers = "TWk"
+		if UPPER_WORK_SITES.has(district):
+			markers = UPPER_WORK_SITES[district].get(cell.template, "")
 		if markers.is_empty() or template.is_empty():
 			continue
 		var center: Vector3 = RaidGenerator.cell_center(cell.pos)
@@ -93,14 +120,23 @@ func _find_work_sites(raid: Node) -> void:
 				if not line[col] in markers or _work_sites.size() >= 32:
 					continue
 				var at := center + Vector3(-12.0 + 3.0 * (col + 0.5), 0, -12.0 + 3.0 * (row + 0.5))
-				_work_sites.append(Vector4(at.x, at.z, 4.0, 0.0))
+				var radius := 4.0
+				var kind := 0.0
+				if UPPER_WORK_SITES.has(district):
+					if line[col] == "f":
+						radius = 5.5
+						kind = 1.0
+					elif district == &"lindenhall" and line[col] in "FL":
+						radius = 6.0
+						kind = 2.0
+				_work_sites.append(Vector4(at.x, at.z, radius, kind))
 
 
 ## Existing kit pieces are arranged on or immediately beside existing cover. They add no
 ## collision or navigation sources, and do not occupy the clear entrances and fighting lanes.
 func _dress_workplaces(raid: Node) -> void:
 	var district := StringName(raid.get("district"))
-	if district in [&"quays", &"candle_lane", &"weavers_steps"]:
+	if district in [&"quays", &"candle_lane", &"weavers_steps"] or UPPER_WORK_SITES.has(district):
 		return # Surface-only passes retain the existing stock and combat lanes.
 	var kit := RaidKit.new()
 	var decor := Node3D.new()
@@ -191,6 +227,10 @@ func _copy_material(source: ShaderMaterial, treatment: Array) -> ShaderMaterial:
 		copy.set_shader_parameter("district_wear_kind", treatment[2])
 		copy.set_shader_parameter("district_work_sites", _work_sites)
 		copy.set_shader_parameter("district_work_site_count", _work_sites.size())
+		var district := StringName(get_parent().get("district"))
+		if UPPER_FINISHES.has(district):
+			copy.set_shader_parameter("district_stone", UPPER_FINISHES[district][0])
+			copy.set_shader_parameter("district_plaster", UPPER_FINISHES[district][1])
 		_materials[source] = copy
 	return _materials[source]
 

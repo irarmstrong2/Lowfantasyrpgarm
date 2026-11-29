@@ -33,7 +33,10 @@ uniform float rain : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 district_deposit : source_color = vec3(1.0);
 uniform float district_deposit_strength : hint_range(0.0, 1.0) = 0.0;
 uniform int district_wear_kind = 0; // 1 salt, 2 tannery, 3 slaughter yard, 4 dock brine, 5 tallow, 6 dye
-uniform vec4 district_work_sites[32]; // world x,z and radius around existing work fixtures
+// 7 goldsmiths, 8 bourse, 9 gardens, 10 wall, 11 treasury, 12 keep. Defaults leave earlier passes intact.
+uniform vec3 district_stone : source_color = vec3(1.0);
+uniform vec3 district_plaster : source_color = vec3(1.0);
+uniform vec4 district_work_sites[32]; // world x,z,radius,type: 0 work, 1 fire, 2 garden
 uniform int district_work_site_count = 0;
 
 varying vec3 world_position;
@@ -107,6 +110,7 @@ void vertex() {
 void fragment() {
 	vec2 uv = UV * uv_scale.xy + uv_offset.xy;
 	vec3 colour = texture(albedo_texture, uv).rgb * albedo_color.rgb;
+	vec3 source_colour = colour;
 	colour = mix(colour, vec3(dot(colour, vec3(0.299, 0.587, 0.114))), desaturate) * recolour;
 	float big = fbm(world_position * mottle_scale);
 	float fine = fbm(world_position * 3.1);
@@ -133,6 +137,7 @@ void fragment() {
 	// Deposits have different shapes and surface qualities for each trade. They use world-space
 	// noise, so the existing setts, wood and stone remain visible underneath.
 	float district_wet = 0.0;
+	float finish_roughness = base_roughness;
 	if (district_wear_kind > 0) {
 		vec2 p = world_position.xz;
 		float ground = floor_up * (1.0 - smoothstep(0.12, 0.4, world_position.y));
@@ -141,10 +146,15 @@ void fragment() {
 		float fleck = smoothstep(0.39, 0.63, coarse * 0.75 + grain * 0.35);
 		float strength = district_deposit_strength;
 		float work_area = 0.0;
-		if (ground > 0.0) {
+		float fire_area = 0.0;
+		float garden_area = 0.0;
+		if (ground > 0.0 || district_wear_kind >= 7) {
 			for (int i = 0; i < district_work_site_count; i++) {
 				vec4 site = district_work_sites[i];
-				work_area = max(work_area, 1.0 - smoothstep(site.z * 0.35, site.z, distance(p, site.xy)));
+				float area = 1.0 - smoothstep(site.z * 0.35, site.z, distance(p, site.xy));
+				work_area = max(work_area, area);
+				if (site.w == 1.0) { fire_area = max(fire_area, area); }
+				if (site.w == 2.0) { garden_area = max(garden_area, area); }
 			}
 		}
 		if (district_wear_kind == 1) {
@@ -201,6 +211,65 @@ void fragment() {
 			vec3 dyed = colour * vec3(0.30, 0.64, 0.82) + district_deposit * 0.32;
 			colour = mix(colour, dyed, pigment * local);
 			district_wet = pigment * local * 0.24;
+		} else if (district_wear_kind >= 7 && district_wear_kind <= 12) {
+			// Neutral palette entries are masonry. Brown wood, painted cloth, foliage and gold
+			// retain their source colours; no other material or character receives this finish.
+			float chroma = max(source_colour.r, max(source_colour.g, source_colour.b)) - min(source_colour.r, min(source_colour.g, source_colour.b));
+			float masonry = (1.0 - smoothstep(0.07, 0.22, chroma)) * smoothstep(0.10, 0.30, source_colour.r);
+			float raised = smoothstep(0.35, 0.85, world_position.y);
+			float chip_noise = value_noise(world_position * 11.0);
+			float chips = smoothstep(0.55, 0.72, fine * 0.65 + chip_noise * 0.55);
+			vec3 dressed = district_stone * (0.72 + big * 0.46 + fine * 0.15);
+			colour = mix(colour, dressed, masonry * strength * 0.72);
+			// A surviving waist-height painted band, broken down to pale stone at impact scars.
+			float band = smoothstep(0.7, 0.85, world_position.y) * (1.0 - smoothstep(1.65, 1.8, world_position.y));
+			float paint = band * wall * masonry * (1.0 - chips * 0.92);
+			colour = mix(colour, district_plaster * (0.76 + big * 0.45), paint * 0.65);
+			colour = mix(colour, dressed * 1.14, chips * raised * wall * masonry * strength * 0.40);
+			// Local soot rises beside actual braziers; boot dirt follows the work furniture.
+			float smoke = fire_area * wall * (1.0 - smoothstep(0.7, 3.6, world_position.y));
+			colour *= 1.0 - smoke * (0.30 + fleck * 0.35) * strength;
+			float traffic = ground * strength * (0.12 + work_area * 0.72);
+			float trodden = smoothstep(0.33, 0.59, coarse * 0.85 + grain * 0.25);
+			float mud = traffic * trodden;
+			colour = mix(colour, district_deposit * (0.60 + grain * 0.55), mud * 0.70);
+			finish_roughness = mix(finish_roughness, 0.78, masonry * 0.55);
+			if (district_wear_kind == 7) {
+				// Ochre assay dust around shops; existing gilt is rubbed dark in chipped islands.
+				float gold = smoothstep(0.09, 0.25, source_colour.r - source_colour.b) * smoothstep(0.22, 0.52, source_colour.g);
+				colour *= 1.0 - gold * chips * 0.38;
+				colour = mix(colour, vec3(0.32, 0.25, 0.14), traffic * fleck * 0.30);
+			} else if (district_wear_kind == 8) {
+				// Shoes dragged through soot across the dark trading boards, with pale ledger dust.
+				float dragged = smoothstep(0.40, 0.58, fbm(vec3(p.x * 2.7, 3.0, p.y * 0.48)));
+				colour *= 1.0 - dragged * traffic * 0.38;
+				colour = mix(colour, vec3(0.39, 0.37, 0.30), fleck * traffic * 0.18);
+			} else if (district_wear_kind == 9) {
+				// Moss stays at tree/fountain bases and low stone, never on the tree crowns.
+				float low = wall * (1.0 - smoothstep(0.18, 1.15, world_position.y));
+				float moss = garden_area * (ground + low * masonry) * smoothstep(0.30, 0.56, coarse + grain * 0.16);
+				colour = mix(colour, district_deposit * (0.65 + grain * 0.65), moss * strength * 0.85);
+				district_wet = garden_area * ground * (0.30 + trodden * 0.30);
+			} else if (district_wear_kind == 11) {
+				// Vault lime dust collects around chests; iron-coloured runoff stains the cell bases.
+				colour = mix(colour, vec3(0.42, 0.40, 0.34), ground * work_area * fleck * 0.24);
+				colour = mix(colour, vec3(0.16, 0.12, 0.08), creep * wall * fleck * strength * 0.30);
+			} else {
+				// The wall and Keep are billets: broken straw trodden into mud, iron runoff below.
+				vec2 straw_cell = floor(p * 3.0);
+				vec2 straw_uv = fract(p * 3.0) - (0.2 + hash2(straw_cell) * 0.6);
+				vec2 axis = normalize(hash2(straw_cell + 17.0) * 2.0 - 1.0 + vec2(0.001));
+				float across = abs(dot(straw_uv, vec2(-axis.y, axis.x)));
+				float along = abs(dot(straw_uv, axis));
+				float straw = step(0.72, hash2(straw_cell + 31.0).x) * (1.0 - smoothstep(0.012, 0.04, across)) * (1.0 - smoothstep(0.18, 0.34, along));
+				colour = mix(colour, vec3(0.38, 0.29, 0.14), straw * traffic * 0.72);
+				float iron = wall * creep * smoothstep(0.37, 0.59, grain) * work_area;
+				colour = mix(colour, vec3(0.15, 0.105, 0.065), iron * strength * 0.48);
+				district_wet = mud * 0.50;
+				if (district_wear_kind == 12) {
+					colour *= 1.0 - fire_area * fleck * ground * 0.30;
+				}
+			}
 		}
 	}
 
@@ -218,7 +287,7 @@ void fragment() {
 	colour *= 1.0 - wet * 0.2;
 
 	ALBEDO = colour;
-	ROUGHNESS = mix(base_roughness, 0.18, wet);
+	ROUGHNESS = mix(finish_roughness, 0.18, wet);
 	METALLIC = metallic;
 	SPECULAR = mix(0.4, 0.65, wet);
 }
