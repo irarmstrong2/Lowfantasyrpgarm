@@ -55,6 +55,7 @@ static func cell(cell_data: Dictionary, template: Dictionary, section: Node3D) -
     _scale(art, at, false)
    elif mark == "t" and place in ["tally", "ferren"] and not fixture_replaced:
     _scale(art, at, true)
+    if place == "tally": _ledger(art, at + Vector3(0, 0, 0.82))
    elif mark in ["C", "X"] and place in ["market", "ferren", "weigh", "shed", "pans", "tally"]:
     _spill(art, at)
     if not dust_added and place in ["pans", "shed", "weigh", "tally"]:
@@ -76,9 +77,10 @@ static func cell(cell_data: Dictionary, template: Dictionary, section: Node3D) -
     _burned_wall(art, at)
    if mark == "P" and place == "shed" and cell_data.get("kind", "street") != "street":
     _cage_mark(art, at)
-   if mark == "~" and place in ["pans", "channels", "quay", "sluice"]:
+   if mark in ["~", "V"] and place in ["pans", "channels", "quay", "sluice"]:
+    # V is water too: bank only its dry neighbours, never its inlet-facing edges.
     _bank(art, at, rows, row, col, neighbours)
-    if place in ["pans", "channels"]: _pan_edge(art, at, rows, row, col)
+    if mark == "~" and place in ["pans", "channels"]: _pan_edge(art, at, rows, row, col)
 
 ## Paperwork and a sealed register on the existing counting table.
 static func _ledger(parent: Node3D, at: Vector3) -> void:
@@ -181,7 +183,10 @@ static func _cooper(parent: Node3D, at: Vector3) -> void:
  n.position = at
  parent.add_child(n)
  for x in [-0.35, 0.35]:
-  P.ring(n, 0.23, Vector3(x, 1.31, 0), IRON)
+  P.ring(n, 0.26, Vector3(x, 1.31, 0), IRON.lightened(0.20))
+ # Pale staves lie across the stack; no loose object extends into the lane.
+ for z in [-0.20, 0.0, 0.20]:
+  P.box(n, Vector3(1.16, 0.055, 0.09), Vector3(0, 1.37, z), WOOD.lightened(0.24))
 
 static func _barrel_mark(parent: Node3D, at: Vector3, mark: String) -> void:
  var n := Node3D.new()
@@ -275,10 +280,10 @@ static func _pan_edge(parent: Node3D, at: Vector3, rows: Array, row: int, col: i
   parent.add_child(n)
   var tangent := Vector3(-d.y, 0, d.x)
   var inward := Vector3(-d.x, 0, -d.y)
-  for i in 2:
-   var offset := -0.72 + i * 0.94 + 0.12 * posmod(row * 3 + col + i, 3)
-   var width := 0.10 + 0.04 * posmod(row + col * 2 + i, 3)
-   var length := 0.20 + 0.07 * posmod(row * 2 + col + i, 3)
+  for i in 3:
+   var offset := -0.90 + i * 0.77 + 0.08 * posmod(row * 3 + col + i, 3)
+   var width := 0.17 + 0.035 * posmod(row + col * 2 + i, 3)
+   var length := 0.36 + 0.09 * posmod(row * 2 + col + i, 3)
    var patch := Node3D.new()
    patch.position = tangent * offset + inward * (0.03 + 0.06 * (i % 2))
    patch.rotation.y = 0.0 if d.y != 0 else PI * 0.5
@@ -286,7 +291,7 @@ static func _pan_edge(parent: Node3D, at: Vector3, rows: Array, row: int, col: i
    P.panel(patch, PackedVector3Array([
     Vector3(-length * 0.50, 0, -width * 0.15), Vector3(-length * 0.22, 0, -width * 0.55),
     Vector3(length * 0.35, 0, -width * 0.38), Vector3(length * 0.50, 0, width * 0.18),
-    Vector3(length * 0.05, 0, width * 0.50), Vector3(-length * 0.40, 0, width * 0.35)]), Color("898a78"))
+    Vector3(length * 0.05, 0, width * 0.50), Vector3(-length * 0.40, 0, width * 0.35)]), Color("a4a493"))
 
 static func _bollard(parent: Node3D, at: Vector3) -> void:
  var n := Node3D.new()
@@ -295,6 +300,10 @@ static func _bollard(parent: Node3D, at: Vector3) -> void:
  parent.add_child(n)
  P.cylinder(n, 0.26, 0.08, Vector3(0, 0.82, 0), IRON)
  P.ring(n, 0.38, Vector3(0, 0.87, 0), Color("827254"))
+ # Short stacked turns hug the bollard; no rope crosses a walking lane or water.
+ for y in [0.91, 0.96, 1.01]:
+  var coil := P.ring(n, 0.27, Vector3(0, y, 0), Color("a18a64"))
+  coil.name = "MooringRope"
 
 ## Call after the generator has built the ring. Water meshes have flat bounds and are skipped.
 static func backdrop(raid: Node3D) -> void:
