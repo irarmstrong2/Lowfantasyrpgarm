@@ -81,17 +81,7 @@ static func _rail_rack(parent: Node3D, at: Vector3) -> void:
 	for x in [-1.20, 1.20]: P.box(rail, Vector3(0.09, 2.8, 0.09), Vector3(x, 1.45, 0), WOOD)
 	P.box(rail, Vector3(2.5, 0.12, 0.12), Vector3(0, 2.82, 0), WOOD)
 	for x in [-0.75, 0.0, 0.75]:
-		A.bar(rail, Vector3(x, 2.8, 0), Vector3(x, 2.48, 0), 0.025, IRON)
-		var hook := P.ring(rail, 0.11, Vector3(x, 2.44, 0), IRON)
-		hook.rotation.x = PI / 2.0
-		var shape := SphereMesh.new()
-		shape.radius = 0.5
-		shape.height = 1.0
-		shape.radial_segments = 8
-		shape.rings = 4
-		var cut := P.mesh(rail, shape, Vector3(x, 1.92, 0), MEAT if x != 0 else MEAT.darkened(0.2))
-		cut.scale = Vector3(0.46, 0.92, 0.36)
-		A.bar(rail, Vector3(x, 2.34, 0), Vector3(x, 2.49, 0), 0.025, IRON)
+		_hanging_cut(rail, Vector3(x, 2.78, 0), 0.47, x == 0)
 
 static func _rack(parent: Node3D, at: Vector3) -> void:
 	var rack := Node3D.new()
@@ -102,17 +92,7 @@ static func _rack(parent: Node3D, at: Vector3) -> void:
 		P.box(rack, Vector3(0.10, 2.4, 0.10), Vector3(x, 1.7, -0.53), WOOD)
 	P.box(rack, Vector3(1.34, 0.12, 0.12), Vector3(0, 2.88, -0.53), WOOD)
 	for x in [-0.32, 0.25]:
-		A.bar(rack, Vector3(x, 2.84, -0.53), Vector3(x, 2.59, -0.53), 0.025, IRON)
-		var hook := P.ring(rack, 0.105, Vector3(x, 2.55, -0.53), IRON)
-		hook.rotation.x = PI / 2.0
-		var meat := SphereMesh.new()
-		meat.radius = 0.5
-		meat.height = 1.0
-		meat.radial_segments = 8
-		meat.rings = 4
-		var cut := P.mesh(rack, meat, Vector3(x, 2.05, -0.50), MEAT if x < 0 else MEAT.darkened(0.19))
-		cut.scale = Vector3(0.39, 0.92, 0.32)
-		A.bar(rack, Vector3(x, 2.47, -0.50), Vector3(x, 2.62, -0.53), 0.035, IRON)
+		_hanging_cut(rack, Vector3(x, 2.84, -0.53), 0.38, x > 0)
 	# A small hooded work lamp is mounted to the post; its light has no shadow cost.
 	var lamp := Node3D.new()
 	lamp.name = "ButchersWorkLamp"
@@ -131,9 +111,35 @@ static func _rack(parent: Node3D, at: Vector3) -> void:
 static func _trough(parent: Node3D, at: Vector3) -> void:
 	var trough := Node3D.new()
 	trough.name = "ButchersBloodTrough"
-	trough.position = at + Vector3(0.48, 0.16, 0)
+	trough.position = at + Vector3(0.48, 0.84, 0)
 	parent.add_child(trough)
 	P.box(trough, Vector3(0.48, 0.09, 1.32), Vector3.ZERO, WOOD)
 	for x in [-0.21, 0.21]: P.box(trough, Vector3(0.06, 0.18, 1.32), Vector3(x, 0.10, 0), WOOD)
 	for z in [-0.63, 0.63]: P.box(trough, Vector3(0.42, 0.18, 0.06), Vector3(0, 0.10, z), WOOD)
 	P.box(trough, Vector3(0.34, 0.012, 1.16), Vector3(0, 0.065, 0), Color("6c2925"))
+
+# A real open hook and tapered cuts with a pale bone/fat edge: visible at the raid camera.
+static func _hanging_cut(parent: Node3D, anchor: Vector3, width: float, dark: bool) -> void:
+	var hook := Node3D.new()
+	hook.name = "ButchersHookAndCut"
+	hook.position = anchor
+	parent.add_child(hook)
+	A.bar(hook, Vector3(0, 0, 0), Vector3(0, -0.22, 0), 0.035, IRON.lightened(0.18))
+	A.bar(hook, Vector3(0, -0.22, 0), Vector3(0.08, -0.30, 0), 0.035, IRON.lightened(0.18))
+	A.bar(hook, Vector3(0.08, -0.30, 0), Vector3(0.16, -0.25, 0), 0.035, IRON.lightened(0.18))
+	var meat := SphereMesh.new()
+	meat.radius = 0.5
+	meat.height = 1.0
+	meat.radial_segments = 8
+	meat.rings = 4
+	var flesh := MEAT.darkened(0.15) if dark else MEAT
+	var body := P.mesh(hook, meat, Vector3(0, -0.73, 0), flesh)
+	body.scale = Vector3(width, 0.68, width * 0.82)
+	# Split hindquarters and short pale shanks give the cut an animal silhouette.
+	for side in [-1.0, 1.0]:
+		var leg := P.cylinder(hook, width * 0.14, 0.35, Vector3(side * width * 0.25, -1.18, 0), flesh.darkened(0.08))
+		leg.rotation.z = side * 0.12
+		P.cylinder(hook, 0.04, 0.11, Vector3(side * width * 0.27, -1.40, 0), Color("b6a68d"))
+	# Contrasting rib/fat lines remain visible in red lamplight.
+	for i in 3:
+		P.box(hook, Vector3(width * (0.56 - i * 0.08), 0.025, 0.025), Vector3(0, -0.62 - i * 0.13, width * 0.36), Color("c39b85"))
