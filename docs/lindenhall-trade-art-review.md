@@ -1,0 +1,7 @@
+# Lindenhall garden work — 14d
+
+Garden and summerhouse benches receive a seed tray, soil, cuttings, a pot, hand trowel and a small warm lantern. These are visual additions within existing bench footprints; landmark-claimed benches are skipped. No layout, collision, navigation or existing geometry is changed. Existing general floor scatter is untouched; clippings are gathered on the benches. Shared rooms and rooms without a suitable bench are deliberately left alone.
+
+Call `await preload("res://scripts/fx/lindenhall_trade_art.gd").dress(raid)` after adding a Lindenhall raid to the tree. The helper waits for DistrictLandmarkArt and is idempotent; it is not wired into gameplay. Concurrent calls converge after the landmark finishes. It only supports generated raids with that landmark node and layout.
+
+Matched stage-three raid-camera captures, before and after manual application on the same raid, are in `C:/Users/irarm/Documents/Corvasse-review/14d-lindenhall-trade-20261128/` with seed, camera and navigation metadata. Reproduce with `tools/render_14d_lindenhall.gd` using a rendering driver and a new `--out` directory. Animation, lighting effects and combatants may change between frames. Seed 4243 and 7319 both pass `tests/lindenhall_trade_art_test.gd`, checking idempotence, fixture footprints, collision, areas, layout and navigation. The images show the original scattered pebbles still dominate some views; removing them needs a separate shared-decor change.
