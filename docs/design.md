@@ -296,3 +296,4 @@ Every district falls over three raids the same way (`DistrictData` "operation"):
 
 - **Street gibbet figure:** the existing rig hangs upright with lowered limbs and bowed head, retaining the original neck anchor and sway (see docs/play-art-fixes-review.md).
 - **Crew portraits:** Oddo and Ravel use shoulder portraits exported from Player.set_crew, keeping the in-game face, costume, tint and equipment.
+- **Quays cell dressing:** timber sheds, stone customs fronts, roof pieces, hoists, net racks, rope coils, trade signs, mooring skiffs and iron bollards follow the authored tile footprints; collision and baked navigation are retained. Camera-side cutaways stay low and repeated parts are batched.

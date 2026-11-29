@@ -11,6 +11,7 @@ const RACKS := preload("res://scripts/fx/rebellion_racks_art.gd")
 const TOWNSFOLK := preload("res://scripts/fx/townsfolk_art.gd")
 const STREET_GIBBET := preload("res://scripts/fx/street_gibbet_art.gd")
 const UPRISING_MARKS := preload("res://scripts/fx/uprising_marks_art.gd")
+const QUAYS_CELLS := preload("res://scripts/fx/quays_cells_art.gd")
 const WOOD := Color("594432")
 const IRON := Color("565b54")
 const ROPE := Color("9b8967")
@@ -32,6 +33,10 @@ func _begin() -> void:
 		await get_tree().process_frame
 	if not is_instance_valid(_raid): return
 	dress()
+	var landmarks := _raid.get_node_or_null("DistrictLandmarkArt")
+	while is_instance_valid(_raid) and is_instance_valid(landmarks) and not landmarks.finished:
+		await get_tree().process_frame
+	if is_instance_valid(_raid): QUAYS_CELLS.dress(_raid)
 
 func dress() -> void:
 	if dressed: return

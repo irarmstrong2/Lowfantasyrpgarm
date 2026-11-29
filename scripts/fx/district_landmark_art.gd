@@ -28,6 +28,9 @@ func _dress() -> void:
 		return
 	while raid.get("nav_ready") == false:
 		await get_tree().process_frame
+	if raid.district == &"quays" and not raid.layout.cells.is_empty() and raid.layout.cells[0].get("map", false):
+		finished = true
+		return
 	var candidates := _candidates(raid)
 	for candidate: Dictionary in _candidates(raid,true):
 		var plan := _replacement_plan(raid,candidate)
