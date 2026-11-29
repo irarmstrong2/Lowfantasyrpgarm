@@ -18,7 +18,8 @@ static func dress(owner_raid: Node3D) -> Node3D:
 
 func _build() -> void:
 	for cell: Dictionary in raid.layout.cells:
-		var rows: Array = SectionTemplates.TEMPLATES[cell.template].rows
+		var template: Dictionary = SectionTemplates.TEMPLATES[cell.template]
+		var rows: Array = template.rows
 		for row in 8:
 			for col in 8:
 				if rows[row][col] != "d": continue
@@ -40,6 +41,11 @@ func _build() -> void:
 				add_child(mount)
 				mount.position = wall + normal * 1.54
 				mount.rotation.y = atan2(normal.x,normal.z)
+				# The visible figure is smaller than the tile kit. Camera-side wall blocks
+				# are half-height, so their doors must fit the same cutaway silhouette.
+				var cutaway := RaidGenerator._street_beyond(template, nearest.y, nearest.x)
+				var size := 0.56 if cutaway else 0.72
+				mount.scale = Vector3(size, size, 1.0)
 				P.box(mount,Vector3(1.60,2.35,0.07),Vector3(0,1.17,0),Color("292c29"))
 				for x in [-0.82,0.82]: P.box(mount,Vector3(0.12,2.4,0.13),Vector3(x,1.2,0.03),Color("817561"))
 				P.box(mount,Vector3(1.78,0.12,0.15),Vector3(0,2.4,0.03),Color("817561"))
