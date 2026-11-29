@@ -1,0 +1,11 @@
+# Bourse, Treasury and Keep cover placement
+
+The Bourse's four prepared-meal tables and its loose coin stack now use plain counting tables. The Treasury's two loose coin piles likewise use counting tables. `T` and `E` have identical 1.5 × 0.8 × 1.5 m cover boxes; replacing `Q` with `T` enlarges its former 1.1 × 0.85 × 1.25 m box slightly in plan. The tables remain on the original 3 m grid. In the Keep, the two `E` tables move from the centre to row 4, columns 2 and 7, adjacent to the long tables. Their boxes move with them. Existing spawn, coffer, brazier, long table, pillar, shelf and chair markers remain in place. No gate or objective markers were removed.
+
+The landmark system can replace an existing table with a trade fixture while retaining its collision; the Bourse capture still shows this fixture. Plain counting tables intentionally have no extra ledgers or coin props. The Keep's dining tables are beside the long table positions, although a landmark can replace an adjacent long table.
+
+## Review and checks
+
+`C:/Users/irarm/Documents/Corvasse-review/14c-cover/` contains before and after PNGs for all three districts and JSON evidence. They are separate generated stage-3 raids, both seed 4243, with the same room, camera target, exploration FOV 32 and offset (12,12,12); the player is placed for framing. The original template was used for before and the edited template for after. Dynamic lighting, particles and actor animation may differ between runs. These are one seed and one camera per district, not exhaustive playtesting.
+
+`tests/raid_cover_placement_test.gd` builds the actual sections, checks each changed cover collider's position and dimensions, preserves the existing special markers and confirms eight Treasury coffers are instantiated. `tools/render_14c_cover.gd` uses an isolated temporary campaign save, checks paths from the selected room to all spawn markers and to instantiated strongboxes/objectives, and captures the views. In the updated raids it checked 18/20/20 spawn markers and 15/13/2 strongboxes or objectives in Bourse/Treasury/Keep respectively. The path test checks the nearest navmesh point within 2.5 m of a target; it is not an interaction or combat simulation. No claim is made that navmesh geometry is identical: the Keep cover moved and the coin-stack replacements are wider.

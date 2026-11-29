@@ -164,14 +164,14 @@ const TEMPLATES := {
 		"A..f...A",
 		"#cs..u.#",
 		"H#i..i#H"]},
-	# The trading floor: pillars, clothed tables, the day's coin still out.
+	# The trading floor: pillars and plain counting tables among the long desks.
 	&"bourse_floor": {"floor": "dungeon/floor_wood_large_dark", "rows": [
 		"a......a",
 		"yDys.yDy",
 		".y....y.",
-		"..QE.E..",
+		"..TT.T..",
 		"....s...",
-		"aE....Ea",
+		"aT....Ta",
 		"f......f",
 		"a.y..y.a"]},
 	# The summer gardens: a fountain, tall trees, stone rails and benches.
@@ -195,14 +195,14 @@ const TEMPLATES := {
 		"..J..J..",
 		"kbf.s.bk",
 		"##h..h##"]},
-	# The vaults: shelved walls, gold chests, coin on the floor.
+	# The vaults: shelved walls, gold coffers and counting surfaces.
 	&"treasury_vault": {"floor": "dungeon/floor_tile_large", "rows": [
 		"SSA..ASS",
 		"A..s...A",
-		".p.Q..p.",
+		".p.T..p.",
 		"........",
 		"..A..A..",
-		".p..Q.p.",
+		".p..T.p.",
 		".zf..s.z",
 		"SSA..ASS"]},
 	# The great hall: carved pillars, long tables, braziers at the high end.
@@ -210,8 +210,8 @@ const TEMPLATES := {
 		"a.f..f.a",
 		"y.s..s.y",
 		"aD....Da",
-		"........",
-		".y.EE.y.",
+		".E....E.",
+		".y....y.",
 		"aD....Da",
 		"...s....",
 		"a.f..f.a"]},
