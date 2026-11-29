@@ -3,6 +3,7 @@ extends Node
 
 const GRIM := preload("res://scripts/fx/grim_surfaces.gd")
 const FLOOR_CORRECTION := preload("res://scripts/fx/floor_correction_art.gd")
+const TRADE_FLOOR_DETAILS := preload("res://scripts/fx/trade_floor_details_art.gd")
 const SHAMBLES_TRADE := preload("res://scripts/fx/shambles_trade_art.gd")
 const TANNERS_TRADE := preload("res://scripts/fx/tanners_trade_art.gd")
 const KEEP_TRADE := preload("res://scripts/fx/keep_trade_art.gd")
@@ -80,7 +81,9 @@ func _apply() -> void:
 	_dress_tannery(raid)
 	_dress_workplaces(raid)
 	if raid.district == &"shambles":
-		SHAMBLES_TRADE.dress(raid)
+		await SHAMBLES_TRADE.dress(raid)
+		if not is_instance_valid(raid) or not raid.is_inside_tree():
+			return
 	elif raid.district == &"tanners_row":
 		TANNERS_TRADE.dress(raid)
 	elif raid.district == &"keep":
@@ -126,6 +129,7 @@ func _apply() -> void:
 				batch.multimesh.mesh = copy
 	_update_rain()
 	# The floor helper needs the finished district materials and stable landmark batches.
+	var floor_status := "no_rooms"
 	if FLOOR_CORRECTION.TARGETS.has(StringName(raid.district)):
 		var landmarks := raid.get_node_or_null("DistrictLandmarkArt")
 		while is_instance_valid(raid) and is_instance_valid(landmarks) and not landmarks.finished:
@@ -133,8 +137,31 @@ func _apply() -> void:
 		if not is_instance_valid(raid) or not raid.is_inside_tree():
 			return
 		var floor_report: Dictionary = FLOOR_CORRECTION.dress(raid)
+		floor_status = floor_report.status
 		if floor_report.status not in ["applied", "no_rooms"]:
 			push_warning("District floor correction skipped: %s" % str(floor_report))
+	if TRADE_FLOOR_DETAILS.ROOMS.has(StringName(raid.district)):
+		var has_rooms := false
+		for cell: Dictionary in raid.layout.cells:
+			if TRADE_FLOOR_DETAILS.ROOMS[raid.district].has(cell.template):
+				has_rooms = true
+				break
+		if not has_rooms:
+			raid.set_meta("trade_floor_details_report", {"status": "no_rooms"})
+			return
+		var landmarks := raid.get_node_or_null("DistrictLandmarkArt")
+		while is_instance_valid(raid) and is_instance_valid(landmarks) and not landmarks.finished:
+			await get_tree().process_frame
+		if not is_instance_valid(raid) or not raid.is_inside_tree():
+			return
+		var detail_report: Dictionary
+		if not is_instance_valid(landmarks) or (raid.district == &"tanners_row" and floor_status not in ["applied", "no_rooms"]):
+			detail_report = {"status": "art_not_ready"}
+		else:
+			detail_report = TRADE_FLOOR_DETAILS.dress(raid)
+		raid.set_meta("trade_floor_details_report", detail_report)
+		if detail_report.status not in ["applied", "no_rooms"]:
+			push_warning("Trade floor details skipped: %s" % str(detail_report))
 
 
 ## Landmarks may replace a fixture's mesh; wait so details never float over a removed support.

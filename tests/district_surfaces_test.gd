@@ -114,13 +114,15 @@ func _case(district: StringName) -> void:
 			&"lindenhall": "LindenhallTradeArt", &"outer_ward": "OuterWardTradeArt",
 			&"treasury": "TreasuryTradeArt", &"keep": "KeepTradeArt"}
 		var trade: Node = raid.get_node_or_null(trade_roots[district])
+		var floor_details: Node = raid.get_node_or_null("TradeFloorDetails") if district == &"keep" else null
 		_expect(trade != null, "%s creates its trade art" % district)
 		for prior: Node in nodes:
 			_expect(prior in after_nodes, "%s retains existing nodes" % district)
 		for added: Node in after_nodes:
 			if added in nodes: continue
 			var corrected := not floor_plan.is_empty() and added is MultiMeshInstance3D and added.get_parent() == raid.get_node("Geometry") and String(added.name).begins_with("CorrectedFloorBatch")
-			_expect((trade != null and (added == trade or trade.is_ancestor_of(added))) or corrected, "%s only adds trade art or corrected floor batches" % district)
+			var detail_node := floor_details != null and (added == floor_details or floor_details.is_ancestor_of(added))
+			_expect((trade != null and (added == trade or trade.is_ancestor_of(added))) or corrected or detail_node, "%s only adds trade art or floor visuals" % district)
 			_expect(not added is CollisionObject3D and not added is CollisionShape3D and not added is NavigationRegion3D, "%s adds visual-only trade art" % district)
 	var added_floors := 0
 	if not floor_plan.is_empty() and raid.has_meta("floor_correction_report"):
