@@ -10,6 +10,7 @@ signal finished(won: bool)
 const BREATHER_HEAL := 15.0
 const CARD := "res://scripts/ui/district_card.gd"
 const PENS_JOB := "res://scripts/raid/pens_job.gd"
+const DISTRICT_SKY := preload("res://scripts/raid/district_sky.gd")
 ## The rebellion's jobs, by objective (scripts/raid/rebel_job.gd).
 const REBEL_JOBS := {&"gallows": "res://scripts/raid/gallows_job.gd", &"collaborator": "res://scripts/raid/collaborator_job.gd",
 	&"bread": "res://scripts/raid/bread_job.gd", &"armoury": "res://scripts/raid/armoury_job.gd"}
@@ -255,10 +256,11 @@ func _officer_letter() -> void:
 
 
 func _start_sound() -> void:
+	# The tier's own raid music and the district's own sounds and sky.
+	Music.raid_tier = int(DistrictData.get_district(district).get("tier", 0))
 	Music.play(&"raid")
-	var loops := [&"wind"]
-	if district == &"quays":
-		loops.append(&"harbour")
+	DISTRICT_SKY.apply(get_node_or_null("NightEnvironment"), district)
+	var loops: Array = DistrictData.AMBIENCE.get(district, [&"wind"]).duplicate()
 	if raining():
 		loops.append(&"rain")
 	Music.ambience(loops)

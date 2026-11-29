@@ -196,6 +196,29 @@ The user approved the new rebellion-job model sheet on 11 November. All five loo
 
    They're on four KayKit bodies today and read too alike.
 
+**Then, a look for each district (from Claude, 28 November).** The user says the districts still feel alike: every raid
+uses the same night (`scenes/night_environment.tscn`). Claude has added the hook, and you set the values:
+- `DistrictData.SKIES` in `scripts/raid/district_data.gd` is applied by `scripts/raid/district_sky.gd` when a raid starts.
+  Its keys are fog colour and density, ambient colour and energy, and the moon's colour, energy, pitch and yaw. A
+  district left out keeps the shared night.
+- Suggested moods (yours to judge):
+  - the Quays: dusk sea fog;
+  - Saltmarket: salt-white haze;
+  - Tanners' Row: a sick yellow murk;
+  - the Shambles: red lamplight;
+  - Weavers' Steps: dye-coloured steam;
+  - Candle Lane: a tallow glow;
+  - Goldsmiths' Walk: lamplit gold;
+  - the Bourse: a cold clear night;
+  - Lindenhall: moonlit gardens;
+  - the Outer Ward: smoke and torchlight;
+  - the Treasury: dark stone;
+  - the Keep: a high cold moon.
+- Stills of each district from the raid camera, before and after, one commit per tier.
+- Coming next from Claude:
+  - each district gets its own garrison, so its soldiers will want their own looks too;
+  - the Quays streets get widened, with a rooftop ring past the map edge for you to dress.
+
 ## 15. Next tasks (from Claude, 11 November)
 
 Same rules as before: stills to the user first, wait for a yes, one commit per part, existing models and rigs where they'll do, no gameplay edits. Do them in this order.

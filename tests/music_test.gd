@@ -34,6 +34,23 @@ func _run() -> void:
 	_expect(music.current_clip() == &"combat", "the drums linger a moment after the ambush")
 	await create_timer(music.COMBAT_LINGER + 0.3).timeout
 	_expect(music.current_clip() == &"raid", "the raid track comes back after the ambush")
+	# A tier with its own track plays it; one without falls back to the shared raid and drums.
+	music.raid_tier = 2
+	var had: bool = music._clips.has(&"raid_2")
+	if not had:
+		music._clips[&"raid_2"] = music._clips[&"raid"]
+	_expect(music.current_clip() == &"raid_2", "a tier with its own raid track plays it")
+	music.in_combat = true
+	var drums := StringName("combat_2") if music._clips.has(&"combat_2") else &"combat"
+	_expect(music.current_clip() == drums, "and its ambushes have drums (%s)" % music.current_clip())
+	music.in_combat = false
+	if not had:
+		music._clips.erase(&"raid_2")
+	music.raid_tier = 9
+	_expect(music.current_clip() == &"raid", "a tier without its own track keeps the shared one")
+	music.raid_tier = 0
+	for id: StringName in DistrictData.DISTRICTS:
+		_expect(DistrictData.AMBIENCE.has(id), "%s has its own ambience" % id)
 	music.combat(true)
 	music.play(&"officer")
 	_expect(music.current_clip() == &"officer" and not music.in_combat, "the officer's yard has its own music")

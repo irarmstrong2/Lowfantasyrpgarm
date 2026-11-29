@@ -14,6 +14,11 @@ extends Node
 const MUSIC_DIR := "res://assets/audio/music/"
 const AMBIENCE_DIR := "res://assets/audio/ambience/"
 const MOODS: Array[StringName] = [&"title", &"prologue", &"hub", &"raid", &"combat", &"officer"]
+## Each tier's own raid and ambush music (raid_1/combat_1 … raid_4/combat_4), where its file exists;
+## a tier without one plays the shared raid/combat track.
+const TIER_MOODS: Array[StringName] = [&"raid_1", &"raid_2", &"raid_3", &"raid_4", &"combat_1", &"combat_2", &"combat_3", &"combat_4"]
+## The city tier of the raid under way (DistrictData "tier", 1-4; 0 for none), set by the raid.
+var raid_tier := 0
 ## Seconds to crossfade between moods (no BPM is set, so fades are read as seconds).
 const FADE := 2.5
 const INTO_COMBAT := 1.0
@@ -54,7 +59,7 @@ func _ready() -> void:
 
 func _build() -> void:
 	var streams := {}
-	for id in MOODS:
+	for id in MOODS + TIER_MOODS:
 		var clip := load_loop(MUSIC_DIR, id)
 		if clip:
 			streams[id] = clip
@@ -70,9 +75,14 @@ func _build() -> void:
 		index += 1
 	var any := AudioStreamInteractive.CLIP_ANY
 	_transition(any, any, FADE)
-	if _clips.has(&"raid") and _clips.has(&"combat"):
-		_transition(_clips.raid, _clips.combat, INTO_COMBAT)
-		_transition(_clips.combat, _clips.raid, OUT_OF_COMBAT)
+	# Any raid track into any ambush drums quickly, and back slowly.
+	for explore: StringName in _clips:
+		if not String(explore).begins_with("raid"):
+			continue
+		for fight: StringName in _clips:
+			if String(fight).begins_with("combat"):
+				_transition(_clips[explore], _clips[fight], INTO_COMBAT)
+				_transition(_clips[fight], _clips[explore], OUT_OF_COMBAT)
 	_player.stream = _stream
 
 
@@ -108,9 +118,16 @@ func combat(on: bool) -> void:
 
 ## The clip that should be playing for the mood and the fighting.
 func current_clip() -> StringName:
-	if in_combat and mood == &"raid" and _clips.has(&"combat"):
-		return &"combat"
-	return mood
+	if mood != &"raid":
+		return mood
+	var fight := StringName("combat_%d" % raid_tier)
+	var explore := StringName("raid_%d" % raid_tier)
+	if in_combat:
+		if _clips.has(fight):
+			return fight
+		if _clips.has(&"combat"):
+			return &"combat"
+	return explore if _clips.has(explore) else &"raid"
 
 
 func _refresh() -> void:

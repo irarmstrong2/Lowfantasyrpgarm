@@ -562,6 +562,23 @@ const DISTRICTS := {
 
 const TIER_NAMES := {1: "The Waterside", 2: "Low Town", 3: "The Terraces", 4: "The Citadel"}
 
+## Each district's ambience loops in a raid (Music.ambience; assets/audio/ambience/<id>, a missing
+## loop is skipped). Rain joins them when it rains.
+const AMBIENCE := {
+	&"quays": [&"wind", &"harbour", &"gulls"], &"saltmarket": [&"wind", &"harbour", &"crowd"],
+	&"tanners_row": [&"drips", &"flies"], &"shambles": [&"flies", &"crowd"],
+	&"weavers_steps": [&"drips", &"crowd"], &"candle_lane": [&"fire", &"crowd"],
+	&"goldsmiths_walk": [&"wind", &"bells"], &"bourse": [&"crowd", &"bells"],
+	&"lindenhall": [&"birds", &"wind"], &"outer_ward": [&"wind", &"forge"],
+	&"treasury": [&"drips", &"wind"], &"keep": [&"wind", &"bells"],
+}
+
+## Each district's sky in a raid (scripts/raid/district_sky.gd applies it to the NightEnvironment).
+## Codex sets the values: any of "fog_color", "fog_density", "ambient_color", "ambient_energy",
+## "moon_color", "moon_energy", "moon_pitch" and "moon_yaw" (degrees). A district not listed keeps
+## the shared night.
+const SKIES := {}
+
 
 static func get_district(id: StringName) -> Dictionary:
 	return DISTRICTS[id]
