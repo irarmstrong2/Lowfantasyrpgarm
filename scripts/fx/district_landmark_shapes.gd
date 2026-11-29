@@ -106,8 +106,7 @@ static func build_small(root: Node3D,district: StringName) -> void:
 			for x in [-0.71,0.71]: _box(root,Vector3(0.15,1.81,0.16),Vector3(x,0.92,-0.25),IRON)
 			_box(root,Vector3(1.68,0.12,0.16),Vector3(0,1.84,-0.25),IRON)
 			P.panel(root,PackedVector3Array([Vector3(-0.64,1.76,-0.18),Vector3(0.64,1.76,-0.18),Vector3(0.64,0.49,-0.10),Vector3(0,0.26,-0.10),Vector3(-0.64,0.49,-0.10)]),Color("76724c"))
-			_box(root,Vector3(0.10,0.79,0.025),Vector3(0,1.17,-0.06),Color("b09b64"))
-			_box(root,Vector3(0.64,0.10,0.025),Vector3(0,1.33,-0.06),Color("b09b64"))
+			_varn_chevron(root, Vector3(0,1.32,-0.06), 0.32, 0.23, 0.09)
 
 static func _box(root: Node3D,size: Vector3,at: Vector3,colour := WOOD) -> MeshInstance3D:
 	return P.box(root,size,at,colour)
@@ -350,5 +349,13 @@ static func _throne(root: Node3D) -> void:
 		_box(root,Vector3(0.19,0.13,1.10),Vector3(side*0.76,1.10,0.20))
 		A.bar(root,Vector3(side*0.73,0.25,-0.93),Vector3(side*0.73,5.10,-0.93),0.055,IRON)
 		P.panel(root,PackedVector3Array([Vector3(side*0.73-0.43,4.98,-0.91),Vector3(side*0.73+0.43,4.98,-0.91),Vector3(side*0.73+0.43,2.71,-0.91),Vector3(side*0.73,2.39,-0.91),Vector3(side*0.73-0.43,2.71,-0.91)]),Color("76724c"))
-		_box(root,Vector3(0.11,1.27,0.025),Vector3(side*0.73,4.05,-0.89),Color("b09b64"))
-		_box(root,Vector3(0.54,0.11,0.025),Vector3(side*0.73,4.30,-0.89),Color("b09b64"))
+		_varn_chevron(root, Vector3(side*0.73,4.25,-0.89), 0.27, 0.19, 0.09)
+
+
+## The same upward chevron painted on the Varn pavisier's shield.
+static func _varn_chevron(root: Node3D, at: Vector3, half_width: float, rise: float, thickness: float) -> void:
+	for side in [-1.0, 1.0]:
+		var inner := at + Vector3(0, rise * 0.5, 0)
+		var outer := at + Vector3(side * half_width, -rise * 0.5, 0)
+		var strip := P.panel(root, PackedVector3Array([inner, outer, outer + Vector3(0,-thickness,0), inner + Vector3(0,-thickness,0)]), Color("b09b64"))
+		strip.name = "VarnChevron"

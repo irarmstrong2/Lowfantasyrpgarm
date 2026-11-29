@@ -1,0 +1,9 @@
+# Keep Varn chevrons — 14d setting correction
+
+The small Keep landmark's cross and the crosses on both side banners of the main throne now use the upward chevron established on the Varn pavisier's shield (`scripts/fx/enemy_duellist_pavisier_art.gd::_painted_wood`). The symbol sits within the original banner surfaces; frame, cloth, throne, landmark placement and collision geometry are unchanged. The Keep's separate diamond pillar banners were not altered.
+
+Matched actual stage-three Keep raids, seeds 4243 and 7319, were rendered before and after from `tools/render_keep_varn_chevron.gd` into `C:/Users/irarm/Documents/Corvasse-review/keep-chevron-before-20261128/` and `C:/Users/irarm/Documents/Corvasse-review/keep-chevron-after-20261128/`. Each records both the main throne and a small fixture. `evidence.json` records seed, fixture, cell, camera, FOV, weather and nav polygon count. The recorded camera numbers match (one signed-zero representation differs); animated fire, actors and other current working-tree content can differ. These are repositioned-player raid-camera stills, not continuous play.
+
+Renderer-backed `tests/keep_varn_chevron_test.gd` passes on both seeds: each actual main and small landmark has the expected upward chevron arms; the test reconstructs the old bars on the existing fixture and checks matching overall fixture bounds, unchanged layout, landmark placement, baked nav vertices and polygons, collision shapes, areas and nav sources. It checks the changed insignia in actual generated raids, not reachability or every seed. The headless `tests/scripts_test.gd` also passed (299 loaded). Before/after GPU captures and tests reported no script errors.
+
+Existing audit sheets show barks and name tags near figures, but the inspected images do not establish a definite overlap. The matched symbol captures hide 3D labels; neither set is a live-combat audit and no UI or gameplay files were changed.
