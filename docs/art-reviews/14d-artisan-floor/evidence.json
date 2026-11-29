@@ -1,0 +1,182 @@
+[
+	{
+		"camera_basis": "[X: (0.707107, 0.0, -0.707107), Y: (-0.408242, 0.816503, -0.408242), Z: (0.577355, 0.577341, 0.577355)]",
+		"cell": "(0, -1)",
+		"district": "weavers_steps",
+		"follow_offset": "(12.0, 12.0, 12.0)",
+		"fov": 32.0,
+		"name": "weavers_steps-4243-dye_works-0_-1",
+		"player": "(0.0, 0.1, -22.0)",
+		"report": {
+			"batches": 2,
+			"rooms": [
+				"dye_works",
+				"weavers_stairs",
+				"dye_works"
+			],
+			"status": "applied",
+			"tiles": 192
+		},
+		"seed": 4243,
+		"stage": 3,
+		"template": "dye_works",
+		"weather": "dry"
+	},
+	{
+		"camera_basis": "[X: (0.707107, 0.0, -0.707107), Y: (-0.408242, 0.816503, -0.408242), Z: (0.577355, 0.577341, 0.577355)]",
+		"cell": "(0, -2)",
+		"district": "weavers_steps",
+		"follow_offset": "(12.0, 12.0, 12.0)",
+		"fov": 32.0,
+		"name": "weavers_steps-4243-weavers_stairs-0_-2",
+		"player": "(0.0, 0.1, -46.0)",
+		"report": {
+			"batches": 2,
+			"rooms": [
+				"dye_works",
+				"weavers_stairs",
+				"dye_works"
+			],
+			"status": "applied",
+			"tiles": 192
+		},
+		"seed": 4243,
+		"stage": 3,
+		"template": "weavers_stairs",
+		"weather": "dry"
+	},
+	{
+		"camera_basis": "[X: (0.707107, 0.0, -0.707107), Y: (-0.408242, 0.816503, -0.408242), Z: (0.577355, 0.577341, 0.577355)]",
+		"cell": "(2, -3)",
+		"district": "weavers_steps",
+		"follow_offset": "(12.0, 12.0, 12.0)",
+		"fov": 32.0,
+		"name": "weavers_steps-4243-dye_works-2_-3",
+		"player": "(48.0, 0.1, -70.0)",
+		"report": {
+			"batches": 2,
+			"rooms": [
+				"dye_works",
+				"weavers_stairs",
+				"dye_works"
+			],
+			"status": "applied",
+			"tiles": 192
+		},
+		"seed": 4243,
+		"stage": 3,
+		"template": "dye_works",
+		"weather": "dry"
+	},
+	{
+		"camera_basis": "[X: (0.707107, 0.0, -0.707107), Y: (-0.408242, 0.816503, -0.408242), Z: (0.577355, 0.577341, 0.577355)]",
+		"cell": "(0, -1)",
+		"district": "weavers_steps",
+		"follow_offset": "(12.0, 12.0, 12.0)",
+		"fov": 32.0,
+		"name": "weavers_steps-7319-weavers_stairs-0_-1",
+		"player": "(0.0, 0.1, -22.0)",
+		"report": {
+			"batches": 2,
+			"rooms": [
+				"weavers_stairs"
+			],
+			"status": "applied",
+			"tiles": 64
+		},
+		"seed": 7319,
+		"stage": 3,
+		"template": "weavers_stairs",
+		"weather": "dry"
+	},
+	{
+		"camera_basis": "[X: (0.707107, -0.0, -0.707107), Y: (-0.408242, 0.816503, -0.408242), Z: (0.577355, 0.577341, 0.577355)]",
+		"cell": "(0, -1)",
+		"district": "candle_lane",
+		"follow_offset": "(12.0, 12.0, 12.0)",
+		"fov": 32.0,
+		"name": "candle_lane-4243-chapel_lane-0_-1",
+		"player": "(0.0, 0.1, -22.0)",
+		"report": {
+			"batches": 3,
+			"rooms": [
+				"chapel_lane",
+				"candle_works",
+				"chapel_lane"
+			],
+			"status": "applied",
+			"tiles": 192
+		},
+		"seed": 4243,
+		"stage": 3,
+		"template": "chapel_lane",
+		"weather": "dry"
+	},
+	{
+		"camera_basis": "[X: (0.707107, -0.0, -0.707107), Y: (-0.408242, 0.816503, -0.408242), Z: (0.577355, 0.577341, 0.577355)]",
+		"cell": "(0, -2)",
+		"district": "candle_lane",
+		"follow_offset": "(12.0, 12.0, 12.0)",
+		"fov": 32.0,
+		"name": "candle_lane-4243-candle_works-0_-2",
+		"player": "(0.0, 0.1, -46.0)",
+		"report": {
+			"batches": 3,
+			"rooms": [
+				"chapel_lane",
+				"candle_works",
+				"chapel_lane"
+			],
+			"status": "applied",
+			"tiles": 192
+		},
+		"seed": 4243,
+		"stage": 3,
+		"template": "candle_works",
+		"weather": "dry"
+	},
+	{
+		"camera_basis": "[X: (0.707107, -0.0, -0.707107), Y: (-0.408242, 0.816503, -0.408242), Z: (0.577355, 0.577341, 0.577355)]",
+		"cell": "(2, -3)",
+		"district": "candle_lane",
+		"follow_offset": "(12.0, 12.0, 12.0)",
+		"fov": 32.0,
+		"name": "candle_lane-4243-chapel_lane-2_-3",
+		"player": "(48.0, 0.1, -70.0)",
+		"report": {
+			"batches": 3,
+			"rooms": [
+				"chapel_lane",
+				"candle_works",
+				"chapel_lane"
+			],
+			"status": "applied",
+			"tiles": 192
+		},
+		"seed": 4243,
+		"stage": 3,
+		"template": "chapel_lane",
+		"weather": "dry"
+	},
+	{
+		"camera_basis": "[X: (0.707107, 0.0, -0.707107), Y: (-0.408242, 0.816503, -0.408242), Z: (0.577355, 0.577341, 0.577355)]",
+		"cell": "(0, -1)",
+		"district": "candle_lane",
+		"follow_offset": "(12.0, 12.0, 12.0)",
+		"fov": 32.0,
+		"name": "candle_lane-7319-candle_works-0_-1",
+		"player": "(0.0, 0.1, -22.0)",
+		"report": {
+			"batches": 3,
+			"rooms": [
+				"candle_works"
+			],
+			"status": "applied",
+			"tiles": 64
+		},
+		"seed": 7319,
+		"stage": 3,
+		"template": "candle_works",
+		"weather": "dry"
+	}
+]
