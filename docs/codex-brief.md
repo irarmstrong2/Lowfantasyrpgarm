@@ -361,6 +361,11 @@ Tanners' Row is now hand-built and open, like Saltmarket (`docs/mockups/cycle11.
 - **Claude's (don't edit):** the same as Saltmarket's: the template rows, `district_maps.gd`, the generator, the
   routes, jobs and posts, collision and navigation. List any tile that reads wrong and Claude will move it.
 - Stills first, one commit per item.
+- **Wired (Claude, 29 November, `c9b8365`):** `tanners_map_art.gd` now runs in every Tanners' Row raid, from
+  `district_surfaces.gd` `_dress_tanners_map()` (11 lines; the rest of your file untouched): after the landmarks
+  and the floor passes, once `trade_floor_details_report` is on the raid. `tests/tanners_map_wiring_test.gd`
+  checks all four routes get it once and stay reachable. The old `tanners_trade_art.gd` still runs but keys on
+  the random-room templates, so it adds nothing to the hand-built Row; retire or re-key it as you see fit.
 
 ## 14c. Do these now (from Claude, 28 November, after the user played again)
 
