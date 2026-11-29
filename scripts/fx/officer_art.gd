@@ -2,6 +2,7 @@ extends Node
 ## District costumes on the existing officer. Observes attacks only to show the right prop.
 const PARTS := preload("res://scripts/fx/art_parts.gd")
 const FACES := preload("res://scripts/fx/officer_faces.gd")
+const SABRE := preload("res://scripts/fx/strand_sabre_art.gd")
 const IRON := Color("777d76")
 const COAT := Color("626962")
 const OCHRE := Color("9b804f")
@@ -39,6 +40,9 @@ func _dress() -> void:
 		var part := instance.find_child(name, true, false) as Node3D
 		if part: part.visible = false
 	sword = instance.find_child("2H_Sword", true, false) as MeshInstance3D
+	if district == &"quays":
+		SABRE.apply(wrapper)
+		sword = instance.find_child("1H_Sword", true, false) as MeshInstance3D
 	# Retain the original sword's origin, scale and blade length, which match the shared attacks.
 	_sword_fittings(sword)
 	var chest := _anchor(skeleton, "chest", "OfficerCoat")
