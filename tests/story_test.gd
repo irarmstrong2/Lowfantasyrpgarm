@@ -114,10 +114,15 @@ func _run() -> void:
 	var report: Dictionary = campaign.finish_raid(true, 0, 0, false)
 	_expect(campaign.morale == morale_before and report.hold_after == 0, "a free district raided again keeps its morale (%d → %d)" % [morale_before, campaign.morale])
 
-	# The keep stair: ready once the Commission's note, Brenner's account and Strand's roster are up.
-	story.add_evidence("keep_stair")
+	# The keep stair: ready once the case file (the Commission's note is in it), Brenner's account
+	# and Strand's roster are found. The roster is a lead, not a card on the board.
+	_expect(not StoryData.EVIDENCE.has(&"keep_stair") and "The stair was unguarded." in StoryData.EVIDENCE.case_file.text,
+		"the Commission's note is part of the case file: the stair was unguarded")
+	_expect(StoryData.EVIDENCE.duty_roster.get("off_board", false), "Strand's roster is a lead, off the board")
+	story.add_evidence("case_file")
 	story.add_evidence("brenner_account")
 	_expect(not story.flashback_ready(&"keep_stair"), "the keep stair waits for Strand's roster")
+	_expect(story.what_we_know() == StoryData.EVIDENCE.case_file.know, "what we know starts with the case file (%s)" % story.what_we_know())
 	story.add_evidence("duty_roster")
 	_expect(story.flashback_ready(&"keep_stair") and story.flashbacks_ready().size() == 1 and story.flashbacks_ready()[0] == &"keep_stair", "Strand's roster opens the keep stair")
 	var brenner: Dictionary = campaign.crew.brenner
@@ -128,6 +133,8 @@ func _run() -> void:
 	var points_after: int = skills.points(brenner.level, brenner.flashbacks, brenner.skills)
 	_expect(told.first and told.xp == 150 and brenner.flashbacks == 1 and story.flashback_done(&"keep_stair"), "the first telling gives 150 experience and a flashback (%s)" % [told])
 	_expect(points_after - points_before == 1 + brenner.level - level_before, "the flashback gives a skill point (%d → %d)" % [points_before, points_after])
+	_expect(story.what_we_know() == StoryData.FLASHBACKS.keep_stair.know and not campaign.flags.has("arlan_stair_due"),
+		"what we know follows the stair as he tells it; Arlan isn't free yet, so nothing waits on him")
 	told = campaign.finish_flashback(&"keep_stair")
 	_expect(not told.first and told.xp == 0 and brenner.flashbacks == 1, "telling it again gives nothing more")
 
@@ -136,6 +143,7 @@ func _run() -> void:
 	_expect(finished == true, "The Lad on the Stair checks ran to the end")
 
 	# Evidence, notes and tips.
+	story.evidence.erase(&"case_file")
 	var pinned: int = story.evidence.size()
 	story.add_evidence("case_file")
 	story.add_evidence("case_file")
@@ -163,6 +171,8 @@ func _run() -> void:
 	# A script error would cut the checks short without failing one, so they report reaching the end.
 	var envoys_done = await _envoys()
 	_expect(envoys_done == true, "the envoy checks ran to the end")
+	var known_done = await _what_we_know_and_tam()
+	_expect(known_done == true, "the what-we-know and Tam checks ran to the end")
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(campaign.save_path))
 	if failures.is_empty():
@@ -200,6 +210,14 @@ func _lad_on_stair(report: Dictionary) -> bool:
 		"his account stamps Brenner's as a lie: he wasn't there (%s)" % [pair])
 	said = await _talk_through("arlan")
 	_expect(not said.is_empty() and not story.is_active(&"lad_on_stair"), "Arlan stays and talks after (%s)" % [said])
+	# Brenner tells the stair his way with Arlan already here: the lad has his say straight after.
+	campaign.flags.erase("flashback_keep_stair")
+	campaign.finish_flashback(&"keep_stair")
+	_expect(campaign.flags.has("arlan_stair_due"), "the stair as he tells it, with Arlan at the Old Baths, leaves Arlan waiting to speak")
+	said = await _talk_through("arlan")
+	_expect(said.size() >= 2 and said[0] == "Arlan: You told me to hold the stair. You said you'd fetch the others." and "Nobody came up those stairs after that but Varn" in said[1],
+		"straight after the telling, Arlan says how it was on that stair (%s)" % [said.slice(0, 2)])
+	campaign.flags.erase("arlan_stair_due")
 	# Crew talk: a waiting talk comes before the chat, and answering it clears it.
 	for who: String in ["nell", "oddo", "ravel"]:
 		campaign.add_crew(who)
@@ -214,6 +232,38 @@ func _lad_on_stair(report: Dictionary) -> bool:
 	_expect(story.is_step(&"lad_on_stair", 0), "an older save with Low Town open starts the quest on loading")
 	saved.quests["lad_on_stair"] = {"state": "done", "step": 3, "count": 0, "week": 1}
 	story.from_dict(saved)
+	return true
+
+
+## The case board's "What we know" line follows each memory as it's told; then Tam's fate: the
+## ship's manifest turns up after Nell's postern as it was, and she reads it (tam_known).
+func _what_we_know_and_tam() -> bool:
+	for id: StringName in StoryData.FLASHBACKS:
+		_expect(StoryData.FLASHBACKS[id].get("know", "") != "", "memory %s has a what-we-know line" % id)
+		campaign.flags.erase("flashback_" + String(id))
+		campaign.finish_flashback(id)
+		_expect(story.what_we_know() == StoryData.FLASHBACKS[id].know, "telling %s updates what we know (%s)" % [id, story.what_we_know()])
+	var hub := load("res://scripts/old_baths.gd")
+	var items: Node = root.get_node("Items")
+	items.keepsakes.erase(&"manifest")
+	story.evidence.erase(&"manifest")
+	var low_town := {"district": &"shambles", "won": true}
+	campaign.flags.erase("flashback_postern_honest")
+	_expect(not hub.manifest_due(low_town), "no manifest before Nell tells the postern as it was")
+	campaign.flags["flashback_postern_honest"] = true
+	_expect(not hub.manifest_due({"district": &"quays", "won": true}) and not hub.manifest_due({"district": &"shambles", "won": false}),
+		"not from the harbour, nor a raid lost")
+	_expect(hub.manifest_due(low_town), "after the postern as it was, a Low Town raid won turns up the manifest")
+	items.take_keepsake(&"manifest")
+	_expect(story.has_evidence(&"manifest") and StoryData.EVIDENCE.manifest.get("off_board", false) and not hub.manifest_due(low_town),
+		"the manifest is kept as a lead, once")
+	campaign.add_crew("nell")
+	campaign.flags.erase("talk_nell")
+	campaign.flags.erase("tam_known")
+	var said := await _talk_through("nell")
+	_expect(campaign.flags.has("tam_known") and said.size() >= 3 and said.size() <= 5 and said[0].begins_with("Brenner:"), "Nell reads the manifest and says almost nothing (%s)" % [said])
+	said = await _talk_through("nell")
+	_expect(not said.is_empty() and not said.any(func(l: String) -> bool: return "manifest" in l), "she doesn't read it twice (%s)" % [said.slice(0, 1)])
 	return true
 
 

@@ -1,6 +1,8 @@
 ~ start
 if Story.is_step("lad_on_stair", 2)
 	=> arrival
+elif Campaign.flags.has("arlan_stair_due")
+	=> stair
 else
 	=> chat
 
@@ -23,6 +25,13 @@ do Story.remember("arlan", "Held the keep stair alone until the fourth bell. Say
 Arlan: They kept asking me who opened the gate. I told them I didn't know. It was the truth, and they hated it.
 do Story.talked_to("arlan")
 Arlan: I'll stay, if there's a corner going. I've had enough cold to last me.
+=> END
+
+~ stair
+# Right after Brenner tells the keep stair his way (old_baths.gd _arrive).
+Arlan: You told me to hold the stair. You said you'd fetch the others.
+Arlan: I held it. There were four of us, then two, then me. Nobody came up those stairs after that but Varn.
+Arlan: Watch the stairs, Sergeant. Somebody ought to.
 => END
 
 ~ chat

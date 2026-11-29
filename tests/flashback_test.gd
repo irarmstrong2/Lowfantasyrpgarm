@@ -148,6 +148,7 @@ func _run() -> void:
 	card = await _card(scene)
 	_expect(card != null and story.flashback_done(&"postern_honest") and not campaign.flags.has("flashback_bar"), "it ends on her cold card")
 	_expect(campaign.crew.nell.xp + _xp_in_levels(campaign.crew.nell.level) == nell_xp + 150, "the honest telling gives her 150 experience")
+	_expect(story.what_we_know() == StoryData.FLASHBACKS.postern_honest.know, "the case board's what-we-know line moves on to the postern as it was")
 	if card:
 		card.leave()
 	await _scene("OldBaths")

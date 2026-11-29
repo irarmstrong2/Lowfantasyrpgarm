@@ -5,13 +5,15 @@ extends EnemyBase
 ## a "line" at half health and a "death" line, and a "move":
 ##   crossbow (Ferren): a bolt for anyone standing off.   tallow (Dask): burning pots, likewise.
 ##   panic (Varga): hurt to half, quick and wild with long, open recoveries.
-##   cleaver (Sorn): a quick chop after every sweep.       rhythm (Vane): sweep, sweep, lunge.
-##   charge (Kask): the lunge is a long, hard charge.
+##   cleaver (Sorn): a quick chop after every sweep.
+##   charge (Kask, Morrow): the lunge is a long, hard charge, also from its own band (6.5-10 m).
+## Crossbow and tallow also answer the tree's "ranged" band (4.5-14 m) when the habit is ready.
 ##   wrath (Aster, Haldt): hurt to half, guard refilled and everything quicker.
 ##   reinforce (Halm, Corbel, Vant): hurt to half, "men" come through his section's spawn_wave.
 ## An officer can also bring his own weapon and moves: "weapon" (gear meshes shown, with "idle"),
 ## "moves" (his melee_actions in place of the greatsword's) and "combo" (Strand: the close-in
-## attack opens a counted chain of cuts, each following the last unless he's staggered).
+## attack opens a counted chain of cuts, each following the last unless he's staggered; Vane's
+## rhythm, sweep, sweep, lunge, is one too). Strand and Haldt also give their guards orders.
 
 const ORDER_WINDUP := 1.8
 const ORDER_RECOVERY := 1.6
@@ -39,8 +41,6 @@ const RANGED_RECOVERY := 0.6
 const BOLT := preload("res://scenes/enemies/bolt.tscn")
 const POT := preload("res://scripts/enemies/grenade.gd")
 var ranged_cooldown := 2.0
-## Rhythm: blows struck so far (sweep, sweep, lunge, ...).
-var beat := 0
 var _chop_next := false
 ## Counted combo (DistrictData "combo"): the cut that follows the one ending, and how his
 ## counts have gone (finished: all three cuts; broken: staggered between them).
@@ -69,16 +69,18 @@ func _ready() -> void:
 	if signature.has("moves"):
 		melee_actions = signature.moves.duplicate(true)
 	if commands_enabled:
-		# A first-tier commander: a readable duel remains after his two guards fall.
-		max_health *= STRAND_HEALTH_MULT
-		if not signature.has("moves"):
+		# Strand, a first-tier commander: a readable duel remains after his two guards fall.
+		# Haldt, at the top of the Citadel, gets no such softening.
+		if squad() == "strand":
+			max_health *= STRAND_HEALTH_MULT
+		if squad() == "strand" and not signature.has("moves"):
 			melee_actions = melee_actions.duplicate(true)
 			melee_actions[&"sweep"].merge({"windup": 0.75, "recovery": 0.9}, true)
 			melee_actions[&"lunge"].merge({"windup": 0.95, "recovery": 1.1}, true)
 		_build_order_tell()
 	if signature.get("move", "") == "charge":
 		melee_actions = melee_actions.duplicate(true)
-		melee_actions[&"lunge"].merge({"windup": 1.0, "lunge": 22.0, "marker": 8.0, "damage": 28.0, "width": 1.6,
+		melee_actions[&"lunge"].merge({"windup": 1.0, "lunge": 22.0, "marker": 8.0, "damage": 28.0, "width": 2.0,
 			"bark": [signature.get("line", "Charge!")]}, true)
 	elif signature.get("move", "") == "cleaver":
 		melee_actions = melee_actions.duplicate(true)
@@ -156,11 +158,20 @@ func _physics_process(delta: float) -> void:
 			super.start_action(next, _last_target)
 
 
-## Rhythm (Vane): which blow comes next, whatever the moment wants: sweep, sweep, lunge.
-func rhythm_action() -> StringName:
-	var next: StringName = &"lunge" if beat % 3 == 2 else &"sweep"
-	beat += 1
-	return next
+## Which squad he commands: his section's encounter ("strand", "haldt"), or by his district.
+func squad() -> String:
+	var encounter = section.get("encounter") if is_instance_valid(section) else null
+	if encounter is String and encounter != "":
+		return encounter
+	return "haldt" if signature.get("district", &"") == &"keep" else "strand"
+
+
+## The name he calls his orders under: the last word of his district's officer ("Haldt").
+func call_name() -> String:
+	var officer: String = DistrictData.DISTRICTS.get(StringName(signature.get("district", &"")), {}).get("officer", "")
+	if officer == "":
+		officer = "Haldt" if squad() == "haldt" else "Strand"
+	return officer.split(" ")[-1]
 
 
 ## The habit that would replace `action_name` against `target` now, or &"" for none.
@@ -169,9 +180,13 @@ func habit_action(action_name: StringName, target: Node3D) -> StringName:
 	if move in ["crossbow", "tallow"] and ranged_cooldown <= 0.0 and is_instance_valid(target) \
 			and global_position.distance_to(target.global_position) > RANGED_FROM:
 		return &"shoot" if move == "crossbow" else &"throw"
-	if move == "rhythm" and action_name in [&"sweep", &"lunge"]:
-		return rhythm_action()
-	# The close-in attack opens his count.
+	# The tree's long-range band ("ranged") and the charge's own band ("charge") are only for
+	# the officers with that habit; the rest let them pass.
+	if action_name == &"ranged":
+		return &""
+	if action_name == &"charge":
+		return &"lunge" if move == "charge" else &""
+	# The close-in attack opens his count (Strand's cuts, Vane's rhythm).
 	var combo: Array = signature.get("combo", [])
 	if action_name == &"sweep" and not combo.is_empty():
 		return combo[0]
@@ -210,10 +225,15 @@ func _die() -> void:
 
 func start_action(action_name: StringName, target: Node3D) -> void:
 	_last_target = target
-	if commands_enabled and state == State.ACTIVE and order_cooldown <= 0.0 and escort.any(func(guard: EnemyBase) -> bool: return is_instance_valid(guard) and guard.state == State.ACTIVE):
+	var habit := habit_action(action_name, target) if state == State.ACTIVE else &""
+	# The tree's habit-only bands start nothing for an officer without that habit (or not yet).
+	if action_name in [&"ranged", &"charge"] and habit == &"":
+		return
+	# Haldt, roused, throws off his guard: no more orders.
+	var thrown_off: bool = roused and signature.get("move", "") == "wrath"
+	if commands_enabled and not thrown_off and state == State.ACTIVE and order_cooldown <= 0.0 and escort.any(func(guard: EnemyBase) -> bool: return is_instance_valid(guard) and guard.state == State.ACTIVE):
 		super(&"command", target)
 		return
-	var habit := habit_action(action_name, target) if state == State.ACTIVE else &""
 	if habit in [&"shoot", &"throw"]:
 		ranged_cooldown = RANGED_COOLDOWN[signature.move]
 	super(habit if habit != &"" else action_name, target)
@@ -236,7 +256,7 @@ func _begin_custom_action(action_name: StringName, _target: Node3D) -> void:
 			_ordered.append(guard)
 	_order_ring.visible = true
 	_order_words.visible = true
-	_order_words.text = "Strand: Ready!\nShove to break"
+	_order_words.text = "%s: Ready!\nShove to break" % call_name()
 	_order_material.albedo_color = Color(1.0, 0.75, 0.3, 0.85)
 	# A ring around the commander is an order; his forward marker remains a damaging attack.
 	telegraph.visible = false
@@ -271,6 +291,8 @@ func _process_ranged(delta: float) -> Vector3:
 				get_parent().add_child(bolt)
 				bolt.global_position = from + bolt.direction * 0.6
 				Sfx.play("bolt", from)
+				# The release itself, rather than the aiming pose running on past it.
+				model.play_action("2H_Ranged_Shoot", 0.4)
 			elif is_instance_valid(_pot):
 				_pot.release(from - body.global_basis.z * 0.3, 0.7)
 				Sfx.play("swing", from)
@@ -286,7 +308,7 @@ func _process_custom_action(delta: float) -> Vector3:
 	var windup := ORDER_WINDUP * windup_mult
 	if _state_time < windup:
 		_set_tell(_state_time / windup)
-		_order_words.text = "Strand: %s\nShove to break" % ("Ready!" if _state_time < windup * 0.5 else "By the count!")
+		_order_words.text = "%s: %s\nShove to break" % [call_name(), "Ready!" if _state_time < windup * 0.5 else "By the count!"]
 		if is_instance_valid(_action_target):
 			_turn_toward(_action_target.global_position - global_position, delta)
 			for guard in _ordered:
@@ -300,19 +322,33 @@ func _process_custom_action(delta: float) -> Vector3:
 		orders_issued += 1
 		telegraph.visible = false
 		_set_tell(0.0)
-		_order_words.text = "Strand: Strike!"
+		_order_words.text = "%s: Strike!" % call_name()
 		_order_material.albedo_color = Color(0.65, 0.88, 0.82, 0.6)
 		for guard in _ordered:
 			if is_instance_valid(guard) and guard.state == State.ACTIVE and is_instance_valid(_action_target):
-				if guard.melee_actions.has(&"thrust"):
-					if guard.global_position.distance_to(_action_target.global_position) < 3.0:
-						guard.start_action(&"thrust", _action_target)
-				else:
-					guard.start_action(&"shoot", _action_target)
+				var order := order_for(guard, _action_target)
+				if order != &"":
+					guard.start_action(order, _action_target)
 		_release_guards()
 	if _state_time >= windup + ORDER_RECOVERY:
 		_end_action()
 	return Vector3.ZERO
+
+
+## What "Strike!" sends each guard to do: an action he actually has. A spearman thrusts when
+## he's close enough, a shock trooper charges, a crossbowman shoots; anyone else swings his
+## first blow when he's in reach. &"" for nothing.
+func order_for(guard: EnemyBase, target: Node3D) -> StringName:
+	var close := guard.global_position.distance_to(target.global_position) < 3.0
+	if guard.melee_actions.has(&"thrust"):
+		return &"thrust" if close else &""
+	if "charge_distance" in guard:
+		return &"charge"
+	if "bolt_speed" in guard:
+		return &"shoot"
+	if close and not guard.melee_actions.is_empty():
+		return guard.melee_actions.keys()[0]
+	return &""
 
 
 func break_poise(amount: float) -> void:

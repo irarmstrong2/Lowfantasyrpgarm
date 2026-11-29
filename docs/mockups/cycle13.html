@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corvasse Cycle 13: the HUD in a fight</title>
+<style>
+@font-face { font-family: "IM Fell English"; src: url(fonts/IMFellEnglish-Regular.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: "IM Fell English"; src: url(fonts/IMFellEnglish-Italic.ttf) format("truetype"); font-style: italic; font-display: swap; }
+@font-face { font-family: "IM Fell English SC"; src: url(fonts/IMFellEnglishSC-Regular.ttf) format("truetype"); font-display: swap; }
+:root { --soot:#0c0b0a; --iron:#5c4c3d; --parchment:#e0d4b3; --dim:#948a78; --teal:#73998f; --ochre:#c7994d; --blood:#c0412b; --rust:#b0593a;
+  --display:"IM Fell English SC", Georgia, serif; --body:"IM Fell English", Georgia, serif; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--soot); color: var(--parchment); font-family: var(--body); }
+.page { max-width: 1240px; margin: 0 auto; padding: 40px 16px 80px; display: grid; gap: 36px; }
+h1 { font: 400 44px/1.05 var(--display); margin: 0; }
+h2 { font: 400 30px/1.1 var(--display); margin: 0; }
+h2 .num { color: var(--ochre); margin-right: 10px; }
+p, li { font-size: 18px; line-height: 1.5; }
+.muted { color: var(--dim); }
+ul { margin: 0; padding-left: 20px; color: var(--dim); display: grid; gap: 4px; }
+ul b { color: var(--parchment); font-weight: 400; }
+.bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.bar button { font: 17px var(--display); color: var(--parchment); background: #1c1814; border: 1px solid var(--iron); padding: 7px 14px; cursor: pointer; }
+.bar button[aria-pressed="true"] { border-color: var(--ochre); background: #2b2117; box-shadow: inset 0 -3px 0 var(--ochre); }
+.bar .label { color: var(--dim); font: 15px var(--display); margin-right: 4px; }
+/* The game frame: 1600 x 900, scaled to the page. Everything inside is placed in that frame's pixels. */
+.frame { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid #2a241e; background: #111 url(img/cycle13/scene.png) center / cover; container-type: inline-size; }
+.frame * { position: absolute; }
+.u { font-size: calc(100cqw / 1600); }  /* 1 "u" = one game pixel */
+.sc { font-family: var(--display); }
+.district { left: 2.2%; top: 3%; font-size: 2.2cqw; color: var(--parchment); text-shadow: 0 0 6px #000; }
+.pips { left: 2.2%; top: 8.3%; font: 1.05cqw var(--display); color: var(--dim); letter-spacing: .05em; }
+.pips i { display: inline-block; width: .8cqw; height: .8cqw; background: var(--ochre); margin-left: .35cqw; vertical-align: middle; position: static; }
+.tracker { right: 2.4%; top: 3.2%; text-align: right; display: grid; gap: .35cqw; font-size: 1.25cqw; text-shadow: 0 0 6px #000; }
+.tracker .t { position: static; font-family: var(--display); color: var(--parchment); }
+.tracker .s { position: static; color: var(--parchment); }
+.tracker .g { position: static; font-style: italic; color: var(--dim); font-size: 1.05cqw; }
+.medal { left: 2.2%; bottom: 3.4%; width: 5.6cqw; height: 5.6cqw; border-radius: 50%; border: .25cqw solid #7c6644; background: radial-gradient(circle at 40% 35%, #c08a5a, #6b4426 70%); box-shadow: 0 0 10px #000; }
+.name { left: 9.3%; bottom: 13.6%; font: 1.25cqw var(--display); color: var(--parchment); text-shadow: 0 0 6px #000; }
+.hp { left: 9.3%; bottom: 10.3%; width: 23%; height: 1.3cqw; background: #2a0f0b; border: 1px solid #000; }
+.hp::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 78%; background: linear-gradient(#c9302a, #8e1a14); }
+.st { left: 9.3%; bottom: 9%; width: 23%; height: .45cqw; background: #2a2620; }
+.st::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--stam, 64%); background: #cdbb8a; transition: width .3s; }
+.belt { left: 9.3%; bottom: 2.6%; display: flex; gap: .55cqw; }
+.belt .slot { position: static; width: 3.1cqw; height: 3.1cqw; border: 1px solid #6a5a44; background: rgba(20,17,14,.8); }
+.hints { right: 2.4%; bottom: 3%; display: flex; gap: 1.6cqw; font: .95cqw var(--display); color: var(--dim); transition: opacity .4s; }
+.hints span { position: static; }
+.hints kbd { font: .9cqw var(--display); color: var(--parchment); border: 1px solid #6a5a44; padding: .1cqw .45cqw; margin-right: .35cqw; background: rgba(20,17,14,.85); }
+/* Before: the arrival line across the middle, the tip card over the fight. */
+.banner-big { left: 0; right: 0; top: 17%; text-align: center; font: 2.35cqw/1.45 var(--display); color: var(--parchment); text-shadow: 0 0 10px #000, 0 0 3px #000; padding: 0 22%; }
+.tipcard { left: 35%; bottom: 7%; width: 35%; background: rgba(16,13,10,.94); border-left: .25cqw solid var(--ochre); padding: 1.1cqw 1.4cqw; display: grid; gap: .4cqw; }
+.tipcard b, .tipcard p, .tipcard i { position: static; margin: 0; }
+.tipcard b { font: 1.25cqw var(--display); color: var(--ochre); font-weight: 400; }
+.tipcard p { font-size: 1.2cqw; line-height: 1.35; color: var(--parchment); }
+.tipcard i { font-size: .95cqw; color: var(--dim); }
+/* After: a slim arrival band; the move-ready chip; edge warnings; tips held, then shown at the side. */
+.banner-band { left: 30%; right: 30%; top: 3.2%; text-align: center; font: 1.35cqw var(--display); color: var(--parchment); padding: .5cqw 1cqw; background: linear-gradient(90deg, transparent, rgba(12,11,10,.75) 20%, rgba(12,11,10,.75) 80%, transparent); }
+.ready { left: 9.3%; bottom: 16.6%; display: flex; align-items: center; gap: .7cqw; padding: .35cqw .8cqw .35cqw .4cqw; border: 1px solid var(--rust); background: rgba(40,18,10,.9); box-shadow: 0 0 1cqw rgba(176,89,58,.55); }
+.ready * { position: static; }
+.ready kbd { font: 1cqw var(--display); color: var(--parchment); border: 1px solid #b0593a; padding: .1cqw .5cqw; }
+.ready span { font: 1.15cqw var(--display); color: #f0c9a8; }
+.ready .clock { width: 6cqw; height: .35cqw; background: #3a1a10; position: relative; }
+.ready .clock::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 55%; background: var(--rust); }
+.edge { width: 3.4cqw; height: 3.4cqw; display: grid; place-items: center; }
+.edge svg { position: static; width: 100%; height: 100%; }
+.edge.right { right: .6%; top: 40%; }
+.edge.left { left: .6%; top: 56%; }
+.edge .lab { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; font: .85cqw var(--display); color: #f2b25a; text-shadow: 0 0 4px #000; }
+.edge.aiming { animation: pulse .7s ease-in-out infinite alternate; }
+@keyframes pulse { from { opacity: .55; } to { opacity: 1; } }
+.held { right: 2.4%; top: 19%; font: .95cqw var(--display); color: var(--dim); padding: .25cqw .6cqw; border: 1px dashed #6a5a44; background: rgba(12,11,10,.6); }
+.sidetip { left: 2.2%; top: 26%; width: 24%; background: rgba(16,13,10,.94); border-left: .25cqw solid var(--ochre); padding: 1cqw 1.2cqw; display: grid; gap: .4cqw; animation: slide .5s ease-out; }
+.sidetip b, .sidetip p, .sidetip i { position: static; margin: 0; }
+.sidetip b { font: 1.15cqw var(--display); color: var(--ochre); font-weight: 400; }
+.sidetip p { font-size: 1.1cqw; line-height: 1.35; }
+.sidetip i { font-size: .9cqw; color: var(--dim); }
+@keyframes slide { from { transform: translateX(-30%); opacity: 0; } to { transform: none; opacity: 1; } }
+.hide { display: none !important; }
+.note { border: 1px solid var(--iron); background: #15120f; padding: 14px 18px; font-size: 17px; line-height: 1.5; }
+.note b { color: var(--ochre); font-weight: 400; font-family: var(--display); }
+.footnote { color: var(--dim); font-size: 16px; line-height: 1.5; border-top: 1px solid #2a241e; padding-top: 18px; display: grid; gap: 8px; }
+.footnote b { color: var(--parchment); font-weight: 400; }
+</style>
+</head>
+<body>
+<main class="page">
+  <section style="display:grid;gap:12px;max-width:80ch">
+    <h1>Corvasse, cycle 13: the HUD in a fight</h1>
+    <p>Five changes to the raid HUD, so the screen tells you what you need in the moment you need it, and stays out of the way the rest of the time.</p>
+    <ul>
+      <li><b>A move is ready:</b> when a learned move's window opens (after a parry or catch, late in a roll, a held attack charged), a small chip by your stamina names it and its button, with a short bar for how long the window lasts.</li>
+      <li><b>Danger off screen:</b> a crossbowman aiming, or a shock trooper about to charge, from beyond the edge of the view shows as a marker at that edge, pulsing while the shot or charge is coming.</li>
+      <li><b>Tips wait for the fight to end:</b> during a fight a new tip only shows as "1 tip waiting" under the tracker. When the room is clear it slides in at the side, away from where you're looking.</li>
+      <li><b>A slimmer arrival line:</b> the raid's opening line sits in a band at the top instead of across the middle of the street.</li>
+      <li><b>Key hints step back:</b> the row of key hints fades to a whisper after your first few raids (it comes back while you hold Tab), and shows pad buttons when you're playing on a pad.</li>
+    </ul>
+    <p class="muted">Reply with approve, change (say what), or drop. Nothing here is built. The picture is a real raid-camera frame from the Quays; the HUD on it is drawn to match the game's.</p>
+  </section>
+
+  <section style="display:grid;gap:14px">
+    <h2><span class="num">1</span>The same moments, before and after</h2>
+    <div class="bar" role="group" aria-label="Moment">
+      <span class="label">Moment</span>
+      <button data-moment="arrive" aria-pressed="true">Arriving</button>
+      <button data-moment="parry" aria-pressed="false">Just parried</button>
+      <button data-moment="offscreen" aria-pressed="false">Bolt coming from off screen</button>
+      <button data-moment="tipfight" aria-pressed="false">A tip mid-fight</button>
+      <button data-moment="clear" aria-pressed="false">Room cleared</button>
+    </div>
+    <div class="bar" role="group" aria-label="Version">
+      <span class="label">Show</span>
+      <button data-version="before" aria-pressed="false">Before (today)</button>
+      <button data-version="after" aria-pressed="true">After</button>
+      <span class="label" style="margin-left:18px">Playing on</span>
+      <button data-device="keys" aria-pressed="true">Keyboard</button>
+      <button data-device="pad" aria-pressed="false">Pad</button>
+    </div>
+    <div class="frame" id="frame" role="img" aria-label="The raid HUD over a Quays wharf at night">
+      <div class="district sc">The Quays</div>
+      <div class="pips">Varn hold<i></i><i></i><i></i></div>
+      <div class="tracker"><div class="t">1 / 3 · Empty the larders</div><div class="s">Fight out along the pier</div><div class="g">Side goal: get out inside four minutes (25 coin)</div></div>
+      <div class="held hide" id="held">1 tip waiting</div>
+      <div class="banner-big hide" id="bannerBig">The Quays. Fire the warehouse and get out before it goes up.</div>
+      <div class="banner-band hide" id="bannerBand">The Quays · Fire the warehouse and get out before it goes up</div>
+      <div class="tipcard hide" id="tipBefore"><b>The riposte</b><p>Right after a parry, strike: the first blow lands harder while he's open.</p><i>Tips show once. Read them again in the journal.</i></div>
+      <div class="sidetip hide" id="tipAfter"><b>The riposte</b><p>Right after a parry, strike: the first blow lands harder while he's open.</p><i>Tips show once. Read them again in the journal.</i></div>
+      <div class="ready hide" id="ready"><kbd id="readyKey">F</kbd><span>Shield bash</span><div class="clock"></div></div>
+      <div class="edge right aiming hide" id="edgeBow"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M28 20 L10 6 L14 20 L10 34 Z" fill="#f2b25a" stroke="#000" stroke-width="2"/><path d="M17 15 L23 25 M23 15 L17 25" stroke="#3a1a10" stroke-width="2.4"/></svg><div class="lab">Aiming</div></div>
+      <div class="edge left hide" id="edgeCharge"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 20 L30 6 L26 20 L30 34 Z" fill="#c0412b" stroke="#000" stroke-width="2"/></svg><div class="lab">Charge</div></div>
+      <div class="medal"></div>
+      <div class="name sc">Hask Brenner</div>
+      <div class="hp"></div>
+      <div class="st" id="stam"></div>
+      <div class="belt"><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
+      <div class="hints" id="hints"><span><kbd data-k="Space" data-p="A">Space</kbd>Roll</span><span><kbd data-k="Q" data-p="R3">Q</kbd>Lock on</span><span><kbd data-k="I" data-p="B">I</kbd>Pack</span><span><kbd data-k="Tab" data-p="Back">Tab</kbd>Map</span><span><kbd data-k="J" data-p="Back">J</kbd>Journal</span></div>
+    </div>
+    <div class="note" id="explain"></div>
+  </section>
+
+  <section style="display:grid;gap:12px;max-width:95ch">
+    <h2><span class="num">2</span>The rules behind it</h2>
+    <ul>
+      <li><b>The move chip</b> only shows for moves you've learned, and only while the window is open (the riposte's 1.5 s, the last part of a roll, a hold past its charge). One chip at a time; if two could fire, it names the one the game would pick. It never shows for the plain combo.</li>
+      <li><b>Edge markers</b> show for a crossbowman aiming at you, a grenadier's pot in the air, and a shock trooper's charge lane, when the man is outside the view. They sit on the edge nearest him and pulse until the shot, throw or charge goes. At most three at once; men on screen get no marker (their own telegraphs do the job).</li>
+      <li><b>Held tips</b> wait while any room around you is fighting and show one at a time once it's clear. A tip the player needs to survive the fight (the very first ones: moving, striking, reading a blow) still shows at once, as now, before the first fight.</li>
+      <li><b>The arrival line</b> uses the band for 4 seconds; the tracker carries the job after that, as now.</li>
+      <li><b>Key hints</b> fade to 25% after three raids; holding Tab (the map) brings them back. Settings gets "Always show key hints".</li>
+    </ul>
+    <div class="footnote">
+      <div><b>Your call:</b> how long the move chip's bar shows (it mirrors the real window), and whether edge markers should also show for men simply attacking from off screen, or only for shots and charges.</div>
+      <div><b>How it would be built:</b> the chip and edge markers are two small Controls in the HUD (scripts/hud.gd, scripts/ui/hud_frame.gd) fed by signals the player and enemies already have (the riposte window, the moves' triggers, the crossbowman's aim and the trooper's charge tell); tips queue in scripts/ui/tip_watcher.gd while Music reports a fight; the banner change is in hud.gd's show_message. About M in all, after your approval.</div>
+    </div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let moment = "arrive", version = "after", device = "keys";
+const TEXT = {
+  arrive: {before: "Today the raid's opening line runs across the middle of the street for several seconds, over the men you're about to fight.", after: "The same line in a slim band at the top for 4 seconds, then the tracker carries the job."},
+  parry: {before: "Today nothing tells you a window just opened: you have to know that F right after a parry is Shield bash.", after: "A chip by your stamina names the move and its button, with a bar for the 1.5 s the window lasts."},
+  offscreen: {before: "Today a crossbowman aiming from beyond the view is invisible until the bolt lands.", after: "A marker on the right edge pulses while he aims; a shock trooper lining up a charge from the left shows red."},
+  tipfight: {before: "Today a new tip appears over the fight, low and in the middle, where you're looking.", after: "During the fight it only shows as \"1 tip waiting\" under the tracker."},
+  clear: {before: "Today the tip already showed mid-fight.", after: "The room is clear, and the held tip slides in at the side, away from the action."},
+};
+function show() {
+  const after = version === "after";
+  $("bannerBig").classList.toggle("hide", !(moment === "arrive" && !after));
+  $("bannerBand").classList.toggle("hide", !(moment === "arrive" && after));
+  $("ready").classList.toggle("hide", !(moment === "parry" && after));
+  $("edgeBow").classList.toggle("hide", !(moment === "offscreen" && after));
+  $("edgeCharge").classList.toggle("hide", !(moment === "offscreen" && after));
+  $("tipBefore").classList.toggle("hide", !(moment === "tipfight" && !after));
+  $("held").classList.toggle("hide", !(moment === "tipfight" && after));
+  $("tipAfter").classList.toggle("hide", !(moment === "clear" && after));
+  $("hints").style.opacity = after ? "0.25" : "1";
+  $("stam").style.setProperty("--stam", moment === "parry" ? "48%" : "64%");
+  document.querySelectorAll("#hints kbd").forEach(k => k.textContent = device === "pad" ? k.dataset.p : k.dataset.k);
+  $("readyKey").textContent = device === "pad" ? "RB" : "F";
+  $("explain").innerHTML = "<b>" + (after ? "After" : "Before") + ".</b> " + TEXT[moment][version];
+}
+function group(attr, set) {
+  document.querySelectorAll(`[data-${attr}]`).forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(`[data-${attr}]`).forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+    set(b.dataset[attr]); show();
+  }));
+}
+group("moment", v => moment = v); group("version", v => version = v); group("device", v => device = v);
+show();
+</script>
+</body>
+</html>

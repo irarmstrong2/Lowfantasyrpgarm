@@ -45,6 +45,46 @@ duration = 2.5
 children = [SubResource("get_6"), SubResource("range_7"), SubResource("BTCooldown_9")]
 custom_name = "Lunge from mid range"
 
+[sub_resource type="BTAction" id="get_17"]
+script = ExtResource("get")
+
+[sub_resource type="BTCondition" id="range_18"]
+script = ExtResource("range")
+distance_min = 6.5
+distance_max = 10
+
+[sub_resource type="BTAction" id="do_19"]
+script = ExtResource("do")
+action = &"charge"
+
+[sub_resource type="BTCooldown" id="BTCooldown_20"]
+children = [SubResource("do_19")]
+duration = 2.5
+
+[sub_resource type="BTSequence" id="BTSequence_21"]
+children = [SubResource("get_17"), SubResource("range_18"), SubResource("BTCooldown_20")]
+custom_name = "Charge from further off (the charge habit only)"
+
+[sub_resource type="BTAction" id="get_22"]
+script = ExtResource("get")
+
+[sub_resource type="BTCondition" id="range_23"]
+script = ExtResource("range")
+distance_min = 4.5
+distance_max = 14
+
+[sub_resource type="BTAction" id="do_24"]
+script = ExtResource("do")
+action = &"ranged"
+
+[sub_resource type="BTCooldown" id="BTCooldown_25"]
+children = [SubResource("do_24")]
+duration = 1.0
+
+[sub_resource type="BTSequence" id="BTSequence_26"]
+children = [SubResource("get_22"), SubResource("range_23"), SubResource("BTCooldown_25")]
+custom_name = "Shoot or throw from range (crossbow and tallow only, when ready)"
+
 [sub_resource type="BTAction" id="get_11"]
 script = ExtResource("get")
 
@@ -67,8 +107,8 @@ min_duration = 0.4
 max_duration = 1.0
 
 [sub_resource type="BTSelector" id="BTSelector_16"]
-children = [SubResource("BTSequence_5"), SubResource("BTSequence_10"), SubResource("BTSequence_14"), SubResource("BTRandomWait_15")]
+children = [SubResource("BTSequence_5"), SubResource("BTSequence_10"), SubResource("BTSequence_21"), SubResource("BTSequence_26"), SubResource("BTSequence_14"), SubResource("BTRandomWait_15")]
 
 [resource]
-description = "Garrison officer: sweep up close, lunge from 3-6.5 m, otherwise advance."
+description = "Garrison officer: sweep up close, lunge from 3-6.5 m, charge from 6.5-10 m (charge habit), shoot or throw from 4.5-14 m (ranged habit), otherwise advance."
 root_task = SubResource("BTSelector_16")

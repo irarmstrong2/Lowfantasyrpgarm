@@ -165,6 +165,20 @@ func sting(id: StringName) -> void:
 	_duck_tween.tween_property(_player, "volume_db", MUSIC_DB, 1.5)
 
 
+## Fades the music out over `seconds`, then stops it (a story scene's quiet: ScenePlayer).
+## A mood played before the fade ends keeps playing.
+func fade_out(seconds := 2.0) -> void:
+	var fading := mood
+	if _duck_tween:
+		_duck_tween.kill()
+	_duck_tween = create_tween()
+	_duck_tween.tween_property(_player, "volume_db", -50.0, seconds)
+	_duck_tween.tween_callback(func() -> void:
+		if mood == fading:
+			stop()
+		_player.volume_db = MUSIC_DB)
+
+
 func stop() -> void:
 	_player.stop()
 	mood = &""

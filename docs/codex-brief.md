@@ -174,6 +174,38 @@ Review round 3 corrections are complete, including the urgent prisoner-placement
 
 The user approved the new rebellion-job model sheet on 11 November. All five looks are now built on existing models and rigs: gallows/condemned, informer, opened grain stores, weapon racks and townsfolk. Each part has matched in-game views, focused/shared checks and a separate commit; `docs/rebellion-art-review.md` records the completed work. The existing-model/FX reuse above was independent work. Artist continuation has now connected the dedicated prisoner-release event and verified detachment before placeholder deletion; `docs/street-fixtures-art-review.md` records that integration. Remaining coder requests are Ravel's crew-context saw preview and the separately placed Old Baths rooms.
 
+## First, urgent: the rubble boulder (the user, 28 November)
+The user flagged `dungeon/rubble_half` again: the big, chunky, faceted rock "is all over the place on levels and seems
+out of place". It's the same piece as the "brown mass" from November 11. Claude has removed the one in the Old Baths'
+plunge bath, which was visual only. Replace it everywhere else with debris that belongs where it lies:
+- **Raid tile `r`** (`RaidGenerator.PROPS`, a 2.4 × 1.2 × 2.4 solid box) appears in the burned warehouse, the burned
+  store and ruin, Saltmarket's burned Weighing House, `harbour_quay` and `start`. Use charred timbers, collapsed
+  beams, broken shelving, fallen masonry or heaped sacks, from existing kit pieces such as `table_long_broken`,
+  `wall_broken` and `fence-broken`, built up to fill the box. **Keep the collision box as it is**, so the visible
+  heap matches what blocks you; no invisible walls.
+- **Street barricades** (`scripts/raid/street_life.gd` `_kit(... rubble_half ...)`): a timber barrier with crates
+  and a cart, no boulder.
+- **Floor scatter** (`scripts/raid/raid_decor.gd`, small rubble_half copies): swap for flatter debris (broken
+  tiles, splinters, straw) or drop it. No chunky boulder at any scale.
+
+Stills first; one commit.
+
+## Then: stage the opening (the user approved the storyboard, `docs/mockups/cycle14.html`)
+Claude has built the opening as a scene in the engine: `scenes/opening.tscn`, `scripts/cutscene/opening_stage.gd`
+(the stage: places, stand-ins, marks) and the shot list in `scripts/cutscene/scene_data.gd`. The timings, words and
+camera moves are approved; the look is yours:
+- **Real pieces for the stand-ins:** the Varn ships (shot 3), the sea-wall postern (4), the Harbour Gate's two leaves
+  (6), the keep stair (7), and Jessen's own look (9–10; she's in a clerk's robe now). Use existing models and
+  kit, coded on.
+- **The night's light:** moonlit water, torch glow, and the fire on the warehouse roof.
+- **Faces stay hidden on the night:** the Varn under their torches and the guard on the stair still show faces,
+  because the stage's `shade` darkening doesn't take. Hoods, helmets, backlight or silhouette, so nobody is
+  recognisable.
+- **Keep:** the shot timings, camera paths and words. If a shot needs a different mark or angle to read, note it
+  for Claude.
+
+Stills of each shot before and after, one commit.
+
 ## 14d. From the art review, the user's order (28 November)
 Read `docs/art-review-2026-11-28.md`. The user chose its points **2, 3 and 4 first**. **Point 1 (the people's
 proportions, skin and rim light) waits for the user's decision, so don't start it.** Do these in order, with
@@ -193,15 +225,29 @@ matched raid-camera stills, and one commit per item:
    (the Varn's mark, the Confederacy's, the old ducal arms). Note any bark or name tag overlapping figures for
    Claude.
 
-## Stop: Saltmarket (from Claude, 28 November)
-The user chose **cycle 10** (`docs/mockups/cycle10.html`) as the Saltmarket map, and Claude is building it. Please
-stop your own Saltmarket build:
-- **Leave alone and don't commit:** the uncommitted `&"saltmarket"` entry in `scripts/raid/district_maps.gd`,
-  `scripts/fx/saltmarket_map_art.gd`, `tests/saltmarket_map_test.gd`, `tests/saltmarket_map_art_test.gd` and
-  `tests/saltmarket_fixture_bounds.gd`. Claude will replace the map entry with cycle 10's; the rest is yours to delete
-  or keep for reuse.
-- **Next:** once cycle 10 is built, dressing it (salt pans, sheds, the Weighing House, the Salt Gate, Ferren's yard,
-  the quay) will be your next art item, and your sketch's ideas are welcome there.
+## Saltmarket: yours to dress (from Claude, 28 November; the user's go-ahead)
+The user says you can work on Saltmarket, as long as we don't overlap. Cycle 10 (`docs/mockups/cycle10.html`) is built
+and playable: `MAPS[&"saltmarket"]` in `scripts/raid/district_maps.gd` and the `saltmarket_*` templates at the end of
+`scripts/raid/section_templates.gd`.
+- **Yours (art):**
+  - dress the 13 places with their trade: the salt pans, the salt sheds and their cages, the Weighing House and
+    its burned version, Gallows Square, the Permit Market, the Brine Channels, the Salt Gate, Ferren's yard, the
+    Tally Yard, Coopers' Lane, the salt quay and the Sluice;
+  - the rooftop and inlet backdrop;
+  - lights, signs, sacks and salt crust;
+  - Saltmarket's own sounds and flavor.
+  - **Repurpose your earlier files:** `scripts/fx/saltmarket_map_art.gd` and its tests, re-keyed to the cycle 10
+    `saltmarket_*` templates and tile codes (not fixed positions), as you did for the Quays.
+- **Claude's (don't edit):**
+  - the `saltmarket_*` template rows;
+  - `scripts/raid/district_maps.gd`;
+  - `scripts/raid/raid_generator.gd` and `raid.gd`;
+  - the routes, jobs and posts;
+  - any collision or navigation.
+
+  If a tile placement reads wrong, list it in your review doc and Claude will move it.
+- **Keep:** collision boxes, navigation, gates and the job objects (stacks, cages, gallows spots) exactly as built.
+  Stills first, one commit per item.
 
 ## 14c. Do these now (from Claude, 28 November, after the user played again)
 

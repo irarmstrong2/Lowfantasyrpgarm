@@ -267,6 +267,8 @@ func _run() -> void:
 	_expect(finished == true, "the breaking checks ran to the end")
 	finished = _known_hangings()
 	_expect(finished == true, "the known hangings checks ran to the end")
+	finished = _jessen_letter()
+	_expect(finished == true, "Jessen's letter checks ran to the end")
 	finished = _upper_city()
 	_expect(finished == true, "the Terraces and Citadel checks ran to the end")
 	finished = await _city_reacts()
@@ -407,7 +409,7 @@ func _hub_tips() -> void:
 	var strip: Node = dossier.find_child("MovesStrip", true, false)
 	var strip_words := _all_words(strip) if strip else ""
 	_expect(move_nodes.size() == 4, "Brenner's tree marks his four moves (%d)" % move_nodes.size())
-	_expect(card != null and "F after a parry" in card_words and "Turn a blow with" in card_words and "8 damage" in card_words
+	_expect(card != null and "F after a parry" in card_words and "Turn a blow with" in card_words and "12 damage" in card_words
 		and "15" in card_words and "Shieldmen" in card_words and "Shoulder in" in card_words, "Shield bash's card: how, what it does, stamina, against, in place of (%s)" % card_words)
 	_expect(strip != null and "Shield bash" in strip_words and "Roll cut" in strip_words and strip_words.count("not learned") == 2,
 		"the Moves line lists his two moves and dashes the other two (%s)" % strip_words)
@@ -871,6 +873,31 @@ func _known_hangings() -> bool:
 	campaign.notice = campaign.KNOWN_HANG_NOTICE + 1
 	report = campaign.lie_low()
 	_expect(not report.has("hanged"), "nobody hangs twice")
+	return true
+
+
+## Jessen's last letter: once Nell has told the postern as it was, and Notice runs high or
+## Brenner has told the stair as it was too, peace for Nell's name at the trial. Once only.
+func _jessen_letter() -> bool:
+	var story: Node = root.get_node("Story")
+	campaign.new_campaign()
+	story.start_after_prologue()
+	campaign.notice = campaign.HEAVY_NOTICE
+	var report: Dictionary = campaign.lie_low()
+	_expect(not campaign.flags.has("jessen_letter"), "no letter before Nell's postern as it was")
+	campaign.flags["flashback_postern_honest"] = true
+	campaign.notice = 0
+	report = campaign.lie_low()
+	_expect(not campaign.flags.has("jessen_letter"), "nor at low Notice with only one memory told as it was")
+	campaign.flags["flashback_keep_stair_honest"] = true
+	report = campaign.lie_low()
+	var letter: Array = report.get("news", []).filter(func(n: Array) -> bool: return n[0] == "Jessen writes")
+	_expect(letter.size() == 1 and "dock girl" in letter[0][1] and campaign.flags.has("jessen_letter")
+		and report.lines.any(func(l: String) -> bool: return "Jessen" in l and "Name Nell" in l),
+		"after the second memory told as it was, Jessen writes: Nell's name for a peace (%s)" % [letter])
+	_expect(story.notes.get(&"jessen", []).size() == 1, "the letter is kept under Jessen in the journal")
+	report = campaign.lie_low()
+	_expect(not report.get("news", []).any(func(n: Array) -> bool: return n[0] == "Jessen writes"), "she writes it once")
 	return true
 
 

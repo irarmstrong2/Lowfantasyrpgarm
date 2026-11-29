@@ -172,23 +172,25 @@ const QUESTS := {
 
 ## The case board. "found" cards come from play; the rest show as dashed gaps with a hint.
 ## "at" is a card's top-left on the 1400 x 701 board (cards are 300 wide unless "width" says).
-## A 300 x 170 spot at (746, 36), between the roster and the signal fire, is kept free for
-## arlan_account (Arlan's account).
-const BOARD_CENTRE := {"title": "The Harbour Gate", "text": "Opened before dawn on the Night of the Gate, hours early. By whom, and why?", "at": Vector2(364, 234)}
+## Arlan's account takes the 300 x 170 spot at (746, 36), between the centre and the signal fire.
+## Off-board evidence ("off_board") is a lead you carry, not a card: Strand's roster, the
+## poppy ledger, the scouts' orders, the ship's manifest.
+## "What we know" (Story.what_we_know): one line under the centre card's question, the "know" of
+## the case file and then of the memory told last (FLASHBACKS).
+const BOARD_CENTRE := {"title": "The Harbour Gate", "text": "Opened before dawn on the Night of the Gate, hours early. By whom, and why?", "at": Vector2(364, 150)}
 const EVIDENCE := {
 	&"case_file": {"title": "Brenner's case file", "source": "Customs house archive, Thursday",
-		"text": "Charged with opening the Harbour Gate. Evidence: a ducal signet ring found in his coat a year later.",
-		"at": Vector2(16, 42), "tilt": -3.0},
-	&"keep_stair": {"title": "The keep stair", "source": "Commission note, same file",
-		"text": "The duke was cut down on the keep stair while fleeing. The stair was unguarded.",
-		"at": Vector2(16, 280), "tilt": 2.0},
+		"text": "Charged with opening the Harbour Gate. Evidence: a ducal signet ring found in his coat a year later. Commission note: the duke was cut down on the keep stair while fleeing. The stair was unguarded.",
+		"at": Vector2(16, 130), "tilt": -3.0,
+		"know": "They say Brenner opened it. He says he was holding the stair."},
 	&"brenner_account": {"title": "Brenner's account", "source": "What he tells Pell",
 		"text": "\"I held the stair as long as a man could.\"",
 		"at": Vector2(378, 482), "tilt": -2.0},
 	&"duty_roster": {"title": "Strand's duty roster", "source": "Captain Strand's coat, the Quays",
 		"text": "\"Fourth bell. Keep stair taken. One of the palace guard on it, alive.\"",
-		"at": Vector2(348, 32), "tilt": 1.5, "width": 360,
-		"board_note": "It puts one of the palace guard on the keep stair, alive. You can Remember the keep stair on the case board now, or by the Old Baths fire."},
+		# A lead, not a card: it opens the keep stair and points to whoever held it (Pim Arlan).
+		"off_board": true,
+		"board_note": "It puts one of the palace guard on the keep stair, alive. Somebody held it after all. You can Remember the keep stair on the case board now, or by the Old Baths fire."},
 	&"nell_account": {"title": "Nell's account", "source": "What she told you at the Old Baths",
 		"text": "\"I was nowhere near the sea wall that night.\" Nobody had said she was.",
 		"at": Vector2(1088, 224), "tilt": 2.0, "ties": &"postern"},
@@ -216,56 +218,69 @@ const EVIDENCE := {
 		# Not pinned up: you take it to Nell at the Old Baths (dialogue/nell.dialogue).
 		"off_board": true,
 		"board_note": "The scouts were told a girl would lift the postern bar from inside. Nell says it was off when she got there. Show her at the Old Baths."},
+	&"manifest": {"title": "A Varn ship's manifest", "source": "A Varn officer's coat, Low Town or higher",
+		"text": "\"Tam Quarry, fisherman, taken at sea.\" Struck through: died aboard, a month before the Night of the Gate.",
+		# Not pinned up: you take it to Nell at the Old Baths (dialogue/nell.dialogue).
+		"off_board": true,
+		"board_note": "Tam died aboard a Varn ship a month before the Night of the Gate. Whatever they promised Nell, there was no brother to give back. Show her at the Old Baths."},
 	&"arlan_account": {"title": "Arlan's account", "source": "What he told you at the Old Baths",
 		"text": "\"The sergeant told me to hold the stair. He never came back.\"",
 		"at": Vector2(746, 36), "tilt": 1.5},
 }
 ## Pairs of evidence that can't both be true: [a, b, stamp, the flashback that settles it (&"" for none)], and
 ## optionally where the stamp goes from the middle of the two cards' spots (else (-20, 150)).
-const CONTRADICTIONS := [[&"keep_stair", &"brenner_account", "Doesn't add up", &"keep_stair", Vector2(-153, 159)],
+const CONTRADICTIONS := [[&"case_file", &"brenner_account", "Doesn't add up", &"keep_stair", Vector2(-153, 234)],
 	[&"brenner_account", &"treasury_statement", "Can't both be true", &"keep_stair_honest", Vector2(221, 165)],
 	[&"brenner_account", &"arlan_account", "He wasn't there", &"", Vector2(-142, 159)],
 	[&"nell_account", &"postern", "She was there", &"postern", Vector2(-150, 150)]]
 
-## Hand-built memories of the Night of the Gate. One opens once all of its "needs" are pinned to
-## the case board (and every memory in "needs_told" has been told); remembering it the first
-## time gives the crew member experience and a skill point. Replays give nothing.
+## Hand-built memories of the Night of the Gate. One opens once all of its "needs" are found
+## (pinned to the case board, or carried as a lead like Strand's roster) and every memory in
+## "needs_told" has been told; remembering it the first time gives the crew member experience
+## and a skill point. Replays give nothing.
 ## "look" is the memory overlay's: "warm" (as they tell it, the default) or "cold" (as it was).
+## "know" is the case board's "What we know" line once it's told (Story.what_we_know).
 const FLASHBACKS := {
 	&"keep_stair": {"title": "The keep stair", "crew": "brenner", "button": "Remember the keep stair",
 		"telling": "The Night of the Gate, as Brenner tells it",
-		"needs": [&"keep_stair", &"brenner_account", &"duty_roster"],
+		"needs": [&"case_file", &"brenner_account", &"duty_roster"],
 		"scene": "res://scenes/flashback/keep_stair.tscn", "xp": 150,
+		"know": "He says he held the stair. A boy who was there says he never came back.",
 		"closing": "\"The duke got clear. I held them on that stair until they overwhelmed me at the last.\"",
 		"verdict": "That's how he tells it."},
 	&"keep_stair_honest": {"title": "The keep stair", "crew": "brenner", "button": "Remember it as it was",
 		"telling": "The Night of the Gate, as it was",
-		"needs": [&"keep_stair", &"brenner_account", &"duty_roster", &"treasury_statement"], "needs_told": [&"keep_stair"],
+		"needs": [&"case_file", &"brenner_account", &"duty_roster", &"treasury_statement"], "needs_told": [&"keep_stair"],
 		"scene": "res://scenes/flashback/keep_stair_honest.tscn", "xp": 150, "look": "cold",
+		"know": "Brenner was in the treasury. Not the gate, then. Worse, in its way.",
 		"closing": "\"The treasury was open and nobody was watching it. I filled my coat. The duke didn't get clear.\"",
 		"verdict": "That's how it was."},
 	&"postern": {"title": "The postern", "crew": "nell", "button": "Hear Nell tell it",
 		"telling": "The Night of the Gate, as Nell tells it",
 		"needs": [&"nell_account", &"postern"],
 		"scene": "res://scenes/flashback/postern.tscn", "xp": 150,
+		"know": "A small door in the sea wall was open at midnight. Nell says she never touched it.",
 		"closing": "\"The bar was off when I got there. I never touched it. I went through to find Tam.\"",
 		"verdict": "That's how she tells it."},
 	&"corpse_cart": {"title": "The corpse cart", "crew": "ravel", "button": "Hear Ravel tell it",
 		"telling": "The morning after the Gate, as it was",
 		"needs": [&"poppy_ledger"],
 		"scene": "res://scenes/flashback/corpse_cart.tscn", "xp": 150, "look": "cold",
+		"know": "The duke's daughter is alive. Ravel knows where.",
 		"closing": "\"I poppied the duke's daughter still and wheeled her out under the dead. She's alive. Where, I'll tell the hall, and no one sooner.\"",
 		"verdict": "That's how it was."},
 	&"signal_fire": {"title": "The sea wall", "crew": "oddo", "button": "Hear Oddo tell it",
 		"telling": "The Night of the Gate, as it was",
 		"needs": [&"signal_fire"], "needs_told": [&"postern"],
 		"scene": "res://scenes/flashback/signal_fire.tscn", "xp": 150, "look": "cold",
+		"know": "A fire on a Council roof before the gate. The Council knew.",
 		"closing": "\"I saw the scouts at the postern and the fire on the Council's roof, and I knew what it meant. I put down my pike and ran.\"",
 		"verdict": "That's how it was."},
 	&"postern_honest": {"title": "The postern", "crew": "nell", "button": "Hear it as it was",
 		"telling": "The Night of the Gate, as it was",
 		"needs": [&"nell_account", &"postern", &"postern_orders"], "needs_told": [&"postern"],
 		"scene": "res://scenes/flashback/postern_honest.tscn", "xp": 150, "look": "cold",
+		"know": "Nell lifted the bar, for a brother the Varn never meant to free. They came early, and the Council's deal died with the city.",
 		"closing": "\"I lifted the bar. They said Tam would walk off a Varn ship at dawn. I waited on the quay until the sun was up.\"",
 		"verdict": "That's how it was."},
 }
@@ -373,7 +388,7 @@ const TIPS := {
 	&"pavisier": {"title": "The pavise", "text": "A pavisier plants his tall shield between you and a crossbowman, and blows from the front land on the pavise. Get round him, or kill the bow first."},
 	&"smoke": {"title": "Smoke bombs", "text": "{key:smoke} throws a smoke bomb at your feet: every man within a few paces loses you and reels for two seconds. A way out of a crowd, or an opening.", "needs": "smoke"},
 	&"draught": {"title": "Bitter draughts", "text": "{key:draught} drinks a bitter draught: all your stamina back at a swallow. Keep it for when you need to run, roll or block.", "needs": "draught"},
-	&"quartermaster": {"title": "The quartermaster", "text": "Pell's man sells six pieces of gear a week, each set against what its wearer has on. He buys valuables and spare gear at half their worth, or full once the fence is open."},
+	&"quartermaster": {"title": "The quartermaster", "text": "Pell's stall sells six pieces of gear a week, each set against what its wearer has on. He buys valuables and spare gear at half their worth, or full once the fence is open."},
 	&"temper": {"title": "Tempering", "text": "The smith will temper a Masterwork weapon once, for coin and a valuable: Keen, Heavy or Light. It stays on the blade, so choose with care."},
 	&"capstone": {"title": "A sixth skill", "text": "A sixth skill is open on the crew board. It needs the five skills before it and level 10, and costs two points."},
 	# A move the first time it's used in a campaign (cycle 9): "move_" and the move's id (tip_watcher).

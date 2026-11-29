@@ -36,7 +36,16 @@ extends SceneTree
 ## --notice=N (the campaign's Notice: from 6, a heavier garrison and the Commission's hunter),
 ## --stage=N (a stage of the district's operation, 1-3: its job, and the rearguard or officer;
 ## 0, the default, plays the plain stores raid), --event=bell (a raid event: bell, patrol or
-## prisoner; "?" from the seed; none by default).
+## prisoner; "?" from the seed; none by default), --moves=all (the crew member learns every move
+## their skills unlock, and the bot uses them when they fit; "none", the default, the old moveset).
+## Moves the bot uses, through the same inputs a player would (_use_moves and friends): after a
+## parry or a catch, F (Shield bash, Turn the blade); attack held on a staggered man or a slow
+## heavy one with his guard down (Overhand chop, Overhead, Bleeder); attack late in a roll with a
+## man in reach (Roll cut, Slip, Lunge, Backstep jab); F at a crossbowman aiming from over 4 m
+## (Thrown knife); F at a man guarding in the haft's reach (Hook the shield); right mouse held
+## into a shock trooper's charge (Set the haft); attack with the shield up on a warden or a
+## duellist (Guarded thrust); F at 3-6 m (Vitriol); F then attack (Powder, then cut). Each raid
+## records each move's uses and hits.
 ## A grenadier's pot is read like a blow: the bot steps out of its ring, or rolls out as it lands.
 ## Burning ground and a Tallow lad's grease come before the fight: it finishes the swing under way,
 ## then walks out by the shortest way to clear ground. An enemy it hasn't got closer to for 3 s that
@@ -158,6 +167,23 @@ var _given_up := {}
 ## The way out of burning ground or grease, and when it was worked out.
 var _exit := Vector3.INF
 var _exit_at := -INF
+## --moves=all: every move learned. Per raid: move id -> [uses, hits], and the uses being watched
+## for a hit ({id, until, foes: {enemy: health}}).
+var learn_moves := false
+var move_log := {}
+var _watches: Array[Dictionary] = []
+## Attack held down until then (a hold move); a lock held on someone until then (a throw, the
+## haft); the shield raised for a Guarded thrust; Set the haft held until then, against whom;
+## when Vitriol and the powder may next be used.
+var _hold_until := -INF
+var _aim_at: Node3D = null
+var _aim_until := -INF
+var _thrust_pending := false
+var _haft_until := -INF
+var _haft_from: Node3D = null
+var _haft_was_set := false
+var _vitriol_wait := 0.0
+var _powder_wait := 0.0
 
 
 func _initialize() -> void:
@@ -170,7 +196,7 @@ func _run() -> void:
 	items = root.get_node("Items")
 	var options := {"seeds": "6", "first": "1", "districts": "quays,saltmarket,tanners_row", "scale": "1.0",
 		"difficulty": "sergeant", "objective": "", "crew": "brenner", "encounter": "", "level": "1",
-		"gear": "-1", "weeks": "on", "calls": "on", "grudge": "off", "notice": "0", "stage": "0", "event": ""}
+		"gear": "-1", "weeks": "on", "calls": "on", "grudge": "off", "notice": "0", "stage": "0", "event": "", "moves": "none"}
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--") and "=" in arg:
 			options[arg.substr(2, arg.find("=") - 2)] = arg.substr(arg.find("=") + 1)
@@ -193,6 +219,13 @@ func _run() -> void:
 	if calls_on:
 		for id: String in CrewData.CREW:
 			campaign.add_crew(id)
+	# --moves=all: every move node of their tree learned (the skill points aren't checked).
+	learn_moves = options.moves == "all"
+	if learn_moves:
+		for branch: Dictionary in SkillData.branches(crew):
+			for node: Dictionary in branch.nodes:
+				if node.get("kind", "") == "move" and not node.id in campaign.crew[crew].skills:
+					campaign.crew[crew].skills.append(node.id)
 	campaign.rng_seed = 1
 	campaign.notice = int(options.notice)
 	if options.grudge == "on":
@@ -298,6 +331,18 @@ func _play(district: StringName, seed: int, damage_scale: float, difficulty: Str
 	_given_up.clear()
 	_exit = Vector3.INF
 	_exit_at = -INF
+	move_log = {}
+	_watches.clear()
+	_hold_until = -INF
+	_aim_at = null
+	_aim_until = -INF
+	_thrust_pending = false
+	_haft_until = -INF
+	_haft_from = null
+	_haft_was_set = false
+	_vitriol_wait = 0.0
+	_powder_wait = 0.0
+	player.move_used.connect(_on_move_used)
 	player.blocked.connect(func(parried: bool) -> void:
 		_shield_landed = true
 		if parried:
@@ -356,7 +401,9 @@ func _play(district: StringName, seed: int, damage_scale: float, difficulty: Str
 	_move(Vector3.ZERO)
 	for action in ["attack", "dodge", "interact", "block", "shove"]:
 		Input.action_release(action)
-	var result := {"district": district, "seed": seed, "difficulty": difficulty, "outcome": outcome,
+	_hold_until = -INF
+	_haft_until = -INF
+	var result := {"moves": move_log.duplicate(true),"district": district, "seed": seed, "difficulty": difficulty, "outcome": outcome,
 		"time": time, "damage": raw_damage, "kills": kills, "coin": int(raid.coins_found), "condition": String(raid.condition), "calls": calls, "hunter": hunter, "advantages": raid_state.advantages.size(),
 		"sections": raid.sections.size(), "note": note, "sturdy": "", "sturdy_note": "",
 		"scale": damage_scale, "damage_by": damage_by.duplicate(), "death": death_note,
@@ -425,6 +472,12 @@ func _cell_of(section: Node3D) -> Vector2i:
 func _tick(delta: float) -> String:
 	_attack_cooldown -= delta
 	_dodge_cooldown -= delta
+	_watch_moves()
+	# A hold move's attack, let go once held long enough.
+	if _hold_until > -INF and time >= _hold_until:
+		Input.action_release("attack")
+		_resting.append("attack")
+		_hold_until = -INF
 
 	# Bind wounds when nobody is close enough to interrupt: below half health, or between fights
 	# once a whole dressing's worth is missing (topping up before the next ambush).
@@ -446,6 +499,10 @@ func _tick(delta: float) -> String:
 		return ""
 
 	_blow = {} if sturdy else _next_blow()
+	if learn_moves and not sturdy and _quick_moves():
+		_last_progress_time = time
+		_last_progress_pos = player.global_position
+		return ""
 	# BOT_FRAMES=T traces each frame a seen blow is near, for 40 s from game time T.
 	var frames_from := float(OS.get_environment("BOT_FRAMES")) if OS.get_environment("BOT_FRAMES") != "" else INF
 	if time >= frames_from and time < frames_from + 40.0 and not _blow.is_empty() and _blow.in < 0.6:
@@ -615,6 +672,9 @@ func _nearest_threat() -> Node3D:
 func _fight(enemy: Node3D) -> void:
 	# Faces a blow that's nearly here; otherwise the enemy it's fighting.
 	var face: Node3D = _blow.enemy if not _blow.is_empty() and _blow.in < FACE_TIME else enemy
+	# A throw or the haft aimed at someone else keeps the lock on him a moment.
+	if is_instance_valid(_aim_at) and _aim_at.is_alive() and time < _aim_until:
+		face = _aim_at
 	if player.lock_target != face:
 		player._set_lock_target(face)
 	var to_enemy := enemy.global_position - player.global_position
@@ -634,6 +694,8 @@ func _fight(enemy: Node3D) -> void:
 		_target_gained = time
 		_move(-to_enemy.normalized())
 		return
+	if distance > ATTACK_RANGE and learn_moves and _vitriol(enemy, distance, reserve):
+		return
 	if distance > ATTACK_RANGE:
 		# No closer for a while (behind a pavisier, across a prop, up on something): if no path
 		# reaches him, leave him for whoever else is about. Either way, keep walking the path.
@@ -646,6 +708,11 @@ func _fight(enemy: Node3D) -> void:
 		_walk_to(enemy.global_position)
 		return
 	_move(Vector3.ZERO)
+	# Holding attack for a hold move: nothing else until it's let go.
+	if _hold_until > -INF:
+		return
+	if learn_moves and _fight_moves(enemy, distance, reserve):
+		return
 	# Only a swing it can finish (and so have the shield back) before a blow it has seen lands.
 	var safe: bool = _blow.get("in", INF) > _swing_commitment() + 0.05
 	if safe and player.lock_target == enemy and _attack_cooldown <= 0.0 and player.stamina > player.attack_cost + reserve:
@@ -679,6 +746,247 @@ func _swing_length(swing: Dictionary) -> float:
 	return swing.windup + swing.active + swing.recovery
 
 
+# --- Learned moves (--moves=all) -------------------------------------------------
+
+## The learned move a trigger fires, or {} (unlearned, or on its cooldown).
+func _known(trigger: String) -> Dictionary:
+	# The invulnerable replay only checks the raid can be finished: the old moveset.
+	if not learn_moves or player.damage_taken_mult <= 0.0:
+		return {}
+	var move: Dictionary = player.moves.get(trigger, {})
+	if move.is_empty() or float(player._cooldowns.get(move.id, 0.0)) > 0.0:
+		return {}
+	return move
+
+
+## Stamina for the move and still `cuts` ordinary cuts after it (the bot backs off winded below two),
+## on top of a roll's worth without a shield.
+func _affords(move: Dictionary, reserve: float, cuts := 2.0) -> bool:
+	return player.stamina > float(move.get("cost", player.attack_cost)) + player.attack_cost * cuts + reserve
+
+
+## A move it could finish before a blow it has seen lands.
+func _safe_for(move: Dictionary, extra := 0.0) -> bool:
+	return _blow.get("in", INF) > _swing_length(move) + extra + 0.05
+
+
+## Which enemy script he is ("footman", "shock_trooper").
+func _kind(enemy: Node3D) -> String:
+	var script: Script = enemy.get_script()
+	return script.resource_path.get_file().get_basename() if script else ""
+
+
+## His guard turns blows from the bot: a shieldman's, pavisier's or duellist's shield toward it,
+## or a footman's in the line.
+func _guarding(enemy: Node3D) -> bool:
+	if enemy.get("in_line") == true:
+		return float(enemy.guard_open_left) <= 0.0
+	return enemy.has_method("is_guarding_against") and enemy.is_guarding_against(player.global_position)
+
+
+## Moves that come before blocking and the fight: Set the haft into a charge (held), the cut out of a
+## roll, Turn the blade out of a catch, a knife at a crossbowman taking aim. True when it acted.
+func _quick_moves() -> bool:
+	var reserve: float = 0.0 if player.has_shield else player.dodge_cost
+	if _set_the_haft():
+		return true
+	var roll := _known("roll_attack")
+	if not roll.is_empty() and player.state == player.State.DODGE and not player._dodge_queued and not "dodge" in _taps \
+			and player._state_time >= player.dodge_time * (1.0 - player.ROLL_WINDOW) \
+			and (player._rolled_back or not roll.get("backward", false)) \
+			and _affords(roll, reserve, 1.0) and _safe_for(roll) and _roll_target(roll):
+		_tap("attack")
+		return true
+	var turn := _known("after_parry")
+	if not turn.is_empty() and player.state == player.State.CATCH and player._caught and _affords(turn, 0.0, 1.0):
+		_tap("shove")
+		return true
+	var knife := _known("locked_f")
+	if knife.get("throw", false) and player.state == player.State.FREE and _affords(knife, reserve) and _safe_for(knife) \
+			and not "shove" in _resting:
+		for section in raid.sections:
+			for enemy in section.enemies:
+				if not is_instance_valid(enemy) or not enemy.is_alive() or _kind(enemy) != "crossbowman":
+					continue
+				var d: float = enemy.global_position.distance_to(player.global_position)
+				if not enemy.is_busy() or enemy._action_name != &"shoot" or enemy._shot or d < knife.min_range + 0.2 or d > 14.0:
+					continue
+				if _judge(enemy).miss:
+					continue
+				player._set_lock_target(enemy)
+				_aim_at = enemy
+				_aim_until = time + 0.3
+				_tap("shove")
+				return true
+	return false
+
+
+## Someone the roll move would catch: anyone in a sweep's ring, or the man it faces in reach.
+func _roll_target(move: Dictionary) -> bool:
+	if move.has("sweep"):
+		return _alive_near(float(move.sweep) + 0.3) > 0
+	var target: Node3D = player.lock_target
+	if not is_instance_valid(target) or not target.is_alive():
+		return false
+	return target.global_position.distance_to(player.global_position) <= 2.0 + float(move.lunge) * float(move.active) * 1.5
+
+
+## Set the haft (Oddo): right mouse held into a shock trooper's charge aimed at him, pressed early
+## enough that the catch's recovery is over (and the haft set) before he arrives; let go once the
+## charge is over. True while it's holding.
+func _set_the_haft() -> bool:
+	var haft := _known("hold_block")
+	if haft.is_empty():
+		return false
+	if _haft_until > -INF:
+		if player._haft_set and not _haft_was_set:
+			_haft_was_set = true
+			_log_move(haft.id, true, false)
+		var foe := _haft_from
+		var landed: bool = is_instance_valid(foe) and foe.stunned_by_haft
+		if landed and _haft_was_set:
+			_log_move(haft.id, false, true)
+		if landed or time >= _haft_until or not is_instance_valid(foe) or not foe.is_alive() or not foe.is_busy() \
+				or (player.state != player.State.CATCH and player.state != player.State.FREE):
+			Input.action_release("block")
+			_resting.append("block")
+			_haft_until = -INF
+			_haft_from = null
+			_haft_was_set = false
+			return false
+		Input.action_press("block")
+		if player.lock_target != foe:
+			player._set_lock_target(foe)
+		_aim_at = foe
+		_aim_until = time + 0.1
+		_move(Vector3.ZERO)
+		return true
+	if player.state != player.State.FREE or "block" in _resting:
+		return false
+	var ready_in: float = player.catch_window + player.catch_recovery + 0.08
+	for section in raid.sections:
+		for enemy in section.enemies:
+			if not is_instance_valid(enemy) or not enemy.is_alive() or not enemy.is_busy() or enemy._action_name != &"charge" \
+					or not enemy.has_node("Body/ChargeLane") or enemy._charging or _judge(enemy).miss:
+				continue
+			var eta := _impact_in(enemy)
+			if eta < ready_in or eta > 1.6:
+				continue
+			player._set_lock_target(enemy)
+			Input.action_press("block")
+			_haft_from = enemy
+			_haft_until = time + eta + 0.6
+			_move(Vector3.ZERO)
+			return true
+	return false
+
+
+## In reach of the man it's fighting, before the ordinary cut: F in the riposte window (Shield
+## bash, Turn the blade), the cut after the powder, Hook the shield on a guard, Guarded thrust on
+## a warden or duellist, a hold move on a staggered or slow heavy man, the powder to open. True
+## when it acted.
+func _fight_moves(enemy: Node3D, distance: float, reserve: float) -> bool:
+	# Powder, then cut: the click straight after the powder.
+	var after := _known("after_powder")
+	if not after.is_empty() and player._powder_left > 0.0 and (player.state == player.State.FREE \
+			or (player.state == player.State.ATTACK and not player._swing.has("id") and player._state_time > player._swing.windup)):
+		_tap("attack")
+		_attack_cooldown = 0.18
+		return true
+	if player.lock_target != enemy or _attack_cooldown > 0.0 or player.state != player.State.FREE:
+		return false
+	var riposte := _known("after_parry")
+	if not riposte.is_empty() and player._riposte_left > 0.0 and _affords(riposte, reserve, 1.0) and _safe_for(riposte):
+		_tap("shove")
+		_attack_cooldown = 0.3
+		return true
+	var hook := _known("locked_f")
+	if hook.get("needs", "") == "open_guard" and enemy.has_method("open_guard") and distance <= float(hook.max_range) \
+			and _guarding(enemy) and _affords(hook, reserve) and _safe_for(hook):
+		_tap("shove")
+		_attack_cooldown = 0.3
+		return true
+	var guarded := _known("block_attack")
+	if not guarded.is_empty() and _kind(enemy) in ["warden", "duellist"] and not _guarding(enemy) \
+			and _affords(guarded, reserve) and _safe_for(guarded) and not "block" in _resting:
+		Input.action_press("block")
+		_guard_from = enemy
+		_guard_until = time + 0.15
+		_shield_landed = false
+		_thrust_pending = true
+		_attack_cooldown = 0.3
+		return true
+	var hold := _known("hold_attack")
+	if not hold.is_empty() and (enemy.is_open() or (_kind(enemy) in ["shock_trooper", "pavisier", "shieldman"] and not _guarding(enemy))) \
+			and _alive_near(3.5) <= 1 and _affords(hold, reserve) and _safe_for(hold, player.HOLD_TIME) and not "attack" in _resting:
+		Input.action_press("attack")
+		_hold_until = time + player.HOLD_TIME + 0.08
+		_attack_cooldown = 0.5
+		return true
+	if not after.is_empty() and time >= _powder_wait and not enemy.is_open() \
+			and _affords(player.f_move, reserve) and _safe_for(player.f_move, _swing_length(after)):
+		_tap("shove")
+		_powder_wait = time + 4.0
+		_attack_cooldown = 0.15
+		return true
+	return false
+
+
+## Vitriol (Ravel): F at the man it's closing on, 3-6 m off, with stamina left to fight.
+func _vitriol(enemy: Node3D, distance: float, reserve: float) -> bool:
+	var spray := _known("locked_f")
+	if not spray.has("cone") or player.lock_target != enemy or player.state != player.State.FREE or time < _vitriol_wait:
+		return false
+	if distance < float(spray.min_range) + 0.1 or distance > float(spray.max_range) - 0.2:
+		return false
+	if not _affords(spray, reserve) or not _safe_for(spray):
+		return false
+	_move(Vector3.ZERO)
+	_tap("shove")
+	_vitriol_wait = time + 3.0
+	return true
+
+
+## A move fired: one use, watched for a hit until its swing is over (a knife until it could have
+## flown its way; a spray on whoever was in front).
+func _on_move_used(id: StringName) -> void:
+	_log_move(id, true, false)
+	var move := {}
+	for trigger: String in player.moves:
+		if player.moves[trigger].id == id:
+			move = player.moves[trigger]
+	var foes := {}
+	if move.get("throw", false) and is_instance_valid(player.lock_target):
+		foes[player.lock_target] = player.lock_target.health
+	elif move.has("cone"):
+		for section in raid.sections:
+			for enemy in section.enemies:
+				if is_instance_valid(enemy) and enemy.is_alive() and enemy.global_position.distance_to(player.global_position) < float(move.cone) + 0.5:
+					foes[enemy] = enemy.health
+	var length: float = _swing_length(move) if move.has("windup") else 0.5
+	_watches.append({"id": id, "until": time + length + (1.2 if move.get("throw", false) else 0.1), "foes": foes})
+
+
+func _watch_moves() -> void:
+	for w: Dictionary in _watches.duplicate():
+		var hit: bool = player.state == player.State.ATTACK and player._swing.get("id", &"") == w.id and not player._hit_this_swing.is_empty()
+		for foe: Node3D in w.foes:
+			if is_instance_valid(foe) and (float(foe.health) < float(w.foes[foe]) or not foe.is_alive()):
+				hit = true
+		if hit:
+			_log_move(w.id, false, true)
+			_watches.erase(w)
+		elif time > w.until:
+			_watches.erase(w)
+
+
+func _log_move(id: StringName, used: bool, hit: bool) -> void:
+	var entry: Array = move_log.get(String(id), [0, 0])
+	entry[0] += 1 if used else 0
+	entry[1] += 1 if hit else 0
+	move_log[String(id)] = entry
+
+
 ## Raises the shield into the next blow it has seen coming, pressed `lead` seconds before impact
 ## (a parry inside the parry window, a block before it), and lowers it once the blow has landed.
 ## Caught mid-swing, it rolls clear instead. Returns true while it's busy defending.
@@ -693,11 +1001,16 @@ func _defend() -> bool:
 		if not keep or player.state != player.State.FREE:
 			Input.action_release("block")
 			_resting.append("block")
+			_thrust_pending = false
 			return false
 		var facing: Node3D = _blow.enemy if not _blow.is_empty() else _guard_from
 		if is_instance_valid(facing) and player.lock_target != facing:
 			player._set_lock_target(facing)
 		_move(Vector3.ZERO)
+		# Guarded thrust: the shield is up, now the attack.
+		if _thrust_pending and player.is_guard_up():
+			_tap("attack")
+			_thrust_pending = false
 		return true
 
 	if _blow.is_empty() or _blow.in > _blow.lead:
@@ -1271,6 +1584,8 @@ func _row(r: Dictionary) -> String:
 	var extra := ""
 	if r.sturdy != "":
 		extra = "  | invulnerable replay: %s %s" % [r.sturdy, r.sturdy_note]
+	if not r.get("moves", {}).is_empty():
+		extra += "\n      moves (used/hit): %s" % ", ".join(r.moves.keys().map(func(id: String) -> String: return "%s %d/%d" % [id, r.moves[id][0], r.moves[id][1]]))
 	return "%-12s seed %-4d %-9s %-8s %-7s calls %d %5.0fs  dmg taken %4.0f  kills %2d  coin %3d  adv %d  blocked %d  parried %d  rolled %d (+%d)  dressings left %d  %s%s
       damage by %s  %s" % [
 		r.district, r.seed, r.difficulty, r.outcome, r.condition if r.condition != "" else "quiet", r.calls, r.time, r.damage, r.kills, r.get("coin", 0), r.advantages, r.blocks, r.parries, r.rolls, r.chained, r.dressings, r.note, extra, r.damage_by, r.death]
@@ -1321,6 +1636,18 @@ func _report(ms: int) -> void:
 		if not hunted.is_empty():
 			print("    the hunter: in %d raids, won %d, killed him %d" % [hunted.size(), hunted.filter(func(r: Dictionary) -> bool: return r.outcome == "won").size(),
 				hunted.filter(func(r: Dictionary) -> bool: return r.hunter == "killed").size()])
+		if learn_moves:
+			var used := {}
+			for r in mine:
+				for id: String in r.moves:
+					used[id] = used.get(id, [0, 0])
+					used[id][0] += r.moves[id][0]
+					used[id][1] += r.moves[id][1]
+			var words: Array[String] = []
+			for move_id in CrewData.get_crew(crew).get("moves", {}):
+				var u: Array = used.get(String(move_id), [0, 0])
+				words.append("%s %.1f/%.1f (%d%%)" % [move_id, float(u[0]) / mine.size(), float(u[1]) / mine.size(), roundi(100.0 * u[1] / u[0]) if u[0] > 0 else 0])
+			print("    moves per raid, used/hit (hit rate): %s" % ", ".join(words))
 		print("    by week: %s  ·  call-ins used %d" % [", ".join(by_week.keys().map(func(k: String) -> String: return "%s %d/%d" % [k, by_week[k][1], by_week[k][0]])),
 			_sum(mine.map(func(r: Dictionary) -> float: return r.calls))])
 	var pens := results.filter(func(r: Dictionary) -> bool: return r.pens)

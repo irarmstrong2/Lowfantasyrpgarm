@@ -1,7 +1,10 @@
 # Working in Corvasse alongside Claude
 
 ## Codex: current orders (read first)
-**Before any other work, open `docs/codex-brief.md` and do section 14c in order** (from the user's latest play, 28 November):
+**URGENT, first:** the brief's "First, urgent: the rubble boulder": replace `dungeon/rubble_half` (raid tile `r`,
+barricades, floor scatter) with debris that fits, keeping the `r` collision box. The user flagged it from play.
+
+**Then open `docs/codex-brief.md` and do section 14c in order** (from the user's latest play, 28 November):
 1. re-fit the Quays dressing to the opened-up map;
 2. door sizing;
 3. an in-game fit and scale pass on the art;
@@ -11,7 +14,9 @@
 
 Then **section 14d** (the art review's points 2–4, in the user's order: district trade dressing, lights and floor
 debris; the Keep's and Tanners' Row's nights; real-world crosses replaced with in-world sigils). Its point 1, the
-people's proportions, waits for the user's decision. Then whatever remains of 14b and part 15. One item at a time: before-and-after stills to the user, one commit per item.
+people's proportions, waits for the user's decision. **Saltmarket is yours to dress** (brief "Saltmarket: yours to
+dress"): art only. Claude owns its template rows, `district_maps.gd`, the raid code, routes, collision and navigation.
+Then whatever remains of 14b and part 15. One item at a time: before-and-after stills to the user, one commit per item.
 
 Two agents (Codex and Claude Code) may edit this folder at the same time, on `main`. These
 rules keep them from overwriting each other.

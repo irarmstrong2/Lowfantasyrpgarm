@@ -215,6 +215,8 @@ func _brenner() -> void:
 	await _tap("shove")
 	await _frames(14)
 	_expect(fired == [&"shield_bash"] and foe.state == foe.State.STAGGER, "F after a parry: Shield bash, and he staggers (%s, state %d)" % [fired, foe.state])
+	# The bash keeps the riposte for the next cut, once: a second F in the window is the plain shove.
+	_expect(player._riposte_left > 0.0 and player._followed_up, "the bash leaves the riposte open for the next cut (%.2f)" % player._riposte_left)
 	await _frames(30)
 	fired.clear()
 	# Guarded thrust: attack with the shield up; the guard holds through the wind-up.

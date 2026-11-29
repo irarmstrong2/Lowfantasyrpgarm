@@ -13,7 +13,9 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	var pause := event.is_action_pressed("ui_cancel")
+	# On a pad, Start pauses; B (ui_cancel) only backs out of screens, and is the pack in play.
+	var pause := (event.is_action_pressed("ui_cancel") and not event is InputEventJoypadButton) \
+		or (InputMap.has_action("pause") and event.is_action_pressed("pause"))
 	var journal := InputMap.has_action("journal") and event.is_action_pressed("journal")
 	var stores := InputMap.has_action("stores") and event.is_action_pressed("stores")
 	if not pause and not journal and not stores:

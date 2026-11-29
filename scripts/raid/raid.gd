@@ -543,11 +543,21 @@ func _open_hatch() -> void:
 	if exit.active:
 		return
 	exit.active = true
-	hud.show_message("The yard is clear. Escape through the cellar hatch.", 6.0)
 	if _encounter() == "rearguard" and Raid.active:
 		var piece := ItemData.gear(Campaign.weapon_drop(), _officer_tier())
 		piece.from = "Off the rearguard, week %d" % Campaign.week
 		Items.pick_up(piece)
+	_end_soon("The yard is clear. You slip out through the cellar.")
+
+
+## The last objective is done: the raid ends by itself after a short beat (the hatch still takes
+## you out at once), rather than leaving you standing in the yard to walk to it.
+const END_BEAT := 3.0
+func _end_soon(words: String) -> void:
+	hud.show_message(words, END_BEAT)
+	await get_tree().create_timer(END_BEAT, false).timeout
+	if is_inside_tree() and outcome == "" and player.is_alive():
+		_finish(true)
 
 
 func _on_quiet_corner_used(_corner: Node3D) -> void:
@@ -784,8 +794,7 @@ func _on_enemy_defeated(enemy: EnemyBase) -> void:
 	if enemy.scene_file_path.ends_with("officer.tscn") and _encounter() == "":
 		exit.active = true
 		_update_raid_line()
-		Music.play(&"raid")
-		hud.show_message("%s is down.  Get out through the cellar hatch (marked)." % DistrictData.get_district(district).officer, 8.0)
+		_end_soon("%s is down. You slip out through the cellar." % DistrictData.get_district(district).officer)
 
 
 ## A breather after each ambush: a little health back.

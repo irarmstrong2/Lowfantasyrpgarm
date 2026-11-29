@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corvasse Cycle 12: The briefing shows the route</title>
+<style>
+@font-face { font-family: "IM Fell English"; src: url(fonts/IMFellEnglish-Regular.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: "IM Fell English"; src: url(fonts/IMFellEnglish-Italic.ttf) format("truetype"); font-style: italic; font-display: swap; }
+@font-face { font-family: "IM Fell English SC"; src: url(fonts/IMFellEnglishSC-Regular.ttf) format("truetype"); font-display: swap; }
+:root { --soot:#0c0b0a; --iron:#5c4c3d; --parchment:#e0d4b3; --dim:#948a78; --teal:#73998f; --ochre:#c7994d; --blood:#c0412b;
+  --display:"IM Fell English SC", Georgia, serif; --body:"IM Fell English", Georgia, serif; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--soot); color: var(--parchment); font-family: var(--body); }
+.page { max-width: 1240px; margin: 0 auto; padding: 40px 16px 80px; display: grid; gap: 40px; }
+h1 { font: 400 44px/1.05 var(--display); margin: 0; }
+h2 { font: 400 30px/1.1 var(--display); margin: 0; }
+h2 .num { color: var(--ochre); margin-right: 10px; }
+p, li { font-size: 18px; line-height: 1.5; }
+p { margin: 0; }
+.muted { color: var(--dim); }
+ul { margin: 0; padding-left: 20px; color: var(--dim); display: grid; gap: 4px; }
+ul b, p b { color: var(--parchment); font-weight: 400; }
+.stages { display: flex; gap: 10px; flex-wrap: wrap; }
+.stages button { font: 18px var(--display); color: var(--parchment); background: #1c1814; border: 1px solid var(--iron); padding: 8px 16px; cursor: pointer; }
+.stages button[aria-pressed="true"] { border-color: var(--ochre); background: #2b2117; box-shadow: inset 0 -3px 0 var(--sc, var(--ochre)); }
+.stages button:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+.stages .gap { width: 14px; }
+.fitline { color: var(--dim); font-size: 16px; line-height: 1.5; }
+.fitline b { color: var(--parchment); font-weight: 400; }
+.footnote { color: var(--dim); font-size: 16px; line-height: 1.5; border-top: 1px solid #2a241e; padding-top: 18px; display: grid; gap: 8px; }
+.footnote b { color: var(--parchment); font-weight: 400; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+@media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+.card { border: 1px solid var(--iron); background: #15120f; padding: 16px 18px; display: grid; gap: 8px; align-content: start; }
+.card h3 { font: 400 22px var(--display); margin: 0; }
+code { font: 14px Consolas, "Courier New", monospace; color: #cfc3a3; }
+
+/* ---- The game frame: 1600 x 900, scaled to the page ---- */
+.viewport { position: relative; width: 100%; overflow: hidden; border: 1px solid #2a241e; }
+.screen { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0;
+  background: radial-gradient(ellipse at 50% 45%, #2a2826 0%, #1d1c1b 70%, #161514 100%); overflow: hidden; }
+.screen * { line-height: 1.3; }
+.sc { font-family: var(--display); }
+.it { font-family: var(--body); font-style: italic; }
+.panel { position: absolute; left: 50px; top: 40px; width: 1500px; height: 820px; padding: 34px 40px;
+  background: rgba(16, 14, 12, 0.96); border: 1px solid #5c4d3d; display: flex; flex-direction: column; gap: 12px; }
+.columns { flex: 1 1 0; min-height: 0; display: flex; gap: 40px; overflow: hidden; }
+.left { width: 520px; flex: 0 0 520px; display: flex; flex-direction: column; gap: 12px; }
+.right { flex: 1 1 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.rule { height: 1px; background: rgba(92, 77, 61, 0.8); flex: 0 0 1px; }
+.lbl { font: 19px var(--display); color: #8c8575; }
+.dcard { position: relative; width: 520px; overflow: hidden; flex: 0 0 auto; background: #1a1714; }
+.dcard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.dcard .shade { position: absolute; inset: 0; }
+.dcard .names { position: absolute; left: 22px; display: flex; flex-direction: column; gap: 2px; }
+.dcard .dname { font: 44px var(--display); color: var(--parchment); }
+.hold { display: flex; gap: 10px; align-items: center; font: 19px var(--display); color: #8c8575; }
+.pips { display: flex; gap: 5px; }
+.pips i { width: 14px; height: 14px; border: 1px solid var(--ochre); display: block; }
+.pips i.on { background: var(--ochre); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: 18px var(--display); color: var(--parchment); background: #17130f; border: 1px solid #5c4d3d; padding: 6px; }
+.ochre { color: var(--ochre); }
+.rumour { background: #141b1a; border-left: 3px solid var(--teal); padding: 14px 14px 14px 18px; flex: 0 0 auto; }
+.rumour .said { font: italic 22px var(--body); color: var(--parchment); }
+.rumour .src { font: 19px var(--body); color: #8c8575; }
+.job { font: 24px var(--body); color: var(--parchment); }
+.crew { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ccard { display: flex; gap: 14px; align-items: center; padding: 8px; background: #241d16; border: 2px solid var(--ochre); box-shadow: 0 0 9px rgba(199, 153, 77, 0.22); }
+.ccard img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid #3a3530; }
+.ccard .n { font: 23px var(--display); }
+.ccard .g { font: 18px var(--body); color: #cbbf9f; }
+.nobody { border: 1px solid #4a3d30; min-height: 80px; display: grid; place-items: center; font: 18px var(--display); color: #8c8575; }
+.note { font: italic 20px var(--body); color: #d9cfb5; }
+.kit { display: flex; gap: 12px; align-items: flex-start; }
+.tile { display: flex; flex-direction: column; gap: 4px; align-items: center; width: 72px; }
+.tile .t { width: 72px; height: 72px; background: #1a1612; border: 1px solid var(--ochre); display: grid; place-items: center; position: relative; }
+.tile .t.plain { border-color: #4a3d30; }
+.tile .t.locked { background: #110f0d; border: 1px dashed #3a3027; font: 14px/1 var(--display); color: #5a5146; text-align: center; }
+.tile span { font: 15px var(--body); color: var(--parchment); }
+.tile .cnt { position: absolute; right: 6px; bottom: 2px; font: 18px var(--display); color: var(--parchment); text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.divider { width: 1px; height: 72px; background: #3a3027; margin: 0 6px; }
+.stores { font: 18px var(--body); color: #8c8575; align-self: center; margin-top: -18px; }
+.footer { display: flex; gap: 24px; align-items: center; flex: 0 0 auto; }
+.notes { flex: 1; display: flex; flex-direction: column; gap: 4px; font: italic 19px var(--body); }
+.buttons { display: flex; gap: 16px; }
+.kb { display: flex; gap: 12px; align-items: center; padding: 9px 18px; background: #1d1813; border: 1px solid #5c4d3d; font: 26px var(--display); color: var(--parchment); }
+.kb.primary { background: #2b2117; border-color: var(--ochre); }
+.kb.off { opacity: 0.45; }
+.cap { font: 17px var(--display); padding: 1px 8px 2px; background: #1c1a14; border: 1px solid #6e5c47; border-bottom-width: 3px; border-radius: 4px; }
+.mapbox { flex: 1 1 0; min-height: 180px; max-height: 300px; position: relative; }
+.mapbox svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.overflow { color: var(--blood); }
+</style>
+</head>
+<body>
+<main class="page">
+  <section style="display:grid;gap:12px;max-width:80ch">
+    <h1>Corvasse, cycle 12: The briefing shows the route</h1>
+    <p>In the hand-built districts (the Quays and Saltmarket now, more to come) every raid takes its own way through the same streets. Today the briefing only says it in words. This puts a small map of this raid's route in the briefing's left column, under Garrison and Expect: where you come in, the way to the job, the cellar hatch, and the side rooms off it.</p>
+    <ul>
+      <li><b>Drawn from the real map data:</b> the same squares, routes and side rooms the raid builds (<code>district_maps.gd</code>), simplified to buildings, open ground and water. No crates, no guards, no tile clutter.</li>
+      <li><b>Only this raid's places stand out:</b> the rest of the district is drawn faint, as the quiet streets they are.</li>
+      <li><b>The route in the raid's colour</b>, with the way in, the job (diamond) and the cellar hatch (square). The places are named in a short list beside the map, in order.</li>
+      <li><b>To make room</b>, the district picture becomes a strip (120 px instead of 210) and Pell's word moves beside the job, where the review capture already shows it. Districts without a map keep today's briefing exactly.</li>
+    </ul>
+    <p class="muted">Nothing here is built. The frame below is the game's 1600 by 900 screen, scaled to the page, with the briefing's real sizes and words. The buttons above it are only for this page. Reply with approve, change (say what), or drop.</p>
+  </section>
+
+  <section style="display:grid;gap:16px">
+    <h2><span class="num">1</span>The briefing, with the route</h2>
+    <div class="stages" role="group" aria-label="Show a briefing" id="views"></div>
+    <div class="viewport" id="viewport"><div class="screen" id="screen"></div></div>
+    <p class="fitline" id="fit"></p>
+  </section>
+
+  <section style="display:grid;gap:16px">
+    <h2><span class="num">2</span>What's in the left column</h2>
+    <div class="two">
+      <div class="card">
+        <h3>With a map</h3>
+        <ul>
+          <li><b>The district strip</b>: the name and the Varn hold over a 120 px slice of the district picture.</li>
+          <li><b>Garrison and Expect</b>, unchanged, with the officer's habit when he's the one you'll fight.</li>
+          <li><b>The map</b>: the 4 by 4 squares at up to 60 px each. Buildings show their walls (stone grey, timber brown) around a roofed floor; open ground is dark; water is blue-black, with the sea past the south edge and rooftops past the others.</li>
+          <li><b>Marks</b>: a ring with "in" where you arrive, a gold diamond on the job, a square with a cross on the cellar hatch, small numbers on the places between, and dotted spurs to the side rooms (an ochre box for a strongbox, a grey ring for a quiet corner).</li>
+          <li><b>The route list</b> beside it, in small caps: the same marks and the places in order, then "Off the way" for the side rooms. A 60 px square can't hold "The Customs Checkpoint" in letters you can read, so the names sit beside the map instead of on it.</li>
+          <li><b>Two squares, one place</b> (the Rope Walk, the Fish Market, the Long Quay, the Salt Pans, the Salt Quay) get one line in the list and one mark.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Without a map (the Shambles, and every random-rooms district)</h3>
+        <p class="muted" style="font-size:17px">I picked <b>keep today's layout</b> over a note saying "The streets are unmapped".</p>
+        <ul>
+          <li>Random rooms really have no fixed route to show, so a note would tell the player about something missing, with nothing they can act on.</li>
+          <li>Today's layout already fills that space: Pell's word sits under Expect, or beside the job when the left column runs long.</li>
+          <li>The map then reads as something the hand-built districts have, not something the others lack. When a district gets its map, it just appears.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section style="display:grid;gap:16px">
+    <h2><span class="num">3</span>How it fits</h2>
+    <ul>
+      <li><b>The space:</b> the panel is 1500 by 820 at (50, 40), with 34 px margins top and bottom. After the footer (the two italic lines and the buttons) the columns get about 670 px.</li>
+      <li><b>The left column with a map:</b> strip 120, Garrison and the officer, Expect and the chips come to about 300 px on the Quays' raids 1 and 2, and up to about 375 px with the officer's habit and a second row of chips (Saltmarket's raid 3). The map takes what's left, from 180 px up to <b>300 px</b>: measured, 300 px on all three Quays raids and Saltmarket's raids 1 and 2, 285 px on Saltmarket's raid 3, and about 230 px on the prison break, where the pens' two lines sit above it. The line under the frame measures each view live.</li>
+      <li><b>Why the strip:</b> at today's 210 px picture, a raid 3 would leave the map only about 195 to 215 px, and the prison break about 140 px: too small to read. The strip keeps the name and the hold.</li>
+      <li><b>The right column</b> takes Pell's word under the job and still fits with one or two crew: about 515 to 625 px of the 670, the longest being Saltmarket's raid 2 (the four-line salt debt). A third crew card still makes the columns scroll, the same rare case the code already handles.</li>
+      <li><b>If the left column ever runs long</b> (a week's condition, heavier garrisons, a contested district, all at once), the map gives up its height first, down to 180 px; only past that do the columns scroll, as they do today.</li>
+      <li><b>Smaller screens:</b> the game draws on a fixed 1600 by 900 canvas and scales it (<code>canvas_items</code>, aspect kept), so nothing moves around. At 1280 by 720 everything is 80%: the list's 17 px small caps come out at about 14 px, the map's numbers at about 10 px, still readable. Below about 1024 by 576 the numbers get hard to read; the list stays readable.</li>
+    </ul>
+  </section>
+
+  <section style="display:grid;gap:16px">
+    <h2><span class="num">4</span>How it would be built</h2>
+    <ul>
+      <li><b>A new Control,</b> <code>scripts/ui/route_map.gd</code>, that draws in <code>_draw()</code> at runtime: no images. It reads the squares from <code>DistrictMaps.MAPS[district].cells</code>, each square's 8 by 8 rows from <code>SectionTemplates.TEMPLATES[template].rows</code> (the burned template when the stage is "burned"), and keeps only three kinds of tile: wall (<code>#</code>, <code>H</code>), water (<code>~</code>, <code>V</code>) and everything else as floor. The route line goes through the real openings between squares, the same way the mockups find them.</li>
+      <li><b>Which route:</b> the one the raid will take. A quest job here (<code>Story.job_in(district).objective</code>) uses its own route when <code>DistrictMaps.has_job</code> says so (the prison break, <code>&amp;"pens"</code>); otherwise the stage, worked out exactly as <code>raid.gd</code> sets <code>map_stage</code>: <code>clampi(4 - Campaign.hold[district], 1, 3)</code>, so held ground shows raid 3's route. That needs <code>DistrictMaps._plan</code> made public (one line).</li>
+      <li><b>Where it goes:</b> in <code>raid_briefing.gd</code>'s left column, after the Expect chips and the notes under them, only when <code>DistrictMaps.has_map(district)</code>. With it, the card is 120 px tall with the name box moved up, and Pell's word goes straight into the right column after the job (skipping <code>_balance</code>). The map is set to expand and fill, with a 180 px minimum and a 300 px maximum.</li>
+      <li><b>Small data additions:</b> whether a square is a building or open ground ("open": true on the map's squares, as the mockups already have it), and the stage colours (the mockups' four). Place names come from the same table the mockups use.</li>
+      <li><b>A test:</b> the briefing for every map district and stage builds a route map whose marks match <code>DistrictMaps.cells()</code> (start, objective, hatch, sides), and the left column's minimum height stays inside the panel.</li>
+    </ul>
+    <div class="footnote">
+      <div><b>Today's view</b> follows the current <code>raid_briefing.gd</code>: the footer's two notes, the greyed Go quiet button, and Pell's word under Expect (where <code>_balance</code> leaves it when the right column is the longer one). The review capture (<code>Documents/Corvasse-review/2-briefing.png</code>) is from before those, with Pell's word beside the job and a taller picture.</div>
+      <div><b>The Expect chips</b> for the Quays are the capture's; Saltmarket's and the Shambles' are their districts' pools. The kit icons are stand-ins for the game's drawn icons.</div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ---------- Map data: squares from cycle8.html (the Quays) and cycle10.html (Saltmarket); routes from district_maps.gd ----------
+const QUAYS = {
+  "0,0": {name: "The Rope Walk", place: "rope", open: true, rows: ["HH......", "HH.x....", "HHe.e...", "HH......", "Hd......", "HHe.e...", "HH......", "HH......"]},
+  "0,1": {name: "The Rope Walk", place: "rope", open: true, rows: ["HH......", "HHe.e...", "HH......", "HH.G....", "HH......", "HH..c...", "HHH.....", "HHH....."]},
+  "1,0": {name: "Chandlers' Lane", open: true, rows: ["##H##H##", ".m.m.d##", "..x...G#", "....f...", "..c..R..", "..hR..h#", ".......#", ".......#"]},
+  "2,0": {name: "The Customs House", rows: ["########", "#t.t#.t#", "#...#.x#", "..G...G#", "....#..#", "#t.t#d.#", "#d..#..#", "##..####"]},
+  "3,0": {name: "The Customs Yard", rows: ["########", "#Cd...C#", "#..O...#", "#.h..h.#", "#......#", "#G.f..G#", "#..x...#", "###..###"]},
+  "1,1": {name: "Net-menders' Court", open: true, rows: ["........", ".N....N.", "........", "...e....", "......G.", "HHd..k..", "HH.N..N.", "HH......"]},
+  "2,1": {name: "The Fish Market", place: "market", open: true, rows: ["##..####", "#dm..m.#", "..R..R.#", "........", ".m.ff.m.", "..m..m.#", "........", "........"]},
+  "2,2": {name: "The Fish Market", place: "market", open: true, rows: ["........", "..t..t..", "..R..R..", "........", "..c..c..", "HHt..t..", "Hd......", "........"]},
+  "3,1": {name: "The Customs Checkpoint", rows: ["###..###", "##G..G##", "##h..h##", "......d#", "...hh.##", "##G..f##", "########", "########"]},
+  "1,2": {name: "The Warehouse", burnedName: "The Burned Warehouse", rows: ["###..###", "#o.C..o#", "#..G...#", "...CC...", "........", "#..G..o#", "#C....d#", "###..###"]},
+  "0,2": {name: "The Burned Store", open: true, rows: ["##r.....", "#r..A...", "#..r....", "#.....r.", "#=......", "~==~r..#", "~~~~~=.#", "~~~~~~~~"]},
+  "3,2": {name: "The Harbour Steps", open: true, rows: ["########", "..c..==~", ".A...=~~", "....==B~", "....=~~~", "...=~~B~", "Hd.=~~~~", "....=~~~"]},
+  "1,3": {name: "The Crane Wharf", open: true, rows: ["~=....==", "~=K..C.=", "~=.G...=", "~=..w..=", "~=.G..K=", "~=....=~", "~~Hd.=~~", "~~~~~~~~"]},
+  "2,3": {name: "The Long Quay", place: "quay", open: true, rows: ["..HH....", "..Hdb.L.", "...G....", "=..c..x.", "..L..L.L", "~~~B~~~~", "~~~~~B~~", "~~~~~~~~"]},
+  "3,3": {name: "The Long Quay", place: "quay", open: true, rows: ["....=~~~", "..x=~~B~", ".G..=~~~", "....=~~~", "L.L.=~~~", "~~~~~~~~", "~~~~~B~~", "~~~~~~~~"]},
+};
+const SALT = {
+  "0,0": {name: "Carters' Lane", open: true, rows: ["HH......", "Hd..w...", "HH.x....", "HH....G.", "Hd......", "HH..c...", "HH....W.", "HH......"]},
+  "1,0": {name: "The Permit Market", place: "market", open: true, rows: ["#H##H#H#", "#d.m..i.", "..R.....", ".m..g..m", "........", ".i..R.g.", "........", "...G...."]},
+  "2,0": {name: "The Permit Market", place: "market", open: true, rows: ["H##H##H#", ".m.d.m..", "........", "g..f..C.", "........", ".m.R.m..", "......C.", "C......."]},
+  "3,0": {name: "Ferren's Yard", rows: ["########", "#C.x..C#", "#.X..X.#", "#..O...#", "#d....f#", "#.X..X.#", "#Gt..tG#", "###..###"]},
+  "0,1": {name: "The Brine Channels", open: true, rows: ["H.......", "Hd..b...", "~~==~~==", "......G.", ".k..R...", "~~~==~~.", "......k.", "........"]},
+  "1,1": {name: "Gallows Square", open: true, rows: ["........", ".R....R.", "...vv...", "........", ".e.G..e.", "........", "..e..e.f", "Hd......"]},
+  "2,1": {name: "The Weighing House", burnedName: "The Weighing House, gutted", rows: ["###..###", "#o.T..o#", "#..G...#", "..X..X.#", "......d#", "#.T..T.#", "#o..G..#", "###..###"],
+    after: ["###..###", "#r..r.r#", "#......#", "...r...#", "....x..#", "#r.....#", "#..r..r#", "###..###"]},
+  "3,1": {name: "The Salt Gate", rows: ["###..###", "##G..G##", "#h....h#", "#..BB..#", "#d....f#", "#h....h#", "##G..G##", "###..###"]},
+  "0,2": {name: "The Salt Pans", place: "pans", open: true, rows: ["Hd......", "........", ".~~.~~.G", ".~~.~~..", "........", ".~~.~~R.", ".~~.~~..", "....X..."]},
+  "1,2": {name: "The Salt Sheds", rows: ["########", "#PPP.XX#", "#......#", "........", "........", "#.G..R.#", "#X.d.CX#", "########"]},
+  "2,2": {name: "The Tally Yard", open: true, rows: ["H.......", "Hd..t...", "....t.c.", "..G.....", "......w.", ".c..R...", "........", "..C....."]},
+  "3,2": {name: "Coopers' Lane", open: true, rows: ["#H....HH", ".x....dH", ".b.n...H", "....G..H", ".n....bH", "...R...H", ".k..n..H", "......HH"]},
+  "0,3": {name: "The Salt Pans", place: "pans", open: true, rows: ["........", ".~~.~~..", ".~~.~~..", "........", "=..x..c.", "~=......", "~~V==...", "~~~~~~~~"]},
+  "1,3": {name: "The Salt Quay", place: "quay", open: true, rows: ["........", "..c..b..", ".x...U..", "........", "U..U..U.", "~~~~V~~~", "~V~~~~~~", "~~~~~~~~"]},
+  "2,3": {name: "The Salt Quay", place: "quay", open: true, rows: ["........", "..Hd..x.", "..HH....", ".G...R..", "U..c..U.", "~~~~~~V~", "~~V~~~~~", "~~~~~~~~"]},
+  "3,3": {name: "The Sluice", open: true, rows: ["........", "..k...~~", ".x...=~~", "....==~~", "U..=~~~~", "~~~~~~V~", "~~~~~~~~", "~~~~~~~~"]},
+};
+// Plans as in district_maps.gd: route (in ... job ... hatch), objective, sides {room: [kind, the route room it opens off]}.
+const PLANS = {
+  quays: {
+    1: {colour: "#d8763f", route: ["0,0", "0,1", "1,1", "1,2", "1,3", "2,3"], objective: "1,2", sides: {"0,2": ["cache", "1,2"]}},
+    2: {colour: "#73b0a4", route: ["3,3", "2,3", "2,2", "2,1", "2,0", "1,0"], objective: "2,0", sides: {"3,2": ["cache", "2,2"], "1,2": ["quiet", "2,2"]}, burned: true},
+    3: {colour: "#d6b25c", route: ["0,0", "1,0", "1,1", "2,1", "3,1", "3,0"], objective: "3,1", sides: {"1,2": ["quiet", "1,1"]}, burned: true},
+  },
+  saltmarket: {
+    1: {colour: "#d8763f", route: ["0,0", "1,0", "2,0", "2,1", "2,2", "2,3"], objective: "2,1", sides: {"3,2": ["cache", "2,2"]}},
+    2: {colour: "#73b0a4", route: ["0,3", "0,2", "0,1", "1,1", "1,0", "0,0"], objective: "1,1", sides: {"2,1": ["quiet", "1,1"]}, burned: true},
+    3: {colour: "#d6b25c", route: ["1,3", "2,3", "2,2", "3,2", "3,1", "3,0"], objective: "3,1", sides: {"3,3": ["cache", "2,3"], "2,1": ["quiet", "2,2"]}, burned: true},
+    pens: {colour: "#b08ad0", route: ["0,0", "0,1", "0,2", "1,2", "2,2", "2,3"], objective: "1,2", sides: {}},
+  },
+};
+const CELLSETS = {quays: QUAYS, saltmarket: SALT};
+
+// ---------- Briefing words: district_data.gd, pens_job.gd ----------
+const D = {
+  quays: {name: "The Quays", tier: "The Waterside", card: "../../assets/ui/districts/quays.jpg",
+    chips: ["Footmen", "Crossbowmen", "A gang tough"],
+    habit: "Cuts in threes and calls the count. After “Three!” he’s wide open.",
+    stages: {
+      1: {title: "1 / 3 · Empty the larders", rearguard: true, officer: "The warehouse rearguard", line: "Strand has left his stores to a handful of men.",
+        brief: "Set the warehouse stores alight and get out ahead before it goes up: the way back burns behind you. Then clear the rearguard at the cellar hatch. Strand stays behind his customs-house walls.",
+        rumour: "Burn the flour and Strand will have to move his accounts out into the open."},
+      2: {title: "2 / 3 · Take his measure", rearguard: true, officer: "The counting-house rearguard", line: "Hungry guards protecting the captain’s accounts.",
+        brief: "Take the dispatch chest in the counting house. Hold for fifteen seconds AND defeat the counterattack, then clear the cellar rearguard. The papers reveal Strand’s last checkpoint.",
+        rumour: "His flour is ash. Now his clerks carry the patrol orders from warehouse to warehouse."},
+      3: {title: "3 / 3 · Break the count", officer: "Captain Ebbe Strand", line: "Counts the beat, calls the thrust. Break his command.",
+        brief: "Clear the customs checkpoint to reach Strand’s yard. He orders his surviving guards to strike together. Shove him while he calls an order to break it. Defeat the whole squad, then escape to free the Quays.",
+        rumour: "You have his patrol orders. There is one checkpoint left between the harbour and Strand."},
+    }},
+  saltmarket: {name: "Saltmarket", tier: "The Waterside", card: "../../assets/ui/districts/saltmarket.jpg",
+    chips: ["Shieldmen", "Crossbowmen", "Footmen", "A harbour warden", "A gang tough", "A shock trooper"],
+    habit: "Keeps a crossbow for anyone who stands off from her.",
+    stages: {
+      1: {title: "1 / 3 · Spoil the salt", rearguard: true, officer: "Sergeant-Major Ulla Ferren", line: "Has a crossbow and no patience.",
+        brief: "The salt was the city’s before it was the Crown’s. Now the Varn weigh it out by permit and hang whoever comes up short. Burn what’s in the weighing house, so there’s nothing left to be short of. Then clear the rearguard at the cellar hatch.",
+        rumour: "The Varn moved half the salt out last week. Whatever’s left, they’ll guard twice as hard."},
+      2: {title: "2 / 3 · The salt debt", rearguard: true, officer: "Sergeant-Major Ulla Ferren", line: "Has a crossbow and no patience.",
+        brief: "Three who couldn’t pay the salt tax hang at the weighing house at the bell: Agna Pruett, Tobin Shaw and old Cuddy Marl. Weighmaster Brede wrote their names. Get there and cut their ropes while Ferren’s men fight you for them. Every one who drops, Saltmarket will remember. Then clear the rearguard at the cellar hatch.",
+        rumour: "Brede’s list has three names on it for the bell. One of them’s a boy who carried for a widow."},
+      3: {title: "3 / 3 · Ferren’s yard", officer: "Sergeant-Major Ulla Ferren", line: "Has a crossbow and no patience.",
+        brief: "Ferren has pulled her last men behind the salt gate. Break it, and the weighing yard is Saltmarket’s again. She waits behind it with her crossbow: close the distance and keep it closed.",
+        rumour: "The Varn moved half the salt out last week. Whatever’s left, they’ll guard twice as hard."},
+      pens: {rearguard: true, officer: "Sergeant-Major Ulla Ferren", line: "Has a crossbow and no patience.",
+        jobHtml: "<span class=\"ochre\">Free the prisoners.</span> Break the three locks on the pens, then hold the sheds for twenty seconds while they run for the far gate. The yard opens after: clear the rearguard there and the cellar hatch is yours.",
+        rumour: "One of them keeps asking after a brother called Tam. Bring her out.", source: "The smith",
+        penTitle: "The pens", penBrief: "Three cages in the salt sheds. The Varn marched the Quays’ prisoners up here when the Quays fell."},
+    }},
+  shambles: {name: "The Shambles", tier: "Low Town", card: "../../assets/ui/districts/shambles.jpg",
+    chips: ["Butchers", "A Tallow lad", "Footmen", "Crossbowmen", "A grenadier", "A shock trooper"],
+    stages: {
+      1: {title: "1 / 3 · The meat ration", rearguard: true, officer: "Captain Aurek Sorn", line: "A butcher’s son who learned the trade twice.",
+        brief: "Sorn halved the meat ration and salts the other half for the garrison. In the Shambles, where the city’s meat is cut, children are boiling hide. Break open the stores in the salting house and the queue outside will carry it off before the Varn can count it. Every store you open brings Sorn’s quartermaster down on you. Then clear the rearguard at the cellar hatch.",
+        rumour: "Sorn salts the ration he takes off us and sells it to the garrison. The queue’s been waiting since Tuesday."},
+    }},
+};
+const VIEWS = [
+  {id: "today", label: "Today · Quays raid 3", d: "quays", st: 3, hold: 1, map: false, sc: "#9a8a70"},
+  {gap: true},
+  {id: "q1", label: "Quays 1", d: "quays", st: 1, hold: 3, map: true, sc: "#d8763f"},
+  {id: "q2", label: "Quays 2", d: "quays", st: 2, hold: 2, map: true, sc: "#73b0a4"},
+  {id: "q3", label: "Quays 3", d: "quays", st: 3, hold: 1, map: true, sc: "#d6b25c"},
+  {gap: true},
+  {id: "s1", label: "Saltmarket 1", d: "saltmarket", st: 1, hold: 3, map: true, sc: "#d8763f"},
+  {id: "s2", label: "Saltmarket 2", d: "saltmarket", st: 2, hold: 2, map: true, sc: "#73b0a4"},
+  {id: "s3", label: "Saltmarket 3", d: "saltmarket", st: 3, hold: 1, map: true, sc: "#d6b25c"},
+  {id: "pens", label: "The prison break", d: "saltmarket", st: "pens", hold: 2, map: true, sc: "#b08ad0"},
+  {gap: true},
+  {id: "shambles", label: "The Shambles (no map)", d: "shambles", st: 1, hold: 3, map: false, sc: "#9a8a70"},
+];
+
+// ---------- The briefing ----------
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const ICON = {
+  dressing: `<svg width="56" height="56" viewBox="0 0 56 56"><ellipse cx="22" cy="28" rx="10" ry="15" fill="#e8e0cc"/><rect x="22" y="13" width="18" height="30" fill="#efe7d4"/><ellipse cx="40" cy="28" rx="8" ry="15" fill="#d8cfb8"/><rect x="28" y="13" width="4" height="30" fill="#b03a2a"/></svg>`,
+  pot: `<svg width="56" height="56" viewBox="0 0 56 56"><ellipse cx="28" cy="34" rx="20" ry="14" fill="#6d5236"/><ellipse cx="28" cy="27" rx="16" ry="9" fill="#8a6a46"/><ellipse cx="28" cy="20" rx="9" ry="5" fill="#a07e55"/><ellipse cx="28" cy="16" rx="4" ry="3" fill="#5a4330"/></svg>`,
+  flask: `<svg width="56" height="56" viewBox="0 0 56 56"><rect x="24" y="6" width="8" height="10" fill="#c9a27a"/><path d="M24 16 L32 16 L38 30 Q40 46 28 48 Q16 46 18 30 Z" fill="#b5653a"/></svg>`,
+};
+function render(v) {
+  const dist = D[v.d], s = dist.stages[v.st], screen = document.getElementById("screen");
+  const card = v.map ? 120 : 210;
+  const showHabit = dist.habit && !s.rearguard;
+  const pip = [0, 1, 2].map(i => `<i class="${i < v.hold ? "on" : ""}"></i>`).join("");
+  const job = s.jobHtml ? s.jobHtml : `<span class="ochre">${esc(s.title)}</span><br>${esc(s.brief)}`;
+  screen.innerHTML = `
+  <div class="panel">
+    <div class="columns" id="cols">
+      <div class="left" id="left">
+        <div class="dcard" style="height:${card}px"><img src="${dist.card}" alt="">
+          <div class="shade" style="background:linear-gradient(rgba(8,7,6,${v.map ? 0.25 : 0}) ${v.map ? 0 : 30}%, rgba(8,7,6,0.9) 100%)"></div>
+          <div class="names" style="top:${card - 104}px"><div class="dname">${dist.name}</div>
+            <div class="hold"><span>${dist.tier} &nbsp;·&nbsp; Varn hold</span><span class="pips">${pip}</span></div></div>
+        </div>
+        <div class="lbl">Garrison</div>
+        <div style="font:23px var(--body)">${esc(s.officer)}. ${esc(s.line)}</div>
+        ${showHabit ? `<div style="font:20px var(--body)" class="ochre">${esc(dist.habit)}</div>` : ""}
+        <div class="lbl">Expect</div>
+        <div class="chips">${dist.chips.map(c => `<span class="chip">${c}</span>`).join("")}</div>
+        ${s.penTitle ? `<div class="lbl">${s.penTitle}</div><div style="font:21px var(--body)">${esc(s.penBrief)}</div>` : ""}
+        ${v.map ? `<div class="mapbox" id="mapbox"><svg id="routemap" role="img" aria-label="Map of this raid's route"></svg></div>` : ""}
+      </div>
+      <div class="right" id="right">
+        <div class="lbl">The job</div>
+        <div class="job" id="job">${job}</div>
+        <div class="rule" style="margin-top:0"></div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="lbl">Who goes</div>
+          <div class="crew">
+            <div class="ccard"><img src="../../assets/ui/portraits/brenner.jpg" alt="">
+              <div><div class="n">Hask Brenner</div><div class="g">Rusted sword &nbsp;·&nbsp; Rusted jack</div>
+              <div class="g" style="color:#cbbf9f">Level 3 &nbsp;·&nbsp; <span style="color:var(--teal)">Ready</span></div></div></div>
+            <div class="nobody">Nobody else, yet</div>
+          </div>
+          <div class="note">Sword and shield. Blows land on the shield; raised just as one lands, it turns it aside.</div>
+        </div>
+        <div class="lbl">What to carry</div>
+        <div class="kit">
+          <div class="tile"><div class="t plain">${ICON.dressing}<span class="cnt">2</span></div><span>always</span></div>
+          <div class="divider"></div>
+          <div class="tile"><div class="t">${ICON.pot}</div><span>Fire pot</span></div>
+          <div class="tile"><div class="t">${ICON.pot}</div><span>Fire pot</span></div>
+          <div class="tile"><div class="t">${ICON.flask}</div><span>Flask</span></div>
+          <div class="tile"><div class="t locked">Deep<br>pockets</div><span style="color:#8c8575">4th slot</span></div>
+          <div class="stores">In the stores:<br>0 fire pots, 0 flasks</div>
+        </div>
+      </div>
+    </div>
+    <div class="rule"></div>
+    <div class="footer">
+      <div class="notes"><div style="color:#8c8575">Loud: the raid as it comes. Going quiet needs a deal with Mother Grist.</div>
+        <div style="color:var(--teal)">Side goal: Smash every crate, for 20 coin.</div></div>
+      <div class="buttons">
+        <div class="kb"><span class="cap">Esc</span>Not yet</div>
+        <div class="kb off"><span class="cap">Q</span>Go quiet</div>
+        <div class="kb primary"><span class="cap">Enter</span>Send Brenner</div>
+      </div>
+    </div>
+  </div>`;
+  const rumour = document.createElement("div");
+  rumour.className = "rumour";
+  rumour.innerHTML = `<div class="said">“${esc(s.rumour)}”</div><div class="src">${s.source || "Pell"}</div>`;
+  const left = document.getElementById("left"), right = document.getElementById("right");
+  if (v.map) {
+    // With a map, Pell's word goes beside the job (index 2, as _balance puts it).
+    right.insertBefore(rumour, right.children[2]);
+  } else {
+    // Today: under Expect, moved beside the job only when the left column is the long one (_balance).
+    left.appendChild(rumour);
+    const h = el => [...el.children].reduce((a, c) => a + c.offsetHeight, 0) + (el.children.length - 1) * parseFloat(getComputedStyle(el).rowGap);
+    const moved = rumour.offsetHeight + 10;
+    left.removeChild(rumour);
+    const rightH = h(right);
+    left.appendChild(rumour);
+    if (rightH + moved < h(left)) { left.removeChild(rumour); right.insertBefore(rumour, right.children[2]); }
+  }
+  if (v.map) drawMap(v);
+  fitLine(v);
+}
+
+function fitLine(v) {
+  const cols = document.getElementById("cols"), left = document.getElementById("left"), right = document.getElementById("right");
+  const used = el => [...el.children].reduce((a, c) => a + c.offsetHeight, 0) + (el.children.length - 1) * parseFloat(getComputedStyle(el).rowGap);
+  const room = cols.clientHeight, lh = used(left), rh = used(right);
+  const map = document.getElementById("mapbox");
+  const ok = (h) => h <= room + 0.5 ? "fits" : `<span class="overflow">over by ${Math.round(h - room)} px: the columns would scroll</span>`;
+  document.getElementById("fit").innerHTML = `Measured in this view: the columns have <b>${room} px</b>. Left column <b>${Math.round(lh)} px</b> (${ok(lh)})` +
+    (map ? `, of which the map is <b>${map.offsetHeight} px</b> tall (between 180 and 300)` : ", no map") +
+    `. Right column <b>${Math.round(rh)} px</b> (${ok(rh)}). Browser font measures are close to Godot's, within a few pixels a line.`;
+}
+
+// ---------- The route map ----------
+const NS = "http://www.w3.org/2000/svg";
+function drawMap(v) {
+  const box = document.getElementById("mapbox"), svg = document.getElementById("routemap");
+  const W = box.clientWidth, H = box.clientHeight;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const el = (tag, attrs, parent = svg) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent.appendChild(n); return n; };
+  const cells = CELLSETS[v.d], plan = PLANS[v.d][v.st];
+  const C = Math.floor(Math.min(60, (H - 22) / 4)), T = C / 8, GX = 12, GY = 10;
+  const at = k => { const [x, y] = k.split(",").map(Number); return {x: GX + x * C, y: GY + y * C}; };
+  const mid = k => { const p = at(k); return {x: p.x + C / 2, y: p.y + C / 2}; };
+  const rowsOf = k => (plan.burned && cells[k].after) ? cells[k].after : cells[k].rows;
+  const lit = k => plan.route.includes(k) || k in plan.sides;
+  el("rect", {x: 0, y: 0, width: W, height: H, fill: "#12100e", stroke: "#2a241e"});
+  // Past the edge: rooftops north and west, the sea south.
+  const g0 = el("g", {opacity: 0.5});
+  for (let x = GX; x < GX + 4 * C; x += 13) el("rect", {x: x + 1, y: 2, width: 10, height: GY - 4, fill: "#3b3229"}, g0);
+  for (let y = GY; y < GY + 3 * C; y += 13) el("rect", {x: 2, y: y + 1, width: GX - 4, height: 10, fill: "#3b3229"}, g0);
+  for (let y = GY; y < GY + 3 * C; y += 13) el("rect", {x: GX + 4 * C + 2, y: y + 1, width: 8, height: 10, fill: "#3b3229"}, g0);
+  el("rect", {x: 1, y: GY + 4 * C, width: GX + 4 * C + 10, height: H - GY - 4 * C - 1, fill: "#24393b"});
+  // The squares: walls, water, planks and floor only.
+  for (const k in cells) {
+    const p = at(k), g = el("g", {opacity: lit(k) ? 1 : 0.5, "shape-rendering": "crispEdges"});
+    el("rect", {x: p.x, y: p.y, width: C, height: C, fill: cells[k].open ? "#2a241e" : "#3b332a"}, g);
+    rowsOf(k).forEach((row, r) => {
+      let i = 0;
+      while (i < 8) {
+        const kind = "#H".includes(row[i]) ? row[i] : "~V".includes(row[i]) ? "~" : row[i] === "=" ? "=" : null;
+        let j = i + 1;
+        while (j < 8 && kind && (("#H".includes(row[j]) ? row[j] : "~V".includes(row[j]) ? "~" : row[j] === "=" ? "=" : null) === kind)) j++;
+        if (kind) el("rect", {x: p.x + i * T, y: p.y + r * T, width: (j - i) * T, height: T, fill: {"#": "#5a4e42", "H": "#6a5236", "~": "#24393b", "=": "#4e4232"}[kind]}, g);
+        i = j;
+      }
+    });
+  }
+  // A dark line where two places meet; none inside a place that spans two squares.
+  for (const k in cells) {
+    const p = at(k), [x, y] = k.split(",").map(Number);
+    for (const [dx, dy] of [[1, 0], [0, 1]]) {
+      const o = cells[`${x + dx},${y + dy}`];
+      if (!o || (o.place && o.place === cells[k].place)) continue;
+      el("line", dx ? {x1: p.x + C, y1: p.y, x2: p.x + C, y2: p.y + C, stroke: "#0c0b0a", "stroke-width": 1.5}
+                    : {x1: p.x, y1: p.y + C, x2: p.x + C, y2: p.y + C, stroke: "#0c0b0a", "stroke-width": 1.5});
+    }
+  }
+  el("rect", {x: GX, y: GY, width: 4 * C, height: 4 * C, fill: "none", stroke: "#0c0b0a", "stroke-width": 1.5});
+  // Side rooms: a dotted spur from the route room they open off.
+  for (const k in plan.sides) {
+    const a = mid(plan.sides[k][1]), b = mid(k);
+    el("line", {x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: plan.colour, "stroke-width": 2.5, "stroke-dasharray": "3 4", opacity: 0.9});
+    sideMark(el, plan.sides[k][0], b.x, b.y);
+  }
+  // The route, through the real openings between squares, along the streets.
+  const walk = ch => !"#H~V".includes(ch);
+  const opening = (a, b) => {
+    const [ax, ay] = a.split(",").map(Number), [bx, by] = b.split(",").map(Number), A = rowsOf(a), B = rowsOf(b), open = [];
+    for (let q = 0; q < 8; q++) {
+      if (bx > ax && walk(A[q][7]) && walk(B[q][0])) open.push(q);
+      if (bx < ax && walk(A[q][0]) && walk(B[q][7])) open.push(q);
+      if (by > ay && walk(A[7][q]) && walk(B[0][q])) open.push(q);
+      if (by < ay && walk(A[0][q]) && walk(B[7][q])) open.push(q);
+    }
+    return open;
+  };
+  const pts = [mid(plan.route[0])];
+  for (let i = 1; i < plan.route.length; i++) {
+    const a = plan.route[i - 1], b = plan.route[i], open = opening(a, b), ca = at(a);
+    const [ax, ay] = a.split(",").map(Number), [bx, by] = b.split(",").map(Number);
+    const m = open.length ? (open[0] + open[open.length - 1] + 1) / 2 * T : C / 2;
+    const door = bx !== ax ? {x: ca.x + (bx > ax ? C : 0), y: ca.y + m} : {x: ca.x + m, y: ca.y + (by > ay ? C : 0)};
+    const last = pts[pts.length - 1], cb = mid(b);
+    pts.push(bx !== ax ? {x: last.x, y: door.y} : {x: door.x, y: last.y}, door, bx !== ax ? {x: cb.x, y: door.y} : {x: door.x, y: cb.y});
+  }
+  const line = pts.map(p => `${p.x},${p.y}`).join(" ");
+  el("polyline", {points: line, fill: "none", stroke: "#0c0b0a", "stroke-width": 7, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.7});
+  el("polyline", {points: line, fill: "none", stroke: plan.colour, "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round"});
+  // The places in order: two squares of one place are one stop.
+  const stops = [];
+  plan.route.forEach((k, i) => {
+    const prev = stops[stops.length - 1];
+    if (prev && cells[k].place && cells[k].place === cells[prev.keys[0]].place) { prev.keys.push(k); return; }
+    stops.push({keys: [k], name: (plan.burned && cells[k].burnedName) || cells[k].name});
+  });
+  const last = plan.route[plan.route.length - 1];
+  stops.forEach((s, i) => {
+    s.kind = i === 0 ? "in" : s.keys.includes(plan.objective) ? "job" : s.keys.includes(last) ? "hatch" : "num";
+    s.n = i + 1;
+  });
+  for (const s of stops) {
+    const k = s.kind === "job" ? plan.objective : s.kind === "hatch" ? last : s.keys[0];
+    const p = mid(k);
+    mark(el, s.kind, p.x, p.y, plan.colour, s.n, C >= 56 ? 1 : 0.85);
+  }
+  // The list beside the map.
+  const LX = GX + 4 * C + 26, sides = Object.keys(plan.sides);
+  const rows = stops.length + (sides.length ? sides.length * 1.8 + 1 : 0);
+  const RH = Math.min(25, (H - 46) / rows);
+  el("text", {x: LX, y: 26, fill: "#8c8575", "font-family": "IM Fell English SC", "font-size": 19}).textContent = "The route";
+  let y = 26 + RH + 6;
+  for (const s of stops) {
+    mark(el, s.kind, LX + 10, y - 6, plan.colour, s.n, 0.72);
+    el("text", {x: LX + 26, y, fill: "#e0d4b3", "font-family": "IM Fell English SC", "font-size": 17}).textContent = s.name;
+    y += RH;
+  }
+  if (sides.length) {
+    y += 2;
+    el("text", {x: LX, y, fill: "#8c8575", "font-family": "IM Fell English SC", "font-size": 15}).textContent = "Off the way";
+    y += RH - 2;
+    for (const k of sides) {
+      sideMark(el, plan.sides[k][0], LX + 10, y - 6);
+      el("text", {x: LX + 26, y, fill: "#cbbf9f", "font-family": "IM Fell English SC", "font-size": 16}).textContent = (plan.burned && cells[k].burnedName) || cells[k].name;
+      y += RH * 0.8;
+      el("text", {x: LX + 26, y, fill: "#948a78", "font-family": "IM Fell English", "font-style": "italic", "font-size": 15}).textContent = plan.sides[k][0] === "cache" ? "a strongbox" : "a quiet corner";
+      y += RH;
+    }
+  }
+}
+function mark(el, kind, x, y, colour, n, k) {
+  if (kind === "in") {
+    el("circle", {cx: x, cy: y, r: 11 * k, fill: "#0c0b0a", stroke: colour, "stroke-width": 3});
+    el("text", {x, y: y + 4.5 * k, "text-anchor": "middle", fill: colour, "font-size": 13 * k, "font-family": "IM Fell English SC"}).textContent = "in";
+  } else if (kind === "job") {
+    const r = 10 * k;
+    el("rect", {x: x - r, y: y - r, width: 2 * r, height: 2 * r, transform: `rotate(45 ${x} ${y})`, fill: "#d6b25c", stroke: "#0c0b0a", "stroke-width": 2.5});
+  } else if (kind === "hatch") {
+    const r = 10 * k;
+    el("rect", {x: x - r, y: y - r, width: 2 * r, height: 2 * r, fill: "#0c0b0a", stroke: colour, "stroke-width": 3});
+    el("path", {d: `M${x - r * 0.55} ${y - r * 0.55} L${x + r * 0.55} ${y + r * 0.55} M${x + r * 0.55} ${y - r * 0.55} L${x - r * 0.55} ${y + r * 0.55}`, stroke: colour, "stroke-width": 2.5});
+  } else {
+    el("circle", {cx: x, cy: y, r: 9 * k, fill: "#0c0b0a", stroke: colour, "stroke-width": 2});
+    el("text", {x, y: y + 4.5 * k, "text-anchor": "middle", fill: "#e0d4b3", "font-size": 13 * k, "font-family": "IM Fell English SC"}).textContent = n;
+  }
+}
+function sideMark(el, kind, x, y) {
+  if (kind === "cache") el("rect", {x: x - 6, y: y - 5, width: 12, height: 10, fill: "#0c0b0a", stroke: "#c7994d", "stroke-width": 2});
+  else el("circle", {cx: x, cy: y, r: 6, fill: "#0c0b0a", stroke: "#948a78", "stroke-width": 2});
+}
+
+// ---------- Switcher and scaling ----------
+const bar = document.getElementById("views");
+let current = VIEWS.find(v => v.id === "q3");
+for (const v of VIEWS) {
+  if (v.gap) { bar.appendChild(Object.assign(document.createElement("span"), {className: "gap"})); continue; }
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = v.label; b.style.setProperty("--sc", v.sc);
+  b.setAttribute("aria-pressed", v === current ? "true" : "false");
+  b.onclick = () => { current = v; [...bar.querySelectorAll("button")].forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false")); render(v); };
+  bar.appendChild(b);
+}
+function scale() {
+  const vp = document.getElementById("viewport"), k = vp.clientWidth / 1600;
+  document.getElementById("screen").style.transform = `scale(${k})`;
+  vp.style.height = `${900 * k}px`;
+}
+window.addEventListener("resize", scale);
+scale();
+render(current);
+document.fonts.ready.then(() => render(current));
+</script>
+</body>
+</html>

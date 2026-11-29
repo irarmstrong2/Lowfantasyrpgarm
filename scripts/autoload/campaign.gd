@@ -306,13 +306,26 @@ func raid_options(district: StringName = &"") -> Dictionary:
 ## ("lines", by how often you've got away). Killing him takes HUNTER_KILL_NOTICE off Notice, for
 ## good, and pays his warrant (ItemData).
 const HUNTER := {"name": "Inquirer Morrow", "health": 0.8, "per_escape": 0.15, "max_marks": 3,
-	"signature": {"move": "charge", "line": "You've run far enough.", "death": "There'll be... another warrant."},
+	# His one-handed sword (morrow_art.gd shows it) and its moves; officer.gd merges his charge
+	# onto the "lunge".
+	"signature": {"move": "charge", "line": "You've run far enough.", "death": "There'll be... another warrant.",
+		"moves": {
+			&"sweep": {"windup": 0.5, "recovery": 0.6, "damage": 17.0, "lunge": 2.5,
+				"animation": "1H_Melee_Attack_Slice_Horizontal", "reach": 1.9, "width": 2.6},
+			&"lunge": {"windup": 0.8, "strike": 0.25, "recovery": 0.9, "damage": 22.0, "lunge": 16.0,
+				"animation": "1H_Melee_Attack_Stab", "reach": 1.7, "width": 1.0, "marker": 5.5},
+		}},
 	"lines": ["Your name's on my warrant. I always serve them.",
 		"You got away from me once. People talk about that.",
 		"Twice now. I've stopped sleeping.",
 		"I've buried my career chasing you. I'll bury you with it."],
-	"rumour": "The Commission has sent for Inquirer Morrow. They say he's never let a warrant lapse.",
+	"rumour": "The Commission has sent its hunter, Inquirer Morrow. They say he's never let a warrant lapse.",
 	"dead_rumour": "Inquirer Morrow was carried out under a sheet. The Commission is looking for a new man, and finding none."}
+## Jessen's last letter (_week_news), once Nell has told the postern as it was and either Notice
+## runs high or Brenner has told the stair as it was too: peace for Nell's name at the trial.
+const JESSEN_LETTER := ["Jessen writes",
+	"A letter under the Old Baths door, in Commission wax: \"Sergeant. We are both tired, and I have a cold I cannot shift. Somebody opened the postern. Give the hall the dock girl who lifted the bar, and I will sign a peace the Thursday after. Nobody else need hang. With real regret, I. Jessen.\"",
+	"Name Nell at the trial, and the Varn sign a peace"]
 const HUNTER_ODDS := 0.5
 const HUNTER_KILL_NOTICE := 2
 
@@ -778,6 +791,13 @@ func finish_flashback(id: StringName) -> Dictionary:
 		result.levelled = _add_xp(member, data.xp)
 		member.flashbacks = int(member.get("flashbacks", 0)) + 1
 		result.level = member.level
+	if result.first:
+		# The case board's "What we know" line follows the memory told last (Story.what_we_know).
+		flags["known"] = String(id)
+		# Brenner's own telling, with the lad he left on that stair already at the Old Baths:
+		# Arlan has his say the moment you're back (old_baths.gd _arrive).
+		if id == &"keep_stair" and flags.has("arlan_freed"):
+			flags["arlan_stair_due"] = true
 	flags["flashback_" + String(id)] = true
 	save_game()
 	changed.emit()
@@ -1425,6 +1445,12 @@ func _week_news(report: Dictionary) -> void:
 		flags["grudge_told"] = true
 		rumours.push_front(FactionData.GRUDGE_RUMOUR)
 	report.gazette.rumours = rumours.slice(0, 3)
+	# Jessen's last letter, once, before the trial: Nell's name for a peace.
+	if not flags.has("jessen_letter") and not is_free(&"keep") and Story.flashback_done(&"postern_honest") \
+			and (notice >= HEAVY_NOTICE or Story.flashback_done(&"keep_stair_honest")):
+		flags["jessen_letter"] = true
+		news.append(JESSEN_LETTER)
+		Story.remember("jessen", "Wrote to the Old Baths: Nell's name at the trial, for a peace.")
 	news.append_array(_deals_week(report))
 	news.append_array(_envoys_week(report))
 	if news.is_empty():

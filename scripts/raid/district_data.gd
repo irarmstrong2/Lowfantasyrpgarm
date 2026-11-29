@@ -161,7 +161,15 @@ const DISTRICTS := {
 	&"shambles": {
 		"name": "The Shambles", "tier": 2, "service": &"informants",
 		"officer": "Captain Aurek Sorn",
-		"officer_signature": {"move": "cleaver", "line": "I've jointed bigger than you.", "death": "Hung up... like the rest of them...", "brief": "Every sweep has a cleaver chop behind it."},
+		# His cleaver is art-side (officer_art.gd); these are its one-handed moves, and officer.gd
+		# adds the chop that follows every sweep.
+		"officer_signature": {"move": "cleaver", "line": "I've jointed bigger than you.", "death": "Hung up... like the rest of them...", "brief": "Every sweep has a cleaver chop behind it.",
+			"moves": {
+				&"sweep": {"windup": 0.55, "strike": 0.15, "recovery": 0.6, "damage": 15.0, "lunge": 2.0,
+					"animation": "1H_Melee_Attack_Slice_Horizontal", "reach": 1.7, "width": 2.6},
+				&"lunge": {"windup": 0.75, "strike": 0.22, "recovery": 0.9, "damage": 18.0, "lunge": 13.0,
+					"animation": "1H_Melee_Attack_Slice_Diagonal", "reach": 1.5, "width": 1.2, "marker": 4.5},
+			}},
 		"officer_line": "A butcher's son who learned the trade twice.",
 		"flavor": "Where the butchers hang their meat, and the Varn hang the rest.",
 		"tip": "A grenadier's ring is where his pot will land. Be somewhere else.",
@@ -204,7 +212,21 @@ const DISTRICTS := {
 	&"weavers_steps": {
 		"name": "Weavers' Steps", "tier": 2, "service": &"printer",
 		"officer": "Major Hesper Vane",
-		"officer_signature": {"move": "rhythm", "line": "Twice, then once more. Like thread.", "death": "Lost... the count...", "brief": "Strikes in a strict rhythm: two sweeps, then the lunge. Learn it."},
+		# Her rhythm is a counted combo (officer.gd, like Strand's): up close, two sweeps and a
+		# lunge, each following the last unless she's staggered. "lunge" is her mid-range attack.
+		"officer_signature": {"move": "", "line": "Twice, then once more. Like thread.", "death": "Lost... the count...", "brief": "Up close she strikes in a strict rhythm: two sweeps, then a lunge. Stagger her to break it.",
+			"combo": [&"sweep", &"sweep_two", &"lunge_beat"],
+			"moves": {
+				&"sweep": {"windup": 0.6, "strike": 0.2, "recovery": 0.7, "damage": 20.0, "lunge": 2.0,
+					"animation": "2H_Melee_Attack_Slice", "reach": 2.2, "width": 3.4, "bark": ["Once."]},
+				&"sweep_two": {"windup": 0.45, "strike": 0.2, "recovery": 0.7, "damage": 20.0, "lunge": 3.0,
+					"animation": "2H_Melee_Attack_Slice", "reach": 2.2, "width": 3.4, "bark": ["Twice."]},
+				&"lunge_beat": {"windup": 0.6, "strike": 0.2, "recovery": 1.3, "damage": 23.0, "lunge": 10.0,
+					"animation": "2H_Melee_Attack_Stab", "reach": 1.8, "width": 1.2, "marker": 4.0, "bark": ["And once more."]},
+				&"lunge": {"windup": 0.8, "strike": 0.25, "recovery": 0.9, "damage": 23.0, "lunge": 16.0,
+					"animation": "2H_Melee_Attack_Stab", "reach": 1.6, "width": 1.2, "marker": 5.5,
+					"bark": ["Hold still!", "There you are.", "For the Confederacy!"]},
+			}},
 		"officer_line": "Counts thread, coin and men the same way: twice, then once more.",
 		"flavor": "Four hundred steps of looms and lodgings, and a Varn sentry counting every one.",
 		"tip": "Crossbowmen like a landing with a long view. Put a rail or a vat between you, and close in while they reload.",
@@ -464,7 +486,14 @@ const DISTRICTS := {
 		],
 		"pool": {&"shieldman": 3, &"pavisier": 2, &"crossbowman": 1, &"footman": 2, &"shock_trooper": 1, &"grenadier": 1},
 		"officer_health": 1.45,
-		"officer_signature": {"move": "charge", "death": "Should have... held the wall.", "line": "Shields! With me!", "brief": "Her lunge is a charge: it comes from twice as far and hits harder."},
+		# Her wall shield (art-side, officer_art.gd): a shield slam up close, and the charge
+		# (officer.gd merges the charge onto her "lunge").
+		"officer_signature": {"move": "charge", "death": "Should have... held the wall.", "line": "Shields! With me!", "brief": "Her lunge is a charge: it comes from twice as far and hits harder.",
+			"moves": {
+				&"sweep": {"windup": 0.75, "strike": 0.18, "recovery": 0.8, "damage": 22.0, "lunge": 2.5,
+					"animation": "2H_Melee_Attack_Chop", "reach": 1.6, "width": 2.2},
+				&"lunge": {"strike": 0.25, "recovery": 0.9, "reach": 1.6, "animation": "2H_Melee_Attack_Stab"},
+			}},
 	},
 	&"treasury": {
 		"name": "The Treasury", "tier": 4, "service": &"treasury",

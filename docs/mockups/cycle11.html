@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corvasse Cycle 11: Tanners' Row, hand-built and open</title>
+<style>
+@font-face { font-family: "IM Fell English"; src: url(fonts/IMFellEnglish-Regular.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: "IM Fell English"; src: url(fonts/IMFellEnglish-Italic.ttf) format("truetype"); font-style: italic; font-display: swap; }
+@font-face { font-family: "IM Fell English SC"; src: url(fonts/IMFellEnglishSC-Regular.ttf) format("truetype"); font-display: swap; }
+:root { --soot:#0c0b0a; --iron:#5c4c3d; --parchment:#e0d4b3; --dim:#948a78; --teal:#73998f; --ochre:#c7994d; --blood:#c0412b;
+  --display:"IM Fell English SC", Georgia, serif; --body:"IM Fell English", Georgia, serif; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--soot); color: var(--parchment); font-family: var(--body); }
+.page { max-width: 1240px; margin: 0 auto; padding: 40px 16px 80px; display: grid; gap: 40px; }
+h1 { font: 400 44px/1.05 var(--display); margin: 0; }
+h2 { font: 400 30px/1.1 var(--display); margin: 0; }
+h2 .num { color: var(--ochre); margin-right: 10px; }
+p, li { font-size: 18px; line-height: 1.5; }
+.muted { color: var(--dim); }
+ul { margin: 0; padding-left: 20px; color: var(--dim); display: grid; gap: 4px; }
+ul b { color: var(--parchment); font-weight: 400; }
+.mapwrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+.map { width: 100%; height: auto; background: #12100e; border: 1px solid #2a241e; }
+.stages { display: flex; gap: 10px; flex-wrap: wrap; }
+.stages button { font: 18px var(--display); color: var(--parchment); background: #1c1814; border: 1px solid var(--iron); padding: 8px 16px; cursor: pointer; }
+.stages button[aria-pressed="true"] { border-color: var(--ochre); background: #2b2117; box-shadow: inset 0 -3px 0 var(--sc, var(--ochre)); }
+.stages button:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+.side { display: grid; gap: 14px; }
+.card { border: 1px solid var(--iron); background: #15120f; padding: 16px 18px; display: grid; gap: 8px; }
+.card h3 { font: 400 22px var(--display); margin: 0; }
+.card ol { margin: 0; padding-left: 20px; color: var(--parchment); font-size: 17px; line-height: 1.45; display: grid; gap: 3px; }
+.legend { display: grid; grid-template-columns: 26px 1fr; gap: 6px 10px; align-items: center; font-size: 16px; color: var(--dim); }
+.sw { width: 22px; height: 16px; border: 1px solid #000; }
+.footnote { color: var(--dim); font-size: 16px; line-height: 1.5; border-top: 1px solid #2a241e; padding-top: 18px; display: grid; gap: 8px; }
+.footnote b { color: var(--parchment); font-weight: 400; }
+.check { border: 1px solid var(--iron); background: #15120f; padding: 12px 16px; font-size: 16px; line-height: 1.5; }
+.check.pass { border-color: #4f7a62; color: #a9cdb6; }
+.check.fail { border-color: var(--blood); color: #e59a8a; }
+.check ul { color: inherit; margin-top: 6px; }
+pre { background: #15120f; border: 1px solid var(--iron); color: #cfc3a3; padding: 16px 18px; font: 13px/1.45 Consolas, "Courier New", monospace; overflow-x: auto; max-height: 560px; margin: 0; }
+@media (max-width: 900px) { .mapwrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <section style="display:grid;gap:12px;max-width:78ch">
+    <h1>Corvasse, cycle 11: Tanners' Row, hand-built and open</h1>
+    <p>Tanners' Row is the next district to be built by hand, after the Quays and Saltmarket. Today it's random rooms, alleys and tannery yards. This lays it out as one working street on the Waterside: the runoff from the Shambles comes down a ditch, the hides soak in lime and the vats, dry on the racks and go out off the wharf. The Varn have taken the post and the bark store, and they keep the men they mean to march off in cages under the drying racks.</p>
+    <ul>
+      <li><b>Twelve places on a 4 by 4 grid of 24 m squares</b>, each shaped by its work: the lime pits, the tannery yard and its vats, the drying yard with its hide racks, the bark store the Varn made their levy store, the curriers' street, the Flayed Ox where the toughs drink, the Varn post with its clerks' room, Varga's walled yard.</li>
+      <li><b>Streets run through:</b> where two outdoor places meet there's no wall and no gate. Buildings keep their walls, and every way into one is a door 6 m wide.</li>
+      <li><b>The whole of the Row every raid:</b> each raid's route decides where the fights, the job and the cellar hatch are; the other streets are quiet and walkable.</li>
+      <li><b>Each raid comes in a different way:</b> down the Climb from Low Town, off a boat at the hide wharf, up the runoff ditch from the river. Freeing the conscripts comes in by the curriers' back lanes, on a route of its own.</li>
+      <li><b>The city goes on past the edge:</b> Low Town's rooftops uphill, west and east; the river and the harbour to the south.</li>
+    </ul>
+    <p class="muted">Nothing here is built. The tiles are the codes the build already knows, and the page checks its own tiles (section 3). It ends with the map and room data ready to paste. Reply with approve, change (say what), or drop.</p>
+  </section>
+
+  <section style="display:grid;gap:16px">
+    <h2><span class="num">1</span>The district map</h2>
+    <div class="stages" role="group" aria-label="Show a raid's route">
+      <button type="button" data-stage="0" aria-pressed="false" style="--sc:#9a8a70">All twelve places</button>
+      <button type="button" data-stage="1" aria-pressed="true" style="--sc:#d8763f">Raid 1 · The levy rolls</button>
+      <button type="button" data-stage="2" aria-pressed="false" style="--sc:#73b0a4">Raid 2 · The levy's pikes</button>
+      <button type="button" data-stage="3" aria-pressed="false" style="--sc:#d6b25c">Raid 3 · Varga's sergeant</button>
+      <button type="button" data-stage="4" aria-pressed="false" style="--sc:#b08ad0">The conscripts (prison break)</button>
+    </div>
+    <div class="mapwrap">
+      <svg class="map" id="map" viewBox="0 0 740 780" role="img" aria-label="Top-down map of Tanners' Row"></svg>
+      <div class="side">
+        <div class="card" id="route"></div>
+        <div class="card">
+          <h3>Key</h3>
+          <div class="legend">
+            <span class="sw" style="background:#5a4e42"></span><span>Stone building (a wall)</span>
+            <span class="sw" style="background:#6a5236"></span><span>Timber house or shed (a wall)</span>
+            <span class="sw" style="background:#8a6a3a"></span><span>Cover: crates, bales of hides and bark, carts (all solid)</span>
+            <span class="sw" style="background:#5d5448"></span><span>Clutter you can't walk through (vats, barrels, tables, benches, shelves)</span>
+            <span class="sw" style="background:#9a7a5a;height:6px"></span><span>A hide rack: hides hung to dry (solid, waist to head high)</span>
+            <span class="sw" style="background:#c0412b;border-radius:50%"></span><span>Guard post: standing, sitting or at a fire, there before you arrive</span>
+            <span class="sw" style="background:none;border:2px dashed #c0412b"></span><span>Patrol: two men walking between the marks</span>
+            <span class="sw" style="background:#73998f"></span><span>Door: where reinforcements come in (no one appears in the open)</span>
+            <span class="sw" style="background:none;border:2px solid #d6b25c;border-radius:50%"></span><span>The square's spot: way in, cellar hatch, levy chest, strongbox or quiet corner</span>
+            <span class="sw" style="background:#d6b25c;height:7px"></span><span>A pike rack (raid 2)</span>
+            <span class="sw" style="background:#2b2420;border:2px solid #b08ad0"></span><span>A cage under the racks (the conscripts)</span>
+            <span class="sw" style="background:#24393b"></span><span>Water: the river, the runoff ditch and the lime pits (can't be walked into)</span>
+            <span class="sw" style="background:#6b5a3e"></span><span>Planks: bridges over the ditch, a jetty</span>
+            <span class="sw" style="background:#4a3624;border-radius:40%"></span><span>Moored boat (on the water)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <h3 style="font:400 22px var(--display);margin:6px 0 0">Each place, shaped by its use</h3>
+    <ul id="uses"></ul>
+  </section>
+
+  <section style="display:grid;gap:12px;max-width:95ch">
+    <h2><span class="num">2</span>What changes, and what doesn't</h2>
+    <ul>
+      <li><b>Same jobs, same words:</b> the three stages keep their objectives and briefs: seize the levy rolls in the clerks' room and hold them, break open the pike racks in the levy store, kill Sergeant Mauer in the tannery yard and then Varga in his.</li>
+      <li><b>Varga keeps his door barred and his men close:</b> his yard is walled, with one gate in from the drying yard, hide bales and vats to put between you and him while he panics.</li>
+      <li><b>Room to make a charge miss:</b> the garrison is toughs and butchers with a few Varn behind them, and a shock trooper among them. The streets are open; the vats, the racks and the bales are the wall you step aside from.</li>
+      <li><b>The conscripts' cages are only built when the job is on:</b> on the three operation raids the south end of the drying yard is a quiet street, and no operation route goes through it.</li>
+      <li><b>Nothing burns here:</b> no place changes between raids, so the Row has no "after" rooms.</li>
+    </ul>
+    <div class="footnote">
+      <div><b>The conscripts' route needs no new engine:</b> <code>DistrictMaps</code> already reads a map's <code>"jobs"</code> (Saltmarket's pens), keyed by the job's objective. The job's objective here is <code>&amp;"conscripts"</code>, so the entry is keyed that way.</div>
+      <div><b>Two firsts on a hand-built map, both read from tiles the build already uses:</b> the pike racks stand on the bark store's <code>v</code> tiles (the armoury job reads them from the room's own template), and Sergeant Mauer is the tannery yard's first man, standing at a post. Neither has run on a hand-built map yet, so a Tanners' Row test should cover both.</div>
+      <div><b>The lime pits and the ditch are drawn as water</b> (the harbour's code): not walkable. Codex can dress them white and foul later.</div>
+      <div><b>After this:</b> the rooms and map entry go in, a Tanners' Row test like Saltmarket's (every route reachable, every objective there), a bot run, then you play it. Codex dresses it after.</div>
+    </div>
+  </section>
+
+  <section style="display:grid;gap:12px;max-width:95ch">
+    <h2><span class="num">3</span>The tile check</h2>
+    <p class="muted">Run on this page's own tiles every time it loads: known codes only; every route step open at least 2 tiles both sides; outdoor neighbours open at least 4; every building door exactly 2 tiles and clear on the far side; every room with men has a post or patrol and a door; every start, hatch and side room has its spot; each objective has what its job reads; no cages on an operation route; no floor cut off.</p>
+    <div class="check" id="check"></div>
+  </section>
+
+  <section style="display:grid;gap:12px">
+    <h2><span class="num">4</span>The data, ready to paste</h2>
+    <p class="muted" style="max-width:80ch">For <code>scripts/raid/district_maps.gd</code> (MAPS) and <code>scripts/raid/section_templates.gd</code> (TEMPLATES). Built from the same tiles as the map above.</p>
+    <pre id="data"></pre>
+  </section>
+</main>
+<script>
+// Tanners' Row on a grid of 24 m squares (8 x 8 tiles of 3 m; row 0 is north, uphill to Low Town; the river
+// is south). A place may span two squares (`place` joins them, with no wall between). `open`: an outdoor place;
+// two open places meet with no wall and no gate. Codes are RaidGenerator's and SectionTemplates':
+// # stone, H timber, c crate, X stacked bales, b barrel, n small barrels, k vat, q big vat, T table, e bench,
+// S shelves, u trunk, y chair, w cart, Y hide rack (the Quays' net rack), U bollard, f brazier,
+// G guard post, R patrol mark, d door, O officer, x the square's spot, v a pike rack (raid 2),
+// P a cage (the conscripts), ~ water (river, ditch, lime pits), = planks, V a boat's mooring.
+const CELLS = {
+  "0,0": {name: "The Climb", id: "tanners_climb", open: true, floor: "town/road",
+    rows: ["HH....HH", "Hd...x.H", "HH......", "H...G...", "Hd..w...", "HH......", "H..c..R.", "H.....R."]},
+  "1,0": {name: "The Row", id: "tanners_row_w", place: "row", open: true, floor: "town/road",
+    rows: ["H#H##H#H", ".d.x..d.", "........", ".k.Y..k.", "...G....", "........", ".k..R.k.", "b......."]},
+  "2,0": {name: "The Row", id: "tanners_row_e", place: "row", open: true, floor: "town/road",
+    rows: ["#H##H#H#", "..d...d.", "........", ".Y..k..Y", "....R...", ".k....G.", "........", "b......."]},
+  "3,0": {name: "Varga's Yard", id: "tanners_vargas_yard", floor: "dungeon/floor_dirt_large_rocky",
+    rows: ["########", "#X..x.X#", "#..q...#", "#f..O..#", "#d.....#", "#.q..X.#", "#G....G#", "###..###"]},
+  "0,1": {name: "Curriers' Street", id: "tanners_curriers_n", place: "curriers", open: true, floor: "town/road",
+    rows: ["H.......", "Hd..e...", "HH..T...", "H...G...", "Hd......", "HH.Y..R.", "H.......", "H..e...."]},
+  "1,1": {name: "The Varn Post", id: "tanners_varn_post", floor: "dungeon/floor_wood_large",
+    rows: ["###..###", "#ST..TS#", "#..G...#", "...T.x.#", "......d#", "#.T..T.#", "#u.G..u#", "###..###"]},
+  "2,1": {name: "The Bark Store", id: "tanners_bark_store", floor: "dungeon/floor_wood_large_dark",
+    rows: ["###..###", "#Xv..vX#", "#d.....#", "#..G....", "#.X.....", "#....X.#", "#Sv..vS#", "###..###"]},
+  "3,1": {name: "The Drying Yard", id: "tanners_drying_yard_n", place: "drying", open: true, floor: "dungeon/floor_dirt_large",
+    rows: ["........", ".Y..Y..H", "......dH", "..Y..Y.H", ".G.....H", ".Y..Y...", "....R...", "..R....."]},
+  "0,2": {name: "Curriers' Street", id: "tanners_curriers_s", place: "curriers", open: true, floor: "town/road",
+    rows: ["H.......", "Hd...T..", "HH......", "H.x.G...", "H.......", "Hd.Y..e.", "HH......", "H.....b."]},
+  "1,2": {name: "The Lime Pits", id: "tanners_lime_pits", open: true, floor: "dungeon/floor_dirt_large",
+    rows: ["........", ".~~..~~.", ".~~..~~.", "...HH...", "..xHd.G.", ".~~..~~.", ".~~.R~~.", "........"]},
+  "2,2": {name: "The Tannery Yard", id: "tanners_tannery_yard", open: true, floor: "dungeon/floor_tile_large",
+    rows: ["k......k", "..q..q..", ".G......", "....R...", "..k..kG.", "..q..q..", "HHd...R.", "HH......"]},
+  "3,2": {name: "The Drying Yard", id: "tanners_drying_yard_s", place: "drying", open: true, floor: "dungeon/floor_dirt_large",
+    rows: ["Y....YYY", ".....PPP", "..G.....", "........", "...R....", ".Y..Hd..", "....H.R.", "........"]},
+  "0,3": {name: "The Flayed Ox", id: "tanners_flayed_ox", floor: "dungeon/floor_wood_large_dark",
+    rows: ["###..###", "#bn..Tq#", "#..y.T.#", "#.T.G...", "#d...x..", "#q.e..b#", "########", "~~~~~~~~"]},
+  "1,3": {name: "The Runoff Ditch", id: "tanners_runoff_ditch", open: true, floor: "dungeon/floor_dirt_large",
+    rows: [".....~~.", "..c..~~.", ".....==.", "..x..~~.", ".....~~.", "U....==.", "~~~~~~~~", "~~~V~~~~"]},
+  "2,3": {name: "The Hide Wharf", id: "tanners_hide_wharf_w", place: "wharf", open: true, floor: "town/road",
+    rows: ["........", ".X...w..", "...x..X.", "........", ".U...U..", "~~~=~~~~", "~V~=~~V~", "~~~~~~~~"]},
+  "3,3": {name: "The Hide Wharf", id: "tanners_hide_wharf_e", place: "wharf", open: true, floor: "town/road",
+    rows: ["........", ".HHd..X.", ".HH...x.", "....R...", ".U..c.U.", "~~V~~~~~", "~~~~~V~~", "~~~~~~~~"]},
+};
+// What each place is for, and so how it's shaped.
+const USES = [
+  ["The Climb", "the lane down from Low Town: tanners' houses on the west side, a cart left halfway, the stink getting worse as you come down"],
+  ["The Row", "the street the district is named for, two squares long: shopfronts uphill, vats and a hide rack out front of each"],
+  ["Varga's Yard", "the master tanner's walled yard, Varga's now: bales and vats to put between you and him, a fire, one gate in from the drying yard, the cellar hatch at the back"],
+  ["Curriers' Street", "two squares where the leather is finished: workshops along the west side, benches and tables out in the street, a rack or two"],
+  ["The Varn Post", "the garrison house. Doors north, west and south; the clerks' room inside, shelves of ledgers, and the levy chest by the clerk's table"],
+  ["The Bark Store", "where the oak bark for the vats was kept, the Varn's levy store now: bark bales, four pike racks against the walls. Doors north, south and east"],
+  ["The Drying Yard", "two squares of hides on racks in rows; a drying shed on the east side. Under the racks at the south end, three cages"],
+  ["The Lime Pits", "four sunk pits where the hides are limed to loosen the hair, walkways between them, the lime-burner's lean-to in the middle"],
+  ["The Tannery Yard", "the vats, big and small, in rows; the tanners' shed in the corner. Every name on the levy is told to present here"],
+  ["The Flayed Ox", "the drinking den on the water where the toughs and the butchers drink: tables, casks, a door to the street and a door to the ditch"],
+  ["The Runoff Ditch", "the slaughter runoff from the Shambles comes out of a culvert and runs down to the river; two plank bridges over it"],
+  ["The Hide Wharf", "two squares: the hides go out by boat, bales and a cart, bollards along the edge, a jetty, the wharfinger's shed"],
+];
+// Each raid's route (start, ..., objective, ..., the cellar hatch), its side rooms, and the objective's kind.
+const STAGES = {
+  1: {colour: "#d8763f", title: "Raid 1 · The levy rolls", kind: "dispatches", route: ["0,0", "0,1", "1,1", "1,2", "0,2", "0,3"], objective: "1,1",
+      sides: {"1,0": ["cache", "0,0", "a tanner's strongbox"]},
+      steps: ["Down the Climb from Low Town.", "Curriers' Street: a post by the benches; men out of the workshops.", "The Varn Post, in at the west door: seize the levy rolls from the clerks' room and hold them while the garrison comes to get them back.", "Out the south door into the Lime Pits: the walkways between the pits.", "Back across to the south end of Curriers' Street.", "The Flayed Ox: the rearguard holds the cellar hatch behind the tables."]},
+  2: {colour: "#73b0a4", title: "Raid 2 · The levy's pikes", kind: "armoury", route: ["2,3", "2,2", "2,1", "2,0", "1,0", "0,0"], objective: "2,1",
+      sides: {"3,3": ["cache", "2,3", "the wharfinger's strongbox"], "1,2": ["quiet", "2,2", "the lime-burner's lean-to (a quiet corner)"]},
+      steps: ["In by boat at the hide wharf.", "The Tannery Yard: a post among the vats, a patrol between them.", "The Bark Store, in at the south door: break open the four pike racks. The garrison comes when the first lock goes, and keeps coming until the last.", "Out the north door onto the Row.", "West along the Row, past the shopfronts.", "The Climb: the rearguard at the cellar hatch, on the way up to Low Town."]},
+  3: {colour: "#d6b25c", title: "Raid 3 · Varga's sergeant", kind: "target", route: ["1,3", "1,2", "2,2", "2,1", "3,1", "3,0"], objective: "2,2",
+      sides: {"0,3": ["cache", "1,3", "the Flayed Ox's takings"]},
+      steps: ["Up the runoff ditch from the river, past the culvert.", "The Lime Pits.", "The Tannery Yard: Sergeant Mauer and his men among the vats. Kill him.", "Through the Bark Store, pikes or no pikes.", "The Drying Yard: hides on racks in rows, men between them, Varga's gate at the top.", "Varga's Yard: the boy and his fear. Hurt him and he panics: wild and fast, and wide open after every swing. Make him miss. The cellar hatch is behind him."]},
+  // Free the conscripts: a quest job, not an operation stage. Its own route ("jobs"), by its objective.
+  4: {colour: "#b08ad0", title: "The conscripts (prison break)", kind: "conscripts", job: "conscripts", route: ["0,2", "1,2", "2,2", "3,2", "3,1", "3,0"], objective: "3,2",
+      sides: {},
+      steps: ["In by the curriers' back lanes.", "The Lime Pits.", "The Tannery Yard.", "The Drying Yard, south end: break the three locks on the cages under the racks, then hold the yard for twenty seconds while the conscripts run back the way you came. The wave comes from Varga's end.", "The Drying Yard, north end.", "Varga's Yard: the rearguard at the cellar hatch. Varga himself waits for raid 3."]},
+};
+const T = 20, CELL = 8 * T, X0 = 50, Y0 = 50;
+const FILL = {"#": "#5a4e42", "H": "#6a5236", "h": "#8a6a3a", "c": "#8a6a3a", "C": "#8a6a3a", "X": "#8a6a3a", "w": "#8a6a3a", "W": "#8a6a3a",
+  "b": "#5d5448", "k": "#5d5448", "q": "#5d5448", "n": "#5d5448", "t": "#5d5448", "T": "#5d5448", "e": "#5d5448", "S": "#5d5448", "u": "#5d5448", "y": "#5d5448", "r": "#6d6457"};
+const svg = document.getElementById("map");
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs, parent = svg) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent.appendChild(n); return n; };
+const cellAt = key => { const [x, y] = key.split(",").map(Number); return {x: X0 + x * CELL, y: Y0 + y * CELL}; };
+const centre = key => { const c = cellAt(key); return {x: c.x + CELL / 2, y: c.y + CELL / 2}; };
+const rowsOf = key => CELLS[key].rows;
+
+function draw(stage) {
+  svg.replaceChildren();
+  // The river and the harbour south; the city goes on uphill, west and east.
+  el("rect", {x: 0, y: 0, width: 740, height: 780, fill: "#1b2a2c"});
+  el("rect", {x: 0, y: 0, width: 740, height: Y0 + 3 * CELL, fill: "#0f0d0b"});
+  const roofs = [];
+  for (let x = 0; x < 740; x += 37) roofs.push([x, 4 + (x * 7) % 13, 33, 40 - (x * 3) % 9]);
+  for (let y = 50; y < Y0 + 3 * CELL; y += 32) { roofs.push([4 + (y * 5) % 9, y, 40 - (y * 3) % 7, 28]); roofs.push([X0 + 4 * CELL + 6, y, 40 - (y * 5) % 7, 28 - (y * 7) % 5]); }
+  for (const [x, y, w, h] of roofs) el("rect", {x, y, width: w, height: h, fill: "#3b3229", stroke: "#1a1612", "stroke-width": 2, rx: 2});
+  for (let i = 0; i < 9; i++) el("path", {d: `M${20 + i * 80} ${Y0 + 4 * CELL + 30} q 18 -10 36 0`, stroke: "#2f4a4c", "stroke-width": 2, fill: "none"});
+  el("text", {x: 370, y: Y0 + 4 * CELL + 62, "text-anchor": "middle", fill: "#6f9192", "font-family": "IM Fell English SC", "font-size": 18}).textContent = "The river, and the harbour beyond";
+  el("text", {x: 370, y: 30, "text-anchor": "middle", fill: "#e0d4b3", "font-family": "IM Fell English SC", "font-size": 15, "paint-order": "stroke", stroke: "#0c0b0a", "stroke-width": 4}).textContent = "Rooftops: Low Town goes on, uphill";
+  const s = STAGES[stage];
+  const onRoute = key => !s || s.route.includes(key) || key in s.sides;
+  const labelled = {};
+  for (const key in CELLS) {
+    const c = cellAt(key);
+    // Every place is built every raid; the ones off the route are quiet streets.
+    const g = el("g", {opacity: onRoute(key) ? 1 : 0.62});
+    el("rect", {x: c.x, y: c.y, width: CELL, height: CELL, fill: "#2a241e"}, g);
+    // The conscripts' cages are only built when the job is on; the pike racks only matter on raid 2.
+    const cages = s && s.job === "conscripts";
+    const racks = s && s.kind === "armoury";
+    rowsOf(key).forEach((row, r) => [...row].forEach((ch, i) => {
+      const x = c.x + i * T, y = c.y + r * T;
+      if (ch === "~" || ch === "V") el("rect", {x, y, width: T, height: T, fill: "#24393b"}, g);
+      if (ch === "=") el("rect", {x, y, width: T, height: T, fill: "#6b5a3e"}, g);
+      if (ch === "V") el("ellipse", {cx: x + T / 2, cy: y + T / 2, rx: 9, ry: 5, fill: "#4a3624", stroke: "#000"}, g);
+      if (ch === "U") el("circle", {cx: x + T / 2, cy: y + T / 2, r: 3.5, fill: "#3a332b", stroke: "#000"}, g);
+      if (ch === "Y") { el("rect", {x: x - 1, y: y + T / 2 - 3, width: T + 2, height: 6, fill: "#9a7a5a", stroke: "#000"}, g);
+        for (let b = 0; b < 3; b++) el("line", {x1: x + 4 + b * 6, y1: y + T / 2 + 3, x2: x + 4 + b * 6, y2: y + T / 2 + 8, stroke: "#7a5e44", "stroke-width": 3}, g); }
+      if (ch === "v") el("rect", {x: x + 1, y: y + T / 2 - 3.5, width: T - 2, height: 7, fill: racks ? "#d6b25c" : "#6d6457", stroke: "#000"}, g);
+      const wall = ch === "#" || ch === "H";
+      if (FILL[ch]) el("rect", wall ? {x, y, width: T, height: T, fill: FILL[ch]} : {x: x + 2, y: y + 2, width: T - 4, height: T - 4, fill: FILL[ch], rx: (ch === "k" || ch === "q" || ch === "b") ? 7 : 1}, g);
+      if (ch === "P") {
+        el("rect", {x: x + 1, y: y + 1, width: T - 2, height: T - 2, fill: "#2b2420", stroke: cages ? "#b08ad0" : "#4a4038", "stroke-width": 2}, g);
+        for (let b = 1; b < 4; b++) el("line", {x1: x + b * 5, y1: y + T - 4, x2: x + b * 5, y2: y + T, stroke: cages ? "#b08ad0" : "#4a4038", "stroke-width": 1.5}, g);
+      }
+      if (ch === "G") el("circle", {cx: x + T / 2, cy: y + T / 2, r: 6, fill: "#c0412b", stroke: "#000"}, g);
+      if (ch === "O") el("circle", {cx: x + T / 2, cy: y + T / 2, r: 8, fill: "#c0412b", stroke: "#d6b25c", "stroke-width": 2}, g);
+      if (ch === "R") el("circle", {cx: x + T / 2, cy: y + T / 2, r: 5, fill: "none", stroke: "#c0412b", "stroke-width": 2, "stroke-dasharray": "3 2"}, g);
+      if (ch === "d") el("rect", {x: x + 3, y: y + 3, width: T - 6, height: T - 6, fill: "#73998f"}, g);
+      if (ch === "f") el("circle", {cx: x + T / 2, cy: y + T / 2, r: 5, fill: "#f0a050"}, g);
+      if (ch === "x") el("circle", {cx: x + T / 2, cy: y + T / 2, r: 6, fill: "none", stroke: "#d6b25c", "stroke-width": 2}, g);
+    }));
+  }
+  // A line where two different places meet; none inside a place that spans two squares. Two open places
+  // meet with no wall: a faint dotted line only marks where one place ends.
+  for (const key in CELLS) {
+    const c = cellAt(key), [x, y] = key.split(",").map(Number);
+    for (const [dx, dy] of [[1, 0], [0, 1]]) {
+      const other = CELLS[`${x + dx},${y + dy}`];
+      if (!other || (other.place && other.place === CELLS[key].place)) continue;
+      const edge = dx ? {x1: c.x + CELL, y1: c.y, x2: c.x + CELL, y2: c.y + CELL} : {x1: c.x, y1: c.y + CELL, x2: c.x + CELL, y2: c.y + CELL};
+      const both = other.open && CELLS[key].open;
+      el("line", Object.assign(edge, both ? {stroke: "#8a7d68", "stroke-width": 1, "stroke-dasharray": "2 5", opacity: 0.6} : {stroke: "#0c0b0a", "stroke-width": 2}));
+    }
+  }
+  // One name per place, on a dark tag at its first square's corner.
+  for (const key in CELLS) {
+    const cell = CELLS[key], id = cell.place || key;
+    if (labelled[id]) continue;
+    labelled[id] = true;
+    const c = cellAt(key);
+    const t = el("text", {x: c.x + 6, y: c.y + 14, fill: "#e6dbc0", "font-family": "IM Fell English SC", "font-size": 13, "paint-order": "stroke", stroke: "#0c0b0a", "stroke-width": 4, opacity: onRoute(key) ? 1 : 0.45});
+    t.textContent = cell.name;
+  }
+  if (!s) return;
+  // The route, start to hatch, through the real opening between each pair of squares.
+  const pts = [centre(s.route[0])];
+  for (let i = 1; i < s.route.length; i++) {
+    const a = s.route[i - 1], b = s.route[i], open = opening(a, b), ca = cellAt(a);
+    const [ax, ay] = a.split(",").map(Number), [bx, by] = b.split(",").map(Number);
+    const m = open.length ? (open[0] + open[open.length - 1] + 1) / 2 * T : CELL / 2;
+    const door = bx !== ax ? {x: ca.x + (bx > ax ? CELL : 0), y: ca.y + m} : {x: ca.x + m, y: ca.y + (by > ay ? CELL : 0)};
+    const last = pts[pts.length - 1];
+    // Square corners, so the line runs along streets rather than across roofs.
+    pts.push(bx !== ax ? {x: last.x, y: door.y} : {x: door.x, y: last.y}, door);
+    const cb = centre(b);
+    pts.push(bx !== ax ? {x: cb.x, y: door.y} : {x: door.x, y: cb.y});
+  }
+  el("polyline", {points: pts.map(p => `${p.x},${p.y}`).join(" "), fill: "none", stroke: s.colour, "stroke-width": 6, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.85});
+  const start = pts[0], obj = centre(s.objective), exit = centre(s.route[s.route.length - 1]);
+  el("circle", {cx: start.x, cy: start.y, r: 12, fill: "#0c0b0a", stroke: s.colour, "stroke-width": 4});
+  el("text", {x: start.x, y: start.y + 5, "text-anchor": "middle", fill: s.colour, "font-size": 14, "font-family": "IM Fell English SC"}).textContent = "in";
+  el("rect", {x: obj.x - 13, y: obj.y - 13, width: 26, height: 26, transform: `rotate(45 ${obj.x} ${obj.y})`, fill: "#d6b25c", stroke: "#0c0b0a", "stroke-width": 3});
+  el("rect", {x: exit.x - 12, y: exit.y - 12, width: 24, height: 24, fill: "#0c0b0a", stroke: s.colour, "stroke-width": 4});
+  el("path", {d: `M${exit.x - 7} ${exit.y - 7} L${exit.x + 7} ${exit.y + 7} M${exit.x + 7} ${exit.y - 7} L${exit.x - 7} ${exit.y + 7}`, stroke: s.colour, "stroke-width": 3});
+  for (const key in s.sides) {
+    const p = centre(key), near = centre(s.sides[key][1]);
+    el("line", {x1: near.x, y1: near.y, x2: p.x, y2: p.y, stroke: s.colour, "stroke-width": 3, "stroke-dasharray": "6 6", opacity: 0.7});
+  }
+}
+
+// Walkable at an edge, as RaidGenerator._walkable has it.
+const walk = ch => ch !== undefined && ".=xGROd".includes(ch);
+// The tiles walkable on both sides of the edge between squares a and b (0-7 along the edge).
+function opening(a, b) {
+  const [ax, ay] = a.split(",").map(Number), [bx, by] = b.split(",").map(Number);
+  const A = rowsOf(a), B = rowsOf(b), open = [];
+  for (let k = 0; k < 8; k++) {
+    if (bx > ax && walk(A[k][7]) && walk(B[k][0])) open.push(k);
+    if (bx < ax && walk(A[k][0]) && walk(B[k][7])) open.push(k);
+    if (by > ay && walk(A[7][k]) && walk(B[0][k])) open.push(k);
+    if (by < ay && walk(A[0][k]) && walk(B[7][k])) open.push(k);
+  }
+  return open;
+}
+
+// The page checks its own tiles against the rules the build keeps (RaidGenerator, DistrictMaps, the jobs).
+// Known codes: RaidGenerator.PROPS, plus the tiles _build_cell reads.
+const KNOWN = new Set([..."#hcCbkptmwrKYUTBSguXnjqaeHWZDEFLINQizJy", ..."~=VGRdOoxvPfsA."]);
+function tileCheck() {
+  const bad = [];
+  let passed = 0;
+  const t = (ok, msg) => { if (ok) passed++; else bad.push(msg); };
+  const nm = k => `${CELLS[k].name} (${k})`;
+  const count = (rows, ch) => rows.join("").split(ch).length - 1;
+  const edge = (rows, side) => side === "N" ? [...rows[0]] : side === "S" ? [...rows[7]] : side === "W" ? rows.map(r => r[0]) : rows.map(r => r[7]);
+  const dirs = {N: [0, -1], S: [0, 1], W: [-1, 0], E: [1, 0]}, opp = {N: "S", S: "N", W: "E", E: "W"};
+  for (const k in CELLS) {
+    const rows = CELLS[k].rows;
+    t(rows.length === 8 && rows.every(r => r.length === 8), `${nm(k)}: not 8 by 8 tiles`);
+    const odd = [...new Set(rows.join(""))].filter(c => !KNOWN.has(c));
+    t(!odd.length, `${nm(k)}: codes the build doesn't know: ${odd.join(" ")}`);
+  }
+  // Every edge: outdoor neighbours open wide; a building's door exactly 2 tiles and clear on the far side.
+  for (const k in CELLS) {
+    const [x, y] = k.split(",").map(Number), c = CELLS[k];
+    for (const side in dirs) {
+      const o = `${x + dirs[side][0]},${y + dirs[side][1]}`;
+      const mine = edge(c.rows, side).map((ch, i) => walk(ch) ? i : -1).filter(i => i >= 0);
+      if (!CELLS[o]) {
+        if (!c.open) t(!mine.length, `${nm(k)}: a gap in its ${side} wall onto the rooftops`);
+        continue;
+      }
+      const theirs = edge(CELLS[o].rows, opp[side]);
+      const open = mine.filter(i => walk(theirs[i])).length;
+      if (!c.open) {
+        t(!mine.length || (mine.length === 2 && mine[1] === mine[0] + 1), `${nm(k)}: its ${side} doorway is ${mine.length} tiles (a door is 2)`);
+        t(!mine.length || open === 2, `${nm(k)}: its ${side} door is blocked from ${nm(o)}`);
+      } else if (CELLS[o].open && (side === "E" || side === "S")) {
+        t(open >= 4, `${nm(k)} and ${nm(o)} meet with ${open} open tiles (outdoor neighbours want 4 or more)`);
+      }
+    }
+  }
+  // Each route: its steps, its men, its spots, what its objective's job reads.
+  for (const n of [1, 2, 3, 4]) {
+    const s = STAGES[n], R = s.route, L = s.title, last = R[R.length - 1];
+    for (let i = 1; i < R.length; i++) {
+      const [ax, ay] = R[i - 1].split(",").map(Number), [bx, by] = R[i].split(",").map(Number);
+      t(Math.abs(ax - bx) + Math.abs(ay - by) === 1, `${L}: ${nm(R[i - 1])} and ${nm(R[i])} aren't neighbours`);
+      const w = opening(R[i - 1], R[i]).length;
+      t(w >= 2, `${L}: ${nm(R[i - 1])} to ${nm(R[i])} opens ${w} tiles (want 2 or more)`);
+    }
+    t(new Set(R).size === R.length, `${L}: a square twice on the route`);
+    // The start has no men; every other route room does.
+    for (const k of R.slice(1)) {
+      const rows = CELLS[k].rows;
+      t(count(rows, "G") > 0 || count(rows, "R") >= 2, `${L}: ${nm(k)} has men but no post or patrol`);
+      t(count(rows, "d") > 0, `${L}: ${nm(k)} has men but no door for reinforcements`);
+    }
+    for (const k of [R[0], last, ...Object.keys(s.sides)]) t(count(CELLS[k].rows, "x") === 1, `${L}: ${nm(k)} needs one x (start, hatch or side spot)`);
+    for (const k in s.sides) {
+      t(R.includes(s.sides[k][1]) && !R.includes(k), `${L}: side room ${nm(k)} doesn't open off the route`);
+      t(R.includes(s.sides[k][1]) && opening(k, s.sides[k][1]).length >= 2, `${L}: side room ${nm(k)} has no way in from ${nm(s.sides[k][1])}`);
+    }
+    t(R.indexOf(s.objective) > 0 && s.objective !== last, `${L}: the objective isn't between the start and the hatch`);
+    const obj = CELLS[s.objective].rows;
+    if (s.kind === "dispatches") t(count(obj, "x") === 1, `${L}: the levy chest needs an x in ${nm(s.objective)}`);
+    if (s.kind === "armoury") {
+      t(count(obj, "v") >= 2, `${L}: ${nm(s.objective)} needs pike racks (v, 2 or more)`);
+      obj.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === "v") t([[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].some(([rr, cc]) => obj[rr] && walk(obj[rr][cc])), `${L}: a pike rack in ${nm(s.objective)} can't be reached`); }));
+    }
+    if (s.kind === "target") {
+      t(count(obj, "G") >= 1, `${L}: Mauer needs a post (G) in ${nm(s.objective)}`);
+      t(count(CELLS[last].rows, "O") === 1, `${L}: Varga needs his O in ${nm(last)}`);
+    }
+    if (s.kind === "conscripts") {
+      t(count(obj, "P") === 3, `${L}: ${nm(s.objective)} needs three cages (P)`);
+      obj.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === "P") t(r < 7 && walk(obj[r + 1][c]), `${L}: a cage in ${nm(s.objective)} opens onto nothing (its gate faces south)`); }));
+      // The prisoners run out through the middle; the wave comes in on the far side's middle tiles.
+      t([3, 4].every(i => walk(obj[3][i]) && walk(obj[4][i])), `${L}: the middle of ${nm(s.objective)} isn't clear for the prisoners`);
+    }
+    // Cages anywhere on an operation's route would build and start a prison break.
+    if (!s.job) for (const k of [...R, ...Object.keys(s.sides)]) t(!count(CELLS[k].rows, "P"), `${L}: cages in ${nm(k)} would start a prison break`);
+  }
+  // No floor cut off: every walkable tile reached from raid 1's way in, across the whole district.
+  const at = (gx, gy) => { const k = `${Math.floor(gx / 8)},${Math.floor(gy / 8)}`; return CELLS[k] && gx >= 0 && gy >= 0 ? CELLS[k].rows[gy % 8][gx % 8] : undefined; };
+  const s0 = STAGES[1].route[0], [sx, sy] = s0.split(",").map(Number);
+  const r0 = CELLS[s0].rows.findIndex(r => r.includes("x")), c0 = CELLS[s0].rows[r0].indexOf("x");
+  const seen = new Set([`${sx * 8 + c0},${sy * 8 + r0}`]), queue = [[sx * 8 + c0, sy * 8 + r0]];
+  while (queue.length) {
+    const [gx, gy] = queue.shift();
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = gx + dx, ny = gy + dy, key = `${nx},${ny}`;
+      if (!seen.has(key) && walk(at(nx, ny))) { seen.add(key); queue.push([nx, ny]); }
+    }
+  }
+  for (const k in CELLS) {
+    const [x, y] = k.split(",").map(Number);
+    let cut = 0;
+    CELLS[k].rows.forEach((row, r) => [...row].forEach((ch, c) => { if (walk(ch) && !seen.has(`${x * 8 + c},${y * 8 + r}`)) cut++; }));
+    t(!cut, `${nm(k)}: ${cut} floor tiles cut off from the streets`);
+  }
+  const box = document.getElementById("check");
+  box.className = "check " + (bad.length ? "fail" : "pass");
+  box.textContent = bad.length ? `Tile check: ${bad.length} of ${bad.length + passed} checks fail.` : `Tile check: all ${passed} checks pass.`;
+  if (bad.length) {
+    const ul = document.createElement("ul");
+    bad.forEach(m => ul.append(Object.assign(document.createElement("li"), {textContent: m})));
+    box.append(ul);
+  }
+  return {passed, bad};
+}
+
+function card(stage) {
+  const box = document.getElementById("route");
+  box.replaceChildren();
+  const h = document.createElement("h3");
+  const s = STAGES[stage];
+  if (!s) {
+    h.textContent = "Twelve places";
+    box.append(h, Object.assign(document.createElement("p"), {className: "muted", textContent: "Pick a raid to see its route. Each comes in a different way to a different objective, through the same streets. Every place is there on every raid; the ones off the route are quiet streets."}));
+    return;
+  }
+  h.textContent = s.title;
+  h.style.color = s.colour;
+  const ol = document.createElement("ol");
+  s.steps.forEach(t => ol.append(Object.assign(document.createElement("li"), {textContent: t})));
+  const sides = Object.entries(s.sides).map(([k, v]) => `${CELLS[k].name}: ${v[2]}`).join("; ");
+  box.append(h, ol, Object.assign(document.createElement("p"), {className: "muted", textContent: (sides ? "Off the route: " + sides + ". " : "") + "Diamond: the objective. Square with a cross: the cellar hatch."}));
+}
+
+// The paste-ready GDScript: the DistrictMaps entry and the room templates.
+function gd() {
+  const v = key => `Vector2i(${key.split(",").join(", ")})`;
+  const plan = s => {
+    const sides = Object.entries(s.sides).map(([k, x]) => `${v(k)}: ["${x[0]}", ${v(x[1])}]`).join(", ");
+    return `{"route": [${s.route.map(v).join(", ")}],\n\t\t\t\t"objective": ${v(s.objective)}, "sides": {${sides}}}`;
+  };
+  let out = "# scripts/raid/district_maps.gd, in MAPS:\n";
+  out += `\t&"tanners_row": {\n\t\t# Hand-built and open (docs/mockups/cycle11.html): every place built each raid, the city past the edge.\n\t\t"whole": true, "backdrop": true,\n\t\t"cells": {\n`;
+  for (const key in CELLS) {
+    const c = CELLS[key];
+    out += `\t\t\t${v(key)}: {"template": &"${c.id}"${c.place ? `, "place": "${c.place}"` : ""}},\n`;
+  }
+  out += `\t\t},\n\t\t"stages": {\n`;
+  for (const n of [1, 2, 3]) out += `\t\t\t${n}: ${plan(STAGES[n])},\n`;
+  out += `\t\t},\n\t\t# A quest job's own route, by its objective (freeing the conscripts from the drying yard's cages).\n\t\t"jobs": {\n\t\t\t&"conscripts": ${plan(STAGES[4])},\n\t\t},\n\t},\n\n`;
+  out += "# scripts/raid/section_templates.gd, in TEMPLATES:\n";
+  out += `\t# --- Tanners' Row, hand-built (district_maps.gd; docs/mockups/cycle11.html) ----------------\n`;
+  out += `\t# Codes as the Quays'. Also: Y a hide rack (the net rack), k a vat, q a big vat, v the levy store's\n\t# pike racks (raid 2), P a cage (the conscripts); the lime pits and the runoff ditch are ~.\n`;
+  const row = (id, t, open) => `\t&"${id}": {"map": true, ${open ? '"open": true, ' : ""}"floor": "${t.floor}", "rows": [\n\t\t${t.rows.map(r => `"${r}"`).join(", ")}]},\n`;
+  for (const key in CELLS) out += row(CELLS[key].id, CELLS[key], CELLS[key].open);
+  return out;
+}
+
+document.querySelectorAll(".stages button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".stages button").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+  draw(+b.dataset.stage); card(+b.dataset.stage);
+}));
+for (const [name, use] of USES) {
+  const li = document.createElement("li");
+  const b = document.createElement("b");
+  b.textContent = name + ": ";
+  li.append(b, use + ".");
+  document.getElementById("uses").append(li);
+}
+document.getElementById("data").textContent = gd();
+tileCheck();
+draw(1); card(1);
+</script>
+</body>
+</html>

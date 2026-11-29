@@ -111,8 +111,8 @@ func _statement() -> void:
 	await _frames(3)
 
 
-## The honest stair needs the Commission's note, his account, Strand's roster and the clerk's
-## statement, and his own telling first.
+## The honest stair needs the case file (the Commission's note is in it), his account, Strand's
+## roster (a lead, off the board) and the clerk's statement, and his own telling first.
 func _unlocking() -> void:
 	_expect(not story.flashback_ready(HONEST), "without Strand's roster there's no remembering it yet")
 	items.take_keepsake(&"duty_roster")
@@ -142,6 +142,8 @@ func _board() -> void:
 	var words: Array = board.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
 	_expect("Doesn't add up" in words and "Can't both be true" in words, "both contradictions are stamped")
 	_expect("Remember it again" in words and "Remember it as it was" in words, "each stamp has its memory under it (%s)" % [words])
+	_expect(not "Strand's duty roster" in words and not "The keep stair" in words, "Strand's roster is a lead and the Commission's note is in the case file: neither is a card")
+	_expect("What we know" in words and StoryData.FLASHBACKS.keep_stair.know in words, "under the centre card, what we know since the stair as he tells it")
 	var shapes := []
 	for child in board.get_children():
 		if child is Panel:
@@ -164,7 +166,7 @@ func _board() -> void:
 			if not Rect2(Vector2.ZERO, journal.BODY_SIZE).has_point(point):
 				problems.append("%s off the board" % shapes[i][0])
 				break
-	_expect(shapes.size() >= 14 and problems.is_empty(), "nothing on the case board overlaps (%d things; %s)" % [shapes.size(), problems])
+	_expect(shapes.size() >= 13 and problems.is_empty(), "nothing on the case board overlaps (%d things; %s)" % [shapes.size(), problems])
 	journal.close()
 	await _frames(2)
 

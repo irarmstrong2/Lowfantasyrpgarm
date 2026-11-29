@@ -33,8 +33,13 @@ Nell: I'll stay a while, if the bread here is real. Somebody ought to know how t
 ~ chat
 if Story.flashback_ready("postern_honest") and not Story.flashback_done("postern_honest")
 	=> orders
+if Story.has_evidence("manifest") and not Campaign.flags.has("tam_known")
+	=> manifest
 if Story.flashback_done("postern_honest")
-	Nell: I lifted the bar. Say it in the hall if you have to. Just find out where they took Tam first.
+	if Campaign.flags.has("tam_known")
+		Nell: I lifted the bar. Say it in the hall if you have to.
+	else
+		Nell: I lifted the bar. Say it in the hall if you have to. Just find out where they took Tam first.
 	=> END
 if Campaign.tier_open(4)
 	Nell: The Treasury's up there. Tam always said he'd see the inside of it one day. Not like this.
@@ -60,6 +65,15 @@ do Story.remember("nell", "The scouts' orders: the girl lifts the bar. She didn'
 	do Campaign.start_flashback("postern_honest")
 - Not tonight.
 	Nell: No. It's never a good night for it.
+=> END
+
+~ manifest
+Brenner: Off a Varn officer. A ship's manifest. Tam's on it, with a line through him.
+Nell: Give it here.
+Nell: A month before.
+Nell: Pass me the stone, Sergeant. This edge won't keep itself.
+do Story.remember("nell", "Tam died aboard a Varn ship, a month before the Night. She read it twice and went back to sharpening.")
+do Story.set_flag("tam_known")
 => END
 
 ~ talk

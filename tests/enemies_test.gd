@@ -201,12 +201,16 @@ func _skirmisher() -> void:
 ## Officers from the Terraces up: the charge, wrath at half health, and reinforcements.
 func _officers() -> void:
 	var path := "res://scenes/enemies/officer.tscn"
-	var charger: Node3D = load(path).instantiate()
-	charger.signature = DistrictData.get_district(&"outer_ward").officer_signature
-	charger.respawn_time = 0.0
-	root.add_child(charger)
-	await _frames(2)
-	_expect(float(charger.melee_actions[&"lunge"].damage) == 28.0 and float(charger.melee_actions[&"lunge"].marker) == 8.0, "Kask's lunge is a charge")
+	var charger: Node3D = await _named(path, DistrictData.get_district(&"outer_ward").officer_signature.merged({"district": &"outer_ward"}))
+	var kask: Dictionary = charger.melee_actions
+	_expect(float(kask[&"lunge"].damage) == 28.0 and float(kask[&"lunge"].marker) == 8.0 and float(kask[&"lunge"].width) == 2.0, "Kask's lunge is a wide charge")
+	_expect(kask[&"sweep"].animation == "2H_Melee_Attack_Chop" and float(kask[&"sweep"].damage) == 22.0 and kask[&"lunge"].animation == "2H_Melee_Attack_Stab", "Kask slams with her wall shield and charges behind it")
+	_expect(_animations_missing(charger).is_empty(), "Kask's moves are on the rig (%s)" % [_animations_missing(charger)])
+	var mark := Node3D.new()
+	root.add_child(mark)
+	mark.global_position = charger.global_position + Vector3(0, 0, -8)
+	charger.start_action(&"charge", mark)
+	_expect(charger._action_name == &"lunge" and charger.state == charger.State.ACTION, "and her charge comes from 6.5-10 m, twice as far")
 	charger.queue_free()
 
 	var duellist = await _spawn(path)
@@ -232,10 +236,21 @@ func _officers() -> void:
 	for id: StringName in DistrictData.DISTRICTS:
 		var sig: Dictionary = DistrictData.get_district(id).get("officer_signature", {})
 		_expect(sig.get("line", "") != "" and sig.get("death", "") != "" and sig.get("brief", "") != "", "%s's officer has a voice and a briefing line" % id)
-	var vane = await _spawn(path)
-	vane.signature = DistrictData.get_district(&"weavers_steps").officer_signature
-	var beats: Array = [vane.rhythm_action(), vane.rhythm_action(), vane.rhythm_action(), vane.rhythm_action()]
-	_expect(beats == [&"sweep", &"sweep", &"lunge", &"sweep"], "Vane strikes sweep, sweep, lunge (%s)" % [beats])
+	var vane: Node3D = await _named(path, DistrictData.get_district(&"weavers_steps").officer_signature)
+	vane.set_physics_process(false)
+	mark.global_position = vane.global_position + Vector3(0, 0, -1.5)
+	vane.start_action(&"sweep", mark)
+	var beats: Array = [vane._action_name]
+	for i in 2:
+		vane._end_action()
+		var next: StringName = vane._combo_next
+		vane._combo_next = &""
+		vane.start_action(next, mark)
+		beats.append(vane._action_name)
+	vane._end_action()
+	_expect(beats == [&"sweep", &"sweep_two", &"lunge_beat"], "Vane strikes sweep, sweep, lunge, each following the last (%s)" % [beats])
+	_expect(vane._combo_next == &"" and vane.counts_finished == 1, "and the lunge ends her count")
+	_expect(vane.melee_actions.has(&"lunge") and _animations_missing(vane).is_empty(), "keeps a lunge for mid range, and her moves are on the rig (%s)" % [_animations_missing(vane)])
 	vane.queue_free()
 	var far := Node3D.new()
 	root.add_child(far)
@@ -248,6 +263,23 @@ func _officers() -> void:
 		far.global_position = Vector3(0, 0, -2)
 		_expect(ranged.habit_action(&"lunge", far) == &"", "but not up close")
 		far.global_position = Vector3(0, 0, -8)
+		# The tree's ranged band (4.5-14 m): nothing while the habit is cooling down...
+		ranged.ranged_cooldown = 3.0
+		ranged.start_action(&"ranged", far)
+		_expect(ranged.state == ranged.State.ACTIVE, "%s's officer lets the ranged band pass while reloading" % pair[0])
+		# ...then a bolt or a burning pot actually flies at a target 8 m off.
+		ranged.ranged_cooldown = 0.0
+		ranged.start_action(&"ranged", far)
+		_expect(ranged._action_name == pair[1], "%s's officer answers the ranged band with %s" % pair)
+		var flew := false
+		for i in 120:
+			await physics_frame
+			flew = root.get_children().any(func(n: Node) -> bool: return n.scene_file_path.ends_with("bolt.tscn") if pair[1] == &"shoot" else n.get("flying") == true)
+			if flew:
+				break
+		_expect(flew, "%s's officer's %s really spawns at 8 m" % [pair[0], "bolt" if pair[1] == &"shoot" else "pot"])
+		if pair[1] == &"shoot":
+			_expect(ranged.model.current_action() == "2H_Ranged_Shoot", "and Ferren plays the shot at release (%s)" % ranged.model.current_action())
 		ranged.queue_free()
 	far.queue_free()
 	var varga = await _spawn(path)
@@ -256,13 +288,96 @@ func _officers() -> void:
 	varga.take_damage(varga.max_health * 0.55, varga.global_position + Vector3.FORWARD)
 	_expect(is_equal_approx(float(varga.melee_actions[&"sweep"].recovery), recovery * 1.6), "Varga panics at half health: long, open recoveries")
 	varga.queue_free()
-	var sorn: Node3D = load(path).instantiate()
-	sorn.signature = DistrictData.get_district(&"shambles").officer_signature
-	root.add_child(sorn)
-	await _frames(2)
+	var sorn: Node3D = await _named(path, DistrictData.get_district(&"shambles").officer_signature.merged({"district": &"shambles"}))
+	var cleaver: Dictionary = sorn.melee_actions
 	_expect(sorn.melee_actions.has(&"chop"), "Sorn has a cleaver chop to follow his sweep")
+	_expect(cleaver[&"sweep"].animation == "1H_Melee_Attack_Slice_Horizontal" and cleaver[&"lunge"].animation == "1H_Melee_Attack_Slice_Diagonal" and float(cleaver[&"lunge"].lunge) == 13.0, "Sorn swings his cleaver one-handed")
+	_expect(_animations_missing(sorn).is_empty(), "Sorn's moves are on the rig (%s)" % [_animations_missing(sorn)])
+	_expect(not sorn.model.find_child("2H_Sword", true, false).visible, "and no greatsword shows in his hand")
+	sorn.start_action(&"ranged", mark)
+	sorn.start_action(&"charge", mark)
+	_expect(sorn.state == sorn.State.ACTIVE, "officers without the habit let the ranged and charge bands pass")
 	sorn.queue_free()
+	var morrow: Node3D = load(path).instantiate()
+	morrow.hunter = true
+	morrow.signature = load("res://scripts/autoload/campaign.gd").HUNTER.signature
+	morrow.respawn_time = 0.0
+	root.add_child(morrow)
+	morrow.bt_player.active = false
+	await _frames(2)
+	var hunted: Dictionary = morrow.melee_actions
+	_expect(hunted[&"sweep"].animation == "1H_Melee_Attack_Slice_Horizontal" and hunted[&"lunge"].animation == "1H_Melee_Attack_Stab" and float(hunted[&"lunge"].damage) == 28.0, "Morrow fights one-handed, his charge on top")
+	_expect(_animations_missing(morrow).is_empty(), "Morrow's moves are on the rig (%s)" % [_animations_missing(morrow)])
+	_expect(morrow.model.find_child("1H_Sword", true, false).visible and not morrow.model.find_child("2H_Sword", true, false).visible, "and he carries the one-handed sword")
+	morrow.queue_free()
+	await _haldt(mark)
+	mark.queue_free()
 	await _strand()
+	await _frames(2)
+
+
+## A named officer with his signature from the start (his own "moves" are read in _ready).
+func _named(path: String, signature: Dictionary) -> Node3D:
+	var officer: Node3D = load(path).instantiate()
+	officer.signature = signature
+	officer.respawn_time = 0.0
+	root.add_child(officer)
+	officer.bt_player.active = false
+	await _frames(2)
+	return officer
+
+
+## The animations an enemy's melee actions name that his rig doesn't have.
+func _animations_missing(enemy: Node3D) -> Array:
+	var missing := []
+	for action: Dictionary in enemy.melee_actions.values():
+		if enemy.model._player.get_animation(action.get("animation", "1H_Melee_Attack_Stab")) == null:
+			missing.append(action.animation)
+	return missing
+
+
+## Haldt's squad: his own name on the orders, each guard sent to do what he can, no Strand
+## softening, and no more orders once he's thrown off his guard.
+func _haldt(mark: Node3D) -> void:
+	var path := "res://scenes/enemies/officer.tscn"
+	var plain: Node3D = load(path).instantiate()
+	var full_health: float = plain.max_health
+	plain.free()
+	var haldt: Node3D = load(path).instantiate()
+	haldt.signature = DistrictData.get_district(&"keep").officer_signature.merged({"district": &"keep"})
+	haldt.commands_enabled = true
+	haldt.respawn_time = 0.0
+	root.add_child(haldt)
+	haldt.bt_player.active = false
+	haldt.set_physics_process(false)
+	await _frames(2)
+	_expect(is_equal_approx(haldt.max_health, full_health), "Haldt gets none of Strand's first-tier softening (%.0f)" % haldt.max_health)
+	var trooper: Node3D = await _spawn("res://scenes/enemies/shock_trooper.tscn")
+	var spear: Node3D = await _spawn("res://scenes/enemies/footman.tscn")
+	var bow: Node3D = await _spawn("res://scenes/enemies/crossbowman.tscn")
+	mark.global_position = Vector3(0, 0, -5)
+	trooper.global_position = Vector3(3, 0, 0)
+	spear.global_position = Vector3(0, 0, -3.5)
+	bow.global_position = Vector3(-4, 0, 0)
+	for guard in [trooper, spear, bow]:
+		guard.set_physics_process(false)
+	haldt.escort.assign([trooper, spear, bow])
+	haldt.order_cooldown = 0.0
+	haldt.start_action(&"sweep", mark)
+	_expect(haldt._action_name == &"command" and haldt._order_words.text.begins_with("Haldt: "), "Haldt calls his own orders (%s)" % haldt._order_words.text)
+	haldt._state_time = haldt.ORDER_WINDUP * haldt.windup_mult + 0.01
+	haldt._process_custom_action(0.016)
+	_expect(haldt._order_words.text == "Haldt: Strike!", "Haldt: Strike! (%s)" % haldt._order_words.text)
+	_expect(trooper._action_name == &"charge" and trooper.state == trooper.State.ACTION, "his shock trooper is ordered to charge (%s)" % trooper._action_name)
+	_expect(spear._action_name == &"thrust" and bow._action_name == &"shoot", "his spearman thrusts and his crossbowman shoots (%s, %s)" % [spear._action_name, bow._action_name])
+	haldt._end_action()
+	bow._end_action()
+	haldt.roused = true
+	haldt.order_cooldown = 0.0
+	haldt.start_action(&"sweep", mark)
+	_expect(haldt._action_name == &"sweep", "roused, he throws off his guard and gives no more orders (%s)" % haldt._action_name)
+	for node in [haldt, trooper, spear, bow]:
+		node.queue_free()
 	await _frames(2)
 
 
@@ -279,6 +394,7 @@ func _strand() -> void:
 	_expect(sabre.visible and not greatsword.visible, "Strand carries his own blade, not the greatsword")
 	_expect(strand.model.idle_animation == "Idle", "and stands like a man with a one-handed blade")
 	_expect(not strand.melee_actions.has(&"sweep") and strand.melee_actions.has(&"cut_three") and strand.melee_actions.has(&"lunge"), "Strand fights with his own moves")
+	_expect(strand.call_name() == "Strand" and strand.squad() == "strand", "and calls his orders as Strand")
 	var target := Node3D.new()
 	root.add_child(target)
 	target.global_position = strand.global_position + Vector3(0, 0, -1.5)

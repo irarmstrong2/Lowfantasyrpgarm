@@ -128,6 +128,8 @@ const CHAIN_COMBO := [
 const CHAIN_KICK := {"windup": 0.12, "active": 0.12, "recovery": 0.36, "damage": 4.0, "poise": 25.0, "push": 8.0,
 	"lunge": 1.5, "cost": 18.0, "animation": "Unarmed_Melee_Attack_Kick", "blunt": true}
 var _riposte_left := 0.0
+## A follow-up move (Shield bash, Turn the blade) has been used on this riposte.
+var _followed_up := false
 var damage_taken_mult := 1.0
 var lock_target: Node3D
 var interact_target: Node3D
@@ -938,8 +940,14 @@ func _apply_hits() -> void:
 			if executioner and heavy and target.get("health") != null and float(target.health) < float(target.max_health) / 3.0:
 				damage = maxf(damage, float(target.health) + 1.0)
 		if _riposte_left > 0.0:
-			damage *= riposte_mult
-			_riposte_left = 0.0
+			if _swing.get("trigger", "") == "after_parry":
+				# A follow-up (Shield bash, Turn the blade) opens him for the riposte rather than spending it:
+				# the next cut still lands at double.
+				_riposte_left = RIPOSTE_TIME
+				_followed_up = true
+			else:
+				damage *= riposte_mult
+				_riposte_left = 0.0
 			telling = true
 		# From behind (or set up by Ghost): the blow they never saw.
 		if behind_mult > 1.0 and (_ghost_ready or _swing.get("from_behind", false) or _is_behind(target)):
@@ -1008,7 +1016,8 @@ func _trigger_fits(trigger: String, gesture: String, move: Dictionary) -> bool:
 			return gesture == "attack" and state == State.DODGE and _state_time >= dodge_time * (1.0 - ROLL_WINDOW) \
 				and (_rolled_back or not move.get("backward", false))
 		"after_parry":
-			return gesture == "f" and _riposte_left > 0.0
+			# Once per parry or catch: the follow-up keeps the riposte open, but doesn't chain into itself.
+			return gesture == "f" and _riposte_left > 0.0 and not _followed_up
 		"block_attack":
 			return gesture == "attack" and _guard_up and state == State.FREE
 		"locked_f":
@@ -1223,6 +1232,7 @@ func _take_on_shield(amount: float, from_position: Vector3, attacker: Node) -> v
 		if hold_the_line:
 			_free_block_left = 2.0
 		_riposte_left = RIPOSTE_TIME
+		_followed_up = false
 		_tip(&"riposte")
 		blocked.emit(true)
 		_hitstop(0.07)
@@ -1320,6 +1330,7 @@ func _catch_blow(from_position: Vector3, attacker: Node) -> void:
 		for enemy: Node3D in _enemies_within(4.0):
 			enemy.stagger(Vector3.ZERO, 2.0)
 	_riposte_left = RIPOSTE_TIME
+	_followed_up = false
 	_tip(&"riposte")
 	blocked.emit(true)
 	_hitstop(0.07)
@@ -1538,6 +1549,8 @@ func _mouse_aim_direction() -> Vector3:
 
 ## Where the cursor meets waist height; the player's own position if it can't be resolved.
 func _mouse_aim_point() -> Vector3:
+	if Settings.using_pad:
+		return _pad_aim_point()
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return global_position
@@ -1545,6 +1558,22 @@ func _mouse_aim_point() -> Vector3:
 	var ground := Plane(Vector3.UP, global_position.y + 1.0)
 	var hit: Variant = ground.intersects_ray(camera.project_ray_origin(mouse), camera.project_ray_normal(mouse))
 	return hit if hit != null else global_position
+
+
+## The pad's cursor: where the right stick points, farther the harder it's pushed; let go,
+## a few strides along the way she's walking (or facing).
+func _pad_aim_point() -> Vector3:
+	var stick := Vector2.ZERO
+	if InputMap.has_action("aim_left"):
+		stick = Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down")
+	var dir := _input_direction()
+	var reach := 4.0
+	if stick != Vector2.ZERO:
+		dir = Vector3(stick.x, 0.0, stick.y).rotated(Vector3.UP, ISO_YAW)
+		reach = lerpf(2.0, THROW_RANGE, stick.length())
+	if dir == Vector3.ZERO:
+		dir = _body_forward()
+	return global_position + dir.normalized() * reach + Vector3.UP
 
 
 func _flat_direction_to(target: Node3D) -> Vector3:

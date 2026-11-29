@@ -337,7 +337,7 @@ func _build_board() -> void:
 	_body.add_child(board)
 	var centre_at: Vector2 = StoryData.BOARD_CENTRE.get("at", Vector2(540, 210))
 	var centre_pin := centre_at + Vector2(160, -9)
-	_card(board, StoryData.BOARD_CENTRE.title, "", StoryData.BOARD_CENTRE.text, centre_at, -1.5, 320, true)
+	_card(board, StoryData.BOARD_CENTRE.title, "", StoryData.BOARD_CENTRE.text, centre_at, -1.5, 320, true, Story.what_we_know())
 	for id: StringName in StoryData.EVIDENCE:
 		var item: Dictionary = StoryData.EVIDENCE[id]
 		if item.get("off_board", false):
@@ -389,7 +389,8 @@ func _build_board() -> void:
 		board.add_child(empty)
 
 
-func _card(board: Control, title: String, source: String, body: String, at: Vector2, tilt: float, width: float, centre := false) -> void:
+## `know` (the centre card's): the "What we know" line under its question (Story.what_we_know).
+func _card(board: Control, title: String, source: String, body: String, at: Vector2, tilt: float, width: float, centre := false, know := "") -> void:
 	var card := PanelContainer.new()
 	var paper := StyleBoxFlat.new()
 	paper.bg_color = Color(0.89, 0.83, 0.68) if centre else Color(0.85, 0.79, 0.63)
@@ -411,6 +412,14 @@ func _card(board: Control, title: String, source: String, body: String, at: Vect
 	var text := UiTheme.text(body, 19, UiTheme.INK)
 	text.custom_minimum_size.x = width - 36
 	words.add_child(text)
+	if know != "":
+		var heading := UiTheme.text("What we know", 15, Color(0.52, 0.17, 0.1), "sc", false)
+		heading.name = "KnowHeading"
+		words.add_child(heading)
+		var known := UiTheme.text(know, 18, Color(0.3, 0.22, 0.15), "italic")
+		known.name = "Know"
+		known.custom_minimum_size.x = width - 36
+		words.add_child(known)
 	board.add_child(card)
 	var pin := Panel.new()
 	var head := StyleBoxFlat.new()

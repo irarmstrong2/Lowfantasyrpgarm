@@ -52,7 +52,7 @@ const CREW := {
 		"f_move": {"windup": 0.12, "active": 0.12, "recovery": 0.36, "damage": 5.0, "poise": 25.0, "push": 10.0,
 			"lunge": 2.0, "cost": 20.0, "animation": "Block_Attack"},
 		"moves": {
-			&"shield_bash": {"trigger": "after_parry", "windup": 0.1, "active": 0.12, "recovery": 0.36, "damage": 8.0,
+			&"shield_bash": {"trigger": "after_parry", "windup": 0.1, "active": 0.12, "recovery": 0.36, "damage": 12.0,
 				"poise": 60.0, "staggers": 1.1, "push": 6.0, "lunge": 2.0, "cost": 15.0, "animation": "Block_Attack", "blunt": true},
 			&"overhand_chop": {"trigger": "hold_attack", "windup": 0.3, "active": 0.16, "recovery": 0.6, "damage": 45.0,
 				"poise": 70.0, "push": 5.0, "lunge": 3.0, "cost": 28.0, "animation": "1H_Melee_Attack_Chop", "heavy": true, "sweep": 2.2},
@@ -197,7 +197,7 @@ const CREW := {
 		"moves": {
 			&"ravel_powder_then_cut": {"trigger": "after_powder", "windup": 0.08, "active": 0.1, "recovery": 0.28, "damage": 11.0,
 				"lunge": 3.0, "animation": "1H_Melee_Attack_Slice_Horizontal", "from_behind": true, "next": 2},
-			&"ravel_bleeder": {"trigger": "hold_attack", "windup": 0.3, "active": 0.14, "recovery": 0.5, "damage": 12.0,
+			&"ravel_bleeder": {"trigger": "hold_attack", "windup": 0.26, "active": 0.14, "recovery": 0.5, "damage": 14.0,
 				"lunge": 2.0, "cost": 22.0, "animation": "1H_Melee_Attack_Slice_Diagonal", "bleed": 4.0, "bleed_ticks": 4},
 			&"ravel_vitriol": {"trigger": "locked_f", "min_range": 3.0, "max_range": 6.0, "windup": 0.16, "active": 0.1,
 				"recovery": 0.4, "damage": 6.0, "poise": 12.0, "lunge": 0.0, "cost": 16.0, "animation": "Spellcast_Shoot",

@@ -267,7 +267,6 @@ func _on_case_file(_node: Node3D) -> void:
 	case_file.visible = false
 	Items.take_keepsake(&"case_file")
 	Items.take_keepsake(&"signet_ring")
-	Story.add_evidence(&"keep_stair")
 	var view: UiScreen = load("res://scripts/ui/inspect_view.gd").new()
 	add_child(view)
 	view.open(&"case_file")

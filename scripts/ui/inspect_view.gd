@@ -58,7 +58,9 @@ func open(id: StringName, week := 0) -> void:
 		dot.set_corner_radius_all(7)
 		pin.add_theme_stylebox_override("panel", dot)
 		pinned.add_child(pin)
-		pinned.add_child(UiTheme.text("Pinned to the case board", 21, UiTheme.PARCHMENT, "sc", false))
+		# Off-board evidence (StoryData "off_board") is a lead you carry, not a card.
+		var lead: bool = StoryData.EVIDENCE.get(evidence, {}).get("off_board", false)
+		pinned.add_child(UiTheme.text("Kept, not pinned up" if lead else "Pinned to the case board", 21, UiTheme.PARCHMENT, "sc", false))
 		column.add_child(pinned)
 		var note: String = StoryData.EVIDENCE.get(evidence, {}).get("board_note", "")
 		if note != "":

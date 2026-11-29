@@ -13,6 +13,7 @@ var _quit_armed := false
 
 
 func open() -> void:
+	toggle_action = &"pause"  # Start closes it again on a pad
 	var root := make_root()
 	var menu := UiTheme.panel(30)
 	place(menu, Vector2(150, 160))

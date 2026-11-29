@@ -118,6 +118,10 @@ const ITEMS := {
 		"evidence": &"postern_orders", "source": "From a Varn officer's coat",
 		"text": "Orders for the scouts who came over the sea wall on the Night of the Gate, kept by an officer who was one of them.",
 		"quote": "Midnight, the sea-wall postern. The girl lifts the bar from inside. Promise her the brother. Leave nobody at the door."},
+	&"manifest": {"kind": "keepsake", "name": "A Varn ship's manifest", "model": "res://assets/items/parchment.fbx",
+		"evidence": &"manifest", "source": "From a Varn officer's coat",
+		"text": "A prison hulk's list of the men taken off the fishing boats, kept for the tally. One name has a line through it, in the same tidy hand: died aboard, a month before the Night of the Gate.",
+		"quote": "Tam Quarry, fisherman, taken at sea."},
 
 	# --- Gear: Nell's weapon line ------------------------------------------------------
 	&"knives": {"kind": "gear", "slot": "weapon",

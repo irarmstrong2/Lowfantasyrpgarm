@@ -77,7 +77,8 @@ func _run() -> void:
 		view.close()
 	await _talk_through(await _dialogue(scene), "Brenner reads his own file")
 	await _frames(2)
-	_expect(story.has_evidence(&"case_file") and story.has_evidence(&"keep_stair"), "the file pins two cards to the case board")
+	_expect(story.has_evidence(&"case_file") and story.evidence.size() == 1 and "The stair was unguarded." in StoryData.EVIDENCE.case_file.text,
+		"the file pins one card to the case board, the Commission's note on the stair in it (%s)" % [story.evidence])
 	_expect(story.is_step(&"thursday", 2), "taking the file ticks the second step")
 	_expect(not far.is_closed(), "the far door opens once the file is taken")
 

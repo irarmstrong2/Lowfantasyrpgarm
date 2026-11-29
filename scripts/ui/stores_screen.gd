@@ -70,7 +70,7 @@ func _footer() -> Control:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
-	var where := "Valuables are sold to Pell's man, or to the fence once Saltmarket is free."
+	var where := "Valuables are sold at Pell's stall, or to the fence once Saltmarket is free."
 	if Campaign.has_service(&"fence"):
 		where = "Valuables are sold to the fence in the Old Baths."
 	if in_raid:

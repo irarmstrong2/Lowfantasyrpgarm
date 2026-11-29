@@ -5,7 +5,8 @@ extends Control
 ## quit. On the slot panels, a click or 1-3 picks a slot and Esc steps back.
 
 const HUB := "res://scenes/old_baths.tscn"
-const INTRO := "res://scenes/intro.tscn"
+## The opening film (scripts/cutscene/opening.gd); it falls back to scenes/intro.tscn's cards.
+const INTRO := "res://scenes/opening.tscn"
 const PROLOGUE := "res://scenes/prologue/prologue.tscn"
 ## What each difficulty means, in plain words (cycle 3 frame 9).
 const DIFFICULTY_LINES := {

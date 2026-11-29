@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corvasse Cycle 15: the named enemies on screen (storyboard)</title>
+<style>
+@font-face { font-family: "IM Fell English"; src: url(fonts/IMFellEnglish-Regular.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: "IM Fell English"; src: url(fonts/IMFellEnglish-Italic.ttf) format("truetype"); font-style: italic; font-display: swap; }
+@font-face { font-family: "IM Fell English SC"; src: url(fonts/IMFellEnglishSC-Regular.ttf) format("truetype"); font-display: swap; }
+:root { --soot:#0c0b0a; --iron:#5c4c3d; --parchment:#e0d4b3; --dim:#948a78; --ochre:#c7994d; --blood:#c0412b; --teal:#73998f;
+  --display:"IM Fell English SC", Georgia, serif; --body:"IM Fell English", Georgia, serif; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--soot); color: var(--parchment); font-family: var(--body); }
+.page { max-width: 1240px; margin: 0 auto; padding: 40px 16px 80px; display: grid; gap: 40px; }
+h1 { font: 400 44px/1.05 var(--display); margin: 0; }
+h2 { font: 400 30px/1.1 var(--display); margin: 0; }
+h2 .num { color: var(--ochre); margin-right: 10px; }
+h3 { font: 400 22px var(--display); margin: 0; color: var(--ochre); }
+h4 { font: 400 17px var(--display); margin: 4px 0 0; color: var(--parchment); }
+h4 .len { color: var(--dim); margin-left: 8px; }
+p, li { font-size: 18px; line-height: 1.5; }
+.muted { color: var(--dim); }
+ul { margin: 0; padding-left: 20px; color: var(--dim); display: grid; gap: 4px; }
+ul b { color: var(--parchment); font-weight: 400; }
+.reel { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+.shot { border: 1px solid #2a241e; background: #15120f; display: grid; grid-template-rows: auto 1fr; }
+.shot .pic { position: relative; aspect-ratio: 16 / 9; background: #000 center / cover; }
+.shot .pic.black { background: #000; display: grid; place-items: center; }
+.shot .pic .n { position: absolute; left: 8px; top: 6px; font: 15px var(--display); color: var(--parchment); background: rgba(12,11,10,.8); padding: 1px 8px; }
+.shot .pic .t { position: absolute; right: 8px; top: 6px; font: 14px var(--display); color: var(--dim); background: rgba(12,11,10,.8); padding: 1px 8px; }
+.shot .pic .at { position: absolute; right: 8px; top: 30px; font: 12px var(--body); color: var(--teal); background: rgba(12,11,10,.8); padding: 0 6px; }
+.shot .pic .words { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 12px 10px; background: linear-gradient(transparent, rgba(0,0,0,.85)); font-size: 15px; line-height: 1.35; color: var(--parchment); text-align: center; font-style: italic; }
+.shot .pic.black .words { position: static; background: none; font: 22px var(--display); font-style: normal; padding: 0 16px; }
+.shot .pic .stand { position: absolute; left: 8px; bottom: 6px; font: 12px var(--body); color: #c0b39a; background: rgba(12,11,10,.75); padding: 0 6px; }
+.shot .pic .namecard { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 12px 10px; background: linear-gradient(transparent, rgba(0,0,0,.9) 45%); text-align: center; }
+.shot .pic .namecard .nm { font: 22px/1.05 var(--display); color: var(--parchment); letter-spacing: .02em; }
+.shot .pic .namecard .rule { width: 60px; height: 1px; background: var(--ochre); margin: 5px auto; }
+.shot .pic .namecard .ds { font-size: 13.5px; line-height: 1.3; font-style: italic; color: #cbbf9f; }
+.shot .txt { padding: 10px 12px 12px; display: grid; gap: 6px; font-size: 15.5px; line-height: 1.45; color: #cfc4a8; }
+.shot .txt b { font: 15px var(--display); color: var(--ochre); font-weight: 400; }
+.shot .txt .new { font: 12px var(--body); color: var(--teal); border: 1px solid #2f4440; padding: 0 5px; justify-self: start; }
+.scene { display: grid; gap: 10px; border-top: 1px solid #2a241e; padding-top: 16px; }
+.scene .meta { color: var(--dim); font-size: 16px; }
+.scene .reel { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.note { border: 1px solid var(--iron); background: #15120f; padding: 14px 18px; font-size: 17px; line-height: 1.5; }
+.footnote { color: var(--dim); font-size: 16px; line-height: 1.5; border-top: 1px solid #2a241e; padding-top: 18px; display: grid; gap: 8px; }
+.footnote b { color: var(--parchment); font-weight: 400; }
+table.tot { border-collapse: collapse; font-size: 16px; color: #cfc4a8; }
+table.tot td { padding: 3px 18px 3px 0; border-bottom: 1px solid #2a241e; }
+table.tot td.v { color: var(--ochre); font-family: var(--display); }
+</style>
+</head>
+<body>
+<main class="page">
+  <section style="display:grid;gap:12px;max-width:80ch">
+    <h1>Corvasse, cycle 15: the named enemies on screen</h1>
+    <p>A storyboard for short scenes around the men and women who hold the city for the Varn: the twelve district officers, Marshal Haldt in the Keep, and the Commission's hunter, Inquirer Morrow. Each officer gets an <b style="color:var(--ochre);font-weight:400">entrance</b> the first time you reach his yard in his district's third raid, and a <b style="color:var(--ochre);font-weight:400">fall</b> when he dies. They're played on the scene player from cycle 14: letterboxed, words not voices, hold to skip, replayable from the journal.</p>
+    <p>None of them are monsters. They're clerks, a butcher's son, a boy of nineteen, a polite colonel: people doing an occupier's work because it pays, or because they're frightened, or because they're good at it. The entrance shows who he is and how he fights. The fall shows one human thing he leaves behind, then the street coming back out.</p>
+    <p class="muted">Nothing here is built. The pictures are stand-ins from the game as it is today (the officers' costume close-ups and their yards); the finished shots are staged in the engine. Lines marked <span style="color:var(--teal)">new line</span> are written for this; the rest are the officers' own words already in the game (their yard lines, half-health lines and death lines).</p>
+    <p class="muted">Reply with approve, change (say what), or drop.</p>
+  </section>
+
+  <section style="display:grid;gap:16px">
+    <h2><span class="num">1</span>The district officers</h2>
+    <p class="muted" style="max-width:85ch">Each entrance plays once, as you step into the yard and before a blow is struck. Each fall has two parts: his death line and the thing he leaves behind, at the moment he dies; then the street and the district's name, as you get clear at the raid's end (the district is only free once you're out). Shots marked <span style="color:var(--teal)">at his death</span> and <span style="color:var(--teal)">on escape</span> show which is which.</p>
+    <div id="officers" style="display:grid;gap:30px"></div>
+  </section>
+
+  <section style="display:grid;gap:16px">
+    <h2><span class="num">2</span>Inquirer Morrow, the Commission's hunter</h2>
+    <p class="muted" style="max-width:85ch">From Varn notice 6 he joins one fight in about half the raids. The warning plays the first time he ever joins a fight, mid-raid; after that he simply arrives, and his lines (which change each time you get away from him) are spoken as now. The fall plays if you kill him.</p>
+    <div id="morrow" style="display:grid;gap:26px"></div>
+  </section>
+
+  <section style="display:grid;gap:12px;max-width:95ch">
+    <h2><span class="num">3</span>Rules</h2>
+    <ul>
+      <li><b>Once each:</b> an officer's entrance plays the first time you reach his yard in his district's third raid, before the fight. Failing that raid and coming back doesn't replay it. It never plays on later visits, in held districts, or in reprisal raids (the replacement troops have no scene; "Strand will not return").</li>
+      <li><b>It never costs you a hit:</b> while a scene plays, every enemy is frozen (no movement, no attack timers, no bolts or pots in the air) and nobody can be hurt, you included. The fight starts after the name card fades, with a one-second beat in which you can move but they can't. Your health, stamina and position are as they were when you stepped in; the officer starts on his mark, out of reach.</li>
+      <li><b>Strand and Haldt's guards</b> hold their places through the entrance and only begin their orders once the fight starts. Halm, Corbel and Vant's reinforcements still only come when they're hurt, as now.</li>
+      <li><b>The fall freezes the fight too:</b> his death line and the human detail play at the moment he dies (about 6 seconds); anyone still standing in the yard waits, frozen, then the fight goes on. The street and the district's name play when you escape, before the raid report. Morrow's fall plays whole, mid-raid.</li>
+      <li><b>Skippable:</b> hold Esc (or Start) for a second. Skipping an entrance drops you straight into the fight's opening beat; skipping a fall goes on with the raid. A skipped scene still counts as seen.</li>
+      <li><b>Replayable:</b> every entrance and fall you've seen goes into the journal's "Scenes" list (cycle 14), under the officer's name.</li>
+      <li><b>Replaces barks, doesn't add to them:</b> the officer's yard line (said today as you walk in) becomes his entrance line, so it isn't said twice. His half-health line and death line stay barks in the fight; the death line is shown again in his fall.</li>
+      <li><b>The human detail is fixed per officer,</b> not random: a letter from today's list for some (Ferren, Sorn, Halm, Kask), the thing he leaves behind for the rest (Strand's tally, Varga's penny, Vane's thimble...). The random letters on ordinary deaths stay as they are.</li>
+    </ul>
+    <h3 style="margin-top:8px">How long, across a campaign</h3>
+    <table class="tot" id="totals"></table>
+    <div class="footnote">
+      <div><b>Your calls:</b> whether Vant says his Brenner line ("You. I know you. You were here the night the gold went.") as his entrance line whenever Brenner is in the crew (as drawn, in his note), or keeps it as a bark; whether Haldt's unopened dispatch (more men coming, or not) stays a mystery for good (as drawn) or is read at the trial; whether the fall's street half waits for your escape (as drawn) or plays at once, with the name card saying the district is free once you're out.</div>
+      <div><b>How it would be built:</b> on the cycle 14 scene player (Claude): a "freeze the fight" switch for scenes started mid-raid, the officer and his guards walked to marks in their own yard, his props (tally board, crossbow, cleaver, thimble, pots, scales, pouches, glasses, keys) already on his costume (officer_art.gd), and a name card. Each district's entrance and fall is one list of shots, so they can be made one district at a time, Waterside first. Codex frames and lights each yard's shots.</div>
+    </div>
+  </section>
+</main>
+<script>
+// img: "15/x" -> img/cycle15/x.jpg, "14/x" -> img/cycle14/x.jpg, "" -> black card.
+// card: shows the name card (who + officer_line) over the picture. at: "at his death" / "on escape". nl: a new line.
+const D = "at his death", E = "on escape";
+const OFFICERS = [
+ {id: "quays", who: "Captain Ebbe Strand", district: "The Quays", tier: "The Waterside", yard: "the customs yard, behind the checkpoint",
+  desc: "A tidy man who counts everything, including the dead.",
+  e: [
+   {img: "15/quays-yard", t: "3 s", txt: "<b>High, over the customs wall.</b> The yard by lamplight; his last guards stand in a line, not moving. The camera drops toward a man with his back to us."},
+   {img: "15/quays-close", t: "4 s", words: "STRAND: \"...forty-one. Forty-two.\"", txt: "<b>Close on his hands.</b> Strand notches the tally board on his belt with the edge of his sabre, one cut per name, and doesn't look up."},
+   {img: "15/quays-close", t: "3 s", card: true, txt: "<b>He looks up.</b> His name comes up beside him."},
+   {img: "15/quays-yard", t: "3 s", words: "STRAND: \"Count them, then count yourselves. One. Two. Three.\"", txt: "<b>Wide.</b> On each number a guard steps forward. <b>His habit:</b> he cuts in threes and calls the count, and after \"Three!\" he's wide open. The fight starts on \"Three.\""},
+  ],
+  f: [
+   {img: "15/quays-close", t: "3 s", at: D, words: "STRAND: \"That's... not the right number.\"", txt: "<b>Close, low.</b> He goes down on one knee, still trying to count the crew."},
+   {img: "15/quays-close", t: "3 s", at: D, txt: "<b>Insert.</b> The tally board in the wet, its last notch half cut. (His tally-stick is what he leaves behind.)"},
+   {img: "14/quays", t: "4 s", at: E, txt: "<b>The quay, wide.</b> Doors open along the street. A fishwife tears the customs notice off its post and drops it in the harbour."},
+   {img: "", t: "2 s", at: E, words: "The Quays · free", txt: "The district's name, then the raid report."},
+  ]},
+ {id: "saltmarket", who: "Sergeant-Major Ulla Ferren", district: "Saltmarket", tier: "The Waterside", yard: "the weighing yard, behind the salt gate",
+  desc: "Has a crossbow and no patience.",
+  e: [
+   {img: "15/saltmarket-yard", t: "3 s", txt: "<b>Behind the salt gate.</b> The gate jumps under the crew's blows. Salt sacks stacked for a wall; her last men crouched behind them.", stand: "stand-in: Saltmarket"},
+   {img: "15/saltmarket-close", t: "4 s", txt: "<b>Close.</b> Ferren sits on a sack in her salt-crusted coat and tries her crossbow string with her thumb, twice. She isn't hurrying."},
+   {img: "15/saltmarket-close", t: "3 s", card: true, txt: "<b>She stands</b> and lays a bolt in."},
+   {img: "15/saltmarket-yard", t: "3 s", words: "FERREN: \"You're the one who cost me my salt. Stand where I can see you.\"", nl: true, txt: "<b>Down the bow.</b> The gate gives; she backs off three paces to keep her distance. <b>Her habit:</b> a bolt for anyone who stands off from her. Close in and stay close.", stand: "stand-in: Saltmarket"},
+  ],
+  f: [
+   {img: "15/saltmarket-close", t: "3 s", at: D, words: "FERREN: \"Should've... kept my distance.\"", txt: "<b>Close.</b> The crossbow drops, still wound, the bolt never loosed."},
+   {img: "15/saltmarket-close", t: "3 s", at: D, words: "A letter in her coat: \"Mother, the city is quiet now. I think they will let me come home in the spring.\"", txt: "<b>Insert.</b> The letter, folded small, salt in the creases."},
+   {img: "15/saltmarket-yard", t: "3 s", at: E, txt: "<b>The weighing yard.</b> Saltmarket comes in through the broken gate. Someone kicks the Varn weights into the gutter; the permit notices come off the weighing house.", stand: "stand-in: Saltmarket"},
+   {img: "", t: "2 s", at: E, words: "Saltmarket · free", txt: "Name, then the raid report."},
+  ]},
+ {id: "tanners_row", who: "Lieutenant Joss Varga", district: "Tanners' Row", tier: "The Waterside", yard: "the drying yard, once Sergeant Mauer is dead",
+  desc: "Nineteen, terrified, and dangerous because of it.",
+  e: [
+   {img: "15/tanners_row-yard", t: "3 s", txt: "<b>Low, through hanging hides.</b> Mauer, who ran the Row for him, lies dead by the gate. There's nobody left in the yard but a boy."},
+   {img: "15/tanners_row-close", t: "4 s", txt: "<b>Close.</b> Varga pushes up a helmet two sizes too big; it slides down again. His sword point won't keep still. His eyes are wet, from the lye or not."},
+   {img: "15/tanners_row-close", t: "3 s", card: true, txt: "<b>He swallows.</b> His name comes up."},
+   {img: "15/tanners_row-yard", t: "3 s", words: "VARGA: \"S-stay back! Jessen will hang me if you take Tanners' Row!\"", txt: "<b>Wide.</b> A hide flaps in the wind behind him and he hacks it to ribbons, wild and fast, then stands there gasping. <b>His habit:</b> hurt him and he panics; wide open after every swing."},
+  ],
+  f: [
+   {img: "15/tanners_row-close", t: "3 s", at: D, words: "VARGA: \"I want to go home.\"", txt: "<b>Close, on the ground.</b> The helmet comes off at last. He looks younger without it."},
+   {img: "15/tanners_row-close", t: "3 s", at: D, txt: "<b>Insert.</b> A penny rolls out of his glove and spins on the stones until it stops. (Varga's lucky penny.)"},
+   {img: "15/tanners_row-yard", t: "3 s", at: E, txt: "<b>The Row.</b> Mothers come out first, then the men from the levy rolls. Somebody pulls the levy notice off the tannery door and wipes his hands on it."},
+   {img: "", t: "2 s", at: E, words: "Tanners' Row · free", txt: "Name, then the raid report."},
+  ]},
+ {id: "shambles", who: "Captain Aurek Sorn", district: "The Shambles", tier: "Low Town", yard: "the killing floor, past Grell's hooks",
+  desc: "A butcher's son who learned the trade twice.",
+  e: [
+   {img: "15/shambles-yard", t: "3 s", txt: "<b>Through the hooks.</b> Carcasses swing on the killing floor. Grell the knacker is dead behind us; the chains keep creaking."},
+   {img: "15/shambles-close", t: "4 s", txt: "<b>Close.</b> Sorn in his apron, jointing a side of beef with long, easy strokes. He wipes the cleaver on the apron, never on his coat."},
+   {img: "15/shambles-close", t: "3 s", card: true, txt: "<b>He doesn't stop working.</b> His name comes up."},
+   {img: "15/shambles-chop", t: "4 s", words: "SORN: \"Another side of beef walking in on its own. I'll weigh you.\"", txt: "<b>The carcass between them.</b> One sweep across the meat, then the chop: the joint drops. <b>His habit:</b> every sweep has a cleaver chop behind it. The fight starts as the joint hits the floor."},
+  ],
+  f: [
+   {img: "15/shambles-close", t: "3 s", at: D, words: "SORN: \"Hung up... like the rest of them...\"", txt: "<b>Low.</b> He falls back against the hooks; one swings into frame and stops."},
+   {img: "15/shambles-close", t: "3 s", at: D, words: "A letter in Sorn's coat, never sent: \"I have done things here I will not write down.\"", txt: "<b>Insert.</b> Clean paper in a bloody apron pocket."},
+   {img: "15/shambles-yard", t: "4 s", at: E, txt: "<b>The slaughter gate.</b> The queue that stood outside it walks in. Children carry meat out in their arms; a ration notice gets torn down to wrap a joint."},
+   {img: "", t: "2 s", at: E, words: "The Shambles · free", txt: "Name, then the raid report."},
+  ]},
+ {id: "weavers_steps", who: "Major Hesper Vane", district: "Weavers' Steps", tier: "Low Town", yard: "the top landing, behind the loom-frames",
+  desc: "Counts thread, coin and men the same way: twice, then once more.",
+  e: [
+   {img: "15/weavers_steps-yard", t: "3 s", txt: "<b>From the top, looking down four hundred steps.</b> Faces in every window. The crew is small at the bottom, climbing."},
+   {img: "15/weavers_steps-close", t: "4 s", txt: "<b>Close.</b> Vane measuring a bolt of cloth with her tape, red thread between her teeth. She taps her silver thimble on the loom-frame: tap, tap... tap."},
+   {img: "15/weavers_steps-close", t: "3 s", card: true, txt: "<b>She bites the thread off.</b> Her name comes up."},
+   {img: "15/weavers_steps-yard", t: "3 s", words: "VANE: \"One more thread loose. I'll snip it.\"", txt: "<b>Over her shoulder</b> as the crew reaches the landing. She lifts the greatsword in the same three beats. <b>Her habit:</b> two sweeps, then a lunge; stagger her to break the count."},
+  ],
+  f: [
+   {img: "15/weavers_steps-close", t: "3 s", at: D, words: "VANE: \"Lost... the count...\"", txt: "<b>Close.</b> Her lips keep moving, counting something."},
+   {img: "15/weavers_steps-yard", t: "3 s", at: D, txt: "<b>Low on the steps.</b> The thimble drops and rolls down, step after step, out of sight. (Vane's thimble.)"},
+   {img: "15/weavers_steps-yard", t: "4 s", at: E, txt: "<b>The windows.</b> Shutters open all the way down the Steps. A loom starts, then another. Her list of who won't weave for the Varn goes into a dye vat."},
+   {img: "", t: "2 s", at: E, words: "Weavers' Steps · free", txt: "Name, then the raid report."},
+  ]},
+ {id: "candle_lane", who: "Captain Mirela Dask", district: "Candle Lane", tier: "Low Town", yard: "the chapel lane, past the barricade",
+  desc: "Runs the lane like a chandler: everything weighed, nothing wasted, nobody warm.",
+  e: [
+   {img: "15/candle_lane-yard", t: "3 s", txt: "<b>The chapel lane through tallow smoke.</b> Pots bubbling on braziers along the barricade. You can't see ten paces."},
+   {img: "15/candle_lane-close", t: "4 s", txt: "<b>Close.</b> Dask pinches out a candle with wet fingers, to save the stub, and pockets it. She stirs the nearest pot. Wax drips on her coat; she doesn't notice."},
+   {img: "15/candle_lane-close", t: "3 s", card: true, txt: "<b>She looks up through the smoke.</b> Her name comes up."},
+   {img: "15/candle_lane-yard", t: "3 s", words: "DASK: \"Mind the pots. They cost more than you do.\"", nl: true, txt: "<b>Wide.</b> She lifts a burning pot off the fire and hooks it to her belt. <b>Her habit:</b> burning tallow for anyone who keeps away from her. Get close. (Her yard line today says she won't waste tallow on rebels, which her fighting contradicts.)"},
+  ],
+  f: [
+   {img: "15/candle_lane-close", t: "3 s", at: D, words: "DASK: \"Snuffed.\"", txt: "<b>Close.</b> She goes down by her own pots; one tips over and burns out on the stones."},
+   {img: "15/candle_lane-close", t: "2 s", at: D, txt: "<b>Insert.</b> A cheap candle end in her pocket, never lit. (Dask's tallow stub.)"},
+   {img: "15/candle_lane-yard", t: "4 s", at: E, txt: "<b>The lane after curfew.</b> One by one, candles come up in windows dark for a year. Nobody comes to write down the names."},
+   {img: "", t: "2 s", at: E, words: "Candle Lane · free", txt: "Name, then the raid report."},
+  ]},
+ {id: "goldsmiths_walk", who: "Commissary Teodor Halm", district: "Goldsmiths' Walk", tier: "The Terraces", yard: "the assay house, with the furnace stores burning",
+  desc: "Weighs every ring twice and every man once.",
+  e: [
+   {img: "15/goldsmiths_walk-yard", t: "3 s", txt: "<b>The assay house,</b> smoke from the burning stores drifting in. Trays of rings on every table, sorted by weight."},
+   {img: "15/goldsmiths_walk-close", t: "4 s", txt: "<b>Close.</b> Halm at his scales, a ring in each pan. He weighs one twice, writes it in the ledger chained to his belt, and slips the better ring onto his own finger."},
+   {img: "15/goldsmiths_walk-close", t: "3 s", card: true, txt: "<b>He closes the ledger.</b> His name comes up."},
+   {img: "15/goldsmiths_walk-yard", t: "3 s", words: "HALM: \"I weigh every man once. You'll come up light.\"", txt: "<b>Wide.</b> He rings a little bell by the scales; a door opens at the back and his guards look in. <b>His habit:</b> hurt him and he calls his guards."},
+  ],
+  f: [
+   {img: "15/goldsmiths_walk-close", t: "3 s", at: D, words: "HALM: \"Weighed... and wanting.\"", txt: "<b>Close.</b> The scales tip as he grabs at the table going down."},
+   {img: "15/goldsmiths_walk-close", t: "3 s", at: D, words: "A letter in Halm's coat, from the Commission: \"Your request for transfer is denied.\"", txt: "<b>Insert.</b> Folded in the ledger. His signet ring is still on his hand."},
+   {img: "15/goldsmiths_walk-yard", t: "4 s", at: E, txt: "<b>The Walk.</b> Families come in quietly and look for their own rings on the trays. An old woman finds hers and puts it on. The price notice comes off the shutters."},
+   {img: "", t: "2 s", at: E, words: "Goldsmiths' Walk · free", txt: "Name, then the raid report."},
+  ]},
+ {id: "bourse", who: "Paymaster Ines Corbel", district: "The Bourse", tier: "The Terraces", yard: "the strongroom under the exchange",
+  desc: "Pays the garrison on time, every time, out of other people's money.",
+  e: [
+   {img: "15/bourse-yard", t: "3 s", txt: "<b>The strongroom, from the stair.</b> Pay chests, open; a long table; a woman counting."},
+   {img: "15/bourse-close", t: "4 s", txt: "<b>Close.</b> Corbel counts coins into pouches, ties each off and writes a name on it. The coins carry the city's old mark; the names are Varn soldiers'."},
+   {img: "15/bourse-close", t: "3 s", card: true, txt: "<b>She finishes the column first.</b> Her name comes up."},
+   {img: "15/bourse-yard", t: "3 s", words: "CORBEL: \"You've cost me a payday. I collect.\"", txt: "<b>Wide.</b> She tosses a pouch up into the dark gallery; a crossbowman catches it and starts to load. <b>Her habit:</b> hurt her and she pays for crossbows."},
+  ],
+  f: [
+   {img: "15/bourse-close", t: "3 s", at: D, words: "CORBEL: \"Put it... on my account.\"", txt: "<b>Close.</b> Coins roll out from under her across the floor."},
+   {img: "15/bourse-close", t: "3 s", at: D, txt: "<b>Insert.</b> Her own purse, stitched with the Confederacy's mark: Varn scrip, and three old city coins she never spent. (Corbel's pay purse.)"},
+   {img: "15/bourse-yard", t: "4 s", at: E, txt: "<b>The exchange floor.</b> The bread line pushes in past the Varn seals on the cellar doors. A pay notice comes down; somebody laughs."},
+   {img: "", t: "2 s", at: E, words: "The Bourse · free", txt: "Name, then the raid report."},
+  ]},
+ {id: "lindenhall", who: "Colonel Reyk Aster", district: "Lindenhall Gardens", tier: "The Terraces", yard: "the summer house, past the garden gate",
+  desc: "Billeted in the Alderwoman's summer house, and very polite about it.",
+  e: [
+   {img: "15/lindenhall-yard", t: "3 s", txt: "<b>Through the broken garden gate</b> and up the gravel to the summer house. Lamps lit, the table laid with the Council widows' silver."},
+   {img: "15/lindenhall-close", t: "4 s", txt: "<b>Close.</b> Aster pours two glasses of wine and sets one across the table, for a guest. He draws off his kid gloves a finger at a time."},
+   {img: "15/lindenhall-close", t: "3 s", card: true, txt: "<b>He stands, unhurried.</b> His name comes up."},
+   {img: "15/lindenhall-yard", t: "4 s", words: "ASTER: \"How very rude. Still, I fence politely. At first.\"", nl: true, txt: "<b>Medium.</b> A duellist's salute, slow and correct, blade to the brow. The last flick of it is too fast to see. <b>His habit:</b> hurt him and he stops fencing and gets quick."},
+  ],
+  f: [
+   {img: "15/lindenhall-close", t: "3 s", at: D, words: "ASTER: \"Forgive me. I was... a guest here.\"", txt: "<b>Close.</b> He goes down on the gravel, still tidy."},
+   {img: "15/lindenhall-close", t: "3 s", at: D, txt: "<b>Insert.</b> The second glass of wine, untouched, and his gloves folded beside it. (Aster's duelling gloves.)"},
+   {img: "15/lindenhall-yard", t: "4 s", at: E, txt: "<b>The gardens at first light.</b> Gardeners walk on the grass they were whipped for crossing. The widows' silver goes down the hill in a barrow; the billeting notice comes off the gate."},
+   {img: "", t: "2 s", at: E, words: "Lindenhall Gardens · free", txt: "Name, then the raid report."},
+  ]},
+ {id: "outer_ward", who: "Major Edda Kask", district: "The Outer Ward", tier: "The Citadel", yard: "the gatehouse, past Wendel the wall-sergeant",
+  desc: "Holds the wall the way she holds a grudge: patiently.",
+  e: [
+   {img: "15/outer_ward-yard", t: "3 s", txt: "<b>From the wall-walk.</b> Wendel lies where he fell. Below in the gatehouse, a row of shields."},
+   {img: "15/outer_ward-close", t: "4 s", txt: "<b>Close.</b> Kask leans on her wall shield, a year of grey scraped into her coat from leaning on the stones. She hasn't slept. She doesn't look as if she minds."},
+   {img: "15/outer_ward-close", t: "3 s", card: true, txt: "<b>She straightens.</b> Her name comes up."},
+   {img: "15/outer_ward-lunge", t: "3 s", words: "KASK: \"A year I've held this wall. Come on, then.\"", txt: "<b>Low, along the ground.</b> She drags the shield's edge through the dust, scoring a line far out, twice as far as anyone could reach. <b>Her habit:</b> her charge comes from that far, and hits harder."},
+  ],
+  f: [
+   {img: "15/outer_ward-close", t: "3 s", at: D, words: "KASK: \"Should have... held the wall.\"", txt: "<b>Close.</b> The shield falls flat with a crash; she goes down behind it."},
+   {img: "15/outer_ward-close", t: "3 s", at: D, words: "Kask carried a list of names, most crossed through. Yours is at the bottom, not yet crossed.", txt: "<b>Insert.</b> Inside her coat."},
+   {img: "15/outer_ward-yard", t: "4 s", at: E, txt: "<b>The Ward.</b> Someone cuts Sunday's deserter down from the wall. The gate, shut a year, swings open, and the Ward looks up at the Citadel."},
+   {img: "", t: "2 s", at: E, words: "The Outer Ward · free", txt: "Name, then the raid report."},
+  ]},
+ {id: "treasury", who: "Warden Ivo Vant", district: "The Treasury", tier: "The Citadel", yard: "the cells under the vaults, with the ledgers burning above",
+  desc: "Has counted the vaults every night since he found them half empty.",
+  e: [
+   {img: "15/treasury-yard", t: "3 s", txt: "<b>The cells under the vaults.</b> Smoke from the burning ledgers drifts down the stair. A lantern moves along the bars."},
+   {img: "15/treasury-close", t: "4 s", txt: "<b>Close.</b> Vant counts his keys by lantern, lips moving: one for each vault, one for each cell. He has counted them every night for a year. The vaults still come up short."},
+   {img: "15/treasury-close", t: "3 s", card: true, txt: "<b>He stops at the last key.</b> His name comes up."},
+   {img: "15/treasury-yard", t: "3 s", words: "VANT: \"Another thief at the vaults. I hang thieves.\"", txt: "<b>Wide.</b> He puts the big key in the last cell's lock and leaves it there. Behind the bars, something heavy shifts. <b>His habit:</b> hurt him and he lets a shock trooper out. (With Brenner in the crew: \"You. I know you. You were here the night the gold went.\")"},
+  ],
+  f: [
+   {img: "15/treasury-close", t: "3 s", at: D, words: "VANT: \"Every vault... counted...\"", txt: "<b>Close.</b> The lantern rolls; the light swings across the bars."},
+   {img: "15/treasury-close", t: "3 s", at: D, txt: "<b>Insert.</b> His keyring in the straw, every key tagged in his small hand. (Vant's keyring.)"},
+   {img: "15/treasury-yard", t: "4 s", at: E, txt: "<b>The cells.</b> The doors stand open. Prisoners climb the stair into daylight, blinking. The turnkey's list burns with the ledgers."},
+   {img: "", t: "2 s", at: E, words: "The Treasury · free", txt: "Name, then the raid report."},
+  ]},
+ {id: "keep", who: "Marshal Corwen Haldt", district: "The Keep", tier: "The Citadel", yard: "the hall where the city fell, past the keep gate",
+  desc: "Thinks Jessen is too clever by half, and that the sword is clever enough.",
+  e: [
+   {img: "14/keep", t: "4 s", txt: "<b>Up the keep stair, handheld</b>, the same move as the opening's last night shot. At the top, the hall.", stand: "stand-in: the Keep at night"},
+   {img: "15/keep-yard", t: "3 s", txt: "<b>The hall.</b> His guard stands in a ring, shields locked. In the middle, a grey-haired man in a black cloak turns a sealed dispatch over in his hands."},
+   {img: "15/keep-close", t: "3 s", card: true, txt: "<b>He looks at the crew, not at the dispatch.</b> His name comes up."},
+   {img: "15/keep-yard", t: "4 s", words: "HALDT: \"Haldt. Marshal of the Confederacy. Kneel, or die standing.\"", txt: "<b>Wide.</b> He puts the dispatch in his cloak unopened and lifts two fingers; the guard closes up as one. <b>His habit:</b> he gives his guard orders, and once hurt he throws them off and comes for you himself."},
+  ],
+  f: [
+   {img: "15/keep-close", t: "3 s", at: D, words: "HALDT: \"The sword was clever enough. Until now.\"", txt: "<b>Close.</b> He goes down at the head of the stair, where the boy once stood."},
+   {img: "15/keep-close", t: "3 s", at: D, nl: true, txt: "<b>Insert.</b> The dispatch in his cloak, the Confederacy's seal unbroken: their answer about more men. Nobody opens it."},
+   {img: "14/keep", t: "4 s", at: E, txt: "<b>The keep at dawn.</b> The city's bells, one after another. The Varn standard comes down; from the stair you can see the whole headland.", stand: "stand-in: the Keep"},
+   {img: "", t: "2 s", at: E, words: "The Keep · free", txt: "Name, then \"The trial\" (cycle 14)."},
+  ]},
+];
+const MORROW = [
+ {title: "Morrow's warning", when: "The first time he joins a fight in the campaign (from Varn notice 6); the fight freezes for it", shots: [
+   {img: "15/morrow-raid", t: "3 s", txt: "<b>High, over the fight, in the rain.</b> A broad travelling hat at the far end of the street. Everyone else is running. He's walking."},
+   {img: "15/morrow-warrant", t: "3 s", txt: "<b>Insert.</b> Gloved hands break the seal on a paper packet: a warrant, Brenner's name in a clerk's hand, the Commission's stamp."},
+   {img: "15/morrow-close", t: "3 s", card: {nm: "Inquirer Morrow", ds: "The Commission's hunter. He's never let a warrant lapse."}, txt: "<b>He looks up from under the brim.</b> His name comes up.", stand: "stand-in: his costume, marks 0 and 1"},
+   {img: "15/morrow-raid", t: "3 s", words: "MORROW: \"Your name's on my warrant. I always serve them.\"", txt: "<b>Medium.</b> He tucks the warrant into his satchel and draws the short sword. <b>His habit:</b> a long, hard charge from far out. The fight goes on from where it froze."},
+ ]},
+ {title: "Morrow falls", when: "If you kill him; it plays whole, at the moment he dies", shots: [
+   {img: "15/morrow-close", t: "3 s", words: "MORROW: \"There'll be... another warrant.\"", txt: "<b>Close.</b> He goes down on his knees. The marks of every time you got away from him show: the wrapped hand, the splints, the scar.", stand: "stand-in: his costume"},
+   {img: "15/morrow-warrant", t: "3 s", txt: "<b>Insert.</b> The warrant slides from his satchel into a puddle and the ink runs. His hat rolls away on its brim and stops against a wall."},
+   {img: "15/morrow-raid", t: "3 s", words: "The Commission is looking for a new man, and finding none.", txt: "<b>The street.</b> Shutters open a crack. Nobody comes out for him."},
+   {img: "", t: "2 s", words: "Varn notice falls by two", txt: "Then the fight goes on. His warrant is his to take."},
+ ]},
+];
+const secs = shots => shots.reduce((a, s) => a + parseFloat(s.t), 0);
+const card = (s, i, o) => {
+  const d = document.createElement("div"); d.className = "shot";
+  const pic = document.createElement("div"); pic.className = "pic" + (s.img ? "" : " black");
+  if (s.img) { const [c, f] = s.img.split("/"); pic.style.backgroundImage = `url(img/cycle${c}/${f}.jpg)`; }
+  let h = `<span class="n">${i + 1}</span><span class="t">${s.t}</span>` + (s.at ? `<span class="at">${s.at}</span>` : "");
+  if (s.card) {
+    const nm = s.card.nm || o.who, ds = s.card.ds || o.desc;
+    h += `<div class="namecard"><div class="nm">${nm}</div><div class="rule"></div><div class="ds">${ds}</div></div>`;
+  } else if (s.words) h += `<div class="words">${s.words}</div>`;
+  if (s.stand && !s.card) h += `<span class="stand">${s.stand}</span>`;
+  pic.innerHTML = h;
+  const txt = document.createElement("div"); txt.className = "txt";
+  txt.innerHTML = `<div>${s.txt}</div>` + (s.nl ? `<span class="new">new line</span>` : "");
+  d.append(pic, txt); return d;
+};
+const reel = (shots, o) => { const r = document.createElement("div"); r.className = "reel"; shots.forEach((s, i) => r.append(card(s, i, o))); return r; };
+OFFICERS.forEach(o => {
+  const box = document.createElement("div"); box.className = "scene";
+  box.innerHTML = `<h3>${o.who}, ${o.district}</h3><div class="meta">${o.tier}. His yard: ${o.yard}. Entrance in the third raid of ${o.district}.</div>`;
+  const h1 = document.createElement("h4"); h1.innerHTML = `Entrance<span class="len">${secs(o.e)} s</span>`;
+  const h2 = document.createElement("h4"); h2.innerHTML = `Fall<span class="len">${secs(o.f)} s</span>`;
+  box.append(h1, reel(o.e, o), h2, reel(o.f, o)); document.getElementById("officers").append(box);
+});
+MORROW.forEach(sc => {
+  const box = document.createElement("div"); box.className = "scene";
+  box.innerHTML = `<h3>${sc.title}<span style="color:var(--dim);margin-left:10px">${secs(sc.shots)} s</span></h3><div class="meta">When: ${sc.when}</div>`;
+  box.append(reel(sc.shots, {})); document.getElementById("morrow").append(box);
+});
+const ent = OFFICERS.reduce((a, o) => a + secs(o.e), 0), fall = OFFICERS.reduce((a, o) => a + secs(o.f), 0);
+const mor = MORROW.reduce((a, sc) => a + secs(sc.shots), 0);
+const mm = s => `${Math.floor(s / 60)} min ${s % 60} s`;
+document.getElementById("totals").innerHTML = [
+  ["12 entrances (11 officers and Haldt)", ent], ["12 falls", fall], ["Morrow's warning and fall (only if he comes, and dies)", mor],
+  ["All of it, across a whole campaign", ent + fall + mor],
+].map(([k, v]) => `<tr><td>${k}</td><td class="v">${mm(v)}</td></tr>`).join("") +
+  `<tr><td>Longest single stop in a fight (an entrance)</td><td class="v">${Math.max(...OFFICERS.map(o => secs(o.e)))} s</td></tr>`;
+</script>
+</body>
+</html>

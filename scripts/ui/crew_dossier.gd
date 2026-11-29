@@ -639,9 +639,9 @@ func _right() -> Control:
 	var says :="\"I held the stair as long as a man could.\"" if Story.has_evidence("brenner_account") else "He hasn't said, yet."
 	right.add_child(_quote_box("What he says", says, UiTheme.OCHRE, false))
 	var record := "Sealed. The rest of his file is still in the customs house."
-	if Story.has_evidence("keep_stair"):
+	if Story.has_evidence("case_file"):
 		record = "The duke was cut down on the keep stair while fleeing. The stair was unguarded."
-	right.add_child(_quote_box("What the record says", record, UiTheme.DIM, not Story.has_evidence("keep_stair")))
+	right.add_child(_quote_box("What the record says", record, UiTheme.DIM, not Story.has_evidence("case_file")))
 	if Campaign.flags.has("flashback_keep_stair"):
 		right.add_child(_quote_box("Remembered", "The keep stair, as he tells it.  +1 point", UiTheme.PARCHMENT, false))
 	return right

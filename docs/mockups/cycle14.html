@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corvasse Cycle 14: the opening and the story scenes (storyboard)</title>
+<style>
+@font-face { font-family: "IM Fell English"; src: url(fonts/IMFellEnglish-Regular.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: "IM Fell English"; src: url(fonts/IMFellEnglish-Italic.ttf) format("truetype"); font-style: italic; font-display: swap; }
+@font-face { font-family: "IM Fell English SC"; src: url(fonts/IMFellEnglishSC-Regular.ttf) format("truetype"); font-display: swap; }
+:root { --soot:#0c0b0a; --iron:#5c4c3d; --parchment:#e0d4b3; --dim:#948a78; --ochre:#c7994d; --blood:#c0412b; --teal:#73998f;
+  --display:"IM Fell English SC", Georgia, serif; --body:"IM Fell English", Georgia, serif; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--soot); color: var(--parchment); font-family: var(--body); }
+.page { max-width: 1240px; margin: 0 auto; padding: 40px 16px 80px; display: grid; gap: 40px; }
+h1 { font: 400 44px/1.05 var(--display); margin: 0; }
+h2 { font: 400 30px/1.1 var(--display); margin: 0; }
+h2 .num { color: var(--ochre); margin-right: 10px; }
+h3 { font: 400 22px var(--display); margin: 0; color: var(--ochre); }
+p, li { font-size: 18px; line-height: 1.5; }
+.muted { color: var(--dim); }
+ul { margin: 0; padding-left: 20px; color: var(--dim); display: grid; gap: 4px; }
+ul b { color: var(--parchment); font-weight: 400; }
+.reel { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+.shot { border: 1px solid #2a241e; background: #15120f; display: grid; grid-template-rows: auto 1fr; }
+.shot .pic { position: relative; aspect-ratio: 16 / 9; background: #000 center / cover; }
+.shot .pic.black { background: #000; display: grid; place-items: center; }
+.shot .pic .n { position: absolute; left: 8px; top: 6px; font: 15px var(--display); color: var(--parchment); background: rgba(12,11,10,.8); padding: 1px 8px; }
+.shot .pic .t { position: absolute; right: 8px; top: 6px; font: 14px var(--display); color: var(--dim); background: rgba(12,11,10,.8); padding: 1px 8px; }
+.shot .pic .words { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 12px 10px; background: linear-gradient(transparent, rgba(0,0,0,.85)); font-size: 15px; line-height: 1.35; color: var(--parchment); text-align: center; font-style: italic; }
+.shot .pic.black .words { position: static; background: none; font: 22px var(--display); font-style: normal; padding: 0 16px; }
+.shot .pic .stand { position: absolute; left: 8px; bottom: 6px; font: 12px var(--body); color: #c0b39a; background: rgba(12,11,10,.75); padding: 0 6px; }
+.shot .txt { padding: 10px 12px 12px; display: grid; gap: 6px; font-size: 15.5px; line-height: 1.45; color: #cfc4a8; }
+.shot .txt b { font: 15px var(--display); color: var(--ochre); font-weight: 400; }
+.scene { display: grid; gap: 10px; border-top: 1px solid #2a241e; padding-top: 16px; }
+.scene .meta { color: var(--dim); font-size: 16px; }
+.scene .reel { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.note { border: 1px solid var(--iron); background: #15120f; padding: 14px 18px; font-size: 17px; line-height: 1.5; }
+.footnote { color: var(--dim); font-size: 16px; line-height: 1.5; border-top: 1px solid #2a241e; padding-top: 18px; display: grid; gap: 8px; }
+.footnote b { color: var(--parchment); font-weight: 400; }
+</style>
+</head>
+<body>
+<main class="page">
+  <section style="display:grid;gap:12px;max-width:80ch">
+    <h1>Corvasse, cycle 14: the opening and the story scenes</h1>
+    <p>A storyboard: what the camera shows, what the words on screen say, and how long each shot lasts. The opening becomes a short film made in the game itself (its models, fire, water and music) in place of today's five text cards. Story scenes play at the moments the plot turns, so the story is seen, not only read.</p>
+    <p>It follows the story draft (<span class="muted">docs/story-spine-draft.md</span>): one question from the first minute, <b style="color:var(--ochre);font-weight:400">who opened the gate?</b>, and nothing on screen gives the answer away. Faces stay hidden on the night; the player meets the people later and works out who was where.</p>
+    <p class="muted">Reply with approve, change (say what), or drop. Nothing here is built. The pictures are stand-ins from the game as it is today; the finished shots are staged in the engine (Codex does the staging and light). No voices: words appear as narration at the bottom of the screen.</p>
+  </section>
+
+  <section style="display:grid;gap:16px">
+    <h2><span class="num">1</span>The opening (about 90 seconds; hold Esc to skip)</h2>
+    <div class="reel" id="opening"></div>
+    <div class="note">Music: "Dark Times" (today's title track) under the night, dropping to a single bell for the proclamation; the crowd and the bread riot are the only sound in the cell. Then <b style="color:var(--ochre);font-weight:400;font-family:var(--display)">Thursday</b> fills the screen and the breakout begins, as now.</div>
+  </section>
+
+  <section style="display:grid;gap:16px">
+    <h2><span class="num">2</span>Story scenes in play (20 to 60 seconds each)</h2>
+    <p class="muted" style="max-width:85ch">Each plays once, at the moment shown, in the place it happens (a raid's end, the Old Baths, the case board). Any of them can be skipped and replayed from the journal.</p>
+    <div id="scenes" style="display:grid;gap:26px"></div>
+  </section>
+
+  <section style="display:grid;gap:12px;max-width:95ch">
+    <h2><span class="num">3</span>How it plays</h2>
+    <ul>
+      <li><b>Skippable, always:</b> hold Esc (or Start on a pad) for a second to skip; a scene seen once can be replayed from the journal's new "Scenes" list.</li>
+      <li><b>Words, not voices:</b> narration and lines in the game's serif at the bottom of the screen, a speaker's name in small caps. Barks stay as they are.</li>
+      <li><b>Letterboxed:</b> thin black bars top and bottom while a scene plays, so it's clear the game isn't asking anything of you; the HUD hides.</li>
+      <li><b>Made in the game:</b> the same models, places, fire and water you play in; no pre-rendered video, so every scene matches the game's look and stays small.</li>
+    </ul>
+    <div class="footnote">
+      <div><b>Your calls:</b> whether the opening shows the boy on the stair (Arlan) clearly, or only as a shape (as drawn: a shape); whether Jessen's cutaways come with each rise in Varn notice (as drawn) or only at the three biggest steps; and whether the weekly hanging plays as a scene every time someone you know is hanged (as drawn) or only the first time.</div>
+      <div><b>How it would be built:</b> a small scene player (Claude): a list of shots per scene (camera moves along a path, people walking to marks and playing animations, lines of words, fades and cuts), started by story events, skippable. Codex stages each scene's look (light, framing, the burning-city effects). Opening first (M), then the scenes one at a time (S to M each). The story draft is approved first, so the scenes follow it.</div>
+    </div>
+  </section>
+</main>
+<script>
+const OPENING = [
+  {img: "", t: "4 s", words: "Corvasse. One year ago.", txt: "Black. One bell, far off.", },
+  {img: "harbour", t: "8 s", words: "A city that sold everything, and trusted no one.", txt: "<b>Wide, slow push.</b> The headland at night from the water: the Waterside's roofs, Low Town's stairs, the Terraces, the keep on top. Lamps in windows.", stand: "stand-in: the open Quays at night"},
+  {img: "fall", t: "6 s", words: "The Varn didn't come to the walls. They came to the water.", txt: "<b>Low over black water.</b> Varn ships, no lights, oars muffled, sliding toward the harbour.", stand: "stand-in: today's opening card"},
+  {img: "quays", t: "6 s", words: "At midnight, a small door in the sea wall stood open.", txt: "<b>Close, from inside the wall.</b> A postern swings out on the dark; a figure slips away along the quay, face never seen.", stand: "stand-in: the crane wharf"},
+  {img: "warehouse", t: "5 s", words: "On a warehouse roof, a fire.", txt: "<b>Cut.</b> A brazier flares on a roof above the quays: a signal, though we aren't told for whom.", stand: "stand-in: the warehouse"},
+  {img: "quays", t: "8 s", words: "Before dawn, the Harbour Gate opened. Hours early.", txt: "<b>Wide, ground level.</b> The great gate grinds open in the dark. Varn soldiers flood the quays, torches, quiet, fast.", stand: "stand-in: the crane wharf"},
+  {img: "keep", t: "8 s", words: "On the keep stair, the duke ran. Someone was meant to hold it.", txt: "<b>Up the keep stair, handheld.</b> Fire light on stone; one young guard alone at the top, shield up, looking down at what's coming. The shot ends before we see who else was there.", stand: "stand-in: the Keep at night"},
+  {img: "", t: "3 s", words: "One year later.", txt: "Black. The bell again, then a crowd's murmur."},
+  {img: "square", t: "12 s", words: "JESSEN: \"Hask Brenner, sergeant of the palace guard, who opened the gate, will hang on Thursday.\"", txt: "<b>The square by day, grey.</b> Commissioner Jessen on the customs house steps, a handkerchief at her nose, reads the proclamation. The crowd is silent. A notice goes up on the gibbet behind her.", stand: "stand-in: today's street card"},
+  {img: "commission", t: "5 s", words: "Nobody has admitted it since. The Commission hangs someone every Thursday, to keep the rest honest.", txt: "<b>Slow pan along the gibbet line.</b> Ropes, a board of names, a Varn clerk with a ledger.", stand: "stand-in: today's garrison card"},
+  {img: "cell", t: "10 s", words: "Thursday, then.", txt: "<b>The cell, close.</b> Brenner, older than his years, sits with his back to the wall. Outside, the bread riot rises: shouting, a crash, running feet. The door shudders, then gives.", stand: "stand-in: today's cell card"},
+  {img: "", t: "3 s", words: "Thursday", txt: "The word fills the screen; the breakout begins as play."},
+];
+const SCENES = [
+  {title: "Nell in the salt pens", when: "Freeing the pens in Saltmarket (A Name in the Pens)", shots: [
+    {img: "warehouse", t: "6 s", words: "", txt: "<b>Inside the salt sheds.</b> Cages open; prisoners run. One stays, a thin woman with knives taken from a dead guard."},
+    {img: "warehouse", t: "8 s", words: "NELL: \"Did you see a fisherman in there? Young, red hair, bad teeth. Tam.\"", txt: "<b>Two-shot.</b> She doesn't look at Brenner; she's looking past him, at the other cages."},
+    {img: "quays", t: "5 s", words: "", txt: "<b>Wide.</b> She follows the crew out anyway. (Her account, \"I was nowhere near the sea wall\", comes at the Old Baths.)"},
+  ]},
+  {title: "An officer falls", when: "The end of each district's third raid (Strand, Ferren, Varga, ...)", shots: [
+    {img: "officer", t: "6 s", words: "STRAND: \"That's... not the right number.\"", txt: "<b>Close, low.</b> The officer goes down in his yard, his own words (each has his death line)."},
+    {img: "quays", t: "8 s", words: "", txt: "<b>Wide.</b> Doors open along the street. People step out; someone tears down a Varn notice. The district is free."},
+    {img: "baths", t: "6 s", words: "PELL: \"The Quays, then. One down.\"", txt: "<b>Cut to the Old Baths.</b> The crew back at the fire; Pell's line, then play resumes."},
+  ]},
+  {title: "Jessen reads the reports", when: "As Varn notice rises (3, 6, 9)", shots: [
+    {img: "commission", t: "8 s", words: "JESSEN: \"Another district. And he still hasn't asked who opened the gate.\"", txt: "<b>The Commission's office, lamplit.</b> Jessen at a desk of case files, handkerchief, a clerk waiting. She knows more than she says."},
+    {img: "commission", t: "6 s", words: "JESSEN: \"Double the patrols. And find me someone he knows.\"", txt: "<b>Close on her hand</b> moving a name from one pile to another. (At notice 7 the hangings start taking people you know.)"},
+  ]},
+  {title: "A hanging", when: "When the Commission hangs someone you know", shots: [
+    {img: "gibbet", t: "8 s", words: "", txt: "<b>Dawn, the gibbet.</b> A small crowd. A name read out. We don't see the drop; we see the crowd flinch."},
+    {img: "baths", t: "6 s", words: "PELL: \"Wick's sister. She sold candles.\"", txt: "<b>The Old Baths.</b> The news arrives; who says it depends on who it was."},
+  ]},
+  {title: "The boy on the stair", when: "Right after Brenner's flattering memory of the keep stair", shots: [
+    {img: "keep", t: "6 s", words: "\"That's how he tells it.\"", txt: "<b>The memory ends</b> on Brenner, alone and heroic on the stair."},
+    {img: "baths", t: "10 s", words: "ARLAN: \"You told me to hold the stair. You said you'd fetch the others. I held it.\"", txt: "<b>The Old Baths, close.</b> Pim Arlan, a year older and thinner, says it plainly. Brenner has no answer that sounds true."},
+  ]},
+  {title: "Tam", when: "After Nell's honest memory of the postern", shots: [
+    {img: "baths", t: "8 s", words: "", txt: "<b>The Old Baths, night.</b> Nell reads a Varn ship's manifest. Tam's name, crossed out, a month before the Night of the Gate."},
+    {img: "baths", t: "8 s", words: "", txt: "<b>Hold on her.</b> She folds it, says nothing, and goes back to sharpening. The promise was empty from the start."},
+  ]},
+  {title: "The Council's man slips", when: "Coss's second visit", shots: [
+    {img: "pell", t: "8 s", words: "COSS: \"The Council's arrangements were... overtaken by events. Forget I said so.\"", txt: "<b>The Old Baths.</b> Coss, too relaxed by the fire, says one word too many and smiles it away. The first hint the Council had a deal."},
+  ]},
+  {title: "The trial", when: "After the Keep falls", shots: [
+    {img: "keep", t: "8 s", words: "", txt: "<b>The Citadel's hall, crowded.</b> The crew, the factions, the people. A chair for the accused stands empty."},
+    {img: "keep", t: "8 s", words: "PELL: \"Well, Sergeant? Who opened it?\"", txt: "<b>Close on Brenner.</b> The choice comes up (the trial's dialogue, as now), and its ending plays as a scene."},
+  ]},
+];
+const card = (s, i, small) => {
+  const d = document.createElement("div"); d.className = "shot";
+  const pic = document.createElement("div"); pic.className = "pic" + (s.img ? "" : " black");
+  if (s.img) pic.style.backgroundImage = `url(img/cycle14/${s.img}.jpg)`;
+  pic.innerHTML = `<span class="n">${i + 1}</span><span class="t">${s.t}</span>` + (s.words ? `<div class="words">${s.words}</div>` : "") + (s.stand ? `<span class="stand">${s.stand}</span>` : "");
+  const txt = document.createElement("div"); txt.className = "txt"; txt.innerHTML = s.txt;
+  d.append(pic, txt); return d;
+};
+OPENING.forEach((s, i) => document.getElementById("opening").append(card(s, i)));
+SCENES.forEach(sc => {
+  const box = document.createElement("div"); box.className = "scene";
+  box.innerHTML = `<h3>${sc.title}</h3><div class="meta">When: ${sc.when}</div>`;
+  const reel = document.createElement("div"); reel.className = "reel";
+  sc.shots.forEach((s, i) => reel.append(card(s, i, true)));
+  box.append(reel); document.getElementById("scenes").append(box);
+});
+</script>
+</body>
+</html>

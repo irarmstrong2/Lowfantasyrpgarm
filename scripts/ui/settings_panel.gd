@@ -134,12 +134,18 @@ func _refresh_keys() -> void:
 	for action: String in _key_buttons:
 		var button: Button = _key_buttons[action]
 		var waiting := action == _waiting_for
-		button.text = "Press a key…" if waiting else Settings.key_text(action)
+		button.text = "Press a key…" if waiting else Settings.key_text(action, true)
 		button.add_theme_color_override("font_color", UiTheme.OCHRE if waiting else UiTheme.PARCHMENT)
 
 
 func _input(event: InputEvent) -> void:
 	if _waiting_for == "":
+		return
+	# Rebinds are keys and mouse only (pad buttons stay as they are); B gives up waiting.
+	if event is InputEventJoypadButton and event.pressed and event.is_action("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_waiting_for = ""
+		_refresh_keys()
 		return
 	var usable: bool = (event is InputEventKey and event.pressed and not event.echo) \
 		or (event is InputEventMouseButton and event.pressed)

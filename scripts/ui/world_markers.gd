@@ -3,7 +3,7 @@ extends CanvasLayer
 ## a teal tick where a quest is ready to hand in, and quiet labels on the stations.
 
 const PEOPLE := {&"pell": "pell", &"smith": "smith", &"nell": "nell", &"arlan": "arlan", &"oddo": "oddo", &"ravel": "ravel", &"coss": "coss", &"wick": "wick"}
-const LABELS := {&"map": "City map", &"crew": "Crew board", &"stores": "The stores", &"sell": "Pell's man", &"remember": "Sit and remember"}
+const LABELS := {&"map": "City map", &"crew": "Crew board", &"stores": "The stores", &"sell": "Pell's stall", &"remember": "Sit and remember"}
 const NAMES := {&"pell": "Pell", &"smith": "The smith", &"nell": "Nell", &"arlan": "Arlan", &"oddo": "Oddo", &"ravel": "Master Ravel", &"coss": "Master Coss", &"wick": "Wick"}
 ## How close to the screen's edge a marker may sit.
 const EDGE := 12.0

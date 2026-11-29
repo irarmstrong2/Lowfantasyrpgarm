@@ -47,6 +47,7 @@ func _ready() -> void:
 
 ## Back from a raid: the report first. Then, the first time here, Pell comes to talk.
 func _arrive() -> void:
+	var back_from: Dictionary = Campaign.last_report
 	if not Campaign.last_report.is_empty():
 		show_report(Campaign.last_report)
 	while UiScreen.any_open():
@@ -67,6 +68,21 @@ func _arrive() -> void:
 		statement.open(&"treasury_statement", Campaign.week)
 		await statement.closed
 		Campaign.save_game()
+	# Once Nell has told the postern as it was, a Varn officer from Low Town up was carrying a
+	# ship's manifest with her brother on it (Tam's fate; she reads it in dialogue/nell.dialogue).
+	if manifest_due(back_from):
+		Items.take_keepsake(&"manifest")
+		var manifest: UiScreen = load(UI + "inspect_view.gd").new()
+		add_child(manifest)
+		manifest.open(&"manifest", Campaign.week)
+		await manifest.closed
+		Campaign.save_game()
+	# Brenner has just told the keep stair his way, and the lad he left on it is here.
+	if Campaign.flags.has("arlan_stair_due"):
+		await get_tree().create_timer(0.6).timeout
+		await talk(&"arlan")
+		Campaign.flags.erase("arlan_stair_due")
+		Campaign.save_game()
 	# The Keep is ours: the trial, then the ending. A campaign already over shows its ending.
 	if Campaign.is_free(&"keep") or Campaign.flags.has("ending"):
 		if not Campaign.flags.has("ending"):
@@ -86,6 +102,14 @@ func _arrive() -> void:
 	else:
 		Story.show_tip(&"journal")
 	Campaign.resumed = false
+
+
+## Whether the raid just reported turns up the Varn ship's manifest: won, Low Town or higher,
+## after Nell's postern as it was, and only once.
+static func manifest_due(report: Dictionary) -> bool:
+	var district := StringName(report.get("district", ""))
+	return report.get("won", false) and DistrictData.DISTRICTS.has(district) and Story.flashback_done(&"postern_honest") \
+		and &"manifest" not in Items.keepsakes and int(DistrictData.get_district(district).get("tier", 1)) >= 2
 
 
 ## The raid report (or a quiet week's news), which leads on to the Gazette.
@@ -181,7 +205,7 @@ func _build_room() -> void:
 		kit.add("dungeon/barrier", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-3.0, 0, z)))
 		kit.add("dungeon/barrier", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(3.0, 0, z)))
 	kit.add("dungeon/floor_tile_big_grate", Transform3D(Basis.IDENTITY, Vector3(0, 0.02, -2.5)))
-	kit.add("dungeon/rubble_half", Transform3D(Basis(Vector3.UP, 0.6), Vector3(1.0, 0, -3.0)))
+	# (The kit's chunky rubble_half boulder that sat in the bath read as out of place; the user asked for it gone.)
 	_box(solid, Vector3(6.4, 1.1, 4.4), Vector3(0, 0.55, -2.5))
 
 	# Columns, clutter, fire.
@@ -378,7 +402,7 @@ func _build_stations() -> void:
 
 	# Who buys valuables: Pell's man, or the fence once Saltmarket is free (frame 4).
 	var fence := Campaign.has_service(&"fence")
-	var seller := _station(&"sell", "Talk to the fence" if fence else "Sell to Pell's man", Vector3(-6.3, 0, 5.6))
+	var seller := _station(&"sell", "Talk to the fence" if fence else "Sell at Pell's stall", Vector3(-6.3, 0, 5.6))
 	_person(seller, "res://assets/characters/Rogue_Hooded.glb", [], Color(0.55, 0.5, 0.46) if fence else Color(0.7, 0.64, 0.56), Vector3.ZERO, PI * 0.5)
 
 	# Nell Quarry, out of the salt-shed pens: by the east pillar, watching the door.

@@ -378,6 +378,7 @@ static func _build_cell(cell: Dictionary, template: Dictionary, section: Node3D,
 	var center := cell_center(cell.pos)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([seed, cell.pos])
+	var turns := _turns(template, rng)
 
 	var solid := StaticBody3D.new()
 	solid.add_to_group("nav_source")
@@ -398,7 +399,7 @@ static func _build_cell(cell: Dictionary, template: Dictionary, section: Node3D,
 			kit.add("town/planks" if char == "=" else template.floor, Transform3D(Basis.IDENTITY, center + local))
 			if PROPS.has(char):
 				var prop: Array = PROPS[char]
-				var yaw := rng.randi_range(0, 3) * PI * 0.5 if prop[2] else 0.0
+				var yaw: float = turns.get(Vector2i(col, row), 0.0)
 				# The kit's stone stair rises east; the Steps' stairs climb west to the house doors.
 				if char == "Z":
 					yaw = PI
@@ -411,22 +412,8 @@ static func _build_cell(cell: Dictionary, template: Dictionary, section: Node3D,
 					piece = "town/wall-block-half" if char == "#" else "town/wall-wood-block-half"
 				kit.add(piece, Transform3D(Basis(Vector3.UP, yaw), center + local))
 				if prop[1] != Vector3.ZERO:
-					var size: Vector3 = prop[1]
-					if is_equal_approx(fmod(yaw, PI), PI * 0.5):
-						size = Vector3(size.z, size.y, size.x)
-					var at := local + Vector3(0, size.y * 0.5, 0)
-					# On an edge row, the collider runs on to the wall: a prop standing a body's
-					# width off it left a gap a man could be shoved into and wedged in for good.
-					for side: Vector2i in _wall_sides(row, col):
-						var gap := TILE * 0.5 - (size.x if side.x != 0 else size.z) * 0.5
-						if gap > 0.0:
-							if side.x != 0:
-								size.x += gap
-								at.x += side.x * gap * 0.5
-							else:
-								size.z += gap
-								at.z += side.y * gap * 0.5
-					_box(solid, size, at)
+					var box := prop_box(template, row, col, turns)
+					_box(solid, box[0], local + box[1])
 			# A quiet street (DistrictMaps "whole") carries no job: no stores, no cages.
 			if cell.kind == "street" and char in ["o", "P"]:
 				continue
@@ -458,8 +445,11 @@ static func _build_cell(cell: Dictionary, template: Dictionary, section: Node3D,
 					coffer.add_child(gold)
 					coffer.get_node("Glint").light_energy = 0.4
 					coffer.position = local
-					coffer.rotation.y = rng.randi_range(0, 3) * PI * 0.5
+					coffer.rotation.y = turns[Vector2i(col, row)]
 					section.add_child(coffer)
+					# Its box run on to a wall or block close behind it (prop_box): the chest's own is smaller.
+					var box := prop_box(template, row, col, turns)
+					_box(solid, box[0], local + box[1])
 					result.coffers.append(coffer)
 				"O":
 					section.officer_spawn = center + local
@@ -505,6 +495,79 @@ static func _build_cell(cell: Dictionary, template: Dictionary, section: Node3D,
 	if not water.is_empty():
 		section.add_child(_water(water))
 	load(DECOR_SCRIPT).cell(cell, template, section, kit, seed)
+
+
+## Which way each turning prop and gold coffer faces (a quarter turn, 0-3, times PI / 2), keyed
+## Vector2i(col, row): drawn in tile order before the room is built, so prop_box can see a
+## neighbour's turn.
+static func _turns(template: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	var turns := {}
+	for row in TILES:
+		for col in TILES:
+			var char: String = template.rows[row][col]
+			if char == "A" or (PROPS.has(char) and PROPS[char][2]):
+				turns[Vector2i(col, row)] = rng.randi_range(0, 3) * PI * 0.5
+	return turns
+
+
+## A gold coffer's footprint: the cache chest's box (scenes/raid/cache_chest.tscn).
+const COFFER_BOX := Vector3(1.3, 1.0, 1.1)
+## A gap between two colliders narrower than this is closed: wider is a way through.
+const SLOT_CLOSED := 1.2
+
+
+## The collider of the prop (or gold coffer) at (row, col): [size, centre from the tile's middle].
+## A prop standing a body's width off the wall, or off whatever stands on the next tile, left a
+## slot a man could be shoved into and wedged in for good (Goldsmiths' Walk). So on an edge row it
+## runs on to the wall, and toward a neighbour closer than SLOT_CLOSED it runs on to meet it (to
+## the tiles' shared edge when the neighbour does the same, else all the way).
+static func prop_box(template: Dictionary, row: int, col: int, turns: Dictionary) -> Array:
+	var size := _footprint(template, row, col, turns)
+	var at := Vector3(0, size.y * 0.5, 0)
+	var grows: Array[Vector3] = []
+	for side: Vector2i in _wall_sides(row, col):
+		grows.append(Vector3(side.x, 0, side.y) * maxf(0.0, TILE * 0.5 - (size.x if side.x != 0 else size.z) * 0.5))
+	for side: Vector2i in DIRECTIONS:
+		var r := row + side.y
+		var c := col + side.x
+		if r < 0 or r >= TILES or c < 0 or c >= TILES:
+			continue
+		var theirs := _footprint(template, r, c, turns)
+		# A brazier's drum is round: there's no slot beside it to wedge in.
+		if theirs == Vector3.ZERO or template.rows[r][c] == "f":
+			continue
+		var mine := TILE * 0.5 - (size.x if side.x != 0 else size.z) * 0.5
+		var gap := TILE * 0.5 - (theirs.x if side.x != 0 else theirs.z) * 0.5
+		if mine + gap < SLOT_CLOSED:
+			# A prop or coffer meets us halfway; a depot or the water stays put.
+			var meets: bool = template.rows[r][c] == "A" or PROPS.has(template.rows[r][c])
+			grows.append(Vector3(side.x, 0, side.y) * maxf(0.0, mine + (0.0 if meets else gap)))
+	for grow in grows:
+		size += grow.abs()
+		at += grow * 0.5
+	return [size, at]
+
+
+## What stands on (row, col), turned as it stands: the size of its collider before prop_box runs it
+## on (zero for open floor and anything walked through).
+static func _footprint(template: Dictionary, row: int, col: int, turns: Dictionary) -> Vector3:
+	var char: String = template.rows[row][col]
+	var size := Vector3.ZERO
+	match char:
+		"~", "V":
+			return Vector3(TILE, 3.0, TILE)
+		"f":
+			return Vector3(0.8, 1.0, 0.8)
+		"o":
+			return Vector3(2.4, 1.8, 2.2)
+		"A":
+			size = COFFER_BOX
+		_:
+			if PROPS.has(char):
+				size = PROPS[char][1]
+	if is_equal_approx(fmod(turns.get(Vector2i(col, row), 0.0), PI), PI * 0.5):
+		size = Vector3(size.z, size.y, size.x)
+	return size
 
 
 ## Whether the tile north or west of (row, col) is somewhere you walk: a building there stands

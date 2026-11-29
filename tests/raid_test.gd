@@ -23,6 +23,7 @@ func _run() -> void:
 	await _check_posts()
 	await _check_pens_raid()
 	_check_lowtown_templates()
+	_check_prop_gaps()
 	_check_cold_cellar_layouts()
 	for district: StringName in [&"shambles", &"weavers_steps", &"candle_lane", &"goldsmiths_walk", &"bourse", &"lindenhall", &"outer_ward", &"treasury", &"keep"]:
 		await _check_lowtown_raid(district)
@@ -116,6 +117,167 @@ func _check_map_route(maps: Script, district: StringName, stage: int, job: Strin
 ## A tile nobody walks through: a prop with a collider, a brazier, a cage or the stores.
 func _solid(tile: String) -> bool:
 	return tile in ["f", "P", "o"] or (RaidGenerator.PROPS.has(tile) and RaidGenerator.PROPS[tile][1] != Vector3.ZERO)
+
+
+## No slot a man can be shoved into and not walk out of (one in Goldsmiths' Walk held a player for
+## good: 0.8 m between a stall and a barrel stack, just his width). For every random room and a
+## spread of seeds, its colliders as RaidGenerator._build_cell lays them (PROPS, the seed's turns,
+## the edge rule, the edge walls): no gap between two of them, or one and a wall, wider than a crack
+## and narrower than a body walks out of, open to the room; and no floor a body can stand on that
+## is shut off from the rest of the room.
+const SLOT_MIN := 0.05
+const SLOT_MAX := 1.1
+const BODY_RADIUS := 0.4
+
+
+func _check_prop_gaps() -> void:
+	var found := {}
+	for id: StringName in SectionTemplates.TEMPLATES:
+		var template: Dictionary = SectionTemplates.TEMPLATES[id]
+		# Hand-built rooms open where their place does: their edges are checked elsewhere.
+		if template.get("map", false):
+			continue
+		for seed in 16:
+			var boxes := _cell_boxes(template, seed)
+			var problems := _slots(boxes)
+			if seed < 4:
+				problems.append_array(_pockets(boxes))
+			for problem: Array in problems:
+				var key := "%s %s" % [id, problem[0]]
+				if not found.has(key):
+					found[key] = "%s: %s (seed %d)" % [id, problem[1], seed]
+	for key: String in found:
+		failures.append(found[key])
+
+
+## A room's colliders seen from above, [Rect2 (x east, y south, 0-24 m), what it is], as
+## _build_cell makes them with cell.pos (0, 0).
+func _cell_boxes(template: Dictionary, seed: int) -> Array:
+	var tile := RaidGenerator.TILE
+	var cell := tile * RaidGenerator.TILES
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([seed, Vector2i.ZERO])
+	var turns := RaidGenerator._turns(template, rng)
+	# The edge walls are 0.6 m thick on the edge line (_build_edge): 0.3 m of them inside.
+	var boxes := [[Rect2(0, 0, cell, 0.3), "the wall"], [Rect2(0, cell - 0.3, cell, 0.3), "the wall"],
+		[Rect2(0, 0, 0.3, cell), "the wall"], [Rect2(cell - 0.3, 0, 0.3, cell), "the wall"]]
+	for row in RaidGenerator.TILES:
+		var line: String = template.rows[row]
+		for col in RaidGenerator.TILES:
+			var char := line[col]
+			var at := Vector2(tile * (col + 0.5), tile * (row + 0.5))
+			var name := "'%s' (%d,%d)" % [char, row, col]
+			var shapes := []
+			if char in ["~", "V", "f", "o", "A"]:
+				# The water's box, a brazier's drum (round: it makes no slot), a depot, a coffer's chest.
+				var size := RaidGenerator._footprint(template, row, col, turns)
+				shapes.append([size, Vector3.ZERO])
+			if char == "A" or (RaidGenerator.PROPS.has(char) and RaidGenerator.PROPS[char][1] != Vector3.ZERO):
+				shapes.append(RaidGenerator.prop_box(template, row, col, turns))
+			if char == "P":
+				# A cage (_build_pen): a back wall and its sides.
+				shapes.append([Vector3(3.0, 3.0, 0.6), Vector3(0, 0, -0.75)])
+				shapes.append([Vector3(0.6, 3.0, 3.0), Vector3(1.5, 0, 0)])
+				if col == 0 or line[col - 1] != "P":
+					shapes.append([Vector3(0.6, 3.0, 3.0), Vector3(-1.5, 0, 0)])
+			for shape: Array in shapes:
+				var size := Vector2(shape[0].x, shape[0].z)
+				var middle: Vector2 = at + Vector2(shape[1].x, shape[1].z)
+				boxes.append([Rect2(middle - size * 0.5, size), name, char == "f"])
+	return boxes
+
+
+## Gaps between two colliders that face each other: [where, what] for each that is free along a
+## body's length and open at an end.
+func _slots(boxes: Array) -> Array:
+	var problems := []
+	for i in boxes.size():
+		for j in range(i + 1, boxes.size()):
+			var a: Rect2 = boxes[i][0]
+			var b: Rect2 = boxes[j][0]
+			if boxes[i].size() > 2 and boxes[i][2] or boxes[j].size() > 2 and boxes[j][2]:
+				continue
+			for axis in 2:
+				var across := 1 - axis
+				var from := maxf(a.position[axis], b.position[axis])
+				var to := minf(a.end[axis], b.end[axis])
+				var gap := maxf(b.position[across] - a.end[across], a.position[across] - b.end[across])
+				if to - from <= 0.0 or gap <= SLOT_MIN or gap >= SLOT_MAX - 0.005:
+					continue
+				var mid := (a.end[across] + b.position[across]) * 0.5
+				if a.position[across] - b.end[across] > b.position[across] - a.end[across]:
+					mid = (b.end[across] + a.position[across]) * 0.5
+				# Walk the slot's middle line from 0.5 m before it to 0.5 m past: a free run that is
+				# a body's length inside the slot and reaches out of it at an end.
+				var run_from := -1.0
+				var t := from - 0.5
+				while t <= to + 0.55:
+					var point := Vector2.ZERO
+					point[axis] = t
+					point[across] = mid
+					var free := not boxes.any(func(box: Array) -> bool: return box[0].has_point(point))
+					var last := t + 0.05 > to + 0.55
+					if free and run_from < 0.0:
+						run_from = t
+					if run_from >= 0.0 and (not free or last):
+						var run_to := t if free else t - 0.05
+						var inside := minf(run_to, to) - maxf(run_from, from)
+						if inside >= 0.3 and (run_from < from or run_to > to):
+							var where := point
+							where[axis] = (maxf(run_from, from) + minf(run_to, to)) * 0.5
+							var tile := Vector2i(where / RaidGenerator.TILE)
+							problems.append(["slot %s %s" % [boxes[i][1], boxes[j][1]],
+								"a %.2f m slot at tile (%d,%d) between %s and %s" % [gap, tile.y, tile.x, boxes[i][1], boxes[j][1]]])
+						run_from = -1.0
+					t += 0.05
+	return problems
+
+
+## Floor a body can stand on (its middle at least its radius from every collider) that it can't
+## walk from to the rest of the room, on a 0.1 m grid.
+func _pockets(boxes: Array) -> Array:
+	var step := 0.1
+	var size := int(RaidGenerator.TILE * RaidGenerator.TILES / step)
+	var radius := BODY_RADIUS - 0.03
+	var blocked := PackedByteArray()
+	blocked.resize(size * size)
+	for box: Array in boxes:
+		var rect: Rect2 = box[0]
+		for gz in range(maxi(0, int((rect.position.y - radius) / step)), mini(size, int((rect.end.y + radius) / step) + 1)):
+			for gx in range(maxi(0, int((rect.position.x - radius) / step)), mini(size, int((rect.end.x + radius) / step) + 1)):
+				var point := Vector2((gx + 0.5) * step, (gz + 0.5) * step)
+				var nearest := point.clamp(rect.position, rect.end)
+				if point.distance_squared_to(nearest) < radius * radius:
+					blocked[gz * size + gx] = 1
+	var parts := []
+	var seen := blocked.duplicate()
+	for start in size * size:
+		if seen[start] == 1:
+			continue
+		seen[start] = 1
+		var queue := PackedInt32Array([start])
+		var head := 0
+		while head < queue.size():
+			var here := queue[head]
+			head += 1
+			for next: int in [here - 1, here + 1, here - size, here + size]:
+				if next < 0 or next >= size * size or seen[next] == 1:
+					continue
+				if absi(next % size - here % size) > 1:
+					continue
+				seen[next] = 1
+				queue.append(next)
+		parts.append(queue)
+	parts.sort_custom(func(p: PackedInt32Array, q: PackedInt32Array) -> bool: return p.size() > q.size())
+	var problems := []
+	for part: PackedInt32Array in parts.slice(1):
+		if part.size() < 10:
+			continue
+		var first := part[0]
+		var tile := Vector2i(int((first % size) * step / RaidGenerator.TILE), int((first / size) * step / RaidGenerator.TILE))
+		problems.append(["pocket (%d,%d)" % [tile.y, tile.x],
+			"%.2f m² of floor shut off at tile (%d,%d)" % [part.size() * step * step, tile.y, tile.x]])
+	return problems
 
 
 ## Low Town's districts: every section they name exists, and each of their fight templates has
@@ -311,6 +473,9 @@ func _check_built_raid() -> void:
 	await _frames(2)
 	if not raid.exit.can_interact():
 		failures.append("exit did not open after the officer fell")
+	# The last objective done, the raid ends by itself after a short beat: nobody walks to the hatch.
+	await create_timer(raid.END_BEAT + 0.4).timeout
+	_expect_true(results == [true] and raid.outcome == "won", "the raid ends by itself once its last objective is done (%s)" % [results])
 	raid.exit.interact(player)
 	await _frames(2)
 	if results != [true]:

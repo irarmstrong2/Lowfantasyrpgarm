@@ -93,7 +93,7 @@ func _face() -> Control:
 	face.custom_minimum_size = Vector2(260, 200)
 	face.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	column.add_child(face)
-	column.add_child(UiTheme.text("Pell's man", 34, UiTheme.PARCHMENT, "sc", false))
+	column.add_child(UiTheme.text("Pell's stall", 34, UiTheme.PARCHMENT, "sc", false))
 	var line := UiTheme.text("Carries for the bread line. Buys at half, sells at a bit over the odds, and doesn't ask where either came from.", 18, UiTheme.DIM, "italic")
 	line.custom_minimum_size.x = 260
 	column.add_child(line)
@@ -426,7 +426,7 @@ func _buys() -> Control:
 	column.add_theme_constant_override("separation", 12)
 	column.custom_minimum_size.x = 330
 	column.add_child(UiTheme.text("The fence buys" if at_fence else "He'll buy", 26, UiTheme.PARCHMENT, "sc", false))
-	column.add_child(UiTheme.text("Full worth, valuables and spare gear alike. Pell's man walks them to Saltmarket." if at_fence
+	column.add_child(UiTheme.text("Full worth, valuables and spare gear alike. Pell's stall sends them to Saltmarket." if at_fence
 		else "At half their worth (the fence pays full, once Saltmarket's free).", 16, UiTheme.DIM, "italic"))
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

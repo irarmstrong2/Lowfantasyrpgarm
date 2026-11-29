@@ -56,7 +56,7 @@ func start_after_prologue() -> void:
 	for flag in ["prologue_cell", "prologue_case_file", "prologue_done"]:
 		Campaign.flags[flag] = true
 	quests[&"thursday"] = {"state": "done", "step": 3, "count": 0, "week": 1}
-	evidence.append_array([&"case_file", &"keep_stair"] as Array[StringName])
+	evidence.append(&"case_file")
 	start_quest(&"roof")
 
 
@@ -192,6 +192,17 @@ func flashback_ready(id: StringName) -> bool:
 ## True once the memory has been played to its end (replays give nothing more).
 func flashback_done(id) -> bool:
 	return Campaign.flags.has("flashback_" + String(id))
+
+
+## The case board's "What we know" line: the "know" of the memory told last (Campaign's
+## "known" flag), else the case file's once it's found; "" before then.
+func what_we_know() -> String:
+	var told := StringName(Campaign.flags.get("known", ""))
+	if StoryData.FLASHBACKS.has(told) and flashback_done(told):
+		return StoryData.FLASHBACKS[told].get("know", "")
+	if has_evidence(&"case_file"):
+		return StoryData.EVIDENCE[&"case_file"].get("know", "")
+	return ""
 
 
 ## Memories that can be played now, for "Sit and remember" by the Old Baths fire.
