@@ -6,6 +6,7 @@ extends CanvasLayer
 signal finished
 
 const MIN_TIME := 1.8
+const HELD_CARD_ART := preload("res://scripts/ui/held_card_art.gd")
 
 var raid: Node3D
 
@@ -27,7 +28,7 @@ func open(raid_node: Node3D, district: StringName, raid_seed: int) -> void:
 	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(black)
 	var image := TextureRect.new()
-	image.texture = load(data.card)
+	image.texture = load(HELD_CARD_ART.image_path(district, data.card, Campaign, Story))
 	image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
