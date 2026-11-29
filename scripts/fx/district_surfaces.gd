@@ -2,6 +2,7 @@ extends Node
 ## Local work residue on the existing raid kit. No geometry, collision or layout changes.
 
 const GRIM := preload("res://scripts/fx/grim_surfaces.gd")
+const HARBOUR_WATER_ART := preload("res://scripts/fx/harbour_water_art.gd")
 const FLOOR_CORRECTION := preload("res://scripts/fx/floor_correction_art.gd")
 const ARTISAN_FLOOR := preload("res://scripts/fx/artisan_floor_variety.gd")
 const TRADE_FLOOR_DETAILS := preload("res://scripts/fx/trade_floor_details_art.gd")
@@ -77,6 +78,12 @@ func _apply() -> void:
 	# the raid with no walkable ground at all (raid_test's cage locks caught it).
 	while raid.get("nav_ready") == false:
 		await get_tree().process_frame
+		if not is_inside_tree() or not is_instance_valid(raid) or not raid.is_inside_tree():
+			return
+	if not is_instance_valid(raid) or not raid.is_inside_tree():
+		return
+	if raid.district in [&"quays", &"saltmarket"]:
+		HARBOUR_WATER_ART.dress(raid)
 	var treatment: Array = DEPOSITS[StringName(raid.get("district"))]
 	_find_work_sites(raid)
 	_dress_tannery(raid)

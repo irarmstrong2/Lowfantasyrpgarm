@@ -14,6 +14,10 @@ func _run() -> void:
   raid.stage = 3
   raid.event = ""
   raid.show_card = false
+  # Keep the focused manual lifecycle test independent of the automatic surface hook.
+  var surfaces := raid.get_node("DistrictSurfaces")
+  raid.remove_child(surfaces)
+  surfaces.free()
   root.add_child(raid)
   current_scene = raid
   for frame in 1200:
