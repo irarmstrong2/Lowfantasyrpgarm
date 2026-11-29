@@ -22,13 +22,17 @@ const BRAZIER := "res://scenes/brazier.tscn"
 ## Codex's files: the shots' looks and the finished props (docs/cinematics-handover.md).
 const SCENE_LOOKS := preload("res://scripts/fx/scene_looks.gd")
 const SCENE_PROPS := preload("res://scripts/fx/scene_props.gd")
+const OPENING_PROPS := preload("res://scripts/fx/opening_scene_props.gd")
+const OPENING_LOOKS := preload("res://scripts/fx/opening_scene_looks.gd")
+const OPENING_POSTERN := preload("res://scripts/fx/opening_postern_set.gd")
+const OPENING_HEADLAND := preload("res://scripts/fx/opening_headland_set.gd")
 const DARK_WOOD := Color(0.16, 0.12, 0.09)
 const HULL := Color(0.05, 0.045, 0.045)
 
 const MARKS := {
 	# 2. The headland from the water.
-	&"cam_harbour_a": [Vector3(38, 11, 160), Vector3(44, 3, 36), 45.0],
-	&"cam_harbour_b": [Vector3(41, 8.5, 138), Vector3(44, 3.5, 36), 42.0],
+	&"cam_harbour_a": [Vector3(38, 11, 160), Vector3(44, 8, -5), 40.0],
+	&"cam_harbour_b": [Vector3(41, 8.5, 138), Vector3(44, 8.5, -5), 37.0],
 	# 3. Low over the water; the ships slide north toward the quays.
 	&"cam_water_a": [Vector3(60, 1.3, 138), Vector3(38, 0.6, 108), 50.0],
 	&"cam_water_b": [Vector3(53, 1.2, 130), Vector3(36, 0.6, 100), 50.0],
@@ -36,11 +40,11 @@ const MARKS := {
 	&"ship_2_a": Vector3(42, 0, 124), &"ship_2_b": Vector3(42.5, 0, 115),
 	&"ship_3_a": Vector3(22, 0, 128), &"ship_3_b": Vector3(23, 0, 119),
 	# 4. The Harbour Steps: a door in the waterside house, and the quay along the water.
-	&"cam_postern_a": [Vector3(62.2, 1.6, 52.6), Vector3(64.6, 1.1, 57.5), 50.0],
-	&"cam_postern_b": [Vector3(62.4, 1.6, 53.0), Vector3(65.2, 1.0, 59.5), 48.0],
-	&"postern_hinge": Vector3(63.05, 0, 54.9),
-	&"postern_in": Vector3(63.7, 0, 55.5),
-	&"postern_away": Vector3(65.5, 0, 61.5),
+	&"cam_postern_a": [Vector3(207.0, 2.25, 194.2), Vector3(200.5, 1.2, 200.7), 46.0],
+	&"cam_postern_b": [Vector3(206.5, 2.1, 195.0), Vector3(201.3, 1.2, 201.4), 44.0],
+	&"postern_hinge": Vector3(200, 0, 200),
+	&"postern_in": Vector3(200.6, 0, 200.6),
+	&"postern_away": Vector3(204.0, 0, 203.0),
 	# 5. The warehouse's north-west corner, seen over the roofs.
 	&"cam_roof_a": [Vector3(25, 8.5, 54), Vector3(13.5, 3.4, 37.5), 42.0],
 	&"cam_roof_b": [Vector3(23.5, 8.0, 52.5), Vector3(13.5, 3.5, 37.5), 40.0],
@@ -109,6 +113,8 @@ func build() -> bool:
 		cell.erase("encounter")
 	sections = RaidGenerator.build(layout, self).sections
 	DISTRICT_SKY.apply(night, district)
+	OPENING_POSTERN.build(self)
+	OPENING_HEADLAND.build(self)
 
 	var away := Node3D.new()
 	away.name = "KeepAndCell"
@@ -156,13 +162,16 @@ func light(preset: String) -> void:
 
 ## A shot's "look" (Codex's presets in scripts/fx/scene_looks.gd).
 func look(preset: String, camera: Camera3D) -> void:
-	SCENE_LOOKS.apply(preset, camera, self)
+	if not OPENING_LOOKS.apply(preset, camera, self):
+		SCENE_LOOKS.apply(preset, camera, self)
 
 
 ## The opening's own things (people come from ScenePlayer.ACTORS).
 func spawn(kind: String) -> Node3D:
 	# Codex's finished props come first (scripts/fx/scene_props.gd); the rest are stand-ins.
-	var prop := SCENE_PROPS.make(kind)
+	var prop := OPENING_PROPS.make(kind)
+	if prop == null:
+		prop = SCENE_PROPS.make(kind)
 	if prop:
 		return prop
 	var thing := Node3D.new()

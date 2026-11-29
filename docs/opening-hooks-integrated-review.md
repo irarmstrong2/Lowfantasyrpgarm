@@ -1,0 +1,16 @@
+# Opening: integrated visual review
+
+The actual opening scene now invokes the opening-specific look and prop helpers through its stage. Unknown names still fall through to the shared scene look and prop implementations. The opening's existing player UI exposes its controls to the film helper in `_build_ui`; this is scoped to the opening. No additional integration hook is required. Earlier standalone opening-art and film-polish handoffs are superseded where they describe manual installation or private player access.
+
+The integrated treatment includes night/day grade, title and subtitle treatment, finished ships with oars, gate and postern, concealed night faces, Jessen's existing dressed figure, and a stepped headland and harbour gate. The postern is a separate, collision-free scenic set, with its own door and figure marks; harbour and postern camera marks were adjusted for the new scenery. The existing stylized character proportions remain intact. The original gibbet camera was retained after a lower alternative obscured the gallows with a foreground figure; that shot still needs a more considered composition. The treatment does not add depth of field or grain, and Jessen retains the existing model rather than a portrait-specific performance.
+
+## Matched captures
+
+`art-reviews/opening-integrated-hooks/before` and `after` contain 24 matched frames from the actual opening scene and ScenePlayer, captured at identical points in the 12 shots. The harness never invokes the helpers manually. The manifests record the sampled camera, actors, displayed words, and original shot data. The comparison checks durations, words, speakers, sound, music, ambience and cues, plus sampled times and actor transforms, except the intentionally repositioned postern and figure. Camera changes are intentional. Separate runs can differ in animated lighting or particles. The before captures show the original hook placeholders; after captures show automatic integration.
+
+## Verification
+
+- `tests/opening_visual_hooks_test.gd`: automatic helper and prop installation, no scenery collision, preserved 12-shot/78-second sequence, postern framing, concealed heads, grade changes, skip and cleanup passed.
+- `tests/opening_test.gd`: passed. Integrated render comparison passed 24 frames, with no parse errors or ObjectDB leak reported in the final capture.
+- `tests/raid_test.gd` and `tests/scripts_test.gd` passed during integration, before the final opening-only UI metadata adjustment. Headless runs emitted Godot dummy-renderer null-material errors. The final headless visual-hook and opening tests also reported 44 and 60 ObjectDB instances at exit, respectively. A verbose rerun of the visual-hook test identified all 44 as audio streams/playbacks, with music and ambience resources still in use; its explicit weak-reference checks for the opening film and grade layers passed. The windowed integrated capture exited without an ObjectDB warning. This does not establish that the headless audio exit warnings are fixed.
+- `tests/officer_scenes_test.gd` passed earlier, but a final rerun failed because its fixture found zero qualifying fights, followed by missing Morrow journal entries. A concurrent uncommitted Tanners map/template change was present at that time; the cause is not proven. These other-agent files were not changed for this work.

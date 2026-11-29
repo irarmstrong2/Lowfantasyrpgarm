@@ -45,6 +45,7 @@ func _dress(node: Node3D) -> void:
  if not is_instance_valid(node) or node.has_meta("opening_art_done"): return
  node.set_meta("opening_art_done", true)
  var id := String(node.name)
+ if node.has_meta("opening_prop_finished"): return
  if id.begins_with("Ship"):
   _hide_original(node)
   var holder := _holder(node, "OpeningShip")
@@ -95,6 +96,8 @@ func _ship(root: Node3D) -> void:
  P.box(root, Vector3(3.7,0.32,0.28), Vector3(0,5.17,0), CLOTH)
  for x in [-1.4,-0.7,0.0,0.7,1.4]: P.box(root, Vector3(0.045,0.38,0.31), Vector3(x,5.17,0), WOOD)
  for side in [-1.0, 1.0]:
+  for z in [-2.4,-0.8,0.8,2.4]:
+   A.bar(root, Vector3(side*1.05,0.38,z), Vector3(side*2.05,0.20,z+0.35), 0.035, EDGE)
   A.bar(root, Vector3(0,5.7,0), Vector3(side*1.04,0.65,-3.1), 0.018, IRON)
   A.bar(root, Vector3(0,5.7,0), Vector3(side*1.04,0.65,3.1), 0.018, IRON)
 
@@ -117,7 +120,7 @@ func _conceal(actor: Node3D) -> void:
  black.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
  black.roughness = 1.0
  for mesh: MeshInstance3D in actor.find_children("*", "MeshInstance3D", true, false):
-  if not String(mesh.name).ends_with("_Head"): continue
+  if not "_Head" in String(mesh.name): continue
   _materials.append({"mesh":mesh, "override":mesh.material_override})
   mesh.material_override = black
 

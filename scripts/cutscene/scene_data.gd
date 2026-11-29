@@ -9,7 +9,7 @@ extends RefCounted
 const OPENING := [
 	# 1. Black. One bell, far off.
 	{"t": 4.0, "black": true, "words": "Corvasse. One year ago.", "sound": "bell",
-		"music": &"title", "ambience": [&"wind"], "light": "night"},
+		"music": &"title", "ambience": [&"wind"], "light": "night", "look": "opening_night"},
 	# 2. Wide, slow push: the headland at night from the water.
 	{"t": 8.0, "words": "A city that sold everything, and trusted no one.", "fade_in": 2.0,
 		"ambience": [&"wind", &"harbour"],
@@ -50,7 +50,7 @@ const OPENING := [
 		"actors": [{"id": "stair_guard", "kind": "guard", "shade": 0.85, "idle": "Blocking", "at": "stair_top", "face": "stair_foot"}]},
 	# 8. Black. The bell again, then a crowd's murmur.
 	{"t": 3.0, "black": true, "words": "One year later.", "sound": "bell", "music": "off",
-		"ambience": [&"crowd"], "light": "day"},
+		"ambience": [&"crowd"], "light": "day", "look": "opening_day"},
 	# 9. The square by day, grey: Commissioner Jessen on the customs house steps reads the
 	# proclamation. The crowd is silent. A notice goes up on the gibbet behind her.
 	{"t": 12.0, "speaker": "Jessen", "fade_in": 0.8,
@@ -75,7 +75,7 @@ const OPENING := [
 		"actors": [{"id": "clerk", "kind": "clerk", "at": "clerk", "face": "clerk_looks"}]},
 	# 11. The cell, close: Brenner, back to the wall. Outside, the bread riot rises; the door
 	# shudders, then gives.
-	{"t": 10.0, "words": "Thursday, then.", "fade_in": 1.0, "light": "night",
+	{"t": 10.0, "words": "Thursday, then.", "fade_in": 1.0, "light": "night", "look": "opening_night",
 		"camera": {"from": "cam_cell_a", "to": "cam_cell_b", "ease": "in_out"},
 		"actors": [{"id": "brenner", "kind": "brenner", "idle": "Sit_Floor_Idle", "at": "brenner", "face": "cell_door"}],
 		"cues": [{"at": 4.0, "sound": "hit"}, {"at": 5.5, "sound": "wall_slam", "shake": 0.03},

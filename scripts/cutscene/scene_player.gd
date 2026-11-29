@@ -585,6 +585,10 @@ func _build_ui() -> void:
 	_hint_fill.color = UiTheme.OCHRE
 	_hint_fill.size = Vector2(0, 2)
 	track.add_child(_hint_fill)
+	# Opening-only presentation receives named controls without depending on private fields.
+	if String(scene.get("id", "")) == "opening":
+		set_meta("opening_visual_controls", {"words": _words, "speaker": _speaker,
+			"middle": _middle, "big": _big, "words_box": _words_box})
 
 
 ## Every other screen layer of the current scene goes away while the scene plays (the HUD,
