@@ -25,7 +25,8 @@ Claude keeps the scene player, the shot timings and the sound cues.
 
 Then **section 14d** (the art review's points 2–4, in the user's order: district trade dressing, lights and floor
 debris; the Keep's and Tanners' Row's nights; real-world crosses replaced with in-world sigils). Its point 1 (the
-people's proportions) is declined: keep the stylised look and make it look finished. **Saltmarket is yours to dress** (brief "Saltmarket: yours to
+people's proportions) is declined: keep the stylised look and make it look finished. **Tanners' Row is now
+hand-built too and yours to dress** (brief "Tanners' Row: yours to dress"), on the same terms. **Saltmarket is yours to dress** (brief "Saltmarket: yours to
 dress"): art only. Claude owns its template rows, `district_maps.gd`, the raid code, routes, collision and navigation.
 Then whatever remains of 14b and part 15. One item at a time: before-and-after stills to the user, one commit per item.
 

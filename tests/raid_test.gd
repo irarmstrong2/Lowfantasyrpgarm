@@ -77,7 +77,8 @@ func _check_quays_map() -> void:
 ## One route of a hand-built district: its steps, doorways, men's spots, objective and hatch.
 func _check_map_route(maps: Script, district: StringName, stage: int, job: StringName) -> void:
 	# What each job's objective room needs: three stacks, a chest, guard posts, gallows spots, cages.
-	var need_for := {&"depot": "o", &"dispatches": "x", &"checkpoint": "G", &"gallows": "v", &"pens": "P"}
+	var need_for := {&"depot": "o", &"dispatches": "x", &"checkpoint": "G", &"gallows": "v", &"pens": "P",
+		&"armoury": "v", &"target": "G", &"conscripts": "P"}
 	var kind: StringName = job if job != &"" else StringName(DistrictOperation.at_hold(district, 4 - stage).get("objective", ""))
 	var name := "%s %s" % [district, job if job != &"" else str(stage)]
 	if true:

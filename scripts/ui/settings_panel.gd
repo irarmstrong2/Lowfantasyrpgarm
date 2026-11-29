@@ -25,6 +25,8 @@ func _ready() -> void:
 	_toggle(left, "Fullscreen", "fullscreen")
 	_slider(left, "Screen shake", "shake")
 	_toggle(left, "Damage numbers", "damage_numbers")
+	# The HUD's key hints fade after three raids unless this is on (cycle 13).
+	_toggle(left, "Always show key hints", "always_hints")
 	var colours := HBoxContainer.new()
 	colours.add_theme_constant_override("separation", 12)
 	var colour_label := UiTheme.text("Telegraph colour", 21, UiTheme.PARCHMENT, "body", false)

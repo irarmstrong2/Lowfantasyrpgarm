@@ -51,6 +51,8 @@ var fullscreen := false
 var shake := 1.0
 var damage_numbers := true
 var amber_telegraphs := false
+## Keep the HUD's key hints at full strength after the first raids (cycle 13).
+var always_hints := false
 ## action -> event description ({"key": physical keycode} or {"mouse": button}), for rebinds only.
 var bindings := {}
 
@@ -189,7 +191,7 @@ func reset_controls() -> void:
 
 func save_settings() -> void:
 	var config := ConfigFile.new()
-	for key in ["master_volume", "music_volume", "effects_volume", "fullscreen", "shake", "damage_numbers", "amber_telegraphs"]:
+	for key in ["master_volume", "music_volume", "effects_volume", "fullscreen", "shake", "damage_numbers", "amber_telegraphs", "always_hints"]:
 		config.set_value("settings", key, get(key))
 	for action: String in bindings:
 		config.set_value("bindings", action, bindings[action])
@@ -200,7 +202,7 @@ func load_settings() -> void:
 	var config := ConfigFile.new()
 	if config.load(path) != OK:
 		return
-	for key in ["master_volume", "music_volume", "effects_volume", "fullscreen", "shake", "damage_numbers", "amber_telegraphs"]:
+	for key in ["master_volume", "music_volume", "effects_volume", "fullscreen", "shake", "damage_numbers", "amber_telegraphs", "always_hints"]:
 		set(key, config.get_value("settings", key, get(key)))
 	bindings.clear()
 	if config.has_section("bindings"):

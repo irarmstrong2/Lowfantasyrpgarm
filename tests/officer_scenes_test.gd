@@ -115,10 +115,9 @@ func _check_first_visit() -> void:
 ## The same yard again: no entrance, his bark back, no fall. Morrow joins a fight: his warning
 ## once, then not again; his fall when he dies.
 func _check_second_visit_and_morrow() -> void:
-	var raid := await _stage_raid(&"tanners_row", 3, 78)
-	var yard := _yard(raid)
+	# Morrow on random rooms (a hand-built map's men are posted before you come, so he can't be added).
+	var raid := await _stage_raid(&"candle_lane", 1, 78)
 	var fights: Array = raid.sections.filter(func(s: Node3D) -> bool: return s.kind == "combat" and not s.enemy_ids.is_empty() and not s.posted)
-	_expect(not raid.scenes.entrance_due() and yard.officer_words != "", "a second visit: no entrance, and his yard line is a bark again")
 	_expect(fights.size() >= 2, "two fights to bring Morrow into (%d)" % fights.size())
 	if fights.size() >= 2:
 		fights[0].enemy_ids.append(&"hunter")
@@ -147,6 +146,11 @@ func _check_second_visit_and_morrow() -> void:
 		scene = await _scene_of(raid)
 		_expect(scene == null and fights[1].state == fights[1].State.FIGHTING, "his next fight has no warning")
 		await _clear(fights[1])
+	raid.queue_free()
+	await _frames(3)
+	raid = await _stage_raid(&"tanners_row", 3, 78)
+	var yard := _yard(raid)
+	_expect(not raid.scenes.entrance_due() and yard.officer_words != "", "a second visit: no entrance, and his yard line is a bark again")
 	await _teleport(raid.player, yard.global_position)
 	var none := await _scene_of(raid)
 	_expect(none == null and yard.state == yard.State.FIGHTING, "the yard springs with no scene")

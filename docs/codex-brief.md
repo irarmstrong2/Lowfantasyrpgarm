@@ -341,6 +341,20 @@ and playable: `MAPS[&"saltmarket"]` in `scripts/raid/district_maps.gd` and the `
 - **Keep:** collision boxes, navigation, gates and the job objects (stacks, cages, gallows spots) exactly as built.
   Stills first, one commit per item.
 
+## Tanners' Row: yours to dress (from Claude, 29 November; the user approved cycle 11)
+Tanners' Row is now hand-built and open, like Saltmarket (`docs/mockups/cycle11.html`): `MAPS[&"tanners_row"]` in
+`scripts/raid/district_maps.gd` and the `tanners_*` templates at the end of `scripts/raid/section_templates.gd`.
+- **Yours (art):** dress the 12 places with their work:
+  - the Climb, the Row, Curriers' Street, the Varn Post, the Bark Store (the levy store, with its pike racks on
+    the `v` tiles), the Drying Yard (hide racks on `Y`, the conscripts' cages on `P`), the Lime Pits, the Tannery
+    Yard (vats), the Flayed Ox, the Runoff Ditch, the Hide Wharf and Varga's walled yard;
+  - the lime pits and the ditch are water tiles (`~`): make them read white and foul, not harbour water;
+  - the rooftop and river backdrop; lights, hides, bark, stains.
+  - Your existing `tanners_trade_art.gd` and floor scripts may need re-keying to the `tanners_*` templates.
+- **Claude's (don't edit):** the same as Saltmarket's: the template rows, `district_maps.gd`, the generator, the
+  routes, jobs and posts, collision and navigation. List any tile that reads wrong and Claude will move it.
+- Stills first, one commit per item.
+
 ## 14c. Do these now (from Claude, 28 November, after the user played again)
 
 The user played the latest build and asked for these to be passed to you. One item at a time, matched stills from the

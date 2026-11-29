@@ -9,6 +9,8 @@ const ENEMY_ONE := {&"footman": "A footman", &"crossbowman": "A crossbowman", &"
 const KIT_TILE := 72.0
 
 var district: StringName
+## This raid's route, in a hand-built district (null elsewhere).
+var route_map: RouteMap
 var _crew_id := ""
 var _crew_row: GridContainer
 ## How the picked crew member fights, under the cards.
@@ -74,8 +76,13 @@ func open(id: StringName) -> void:
 	left.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	left.add_theme_constant_override("separation", 12)
 	columns.add_child(left)
+	# A hand-built district shows its route under Expect, so its picture becomes a strip (cycle 12).
+	var mapped := DistrictMaps.has_map(id)
+	if mapped:
+		# The columns fill the panel's height, so the map takes what the left column leaves.
+		columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var card := Control.new()
-	card.custom_minimum_size = Vector2(520, 210)
+	card.custom_minimum_size = Vector2(520, 120 if mapped else 210)
 	card.clip_contents = true
 	left.add_child(card)
 	var image := TextureRect.new()
@@ -95,7 +102,7 @@ func open(id: StringName) -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	card.add_child(shade)
 	var name_box := VBoxContainer.new()
-	name_box.position = Vector2(22, 106)
+	name_box.position = Vector2(22, 26 if mapped else 106)
 	name_box.add_theme_constant_override("separation", 2)
 	card.add_child(name_box)
 	name_box.add_child(UiTheme.text(data.name, 44, UiTheme.PARCHMENT, "sc", false))
@@ -137,6 +144,12 @@ func open(id: StringName) -> void:
 	if pens:
 		left.add_child(UiTheme.text(prison.brief_title, 19, UiTheme.DIM, "sc", false))
 		left.add_child(UiTheme.text(prison.brief, 21))
+	if mapped:
+		route_map = RouteMap.new()
+		route_map.name = "RouteMap"
+		# The stage raid.gd will play (held ground plays raid 3's), or a quest job's own route.
+		route_map.setup(id, clampi(4 - int(Campaign.hold.get(id, 3)), 1, 3), StringName(Story.job_in(id).get("objective", "")))
+		left.add_child(route_map)
 
 	# Right: the job, the rumour, quests, crew, and the decision.
 	var right := VBoxContainer.new()
@@ -181,7 +194,11 @@ func open(id: StringName) -> void:
 	said.custom_minimum_size.x = 480
 	rumour_row.add_child(said)
 	rumour_row.add_child(UiTheme.text(source, 19, UiTheme.DIM, "body", false))
-	left.add_child(rumour)
+	# Beside the job when the map takes the left column's room.
+	if mapped:
+		right.add_child(rumour)
+	else:
+		left.add_child(rumour)
 	for line in _advances(id, pool):
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)

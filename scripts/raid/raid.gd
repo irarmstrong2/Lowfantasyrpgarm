@@ -241,7 +241,8 @@ func _ready() -> void:
 	var job: String = pens_job.job.order if pens_job else (rebel_job.order() if rebel_job else "Fire " + DistrictOperation.thing(operation))
 	if not operation.is_empty():
 		job = operation.order
-	hud.show_message.call_deferred("%s. %s." % [data.name, job], 7.0)
+	# The arrival line in the slim band at the top (cycle 13); the tracker carries the job after.
+	hud.show_band.call_deferred("%s · %s" % [data.name, job.trim_suffix(".")])
 	_update_raid_line()
 	_add_screens()
 	_opening_tips()

@@ -72,6 +72,41 @@ const MAPS := {
 				"objective": Vector2i(1, 2), "sides": {}},
 		},
 	},
+	&"tanners_row": {
+		# Hand-built and open (docs/mockups/cycle11.html): every place built each raid, the city past the edge.
+		"whole": true, "backdrop": true,
+		"cells": {
+			Vector2i(0, 0): {"template": &"tanners_climb"},
+			Vector2i(1, 0): {"template": &"tanners_row_w", "place": "row"},
+			Vector2i(2, 0): {"template": &"tanners_row_e", "place": "row"},
+			Vector2i(3, 0): {"template": &"tanners_vargas_yard"},
+			Vector2i(0, 1): {"template": &"tanners_curriers_n", "place": "curriers"},
+			Vector2i(1, 1): {"template": &"tanners_varn_post"},
+			Vector2i(2, 1): {"template": &"tanners_bark_store"},
+			Vector2i(3, 1): {"template": &"tanners_drying_yard_n", "place": "drying"},
+			Vector2i(0, 2): {"template": &"tanners_curriers_s", "place": "curriers"},
+			Vector2i(1, 2): {"template": &"tanners_lime_pits"},
+			Vector2i(2, 2): {"template": &"tanners_tannery_yard"},
+			Vector2i(3, 2): {"template": &"tanners_drying_yard_s", "place": "drying"},
+			Vector2i(0, 3): {"template": &"tanners_flayed_ox"},
+			Vector2i(1, 3): {"template": &"tanners_runoff_ditch"},
+			Vector2i(2, 3): {"template": &"tanners_hide_wharf_w", "place": "wharf"},
+			Vector2i(3, 3): {"template": &"tanners_hide_wharf_e", "place": "wharf"},
+		},
+		"stages": {
+			1: {"route": [Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(1, 2), Vector2i(0, 2), Vector2i(0, 3)],
+				"objective": Vector2i(1, 1), "sides": {Vector2i(1, 0): ["cache", Vector2i(0, 0)]}},
+			2: {"route": [Vector2i(2, 3), Vector2i(2, 2), Vector2i(2, 1), Vector2i(2, 0), Vector2i(1, 0), Vector2i(0, 0)],
+				"objective": Vector2i(2, 1), "sides": {Vector2i(3, 3): ["cache", Vector2i(2, 3)], Vector2i(1, 2): ["quiet", Vector2i(2, 2)]}},
+			3: {"route": [Vector2i(1, 3), Vector2i(1, 2), Vector2i(2, 2), Vector2i(2, 1), Vector2i(3, 1), Vector2i(3, 0)],
+				"objective": Vector2i(2, 2), "sides": {Vector2i(0, 3): ["cache", Vector2i(1, 3)]}},
+		},
+		# A quest job's own route, by its objective (freeing the conscripts from the drying yard's cages).
+		"jobs": {
+			&"conscripts": {"route": [Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2), Vector2i(3, 2), Vector2i(3, 1), Vector2i(3, 0)],
+				"objective": Vector2i(3, 2), "sides": {}},
+		},
+	},
 }
 
 
@@ -88,6 +123,11 @@ static func cells(district: StringName, stage: int, job := &"") -> Array[Diction
 ## Whether the district's map has its own route for a quest job (by its objective, e.g. &"pens").
 static func has_job(district: StringName, job: StringName) -> bool:
 	return MAPS.has(district) and MAPS[district].get("jobs", {}).has(job)
+
+
+## The plan a raid in `district` follows (the briefing's route map reads it).
+static func plan_for(district: StringName, stage: int, job := &"") -> Dictionary:
+	return _plan(MAPS[district], stage, job)
 
 
 ## The plan a raid follows: a quest job's own route when the map has one, else the stage's.

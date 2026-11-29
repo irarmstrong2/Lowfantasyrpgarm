@@ -1043,6 +1043,35 @@ func _trigger_fits(trigger: String, gesture: String, move: Dictionary) -> bool:
 	return false
 
 
+## The learned move whose window is open now, for the HUD's move-ready chip (cycle 13): {id, name,
+## action, seconds_left, window}, or {} when none is. Only the timed windows (a roll's last part,
+## the riposte, a hold on a first cut), checked in TRIGGER_ORDER as _pick_attack does. Reads only.
+func ready_move() -> Dictionary:
+	if stamina <= 0.0:
+		return {}
+	for trigger: String in TRIGGER_ORDER:
+		var move: Dictionary = moves.get(trigger, {})
+		if move.is_empty() or float(_cooldowns.get(move.id, 0.0)) > 0.0:
+			continue
+		var found := {}
+		match trigger:
+			"roll_attack":
+				if _trigger_fits(trigger, "attack", move):
+					found = {"action": "attack", "seconds_left": dodge_time - _state_time, "window": dodge_time * ROLL_WINDOW}
+			"after_parry":
+				if _trigger_fits(trigger, "f", move):
+					found = {"action": "shove", "seconds_left": _riposte_left, "window": RIPOSTE_TIME}
+			"hold_attack":
+				if _holding and state == State.ATTACK:
+					found = {"action": "attack", "seconds_left": HOLD_TIME - _hold_time, "window": HOLD_TIME}
+		if not found.is_empty():
+			found.id = move.id
+			found.name = SkillData.find(crew_id, move.id).get("name", String(move.id).capitalize())
+			found.seconds_left = maxf(found.seconds_left, 0.0)
+			return found
+	return {}
+
+
 func _start_move(move: Dictionary) -> void:
 	var swing := move
 	if move.get("keep_chain", false):

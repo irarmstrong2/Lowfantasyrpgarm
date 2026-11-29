@@ -517,4 +517,40 @@ const TEMPLATES := {
 		"........", "..Hd..x.", "..HH....", ".G...R..", "U..c..U.", "~~~~~~V~", "~~V~~~~~", "~~~~~~~~"]},
 	&"saltmarket_sluice": {"map": true, "open": true, "floor": "town/road", "rows": [
 		"........", "..k...~~", ".x...=~~", "....==~~", "U..=~~~~", "~~~~~~V~", "~~~~~~~~", "~~~~~~~~"]},
+
+	# --- Tanners' Row, hand-built (district_maps.gd; docs/mockups/cycle11.html) ----------------
+	# Codes as the Quays'. Also: Y a hide rack (the net rack), k a vat, q a big vat, v the levy store's
+	# pike racks (raid 2), P a cage (the conscripts); the lime pits and the runoff ditch are ~.
+	&"tanners_climb": {"map": true, "open": true, "floor": "town/road", "rows": [
+		"HH....HH", "Hd...x.H", "HH......", "H...G...", "Hd..w...", "HH......", "H..c..R.", "H.....R."]},
+	&"tanners_row_w": {"map": true, "open": true, "floor": "town/road", "rows": [
+		"H#H##H#H", ".d.x..d.", "........", ".k.Y..k.", "...G....", "........", ".k..R.k.", "b......."]},
+	&"tanners_row_e": {"map": true, "open": true, "floor": "town/road", "rows": [
+		"#H##H#H#", "..d...d.", "........", ".Y..k..Y", "....R...", ".k....G.", "........", "b......."]},
+	&"tanners_vargas_yard": {"map": true, "floor": "dungeon/floor_dirt_large_rocky", "rows": [
+		"########", "#X..x.X#", "#..q...#", "#f..O..#", "#d.....#", "#.q..X.#", "#G....G#", "###..###"]},
+	&"tanners_curriers_n": {"map": true, "open": true, "floor": "town/road", "rows": [
+		"H.......", "Hd..e...", "HH..T...", "H...G...", "Hd......", "HH.Y..R.", "H.......", "H..e...."]},
+	&"tanners_varn_post": {"map": true, "floor": "dungeon/floor_wood_large", "rows": [
+		"###..###", "#ST..TS#", "#..G...#", "...T.x.#", "......d#", "#.T..T.#", "#u.G..u#", "###..###"]},
+	&"tanners_bark_store": {"map": true, "floor": "dungeon/floor_wood_large_dark", "rows": [
+		"###..###", "#Xv..vX#", "#d.....#", "#..G....", "#.X.....", "#....X.#", "#Sv..vS#", "###..###"]},
+	&"tanners_drying_yard_n": {"map": true, "open": true, "floor": "dungeon/floor_dirt_large", "rows": [
+		"........", ".Y..Y..H", "......dH", "..Y..Y.H", ".G.....H", ".Y..Y...", "....R...", "..R....."]},
+	&"tanners_curriers_s": {"map": true, "open": true, "floor": "town/road", "rows": [
+		"H.......", "Hd...T..", "HH......", "H.x.G...", "H.......", "Hd.Y..e.", "HH......", "H.....b."]},
+	&"tanners_lime_pits": {"map": true, "open": true, "floor": "dungeon/floor_dirt_large", "rows": [
+		"........", ".~~..~~.", ".~~..~~.", "...HH...", "..xHd.G.", ".~~..~~.", ".~~.R~~.", "........"]},
+	&"tanners_tannery_yard": {"map": true, "open": true, "floor": "dungeon/floor_tile_large", "rows": [
+		"k......k", "..q..q..", ".G......", "....R...", "..k..kG.", "..q..q..", "HHd...R.", "HH......"]},
+	&"tanners_drying_yard_s": {"map": true, "open": true, "floor": "dungeon/floor_dirt_large", "rows": [
+		"Y....YYY", ".....PPP", "..G.....", "........", "...R....", ".Y..Hd..", "....H.R.", "........"]},
+	&"tanners_flayed_ox": {"map": true, "floor": "dungeon/floor_wood_large_dark", "rows": [
+		"###..###", "#bn..Tq#", "#..y.T.#", "#.T.G...", "#d...x..", "#q.e..b#", "########", "~~~~~~~~"]},
+	&"tanners_runoff_ditch": {"map": true, "open": true, "floor": "dungeon/floor_dirt_large", "rows": [
+		".....~~.", "..c..~~.", ".....==.", "..x..~~.", ".....~~.", "U....==.", "~~~~~~~~", "~~~V~~~~"]},
+	&"tanners_hide_wharf_w": {"map": true, "open": true, "floor": "town/road", "rows": [
+		"........", ".X...w..", "...x..X.", "........", ".U...U..", "~~~=~~~~", "~V~=~~V~", "~~~~~~~~"]},
+	&"tanners_hide_wharf_e": {"map": true, "open": true, "floor": "town/road", "rows": [
+		"........", ".HHd..X.", ".HH...x.", "....R...", ".U..c.U.", "~~V~~~~~", "~~~~~V~~", "~~~~~~~~"]},
 }
