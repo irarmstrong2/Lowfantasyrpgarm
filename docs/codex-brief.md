@@ -252,3 +252,9 @@ All six requested JPEG paths are now supplied as 400x400 renders of the existing
 
 Coss's portrait uses the existing bareheaded Mage; Wick reuses the approved Tallow runner head and flat cap. These are visual targets for 15.2's hub dressing; this portrait pass does not change the live hub actors. `docs/missing-portraits-art-review.md` records the captures and checks. Weavers' surface pass is already committed as `79bc04e`.
 
+### Artist completion — 28 November
+
+The Quays follow-ups in 14b are now integrated: reinforcement doors, Strand's customs sabre in `1H_Sword`, and differentiated clothing/equipment for the five enemy types. Part 15.2 dresses the hub stations and fits Wick's cart; 15.3 replaces all five `code:` item shapes with embedded standalone scenes. All twelve districts have their own night profiles, and 15.4 finishes the six remaining upper-city surfaces; Weavers was already complete. Part 15.1's six portraits remain supplied, with Jessen following the existing story visibility gate.
+
+`docs/art-continuation-review.md` records commits, matched game captures and checks. The local review at `C:/Users/irarm/Documents/Corvasse-review/index.html` contains 32 before/after comparisons and links to the earlier 16-template Quays review. The user authorised finishing these items without further approval pauses and suspended the restriction on parallel agents. Wider Quays streets, the exterior rooftop ring and separately placed Old Baths rooms remain layout follow-ups; their art should continue following authored markers and the existing furnishing handoff.
+
