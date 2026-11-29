@@ -2,6 +2,7 @@ extends Node
 ## Local work residue on the existing raid kit. No geometry, collision or layout changes.
 
 const GRIM := preload("res://scripts/fx/grim_surfaces.gd")
+const FLOOR_CORRECTION := preload("res://scripts/fx/floor_correction_art.gd")
 const SHAMBLES_TRADE := preload("res://scripts/fx/shambles_trade_art.gd")
 const TANNERS_TRADE := preload("res://scripts/fx/tanners_trade_art.gd")
 const KEEP_TRADE := preload("res://scripts/fx/keep_trade_art.gd")
@@ -115,6 +116,16 @@ func _apply() -> void:
 				batch.multimesh = batch.multimesh.duplicate()
 				batch.multimesh.mesh = copy
 	_update_rain()
+	# The floor helper needs the finished district materials and stable landmark batches.
+	if FLOOR_CORRECTION.TARGETS.has(StringName(raid.district)):
+		var landmarks := raid.get_node_or_null("DistrictLandmarkArt")
+		while is_instance_valid(raid) and is_instance_valid(landmarks) and not landmarks.finished:
+			await get_tree().process_frame
+		if not is_instance_valid(raid) or not raid.is_inside_tree():
+			return
+		var floor_report: Dictionary = FLOOR_CORRECTION.dress(raid)
+		if floor_report.status not in ["applied", "no_rooms"]:
+			push_warning("District floor correction skipped: %s" % str(floor_report))
 
 
 ## Landmarks may replace a fixture's mesh; wait so details never float over a removed support.
